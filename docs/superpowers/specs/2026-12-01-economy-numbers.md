@@ -4,13 +4,13 @@
 
 ## 1. The price sheet
 
-Items and slots come from the shopping list (§2), with tier order kept. The three adopted experiments (§7) are in: 20% sell, 40% balanced talents, and a Gold Pouch of 2 boss kills for 25 gems. Everything else is unchanged from stage 0.
+Items and slots come from the shopping list (§2), with tier order kept, and the rare set by hand. The three adopted experiments (§7) are in: 20% sell, 40% balanced talents, and a Gold Pouch of 2 boss kills for 25 gems. Everything else is unchanged from stage 0.
 
 | What | Now | First re-price | Stage 0 |
 |---|---|---|---|
-| Catalog: common / uncommon / rare / epic / relic | 40 / 385 / 475 / 1,810 / 3,125 | 40 / 525 / 425 / 1,815 / 3,490 | 40 / 120 / 500 / 1,100 / 4,000 |
-| Weekly shop (60%): uncommon / rare / epic / relic | 230 / 285 / 1,085 / 1,875 | 315 / 255 / 1,090 / 2,095 | 70 / 300 / 660 / 2,400 |
-| Sell on swap: share, rare / epic | 20%, 95 / 360 | 10%, 45 / 180 | 10%, 50 / 110 |
+| Catalog: common / uncommon / rare / epic / relic | 40 / 385 / 575 / 1,810 / 3,125 | 40 / 525 / 425 / 1,815 / 3,490 | 40 / 120 / 500 / 1,100 / 4,000 |
+| Weekly shop (60%): uncommon / rare / epic / relic | 230 / 345 / 1,085 / 1,875 | 315 / 255 / 1,090 / 2,095 | 70 / 300 / 660 / 2,400 |
+| Sell on swap: share, rare / epic | 20%, 115 / 360 | 10%, 45 / 180 | 10%, 50 / 110 |
 | Slots 5th / 6th / 7th / 8th | 280 / 515 / 700 / 1,005 | 265 / 580 / 710 / 1,085 | 100 / 300 / 550 / 850 |
 | Balanced talents' share of gold | 40% | 33% | 33% |
 | Gold Pouch | 25 gems for 2 boss kills | 15 gems for 3 | 15 gems for 3 |
@@ -20,20 +20,22 @@ Items and slots come from the shopping list (§2), with tier order kept. The thr
 
 **Tier order.** The list gives each buy the gold left between the list day before it and its own, so the day-2 uncommon came out dearer than the day-6 rare. Now, if a tier comes out cheaper than the one below it, the two swap prices. The list's tiers come in order, so the gold spent by each list day stays the same or drops, and no later buy gets later. This run's list gave the uncommon 285 and the rare 235 (shop), so they swapped.
 
+**The rare is set by hand at 1.5× the uncommon** (shop 345, catalog 575). At the list's 285 it looked too cheap next to the uncommon for the power jump it gives. The prices after it weren't re-derived, so the buys after it come a little later: the 7th slot is now affordable on I·27 instead of I·25.
+
 Other gem prices are unchanged: skin 250, dungeon 170, revive 15, freezes 2 a day, Double EXP 25, restock 10.
 
 **How the prices were set.** Pass 0 ran the three experiments on the first re-price. Each pass after that applied the prices the one before it gave:
 
 | Buy (shop price) | Pass 1 | Pass 2 | Sheet | List gives at the sheet |
 |---|---|---|---|---|
-| Uncommon | 235 | 230 | 230 | 230 |
+| Uncommon | 235 | 230 | 230 | 235 |
 | 5th slot | 285 | 270 | 280 | 265 |
-| Rare | 285 | 285 | 285 | 285 |
-| Epic | 1,145 | 1,030 | 1,085 | 1,020 |
-| 6th slot | 545 | 480 | 515 | 580 |
-| 7th slot | 695 | 710 | 700 | 765 |
-| 8th slot | 960 | 1,050 | 1,005 | 875 |
-| Relic | 1,835 | 1,915 | 1,875 | 1,885 |
+| Rare | 285 | 285 | 345 (by hand) | 285 |
+| Epic | 1,145 | 1,030 | 1,085 | 1,195 |
+| 6th slot | 545 | 480 | 515 | 380 |
+| 7th slot | 695 | 710 | 700 | 655 |
+| 8th slot | 960 | 1,050 | 1,005 | 1,040 |
+| Relic | 1,835 | 1,915 | 1,875 | 2,035 |
 
 The uncommon, rare and relic settle. The epic and the 6th and 8th slots bounce: each pass lands on the other side of the one before, so iterating doesn't converge. The sheet takes the midpoint of passes 1 and 2 and checks the afford days there instead. Every free afford day lands within 2 days of its list day (§2).
 
@@ -45,45 +47,46 @@ Time to afford is the day a balanced player (40% to talents) could have each buy
 |---|---|---|---|---|---|---|---|---|
 | First uncommon | I·2 | 230 | I·2 | I·1 | I·1 | d6 (I·6) | 4 | 3.0 |
 | 5th slot | I·4 | 280 | I·4 | I·3 | I·3 | d5 (I·5) | 1 | 1.3 |
-| First rare | I·6 | 285 | I·7 | I·5 | I·4 | d6 (I·6) | −1 | 0.9 |
-| First epic | I·15 | 1,085 | I·16 | I·15 | I·8 | d86 (III·13) | climb later | — |
-| 6th slot | I·19 | 515 | I·20 | I·19 | I·10 | d12 (I·12) | −8 | 0.6 |
-| 7th slot | I·25 | 700 | I·25 | I·25 | I·14 | d20 (I·20) | −5 | 0.8 |
-| 8th slot | II·25 | 1,005 | II·27 | II·23 | II·13 | d53 (II·24) | −3 | 0.9 |
-| First relic | II·40 | 1,875 | II·42 | II·33 | II·21 | d182 (IV·50) | climb later | — |
+| First rare | I·6 | 345 | I·7 | I·6 | I·4 | d8 (I·8) | 1 | 1.1 |
+| First epic | I·15 | 1,085 | I·15 | I·16 | I·8 | d50 (II·18) | climb later | — |
+| 6th slot | I·19 | 515 | I·20 | I·20 | I·10 | d12 (I·12) | −8 | 0.6 |
+| 7th slot | I·25 | 700 | I·27 | I·26 | I·14 | d28 (I·28) | 1 | 1.0 |
+| 8th slot | II·25 | 1,005 | II·26 | II·24 | II·13 | d62 (II·29) | 3 | 1.1 |
+| First relic | II·40 | 1,875 | II·39 | II·33 | II·24 | d228 (V·43) | climb later | — |
 
-Every free afford day is within 2 days of its list day. The light payer lands between free and heavy on every row.
+Every free afford day is within 2 days of its list day. The light payer lands between free and heavy on every row but the epic, which they afford a day after free.
 
 **The latest buys, by comparison:**
-- **The relic is now bought**, on day 182 (IV·50). It was never bought on the first re-price, but it's still two climbs after afford.
-- **The epic is still a climb late**: bought in climb III (d86), though a balanced player could afford it on climb I day 16.
-- **The 7th slot is back in climb I** (d20, was II·8).
-- The rest land between 8 days early and 4 days late. The 6th and 7th slots come early because the list charges the epic before them, and the random player usually hasn't bought it yet.
+- **The relic is bought on day 228 (V·43)**, three climbs after afford. It was never bought on the first re-price.
+- **The epic is a climb late**: bought in climb II (d50), though a balanced player could afford it on climb I day 15.
+- The rest land between 8 days early and 4 days late. The 6th slot comes early because the list charges the epic before it, and the random player usually hasn't bought it yet.
 
-**The "First uncommon" row is still the rare's purchase.** The uncommon is now the cheaper of the two, but in the sim the first uncommon still lands on the rare's day (d6), and a rare counts as "uncommon or better". I haven't looked into why the random player doesn't buy an uncommon first. Leave that row out of the comparison.
+**The first uncommon is now bought before the first rare** (d6 vs d8), so its row is a real measurement.
 
-This is the random goal order at work: the epic is one goal among many, and it has to be in that week's stock and worth wearing. It doesn't mean the price is wrong. A player who wants it can have it on day 16.
+**Purchase days are sensitive.** The rare's bump alone moved the free epic purchase from d86 to d50 and the relic from d182 to d228. Read them as rough.
+
+This is the random goal order at work: the epic is one goal among many, and it has to be in that week's stock and worth wearing. It doesn't mean the price is wrong. A player who wants it can have it on day 15.
 
 **The heavy payer** affords each buy at about half the free day ("hit" on every row but the 5th slot). The 5th slot reads "late" only because half of day 4 is day 2, and they afford it on day 3. With the smaller pouch (§5), the epic, the slots and the relic no longer come at a third of the free day.
 
 **My two picks, for you to confirm:**
-- The rare is priced to day 6, the late end of 5–6.
+- The rare is priced to day 6, the late end of 5–6 (its afford day is now I·7 with the hand price).
 - In climb II, the regular player re-buys climb I's six on the same climb days (prestige wipes them), then the 8th slot on climb II day 25 and the relic on climb II day 40.
 
 ## 3. The other targets
 
 | Milestone | Target (free / payer) | Free | Light | Heavy |
 |---|---|---|---|---|
-| First top talent node | late climb II / late climb I | d170 (IV·52) late | d147 | d99 (III·32) late |
-| Tree full | ~day 250 / ~rank IV | d265 (V+·25) hit | d228 | d207 (V·25) late |
-| First relic | climb II / late climb I | d182 (IV·50) late | d158 | d97 (III·21) late |
-| First hero skin | ~day 60 / day 1 | d69 (III·1) hit | d30 | d1 hit |
-| First gem dungeon | ~day 120 / ~day 30 | d131 (IV·1) hit | d65 | d29 hit |
+| First top talent node | late climb II / late climb I | d179 (IV·44) late | d141 | d98 (III·29) late |
+| Tree full | ~day 250 / ~rank IV | d257 (V+·6) hit | d230 | d201 (V·23) late |
+| First relic | climb II / late climb I | d228 (V·43) late | d210 | d69 (II·40) late |
+| First hero skin | ~day 60 / day 1 | d70 (III·1) hit | d31 | d1 hit |
+| First gem dungeon | ~day 120 / ~day 30 | d131 (IV·1) hit | d62 | d29 hit |
 
 Compared with the first re-price:
-- **The free player now gets the whole run:** top node d267 → d170, tree full never → d265, relic never → d182. 40% talents and 20% sell do most of this.
-- **The skin is 7 days sooner** (d76 → d69) and the dungeon 2 days sooner.
-- **The heavy payer is slower** (top node d69 → d99, relic d63 → d97) because the pouch pays less per gem.
+- **The free player now gets the whole run:** top node d267 → d179, tree full never → d257, relic never → d228. 40% talents and 20% sell do most of this.
+- **The skin is 6 days sooner** (d76 → d70) and the dungeon 2 days sooner.
+- **The heavy payer's top node is slower** (d69 → d98) because the pouch pays less per gem. Their relic is about the same (d63 → d69).
 
 `good` and `sloppy` weren't re-run on this sheet.
 
@@ -91,13 +94,13 @@ Compared with the first re-price:
 
 | Climb | Held at ⅔ of the climb | Lost at prestige | Share of the climb's gold |
 |---|---|---|---|
-| I | 510 | 700 | 11% |
-| II | 685 | 1,245 | 11% |
-| III | 675 | 1,297 | 7% |
-| IV | 1,200 | 1,739 | 8% |
-| V | 1,335 | 2,030 | 8% |
+| I | 360 | 655 | 11% |
+| II | 645 | 1,029 | 10% |
+| III | 673 | 1,590 | 9% |
+| IV | 1,164 | 1,857 | 8% |
+| V | 1,375 | 1,906 | 7% |
 
-Every climb still has something to save for: the free player still buys 1.6–1.8 things a week in every climb (§6). Two thirds in, they hold about one slot's worth in climbs I–III and about one epic's in IV and V, with the upgrade ladders still to buy. They lose 7–11% of each climb's gold at prestige.
+Every climb still has something to save for: the free player still buys 1.5–1.8 things a week in every climb (§6). Two thirds in, they hold about one slot's worth in climbs I–III and about one epic's in IV and V, with the upgrade ladders still to buy. They lose 7–11% of each climb's gold at prestige.
 
 ## 5. Gems
 
@@ -105,22 +108,22 @@ Every climb still has something to save for: the free player still buys 1.6–1.
 
 | Climb | Light | Heavy |
 |---|---|---|
-| I | 5% | 30% |
-| II | 16% | 47% over |
-| III | 15% | 38% |
-| IV | 16% | 39% |
-| V | 14% | 39% |
+| I | 5% | 28% |
+| II | 15% | 48% over |
+| III | 17% | 33% |
+| IV | 15% | 41% over |
+| V | 13% | 39% |
 
-At 2 kills for 25 gems the heavy payer is under 40% in every climb but II. It was 55–65% on the old 15-gem, 3-kill pouch.
+At 2 kills for 25 gems the heavy payer is at or under 40% in climbs I, III and V, 48% in II and 41% in IV. It was 55–65% on the old 15-gem, 3-kill pouch.
 
 **Days saved per 100 gems spent:**
 
 | | Epic | 7th slot | 8th slot | Top node | Skin | Dungeon |
 |---|---|---|---|---|---|---|
-| Light | 7.9 | −7.2 | −2.1 | 2.8 | 12.4 | 10.6 |
-| Heavy | 7.4 | 0.4 | −0.3 | 4.8 | 24.7 | 14.9 |
+| Light | −1.8 | −4.0 | 0.2 | 4.5 | 11.5 | 11.1 |
+| Heavy | 1.5 | 1.4 | 1.7 | 5.6 | 25.1 | 14.9 |
 
-Gems spent include the skin and dungeon, so these are lower bounds. **The light payer buys the 7th and 8th slots later than free** (d49 vs d20, d66 vs d53), and the heavy payer the 8th slot (d56 vs d53). I haven't looked into why.
+Gems spent include the skin and dungeon, so these are lower bounds. **The light payer buys the epic and the 6th and 7th slots later than free** (d61 vs d50, d20 vs d12, d44 vs d28). I haven't looked into why.
 
 **Second chances:** a free player spends 14 gems a climb on a week of freezes. The median revive is 0 in climb I and 15 in climb II, as in stage 0.
 
@@ -128,31 +131,31 @@ Gems spent include the skin and dungeon, so these are lower bounds. **The light 
 
 | Climb | Days | Kills a day | Gold a kill | Kills days 1–3 | 5th slot (climb day) | Buys a week | Shop share of items |
 |---|---|---|---|---|---|---|---|
-| I | 30 | 0.8 | 165 | 4 | 4 | 1.8 | 100% |
-| II | 44 | 0.8 | 215 | 8 | 4 | 1.7 | 100% |
-| III | 56 | 0.8 | 250 | 9 | 3 | 1.6 | 100% |
-| IV | 63 | 0.8 | 295 | 10 | 3 | 1.7 | 80% |
-| V | 69 | 0.9 | 340 | 10 | 3 | 1.7 | 71% |
+| I | 31 | 0.8 | 165 | 4 | 5 | 1.8 | 100% |
+| II | 44 | 0.8 | 215 | 8 | 3 | 1.7 | 100% |
+| III | 55 | 0.8 | 252 | 9 | 7 | 1.5 | 100% |
+| IV | 64 | 0.8 | 295 | 10 | 4 | 1.6 | 100% |
+| V | 67 | 0.9 | 330 | 11 | 2 | 1.7 | 75% |
 
-The "5th slot" column counts only runs that bought it in that climb, so it can differ from §2's purchase day. The heavy payer buys 2.1–3.2 things a week. Their shop share falls to 57% by climb V as catalog repurchases take over.
+The "5th slot" column counts only runs that bought it in that climb, so it can differ from §2's purchase day. The heavy payer buys 2.2–3.1 things a week. Their shop share falls to 57% by climb V as catalog repurchases take over.
 
 **Income curve (free, gold by climb day, death losses off):**
 
 | Climb | d3 | d7 | d10 | d14 | d21 | d28 |
 |---|---|---|---|---|---|---|
-| I | 625 | 1,535 | 2,115 | 2,785 | 4,465 | 5,775 |
-| II | 1,185 | 2,325 | 3,205 | 4,120 | 5,765 | 7,380 |
-| III | 1,275 | 2,860 | 4,030 | 5,170 | 6,955 | 8,510 |
+| I | 625 | 1,575 | 2,255 | 3,070 | 4,305 | 5,610 |
+| II | 1,115 | 2,345 | 3,110 | 4,195 | 5,860 | 7,510 |
+| III | 1,275 | 2,705 | 3,745 | 4,880 | 6,710 | 8,545 |
 
 **Climb length by talent style (free):**
 
 | Style | I | II | III | IV | V | Rank V |
 |---|---|---|---|---|---|---|
-| Eager | 30 | 46 | 53 | 62 | 68 | d259 |
-| Balanced | 30 | 44 | 56 | 63 | 69 | d257 |
-| Light | 30 | 46 | 58 | 67 | 74 | d274 |
+| Eager | 31 | 46 | 53 | 64 | 69 | d260 |
+| Balanced | 31 | 44 | 55 | 64 | 67 | d260 |
+| Light | 29 | 46 | 58 | 66 | 73 | d267 |
 
-The talent style barely changes how long climbs take: rank V lands within 17 days across all three.
+The talent style barely changes how long climbs take: rank V lands within 7 days across all three.
 
 ## 7. Experiments
 
@@ -210,11 +213,11 @@ At 40% the tree fills by day 269, inside its ~day 250 window, and the top node c
 
 ## 8. Still open (yours to decide)
 
-1. **Three prices bounce between passes.** The epic and the 6th and 8th slots land on the other side of the last pass each time, so the sheet uses the midpoint of two passes (§1). Afford days hold within 2 days there. The list still gives each buy the gold left in its gap, so the 8th slot stays the most sensitive: at the sheet's 1,005 the list gives 875.
-2. **The epic comes a climb late and the relic two.** The free epic is bought in III·13 against afford I·16, and the relic in IV·50 against climb II. The random order explains much of it, but they're the furthest from afford.
-3. **The top node is late for everyone.** Free is IV·52 against late climb II; heavy is III·32 against late climb I. The heavy relic and full tree are late too.
-4. **The Gold Pouch is 47% in climb II** for the heavy payer, 30–39% elsewhere.
-5. **Payers buy the 7th and 8th slots later than free** (§5). Not looked into.
+1. **Three prices bounce between passes.** The epic and the 6th and 8th slots land on the other side of the last pass each time, so the sheet uses the midpoint of two passes (§1). Afford days hold within 2 days there. The list still gives each buy the gold left in its gap, so the slots stay the most sensitive: at the sheet, the list gives the 6th slot 380 against 515. The rare is set by hand; a re-price from the list would put it back at 285.
+2. **The epic comes a climb late and the relic three.** The free epic is bought in II·18 against afford I·15, and the relic in V·43 against climb II. The random order explains much of it, and these purchase days swing a lot with small price changes (§2).
+3. **The top node is late for everyone.** Free is IV·44 against late climb II; heavy is III·29 against late climb I. The heavy relic and full tree are late too.
+4. **The Gold Pouch is 48% in climb II and 41% in IV** for the heavy payer, 28–39% elsewhere.
+5. **The light payer buys the epic and the 6th and 7th slots later than free** (§5). Not looked into.
 6. **Free gems are still gated by price, not cut** (stage 0 §4's reasoning stands).
 7. **My two list picks** (§2).
 

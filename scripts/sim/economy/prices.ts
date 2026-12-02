@@ -2,7 +2,8 @@
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
 // gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
 // shop items and slots re-priced from the shopping list on 2026-12-02, with
-// tiers kept in order, 20% sell, 40% balanced talents and a 2-kill, 25-gem
+// tiers kept in order (the rare set by hand at 1.5× the uncommon), 20% sell,
+// 40% balanced talents and a 2-kill, 25-gem
 // pouch (shoppingList.ts); up for review. A plain object so the worker can patch it
 // (--set PRICES.items.rare=700) before the runner loads.
 
@@ -23,7 +24,7 @@ export interface StockBand {
 
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
-  items: { common: 40, uncommon: 385, rare: 475, epic: 1810, relic: 3125 } as Record<ItemRarity, number>,
+  items: { common: 40, uncommon: 385, rare: 575, epic: 1810, relic: 3125 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
   /**
