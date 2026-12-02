@@ -7,13 +7,15 @@
 // Imported only after the worker has applied any tuning overrides, since some
 // engine constants are copied when their modules load.
 
+import { recordLevel } from '../../src/game-engine/account';
 import { bossAttackAnchorHealth, bossNumber, generateBoss } from '../../src/game-engine/boss';
 import { resolveDoom } from '../../src/game-engine/bossSkills';
 import { createCharacter } from '../../src/game-engine/character';
 import type { HeroClass } from '../../src/game-engine/character';
-import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead } from '../../src/game-engine/combat';
+import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead, reviveForGems } from '../../src/game-engine/combat';
 import { UNLOCK_LEVELS } from '../../src/game-engine/constants/unlocks';
-import { purseGold } from '../../src/game-engine/constants/economy';
+import { PERFECT_WEEK_GEMS, PRESTIGE_GEMS, bossGold, purseGold } from '../../src/game-engine/constants/economy';
+import { characterGold } from '../../src/game-engine/gold';
 import { createHabit, healingAllowed, healingRequired } from '../../src/game-engine/habits';
 import { applyDailyRegen } from '../../src/game-engine/itemEffects';
 import { rollItemDrops } from '../../src/game-engine/items';
@@ -27,10 +29,18 @@ import { createRng } from '../../src/game-engine/rng';
 import type { Rng } from '../../src/game-engine/rng';
 import { unlockTalents } from '../../src/game-engine/talents';
 import { dailyPeriodKey, weeklyPeriodKey } from '../../src/game-engine/time';
-import type { Boss, Character, Difficulty, Habit } from '../../src/game-engine/types';
+import { applyTrialEvent, claimableTrials, markTrialClaimed, recordBadCheck, seedTrials } from '../../src/game-engine/trials';
+import type { TrialEvent } from '../../src/game-engine/trials';
+import type { Boss, Character, Difficulty, Habit, Quest } from '../../src/game-engine/types';
 import { buyTalents, chooseGear, gearRarities, maybeDrinkPotion, wearAtRandom } from './brain';
 import { doneChance, missRate } from './players';
 import type { PlayerKind } from './players';
+import { log, toJSON } from './economy/ledger';
+import type { Hit, MilestoneId } from './economy/milestones';
+import { PRICES } from './economy/prices';
+import type { PayerKind } from './economy/prices';
+import { createEcon, payRevive, spendGems, spendGold, wantsRevive, wearAndSell } from './economy/shopper';
+import type { Shortcut, TalentStyle } from './economy/shopper';
 
 export interface RunOptions {
   player: PlayerKind;
@@ -50,6 +60,8 @@ export interface RunOptions {
   noRpg?: boolean;
   /** Prestige as soon as each rank opens, through rank V (prestigeRun keeps talents, habit ranks and unlocks). */
   prestige?: boolean;
+  /** Play the proposed economy (scripts/sim/economy/) in place of the shop, slot and talent shortcuts above. Always prestiges. */
+  economy?: { payer: PayerKind; shortcut?: Shortcut; shortcutShare?: number; talentStyle?: TalentStyle };
 }
 
 export interface RunResult {
@@ -77,6 +89,8 @@ export interface RunResult {
   killsByPrestige?: number;
   talentsByPrestige?: number;
   potions: number;
+  /** With `economy`: the milestones hit, the ledger rows, the day each climb began (1 first), and the catalog's size at each climb's end. */
+  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[] };
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'medium', 'hard'];
@@ -114,6 +128,23 @@ export function runOnce(opts: RunOptions): RunResult {
 
   let boss: Boss = generateBoss(1, rng, undefined, bossAttackAnchorHealth(1, character.starterStats.health, character.level));
 
+  // The proposed economy: an account, a ledger and the spending rules. Days in it are 1-based.
+  const eco = opts.economy ? createEcon(opts.economy.payer, opts.economy) : null;
+  const scale = PRICES.freeGemScale;
+  const climbStarts = [1];
+  const catalogSizes: number[] = [];
+  /** Talent points come from levels above the climb's best, so levels lost to a death don't pay twice. */
+  let climbBest = character.level;
+  let weekSpoiled = false;
+  const quests = [{ id: 'sim-quest' } as Quest];
+  const trial = (event: TrialEvent) => {
+    if (eco) character = applyTrialEvent(character, event, dayKey);
+  };
+  if (eco) {
+    log(eco.ledger, 1, 1, 'gold', 'earn', 'start', characterGold(character));
+    character = seedTrials(character, startKey, { bossesBeaten: 0, habits });
+  }
+
   const result: RunResult = { levelDay: { 1: 1 }, levelAtBoss: { 1: character.level }, unlockDay: {}, prestigeDays: [], runTalents: [], runKills: [], runGold: [], runTalentGold: [], runKillGold: [], runPotions: [], deathDays: [], killDays: [], levelOn: {}, bossOn: {}, talentsOn: {}, gearOn: {}, potions: 0 };
   const unlocks = Object.entries(UNLOCK_LEVELS) as [string, number][];
   const prestigeBar = PRESTIGE_RANKS[0].bar;
@@ -123,6 +154,8 @@ export function runOnce(opts: RunOptions): RunResult {
   let potionWindow = -1;
   let day = 0;
   let dayKey = startKey;
+  for (const habit of habits) trial({ type: 'habit-added', habit });
+  trial({ type: 'quest-added', questId: quests[0].id });
   let fell = false;
   let rank = 0;
   let runKillsStart = 0;
@@ -144,18 +177,50 @@ export function runOnce(opts: RunOptions): RunResult {
     }
     if (character.level >= UNLOCK_LEVELS.talents) character = unlockTalents(character);
   };
+  /** A level's talent point and the account's level gems. */
+  const payLevels = () => {
+    if (!eco || character.level <= climbBest) return;
+    eco.points += character.level - climbBest;
+    climbBest = character.level;
+    const paid = recordLevel(eco.account, character.level);
+    const gems = Math.round(paid.gemsPaid * scale.levels);
+    eco.account = { ...paid.account, gems: paid.account.gems - paid.gemsPaid + gems };
+    log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'levels', gems);
+  };
+  /** Pays every trial rung waiting: gems, and its boss kills of gold at the boss up now. */
+  const claimTrials = () => {
+    if (!eco) return;
+    for (const entry of claimableTrials(character)) {
+      const claim = markTrialClaimed(character, entry.id);
+      character = claim.character;
+      if (!claim.rung) continue;
+      const gems = Math.round(claim.rung.gems * scale.trials);
+      const gold = Math.round((claim.rung.goldKills ?? 0) * bossGold(boss.index));
+      eco.account = { ...eco.account, gems: eco.account.gems + gems };
+      character = { ...character, gold: characterGold(character) + gold };
+      log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'trials', gems);
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'trials', gold);
+    }
+  };
   const addExp = (amount: number) => {
     if (amount <= 0) return;
     character = addExpAndResolveLevelUps(character, amount, dayKey).character;
     handOutLevelRewards();
     noteLevel();
+    payLevels();
   };
   const isDead = () => Math.round(character.currentHealth) <= 0;
   const afterHit = () => {
     if (isDead()) fell = true;
-    else if (!opts.noRpg) {
+    else if (!opts.noRpg && (!eco || characterGold(character) >= PRICES.supplies.health)) {
       const drink = maybeDrinkPotion(character, day, potionWindow);
-      if (drink.window !== potionWindow) result.potions++;
+      if (drink.window !== potionWindow) {
+        result.potions++;
+        if (eco) {
+          drink.character = { ...drink.character, gold: characterGold(drink.character) - PRICES.supplies.health };
+          log(eco.ledger, day + 1, eco.climb, 'gold', 'spend', 'supplies', PRICES.supplies.health);
+        }
+      }
       character = drink.character;
       potionWindow = drink.window;
     }
@@ -170,6 +235,7 @@ export function runOnce(opts: RunOptions): RunResult {
     const updated = stampKey ? { ...blow.updatedHabit, lastCompletedPeriodKey: stampKey, lastCheckedPeriodKey: stampKey } : blow.updatedHabit;
     habits = habits.map((h) => (h.id === habitId ? updated : h));
     addExp(blow.milestoneExp + skillCompletionExp(character.level, habit, habits, dateFor(day)));
+    const slain = boss;
     const defeat = resolveBossDefeatIfDead(character, boss, rng, dayKey);
     if (defeat.defeated) {
       character = defeat.character;
@@ -178,7 +244,12 @@ export function runOnce(opts: RunOptions): RunResult {
       if (!(boss.index in result.levelAtBoss)) result.levelAtBoss[boss.index] = character.level;
       handOutLevelRewards();
       noteLevel();
-      if (opts.noRpg) {
+      if (eco) {
+        log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'kills', defeat.goldReward);
+        trial({ type: 'boss-defeated', boss: slain, byTrueSkill: false, byCrit: false });
+        trial({ type: 'items-found', rarities: defeat.itemsDropped.map((item) => item.rarity) });
+        character = wearAndSell(character, habits, eco, day + 1);
+      } else if (opts.noRpg) {
         character = wearAtRandom(character, defeat.itemsDropped.map((item) => item.id), rng);
       } else {
         // The shop, as one more item to choose from (see the design doc).
@@ -190,11 +261,14 @@ export function runOnce(opts: RunOptions): RunResult {
       }
       goldEarned += defeat.goldReward;
       runKillGold += defeat.goldReward;
-      const talents = buyTalents(character, boss.index, goldEarned * opts.talentShare - goldOnTalents, rng);
-      character = talents.character;
-      goldOnTalents += talents.spent;
-      talentsBought += talents.bought;
+      if (!eco) {
+        const talents = buyTalents(character, boss.index, goldEarned * opts.talentShare - goldOnTalents, rng);
+        character = talents.character;
+        goldOnTalents += talents.spent;
+        talentsBought += talents.bought;
+      }
     }
+    trial({ type: 'state-changed', habits });
     afterHit();
   };
 
@@ -206,13 +280,25 @@ export function runOnce(opts: RunOptions): RunResult {
     boss = hit.boss;
     const updated = stampKey ? { ...hit.updatedHabit, lastCompletedPeriodKey: stampKey, lastCheckedPeriodKey: stampKey } : hit.updatedHabit;
     habits = habits.map((h) => (h.id === habitId ? updated : h));
+    if (eco && habit.isBad && stampKey) character = recordBadCheck(character, dayKey);
     afterHit();
   };
 
   const rise = () => {
     if (!fell) return;
+    if (eco && wantsRevive(eco)) {
+      const revived = reviveForGems(character, Infinity);
+      if (revived) {
+        character = revived.character;
+        payRevive(eco, day + 1);
+        fell = false;
+        return;
+      }
+    }
+    const goldBefore = characterGold(character);
     const death = resolvePlayerDeathIfDead(character, boss, rng);
     if (death.died) {
+      if (eco) log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'death', goldBefore - characterGold(death.character));
       character = opts.noRpg ? death.character : chooseGear(death.character, habits, opts.expRush);
       boss = death.boss;
       result.deathDays.push(day + 1);
@@ -222,9 +308,13 @@ export function runOnce(opts: RunOptions): RunResult {
 
   /** Takes the next rank when it's open: a fresh run with the talents, habit ranks and unlocks kept. */
   const maybePrestige = () => {
-    if (!opts.prestige || !canPrestige(character, rank)) return;
+    if (!(opts.prestige || eco) || !canPrestige(character, rank)) return;
     const next = prestigeRun(character, boss, habits, rank, rng);
     if (!next) return;
+    if (eco) {
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'prestige', characterGold(character));
+      catalogSizes.push(eco.catalog.size);
+    }
     result.prestigeDays.push(day + 1);
     result.runTalents.push(Object.values(character.talents ?? {}).reduce((a, b) => a + b, 0));
     result.runKills.push(result.killDays.length - runKillsStart);
@@ -243,6 +333,21 @@ export function runOnce(opts: RunOptions): RunResult {
     rank++;
     goldEarned = 0;
     goldOnTalents = 0;
+    if (eco) {
+      eco.climb++;
+      eco.climbStart = day + 1;
+      climbStarts.push(day + 1);
+      eco.upgrades = { enchant: 0, overdrive: 0, reroll: 0 };
+      eco.revivedThisClimb = false;
+      eco.frozeThisClimb = false;
+      eco.stock = null;
+      eco.goal = null;
+      climbBest = character.level;
+      const gems = Math.round(PRESTIGE_GEMS * scale.prestige);
+      eco.account = { ...eco.account, gems: eco.account.gems + gems };
+      log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'prestige', gems);
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'start', characterGold(character));
+    }
   };
 
   const snapshot = () => {
@@ -265,8 +370,23 @@ export function runOnce(opts: RunOptions): RunResult {
     if (day > 0) {
       const yesterday = dailyPeriodKey(dateFor(day - 1));
       const due = habits.filter((h) => h.lastCheckedPeriodKey !== dayKey);
-      for (const h of due.filter((h) => h.isBad && h.lastCompletedPeriodKey !== yesterday)) strike(h.id);
-      for (const h of due.filter((h) => !h.isBad && h.lastCompletedPeriodKey !== yesterday)) penalty(h.id);
+      trial({ type: 'day-end', endedDate: dateFor(day - 1), habits, quests });
+      for (const h of due.filter((h) => h.isBad && h.lastCompletedPeriodKey !== yesterday)) {
+        trial({ type: 'bad-resisted' });
+        strike(h.id);
+      }
+      const missed = due.filter((h) => !h.isBad && h.lastCompletedPeriodKey !== yesterday);
+      if (missed.length) weekSpoiled = true;
+      for (const h of missed) penalty(h.id);
+      // The perfect week: a calendar week (Monday to Sunday) with every good habit done every day.
+      if (eco && day % 7 === 0) {
+        if (!weekSpoiled) {
+          const gems = Math.round(PERFECT_WEEK_GEMS * scale.perfectWeek);
+          eco.account = { ...eco.account, gems: eco.account.gems + gems };
+          log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'perfect-week', gems);
+        }
+        weekSpoiled = false;
+      }
       habits = habits.map((h) => (h.lastCheckedPeriodKey !== dayKey ? { ...h, lastCheckedPeriodKey: dayKey } : h));
       const doom = resolveDoom(character, boss, dayKey);
       character = doom.character;
@@ -278,6 +398,10 @@ export function runOnce(opts: RunOptions): RunResult {
     }
 
     runPurse += purseGold(boss.index);
+    if (eco) {
+      character = { ...character, gold: characterGold(character) + purseGold(boss.index) };
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'purse', purseGold(boss.index));
+    }
     if (opts.expRush && !activeExpBoost(character, dayKey)) character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
 
     // The day: each habit done or not, bad habits given in at the miss rate, the day's task.
@@ -292,6 +416,7 @@ export function runOnce(opts: RunOptions): RunResult {
         const week = questWeekFor(character.questWeek, weekKey);
         const amount = questRewardExp(character, 'medium', week.completed);
         character = { ...character, questWeek: recordQuestCompletion(character.questWeek, weekKey) };
+        trial({ type: 'quest-completed' });
         addExp(amount);
       });
     }
@@ -300,7 +425,16 @@ export function runOnce(opts: RunOptions): RunResult {
       rise();
       maybePrestige();
     }
+    if (eco && Math.round(character.currentHealth) > 0) {
+      claimTrials();
+      character = spendGems(character, eco, day + 1, dayKey);
+      character = spendGold(character, habits, eco, boss.index, day + 1, weeklyPeriodKey(date), rng);
+    }
     snapshot();
+  }
+  if (eco) {
+    catalogSizes.push(eco.catalog.size);
+    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes };
   }
   return result;
 }

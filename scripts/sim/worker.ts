@@ -40,7 +40,8 @@ async function main() {
   for (const o of early) applyOverride({ UNLOCK_LEVELS: UNLOCK_LEVELS as unknown as Root }, o);
   const { TUNING } = await import('../../src/game-engine/constants/tuning');
   const { DEATH_SETBACK } = await import('../../src/game-engine/constants/economy');
-  const roots = { TUNING: TUNING as unknown as Root, DEATH_SETBACK: DEATH_SETBACK as unknown as Root };
+  const { PRICES } = await import('./economy/prices');
+  const roots = { TUNING: TUNING as unknown as Root, DEATH_SETBACK: DEATH_SETBACK as unknown as Root, PRICES: PRICES as unknown as Root };
   const late = job.overrides.filter((o) => o.path.startsWith('PRESTIGE_RANKS.'));
   for (const o of job.overrides.filter((o) => !early.includes(o) && !late.includes(o))) applyOverride(roots, o);
   // The prestige bars load with the rest of the engine, so they go in last.
