@@ -1,175 +1,221 @@
-# Economy rework — stage 0 numbers
+# Economy rework — numbers
 
-2026-12-01. These are the sim results for `2026-12-01-economy-rework-design.md` §9, for review before stage 1. To reproduce them, run `npm run sim -- --economy --seeds 20`, which takes about 30s. Prices come from `scripts/sim/economy/prices.ts`. Days are median account days, written as day (climb·day in the climb). "Free" is the `decent` player with balanced talents.
+2026-12-02. These are the sim results for `2026-12-01-economy-rework-design.md` §9, with shop items and slots priced from the shopping list, for review before stage 1. To reproduce them, run `npm run sim -- --economy --seeds 20`, which takes about 35s. Prices come from `scripts/sim/economy/prices.ts`, and the list from `scripts/sim/economy/shoppingList.ts`. Days are median account days, written as day (climb·day in the climb). "Free" is the `decent` player with balanced talents.
 
-## 1. The price sheet (proposed)
+## 1. The price sheet
 
-| What | Gold |
-|---|---|
-| Catalog price: common / uncommon / rare / epic / relic | 40 / 120 / 500 / 1,100 / 4,000 |
-| Weekly shop (60%): rare / epic / relic | 300 / 660 / 2,400 |
-| Sell on swap (10%): rare / epic | 50 / 110 |
-| Slots 5th / 6th / 7th / 8th | 100 / 300 / 550 / 850 |
-| Enchant ladder | 300, 600, 1,200, 2,400 |
-| Overdrive ladder | 800, 1,600, 3,200 |
-| Reroll ladder | 150, 300, 600 |
-| Talent rank by node height 1–6 | 25, 50, 100, 175, 275, 400 |
-| Top node (★) | 1,500 |
-| Health Potion | 60 |
+Items and slots come from the shopping list (§2). Everything else is unchanged from stage 0.
 
-The full tree costs about 32,000 gold.
+| What | Now | Stage 0 |
+|---|---|---|
+| Catalog: common / uncommon / rare / epic / relic | 40 / 525 / 425 / 1,815 / 3,490 | 40 / 120 / 500 / 1,100 / 4,000 |
+| Weekly shop (60%): uncommon / rare / epic / relic | 315 / 255 / 1,090 / 2,095 | 70 / 300 / 660 / 2,400 |
+| Sell on swap (10%): rare / epic | 45 / 180 | 50 / 110 |
+| Slots 5th / 6th / 7th / 8th | 265 / 580 / 710 / 1,085 | 100 / 300 / 550 / 850 |
+| Enchant / Overdrive / Reroll ladders | unchanged | 300–2,400 / 800–3,200 / 150–600 |
+| Talent rank by node height 1–6, top node | unchanged | 25–400, 1,500 |
+| Health Potion | unchanged | 60 |
 
-| What | Gems |
-|---|---|
-| Hero skin | 250 (now 120) |
-| Gem dungeon | 170 |
-| Revive / a week of freezes | 15 / 14 |
-| Gold Pouch | 15 gems for 3 boss kills of gold, once a day |
-| Double EXP / restock | 25 / 10 |
+**The uncommon now costs more than the rare.** It's the day-2 buy, so it takes all of day 2's spendable gold (about 315). The rare on day 6 only gets what's left after the 5th slot. That can't ship as it is. I'd set the uncommon by hand under the rare (say 200 in the catalog, 120 in the shop, affordable on day 1) and let the list re-price the rest.
 
-Free gem sources are unchanged (§4 explains why).
+Gem prices are unchanged: skin 250, dungeon 170, revive 15, freezes 2 a day, Gold Pouch 15 gems for 3 boss kills of gold, Double EXP 25, restock 10.
 
-## 2. Targets vs the sim
+How the prices were set: two passes of the list (`To apply:` in the report). Five prices held within 5% between passes. Three still moved:
+
+| Buy | Pass 1 | Pass 2 |
+|---|---|---|
+| Rare | 255 | 275 |
+| 8th slot | 1,085 | 780 |
+| Relic | 2,095 | 2,220 |
+
+The 8th slot is the noisy one. Its price is what's left of climb II's day-25 gold after about 2,100 of re-bought climb I buys, so a 5% wobble in income moves it about 30%. The sheet uses pass 1's derived prices, because those are the ones whose afford days were measured.
+
+## 2. The shopping list
+
+Time to afford is the day a balanced player (a third to talents) could have each buy and everything before it on the list. Time to purchase is the day the sim's random-order player actually buys it. There's no pass/fail limit on the gap; read it by comparing the rows.
+
+| Buy | List | Shop price | Afford: free | Light | Heavy | Purchase (free) | Days late | × |
+|---|---|---|---|---|---|---|---|---|
+| First uncommon | I·2 | 315 | I·2 | I·2 | I·2 | d6 (I·6) | 4 | 3.0 |
+| 5th slot | I·4 | 265 | I·4 | I·2 | I·2 | d5 (I·5) | 1 | 1.3 |
+| First rare | I·6 | 255 | I·6 | I·3 | I·3 | d6 (I·6) | 0 | 1.0 |
+| First epic | I·15 | 1,090 | I·16 | I·9 | I·6 | d81 (III·11) | climb later | — |
+| 6th slot | I·19 | 580 | I·19 | I·14 | I·8 | d13 (I·13) | −6 | 0.7 |
+| 7th slot | I·25 | 710 | I·25 | I·19 | I·9 | d39 (II·8) | climb later | — |
+| 8th slot | II·25 | 1,085 | II·27 | II·18 | II·9 | d61 (II·29) | 2 | 1.1 |
+| First relic | II·40 | 2,095 | II·42 | II·30 | II·13 | never | — | — |
+
+Every free afford day is within 2 days of its list day. The light payer lands between free and heavy on every row.
+
+**The latest buys, by comparison:**
+- **The epic is the furthest out.** It's bought in climb III, though a balanced player could afford it on climb I day 16. At stage 0's 660 it came in climb II (d33).
+- **The 7th slot slips into climb II.**
+- **The relic is never bought by a free player.**
+- The rest land within 4 days of afford. The 6th slot comes 6 days early, so the random player favors cheap slots.
+
+This is the random goal order at work: the epic is one goal among many, and it has to be in that week's stock and worth wearing. It doesn't mean the price is wrong. A player who wants it can have it on day 16.
+
+**The heavy payer** affords each buy at about a third to half of the free day. Against "about half the free day" (±20%):
+- **The relic and the 7th and 8th slots come early**, at about a third of the free day. The pouch drives this (§5).
+- **The uncommon and the 5th slot read "late".** That's only because half of day 2 is day 1, which can't be beaten.
+
+**My two picks, for you to confirm:**
+- The rare is priced to day 6, the late end of 5–6.
+- In climb II, the regular player re-buys climb I's six on the same climb days (prestige wipes them), then the 8th slot on climb II day 25 and the relic on climb II day 40.
+
+## 3. The other targets
 
 | Milestone | Target (free / payer) | Free | Light | Heavy |
 |---|---|---|---|---|
-| First rare from the shop | day 2–3 / day 1 | d4 late | d2 | d3 late |
-| First epic from the shop | ~day 10 / ~day 5 | d28 late | d4 | d4 hit |
-| 6th slot | day 7 / half | d12 late | d5 | d5 hit |
-| 8th slot | ~day 25 / half | d52 (II·23) late | d48 | d9 early |
-| First top talent node | late climb II / late climb I | d255 (V·57) late | d150 | d72 (II·44) late |
-| Tree full | ~day 250 / ~rank IV | never | d231 | d190 (V·20) late |
-| First relic | climb II / late climb I | d265 (V+) late | d104 | d16 (I·16) early |
-| First hero skin | ~day 60 / day 1 | d70 hit | d30 | d1 hit |
-| First gem dungeon | ~day 120 / ~day 30 | d127 hit | d61 | d27 hit |
+| First top talent node | late climb II / late climb I | d267 (V·69) late | d154 | d69 (II·38) late |
+| Tree full | ~day 250 / ~rank IV | never | d231 | d190 (V·24) late |
+| First relic | climb II / late climb I | never | d98 | d63 (II·32) late |
+| First hero skin | ~day 60 / day 1 | d76 (II·45) late | d30 | d1 hit |
+| First gem dungeon | ~day 120 / ~day 30 | d133 hit | d68 | d30 hit |
 
-The light payer lands between the free player and the heavy payer on every row except the first rare, where it's a day ahead of the heavy payer (d2 vs d3).
+Compared with stage 0's prices:
+- **The free top node is 19 days later** (d248 then).
+- **The skin is 7 days later**, d69 → d76. It lands with the second prestige's gems, and climb II runs a day longer.
+- **The relic is earlier for payers** (light d154 → d98, heavy d90 → d63), because it's cheaper.
 
 **Other players (free):**
-- `good`: misses the same item, slot, talent and relic rows: rare d4, epic d25, 6th slot d13, 8th slot d52, top node d234, relic d235.
-- `sloppy`: the skin lands on day 103 and the dungeon on day 245. It never reaches a top node, a full tree or a relic.
+- `good`: the top node is late (d239) and the relic late (d224).
+- `sloppy`: never reaches a top node, a full tree or a relic. The skin lands on day 103 and the dungeon on day 255.
 
-## 3. What's off, and why
+## 4. Unspent gold
 
-**1. The free player's item and slot days run late, and lower prices won't fix it.**
-
-The sim player has no buying order (your call). It saves for one random goal at a time: a slot, an item, or an upgrade. So the median player reaches any one buy later than a player who saves for it alone.
-
-The "fits" column shows the gold a free player has left for that buy on the target day, after everything else they bought. The prices are already at or under it:
-
-| Milestone | Gold in hand for it | Price |
-|---|---|---|
-| Rare by day 3 | 405 | 300 |
-| Epic by day 10 | 725 | 660 |
-| Slots 5–6 by day 7 | 440 | 400 |
-
-So a player who wants the rare can have it on day 2–3. The typical mixed player gets it on day 4.
-
-Slots 5–8 are the exception: by day 25 a free player has about 1,305 gold for them, against 1,800. Cutting them to about 1,300 would bring the free 8th slot closer, but the heavy payer already has it on day 9 (early).
-
-**Answered (2026-12-01):** prices are set from time to afford along a regular player's shopping list, and the random-order sim's time to purchase is the check. See the design doc §9. The prices in §1 are from before that decision and will be re-set.
-
-**2. Talents depend almost entirely on the talent style.**
-
-| Milestone (free) | Eager | Balanced | Light |
+| Climb | Held at ⅔ of the climb | Lost at prestige | Share of the climb's gold |
 |---|---|---|---|
-| First top node | d124 | d255 | never |
-| Tree full | d209 | never | never |
-| 8th slot | d98 | d52 | d31 |
+| I | 575 | 710 | 13% |
+| II | 563 | 945 | 9% |
+| III | 670 | 1,420 | 9% |
+| IV | 1,125 | 2,067 | 8% |
+| V | 1,330 | 1,804 | 7% |
 
-Eager fills the tree near the target, but its 8th slot slips to day 98.
+Every climb still has something to save for. Two thirds in, the free player holds less than one more slot or epic, and still buys 1.6–1.8 things a week in climb V (§6). They lose 7–13% of each climb's gold at prestige.
 
-Balanced is a third of each climb's gold. This changes what I told you in the plan. A talent rank as one random goal among the others never reached a top node, because a single rank goal gets almost no gold. And spending every point per goal made balanced the same as eager.
+## 5. Gems
 
-Two things hold the top node back:
-- the sim spreads points into the cheap offshoots before finishing a shoot's main nodes
-- a third of the gold isn't enough
+**Gold Pouch share of the climb's gold (target: at most 40% for the heavy payer, §10):**
 
-Cheaper bands would speed up all three styles alike.
-
-**3. The relic is late for free players and early for the heavy payer.**
-
-A free player only saves for the relic when nothing cheaper is in reach. The heavy payer buys it on day 16 with Gold Pouch gold.
-
-## 4. Gems
-
-**Skin and dungeon:** I hit their targets by raising prices (skin 250, dungeon 170) instead of cutting free gems as §10 says.
-
-A cut can't hit both columns. With free gems halved and the skin at 120, the dungeon would have to cost about 85 gems, and the heavy payer would buy both on day 1 (target ~day 30). Most free gems come early (trials, then 80 at each prestige), so the gem price sets the timing.
-
-**Second chances:** a free player spends 14 gems a climb on a week of freezes. The median revive is 0 in climb I (most players don't die) and 15 in climb II, so about 29 gems once deaths start, as intended.
-
-**Perfect week:** it almost never paid out for `decent` in the sim (median 0), because a week with every habit done is rare at its done rates.
-
-**Gold Pouch:** it's strong. The heavy payer's pouches earn more gold than everything else combined:
-
-| Heavy payer | Pouch gold | Other gold |
+| Climb | Light | Heavy |
 |---|---|---|
-| Climb I | 7,500 | about 5,800 |
-| Climb II | 18,000 | about 10,300 |
+| I | 15% | 55% over |
+| II | 34% | 65% over |
+| III | 36% | 60% over |
+| IV | 31% | 65% over |
+| V | 29% | 62% over |
 
-That's why the heavy payer is early on the 8th slot and the relic. Cutting it to 2 boss kills of gold would bring those rows back toward target.
+**Days saved per 100 gems spent:**
 
-**Days saved per 100 gems spent (heavy payer vs free, decent player):**
-
-| Shortcut | Epic | 8th slot | Top node | Relic |
-|---|---|---|---|---|
-| Gold Pouch | 7.7 | 11.2 | 16.1 | 49.4 |
-| Double EXP | 0.8 | ~0 | 4.6 | 6.4 |
-| Restock | 0 | ~0 | ~0 | 2.9 |
+| | Epic | 7th slot | 8th slot | Top node | Skin | Dungeon |
+|---|---|---|---|---|---|---|
+| Light | 9.5 | 14.9 | 2.8 | 12.2 | 14.2 | 10.4 |
+| Heavy | 14.1 | 7.8 | 12.0 | 18.1 | 28.3 | 15.3 |
 
 Gems spent include the skin and dungeon, so these are lower bounds.
 
-Restock does almost nothing, because the stock floor (§5) always holds something worth buying. Restocking only helps a player hunting one specific item, which the sim doesn't model.
+**Second chances:** a free player spends 14 gems a climb on a week of freezes. The median revive is 0 in climb I and 15 in climb II, as in stage 0.
 
-## 5. Proposals that change the design (yours to approve)
+## 6. Climbs
 
-1. **Weekly stock by level (the user's sketch, now the sim's default; §2–§4 above were run on the earlier floor of 1 rare, 1 epic and 1 relic):** 10 items. Through level 10: at least 3 rares, no epics or relics. From level 11: at least 3 rares and 2 epics, and a relic in about a third of stocks. Today's odds stock a rare in only 7–14% of slots and an epic in 1–2% early. Results (decent, balanced, 20 seeds):
+| Climb | Days | Kills a day | Gold a kill | Kills days 1–3 | 5th slot (climb day) | Buys a week | Shop share of items |
+|---|---|---|---|---|---|---|---|
+| I | 31 | 0.8 | 165 | 4 | 3 | 1.6 | 100% |
+| II | 45 | 0.8 | 215 | 7 | 3 | 1.7 | 100% |
+| III | 56 | 0.8 | 253 | 9 | 4 | 1.6 | 100% |
+| IV | 63 | 0.9 | 296 | 10 | 3 | 1.6 | 80% |
+| V | 71 | 0.8 | 334 | 11 | 3 | 1.8 | 75% |
 
-   | Milestone | Free | Heavy |
-   |---|---|---|
-   | First rare | d6 | d3 |
-   | First epic | d37 (II·8) | d16 |
-   | First relic | never (most runs) | d76 (II·43) |
-   | 8th slot | d58 | d13 |
+The heavy payer buys 3.2–4.7 things a week. Their shop share falls to 43% by climb V as catalog repurchases take over.
 
-   The first epic slips from d28 to d37. A free player reaches level 11 on about day 9, after the week-2 stock is drawn (day 8), so the first stock with epics is week 3 (day 15). Each climb starts again at level 1 with no epics until about day 9. Guaranteeing 1 epic instead of 2 changes little (free d38).
+**Income curve (free, gold by climb day, death losses off):**
 
-   **Income per climb (decent, free):**
+| Climb | d3 | d7 | d10 | d14 | d21 | d28 |
+|---|---|---|---|---|---|---|
+| I | 620 | 1,435 | 2,045 | 2,750 | 4,070 | 5,105 |
+| II | 1,025 | 2,020 | 2,755 | 3,710 | 5,125 | 6,865 |
+| III | 1,225 | 2,740 | 3,620 | 4,930 | 6,790 | 8,295 |
 
-   | Climb | Days | Gold earned | Gold a day | Free gems |
-   |---|---|---|---|---|
-   | I | 31 | 5,875 | 198 | 162 |
-   | II | 44 | 10,535 | 232 | 153 |
-   | III | 57 | 15,235 | 293 | 130 |
-   | IV | 67 | 21,320 | 330 | 111 |
-   | V | 67 | 27,970 | 406 | 87 |
-2. **Gem gates by price, not a free-gem cut:** see §4.
-3. **Balanced talents = a third of the gold:** see §3.2.
+**Climb length by talent style (free):**
 
-## 6. Ledger per climb (median per run)
+| Style | I | II | III | IV | V | Rank V |
+|---|---|---|---|---|---|---|
+| Eager | 31 | 47 | 54 | 63 | 71 | d268 |
+| Balanced | 31 | 45 | 56 | 63 | 71 | d263 |
+| Light | 29 | 46 | 61 | 69 | 72 | d272 |
 
-Each row is the median of that row alone. Combined rows add up medians, so columns don't balance exactly.
+The talent style barely changes how long climbs take: rank V lands within 9 days across all three.
 
-| | Free I | Free II | Heavy I | Heavy II |
-|---|---|---|---|---|
-| Gold: kills | 3,960 | 7,190 | 3,960 | 7,310 |
-| Gold: purse | 1,170 | 2,470 | 1,030 | 2,140 |
-| Gold: trials + start + sell | 715 | 670 | 795 | 845 |
-| Gold: Gold Pouch | — | — | 7,500 | 18,000 |
-| Spent: shop + catalog | 960 | 1,820 | 3,430 | 7,660 |
-| Spent: slots | 950 | 1,800 | 1,800 | 1,800 |
-| Spent: talents | 1,725 | 3,175 | 2,450 | 8,850 |
-| Spent: upgrades | 1,650 | 2,400 | 4,500 | 7,700 |
-| Lost to deaths | 0 | 0 | 0 | 0 |
-| Lost at prestige | 600 | 1,120 | 1,145 | 2,050 |
-| Gems in (levels, trials, start, prestige) | 155 | 160 | 162 | 160 |
-| Gems bought | — | — | 500 | 1,000 |
+## 7. Experiments
 
-## 7. Not simmed
+Each was run against the sheet above, decent player, balanced talents, 20 seeds.
 
-- Four trial sets: crits (17 gems), enchants (26), ranks (24), feats (12).
-- What enchants, Overdrive and rerolls do: they're priced only.
-- Dungeons themselves.
+**Gold Pouch: 3 vs 2 boss kills of gold.** The free player doesn't change.
+
+| | 3 kills (now) | 2 kills | 2 kills, every other day |
+|---|---|---|---|
+| Heavy pouch share, climbs I–V | 55–65% | 45–55% | 48–53% |
+| Heavy top node | d69 | d99 | d106 |
+| Heavy relic | d63 (II·32) | d97 (III·22) | d99 (III·23) |
+| Heavy afford: epic / 8th slot | I·6 / II·9 | I·8 / II·12 | I·9 / II·15 |
+
+Two kills is still over 40%. Opening a pouch only every other day barely helps. The heavy payer's gem budget limits how many pouches they open (about 16 a month either way), not the once-a-day rule.
+
+To reach 40%, pouch gold has to drop to about two thirds of the 2-kill amount. That's about 2 kills for 25 gems, which I haven't simmed. **Recommendation:** 2 kills, then sim the 25-gem price.
+
+**Sell on swap: 10% vs 20%.**
+
+| | 10% (now) | 20% |
+|---|---|---|
+| Free top node / tree full / relic | d267 / never / never | d250 / d285 / d240 |
+| Free epic / 8th slot purchase | d81 / d61 | d77 / d68 |
+| Free skin | d76 | d71 |
+| List prices it would give: epic, relic (catalog) | 1,785, 3,700 | 2,190, 3,475 |
+| List prices it would give: slots | 265 / 590 / 720 / 780 | 320 / 565 / 580 / 1,315 |
+
+The extra gold brings the free relic and the full tree into the run. Re-pricing from the list would hand some of that gold back to item and slot prices. **Recommendation:** take 20%, then re-price.
+
+**Weekly shop: 60% vs 70%.**
+
+| | 60% (now) | 70% |
+|---|---|---|
+| Shop price: uncommon / rare / epic / relic | 315 / 255 / 1,090 / 2,095 | 370 / 300 / 1,270 / 2,445 |
+| Free afford days | on the list | 1–3 days later |
+| Free epic / 7th slot / 8th slot purchase | d81 / d39 / d61 | d74 / d29 / d53 |
+| Free relic | never | d250 |
+| Catalog prices it would give | 525 / 460 / 1,785 / 3,700 | 450 / 420 / 1,650 / 2,935 |
+
+Re-priced from the list, the shop prices would land back on the same days. What 70% really changes is the catalog: about 15% cheaper next to the shop, so repurchases cost less. The random player did buy the epic and the slots sooner at 70%, but the afford days are what set prices. **Recommendation:** keep 60%.
+
+**Balanced talent share: 33% vs 40% vs 45%.**
+
+| | 33% (now) | 40% | 45% |
+|---|---|---|---|
+| Free top node | d267 (V·69) | d193 (IV·58) | d162 (IV·37) |
+| Free tree full | never | d269 | d249 |
+| Free relic | never | never | d272 |
+| Free afford: rare / epic / 7th slot (today's prices) | I·6 / I·16 / I·25 | I·7 / I·17 / I·29 | I·8 / I·18 / — |
+| List prices it would give: epic, relic (catalog) | 1,785, 3,700 | 1,600, 3,090 | 1,465, 2,910 |
+| List prices it would give: slots | 265 / 590 / 720 / 780 | 235 / 500 / 630 / 805 | 220 / 460 / 575 / 700 |
+
+At 40% the tree fills by day 269, inside its ~day 250 window, and the top node comes 74 days sooner, though still past late climb II. List buys come out about 10% cheaper to keep their days. At 45%, the 7th slot no longer fits in climb I at today's prices. **Recommendation:** 40%, then re-price.
+
+## 8. Still open (yours to decide)
+
+1. **The uncommon costs more than the rare** (§1). I'd price it by hand under the rare.
+2. **The epic and the 7th slot come a climb late, and the free relic never comes.** The random order explains the first two, but they're the furthest from afford. A free player only gets a relic at all with 45% talents or 20% sell, and then not until climb V or later.
+3. **The top node is late for everyone.** Free is V·69 against late climb II; even 45% talents only gets it to IV·37.
+4. **The Gold Pouch is over 40%.** §7 suggests 2 kills for 25 gems next.
+5. **Combining the recommendations.** 20% sell and 40% talents should be run together and re-priced together, since both move the list prices.
+6. **Free gems are still gated by price, not cut** (stage 0 §4's reasoning stands).
+7. **My two list picks** (§2).
+
+## 9. Not simmed
+
 - The shop's lean toward unfound items.
+- Class change mid-run.
 - EXP Potions (Double EXP is simmed).
+- Dungeons themselves.
+- What enchants, Overdrive and rerolls do: they're priced only.
+- Four trial sets: crits (17 gems), enchants (26), ranks (24), feats (12).
