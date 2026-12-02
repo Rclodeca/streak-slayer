@@ -1,8 +1,9 @@
 // The proposed price sheet the sim plays (the economy rework design, §5–§10):
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
 // gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
-// shop items and slots re-priced from the shopping list on 2026-12-02
-// (shoppingList.ts); up for review. A plain object so the worker can patch it
+// shop items and slots re-priced from the shopping list on 2026-12-02, with
+// tiers kept in order, 20% sell, 40% balanced talents and a 2-kill, 25-gem
+// pouch (shoppingList.ts); up for review. A plain object so the worker can patch it
 // (--set PRICES.items.rare=700) before the runner loads.
 
 import { roundPrice } from '../../../src/game-engine/constants/economy';
@@ -22,7 +23,7 @@ export interface StockBand {
 
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
-  items: { common: 40, uncommon: 525, rare: 425, epic: 1815, relic: 3490 } as Record<ItemRarity, number>,
+  items: { common: 40, uncommon: 385, rare: 475, epic: 1810, relic: 3125 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
   /**
@@ -40,19 +41,19 @@ export const PRICES = {
     relicAfterDry: 2,
   },
   /** A worn item replaced on a swap sells for this share of its catalog price. */
-  sellShare: 0.1,
+  sellShare: 0.2,
   /** The 5th, 6th, 7th and 8th slots. */
-  slots: [265, 580, 710, 1085],
+  slots: [280, 515, 700, 1005],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
   upgrades: { enchant: [300, 600, 1200, 2400], overdrive: [800, 1600, 3200], reroll: [150, 300, 600] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
   talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
   /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
-  talentShare: { balanced: 1 / 3, light: 0.1 },
+  talentShare: { balanced: 0.4, light: 0.1 },
   supplies: { health: 60 },
   gems: {
     /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
-    pouch: { gems: 15, bossKills: 3, everyDays: 1 },
+    pouch: { gems: 25, bossKills: 2, everyDays: 1 },
     doubleExp: 25,
     restock: 10,
     restockCap: 1,

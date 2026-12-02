@@ -30,6 +30,13 @@ describe('priceFromList', () => {
     ]);
   });
 
+  it('keeps tier order: a tier priced under the one below swaps prices with it', () => {
+    const early = line(150, 30).map((g, d) => [g, 150, 600, 750, 900, 975, 1050][d] ?? g); // spendable 400 by day 2, 700 by day 6
+    const prices = priceFromList([early, line(300, 44)], SHEET);
+    const price = (id: string) => prices.find((p) => p.entry.id === id)!.price;
+    expect([price('first-uncommon'), price('slot-5'), price('first-rare'), price('first-epic')]).toEqual([100, 200, 400, 800]);
+  });
+
   it('leaves out a price at or under 0, and one past the curve', () => {
     const flat = line(150, 30).map((g, d) => (d >= 15 && d <= 19 ? 2250 : g)); // no income days 16–19
     const prices = priceFromList([flat, line(300, 30)], SHEET);

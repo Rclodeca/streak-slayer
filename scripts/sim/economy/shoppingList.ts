@@ -114,6 +114,17 @@ export function priceFromList(curves: Curve[], sheet: PriceSheet = PRICES): List
     byId.set(entry.id, price);
     prices.push({ entry, spendable: gold, raw, price });
   }
+  return keepTierOrder(prices);
+}
+
+const TIERS = ['uncommon', 'rare', 'epic', 'relic'];
+
+/** Hands the priced items' prices out cheapest to the lowest tier, so no tier costs less than the one below; the list's tiers come in order, so each running total stays the same or drops. */
+function keepTierOrder(prices: ListPrice[]): ListPrice[] {
+  const items = prices.filter((p) => p.entry.buy.kind === 'item' && p.price !== undefined);
+  const sorted = items.map((p) => p.price!).sort((a, b) => a - b);
+  const byTier = [...items].sort((a, b) => TIERS.indexOf((a.entry.buy as { rarity: string }).rarity) - TIERS.indexOf((b.entry.buy as { rarity: string }).rarity));
+  byTier.forEach((p, i) => (p.price = sorted[i]));
   return prices;
 }
 

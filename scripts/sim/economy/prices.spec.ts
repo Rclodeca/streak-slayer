@@ -16,10 +16,10 @@ describe('prices', () => {
     expect(talentGold('executioner')).toBe(1500);
   });
 
-  it('sells in the shop at 60% and buys back on a swap at 10%', () => {
-    expect(catalogPrice('epic')).toBe(1815);
-    expect(shopPrice('epic')).toBe(1090);
-    expect(sellPrice('rare')).toBe(45);
+  it('sells in the shop at 60% and buys back on a swap at 20%', () => {
+    expect(catalogPrice('epic')).toBe(1810);
+    expect(shopPrice('epic')).toBe(1085);
+    expect(sellPrice('rare')).toBe(95);
   });
 
   it('repeats the last ladder step', () => {

@@ -6,7 +6,7 @@ import { createHabit } from '../../../src/game-engine/habits';
 import { createRng } from '../../../src/game-engine/rng';
 import type { Character, Habit } from '../../../src/game-engine/types';
 import { log, sum } from './ledger';
-import { PRICES } from './prices';
+import { PRICES, sellPrice } from './prices';
 import { createEcon, drawStock, pickGoal, spendGems, spendGold, wantsRevive, wearAndSell } from './shopper';
 
 // These tests read a fixed sheet (the stage 0 draft), so tuning the real one doesn't move them.
@@ -149,17 +149,17 @@ describe('balanced talents', () => {
     return sum(econ.ledger, { currency: 'gold', key: 'talents' });
   };
 
-  it('get a third of the climb\'s gold', () => {
+  it('get 40% of the climb\'s gold', () => {
     const spent = talentSpend();
-    expect(spent).toBeGreaterThanOrEqual(200);
-    expect(spent).toBeLessThanOrEqual(300);
+    expect(spent).toBeGreaterThanOrEqual(240);
+    expect(spent).toBeLessThanOrEqual(360);
   });
 
   it('reads the balanced share from the sheet', () => {
-    const third = talentSpend();
+    const share = talentSpend();
     PRICES.talentShare.balanced = 0.5;
     const half = talentSpend();
-    expect(half).toBeGreaterThan(third);
+    expect(half).toBeGreaterThan(share);
     expect(half).toBeLessThanOrEqual(450);
   });
 });
@@ -175,7 +175,8 @@ describe('Gold Pouch', () => {
       spendGold(hero(0), habits, econ, 1, day, WEEK, createRng(3));
       return sum(econ.ledger, { currency: 'gems', key: 'pouch', toDay: day });
     });
-    expect(pouches).toEqual([15, 15, 30]);
+    const gems = PRICES.gems.pouch.gems;
+    expect(pouches).toEqual([gems, gems, 2 * gems]);
   });
 });
 
@@ -217,8 +218,8 @@ describe('wearAndSell', () => {
     const sold = worn.filter((id) => !after.equippedItemIds.includes(id)).length;
     expect(after.equippedItemIds).toContain(epic.id);
     expect(sold).toBe(1);
-    expect(sum(econ.ledger, { currency: 'gold', key: 'sell' })).toBe(60 * sold);
-    expect(after.gold).toBe(60 * sold);
+    expect(sum(econ.ledger, { currency: 'gold', key: 'sell' })).toBe(sellPrice('rare') * sold);
+    expect(after.gold).toBe(sellPrice('rare') * sold);
   });
 });
 
