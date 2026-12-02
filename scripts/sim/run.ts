@@ -16,6 +16,10 @@
 //   --prestige (prestige at every open rank through V; prints each run's length instead of the usual table; use --days 700)
 //   --calibrate (prints the median level at each boss spawn and the median day each level is reached, as JSON, for retuning the level-keyed tables)
 //   --no-rpg (wears each drop over a random slot, buys nothing: no shop, talents, potions or slots)
+//   --economy (plays the proposed economy, scripts/sim/economy/, and prints its target table and ledger;
+//     prestiges, 300 days, players decent,good,sloppy, 5 habits unless given)
+//     --payers free,light,heavy   --talents eager,balanced,light   --shortcut pouch|double-exp|restock
+//     --shortcut-share 0.5 (of a payer's bought gems)   --set PRICES.items.rare=700 (any price-sheet key)
 // Each variant plays in its own processes, so its overrides load before the engine.
 
 import { spawn } from 'node:child_process';
@@ -24,6 +28,9 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import type { RunOptions, RunResult } from './runner';
 import type { Job, Override } from './worker';
+import { printEconomy } from './economy/report';
+import type { PayerKind } from './economy/prices';
+import type { Shortcut, TalentStyle } from './economy/shopper';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SNAPSHOT_DAYS = [7, 14, 30, 60];
@@ -47,11 +54,18 @@ function parseArgs(argv: string[]) {
     noRpg: false,
     calibrate: false,
     prestige: false,
+    economy: false,
+    payers: ['free', 'light', 'heavy'] as PayerKind[],
+    talents: ['eager', 'balanced', 'light'] as TalentStyle[],
+    shortcut: 'pouch' as Shortcut,
+    shortcutShare: 0.5,
   };
+  const given = new Set<string>();
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const next = () => argv[++i];
     const list = () => next().split(',').map((s) => s.trim());
+    given.add(arg);
     switch (arg) {
       case '--players': opts.players = list(); break;
       case '--habits': opts.habits = list().map(Number); break;
@@ -68,6 +82,11 @@ function parseArgs(argv: string[]) {
       case '--calibrate': opts.calibrate = true; break;
       case '--prestige': opts.prestige = true; break;
       case '--no-rpg': opts.noRpg = true; opts.talentShare = 0; opts.slots = []; break;
+      case '--economy': opts.economy = true; break;
+      case '--payers': opts.payers = list() as PayerKind[]; break;
+      case '--talents': opts.talents = list() as TalentStyle[]; break;
+      case '--shortcut': opts.shortcut = next() as Shortcut; break;
+      case '--shortcut-share': opts.shortcutShare = Number(next()); break;
       case '--set': {
         const [path, raw] = next().split('=');
         let value: unknown = raw;
@@ -79,12 +98,18 @@ function parseArgs(argv: string[]) {
       default: throw new Error(`Unknown option: ${arg}`);
     }
   }
+  if (opts.economy) {
+    opts.prestige = true;
+    if (!given.has('--days')) opts.days = 300;
+    if (!given.has('--players')) opts.players = ['decent', 'good', 'sloppy'];
+    if (!given.has('--habits')) opts.habits = [5];
+  }
   return opts;
 }
 
 type Opts = ReturnType<typeof parseArgs>;
 
-function runsFor(opts: Opts, player: string, habits: number): RunOptions[] {
+function runsFor(opts: Opts, player: string, habits: number, economy?: RunOptions['economy']): RunOptions[] {
   return Array.from({ length: opts.seeds }, (_, s) => ({
     player: player as RunOptions['player'],
     habits,
@@ -99,6 +124,7 @@ function runsFor(opts: Opts, player: string, habits: number): RunOptions[] {
     expRush: opts.expRush,
     noRpg: opts.noRpg,
     prestige: opts.prestige,
+    economy,
   }));
 }
 
@@ -206,6 +232,7 @@ function printTable(title: string, rows: { player: string; base: Summary; change
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const variants = opts.set.length ? (opts.only ? [opts.set] : [[], opts.set]) : [[]];
+  if (opts.economy) return economyMain(opts, variants);
   const keys: { variant: number; player: string; habits: number }[] = [];
   const tasks: (() => Promise<RunResult[]>)[] = [];
   variants.forEach((overrides, variant) => {
@@ -275,6 +302,32 @@ async function main() {
     writeFileSync(opts.json, JSON.stringify({ options: opts, summaries }, null, 2));
     console.log(`Saved ${opts.json}`);
   }
+}
+
+/** --economy: every player, payer and talent style asked for, at the first habit count, then the economy report for each variant. */
+async function economyMain(opts: Opts, variants: Override[][]) {
+  const habits = opts.habits[0];
+  const keys: { variant: number; player: string; payer: PayerKind; style: TalentStyle }[] = [];
+  const tasks: (() => Promise<RunResult[]>)[] = [];
+  variants.forEach((overrides, variant) => {
+    for (const player of opts.players) for (const payer of opts.payers) for (const style of opts.talents) {
+      keys.push({ variant, player, payer, style });
+      const economy = { payer, shortcut: opts.shortcut, shortcutShare: opts.shortcutShare, talentStyle: style };
+      tasks.push(() => runJob({ overrides, runs: runsFor(opts, player, habits, economy) }));
+    }
+  });
+  const started = Date.now();
+  const results = await pool(tasks, Math.max(1, cpus().length - 1));
+  console.log(`Economy sim: ${opts.seeds} seeds, ${opts.days} days, ${habits} habits, shortcut ${opts.shortcut} (${opts.shortcutShare} of bought gems), payers ${opts.payers.join('/')}, talents ${opts.talents.join('/')}`);
+  console.log('Cells: median account day (climb·day in climb); — when under half the runs got there.');
+  variants.forEach((overrides, variant) => {
+    if (variants.length > 1 || overrides.length) console.log(`\n######## ${overrides.length ? overrides.map((o) => `${o.path}=${JSON.stringify(o.value)}`).join(', ') : 'today'}`);
+    printEconomy((player, payer, style) => {
+      const i = keys.findIndex((k) => k.variant === variant && k.player === player && k.payer === payer && k.style === style);
+      return i >= 0 ? results[i] : undefined;
+    }, opts.players);
+  });
+  console.log(`\n(${((Date.now() - started) / 1000).toFixed(1)}s)`);
 }
 
 main().catch((error) => {
