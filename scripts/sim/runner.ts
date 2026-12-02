@@ -90,7 +90,7 @@ export interface RunResult {
   talentsByPrestige?: number;
   potions: number;
   /** With `economy`: the milestones hit, the ledger rows, the day each climb began (1 first), and the catalog's size at each climb's end. */
-  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[] };
+  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[]; pointsEarned: number; climbPeaks: number[] };
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'medium', 'hard'];
@@ -135,6 +135,9 @@ export function runOnce(opts: RunOptions): RunResult {
   const catalogSizes: number[] = [];
   /** Talent points come from levels above the climb's best, so levels lost to a death don't pay twice. */
   let climbBest = character.level;
+  let pointsEarned = 0;
+  /** The highest level each climb reached, kept apart from the point paying so the test can check it. */
+  const climbPeaks = [character.level];
   let weekSpoiled = false;
   const quests = [{ id: 'sim-quest' } as Quest];
   const trial = (event: TrialEvent) => {
@@ -176,11 +179,13 @@ export function runOnce(opts: RunOptions): RunResult {
       result.talentsByPrestige = talentsBought;
     }
     if (character.level >= UNLOCK_LEVELS.talents) character = unlockTalents(character);
+    climbPeaks[climbPeaks.length - 1] = Math.max(climbPeaks[climbPeaks.length - 1], character.level);
   };
   /** A level's talent point and the account's level gems. */
   const payLevels = () => {
     if (!eco || character.level <= climbBest) return;
     eco.points += character.level - climbBest;
+    pointsEarned += character.level - climbBest;
     climbBest = character.level;
     const paid = recordLevel(eco.account, character.level);
     const gems = Math.round(paid.gemsPaid * scale.levels);
@@ -244,6 +249,7 @@ export function runOnce(opts: RunOptions): RunResult {
       if (!(boss.index in result.levelAtBoss)) result.levelAtBoss[boss.index] = character.level;
       handOutLevelRewards();
       noteLevel();
+      payLevels();
       if (eco) {
         log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'kills', defeat.goldReward);
         trial({ type: 'boss-defeated', boss: slain, byTrueSkill: false, byCrit: false });
@@ -343,6 +349,7 @@ export function runOnce(opts: RunOptions): RunResult {
       eco.stock = null;
       eco.goal = null;
       climbBest = character.level;
+      climbPeaks.push(character.level);
       const gems = Math.round(PRESTIGE_GEMS * scale.prestige);
       eco.account = { ...eco.account, gems: eco.account.gems + gems };
       log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'prestige', gems);
@@ -434,7 +441,7 @@ export function runOnce(opts: RunOptions): RunResult {
   }
   if (eco) {
     catalogSizes.push(eco.catalog.size);
-    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes };
+    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes, pointsEarned, climbPeaks };
   }
   return result;
 }

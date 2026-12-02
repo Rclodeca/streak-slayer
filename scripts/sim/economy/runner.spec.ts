@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEVEL_GEM_MILESTONES } from '../../../src/game-engine/constants/economy';
 import { runOnce } from '../runner';
 import type { RunOptions } from '../runner';
 import { fromJSON, sum } from './ledger';
@@ -46,6 +47,22 @@ describe('the economy run', () => {
       expect(gold).toBeGreaterThanOrEqual(0);
       gems = sum(ledger, { currency: 'gems', flow: 'earn', toDay: day }) - sum(ledger, { currency: 'gems', flow: 'spend', toDay: day });
       expect(gems).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('pays every level\'s gems, kill level-ups before a prestige included', () => {
+    for (const seed of [5000, 5001, 5002, 5003]) {
+      const result = runOnce({ ...base, seed, days: 300 });
+      const best = Math.max(...Object.keys(result.levelDay).map(Number));
+      const owed = LEVEL_GEM_MILESTONES.filter((m) => m.level <= best).reduce((a, m) => a + m.gems, 0);
+      expect(sum(fromJSON(result.economy!.ledger), { currency: 'gems', key: 'levels' })).toBe(owed);
+    }
+  });
+
+  it('pays a talent point for every level a climb gains', () => {
+    for (const seed of [5000, 5001, 5002, 5003]) {
+      const eco = runOnce({ ...base, seed, days: 300 }).economy!;
+      expect(eco.pointsEarned).toBe(eco.climbPeaks.reduce((a, peak) => a + peak - 1, 0));
     }
   });
 

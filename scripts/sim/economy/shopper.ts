@@ -208,8 +208,10 @@ function buyRank(character: Character, econ: Econ, id: TalentId, day: number): C
   return next;
 }
 
-/** Gold a balanced or light player's talents still have this climb (eager: all of it). */
+/** Gold a balanced or light player's talents still have this climb (eager: all of it); none while no rank can be bought, so nothing is held back for nothing. */
 function talentPot(econ: Econ, character: Character): number {
+  const canBuy = econ.points > 0 && talentsOpen(character) && TALENT_DEFS.some((def) => isTalentUnlocked(character, def.id) && talentRank(character, def.id) < talentMaxRank(character, def));
+  if (!canBuy) return 0;
   if (econ.talentStyle === 'eager') return gold(character);
   const earned = sum(econ.ledger, { currency: 'gold', flow: 'earn', climb: econ.climb });
   return Math.max(0, TALENT_SHARE[econ.talentStyle] * earned - sum(econ.ledger, { currency: 'gold', key: 'talents', climb: econ.climb }));

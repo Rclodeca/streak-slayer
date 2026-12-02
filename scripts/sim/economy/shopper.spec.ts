@@ -139,6 +139,25 @@ describe('balanced talents', () => {
   });
 });
 
+describe('the talent reserve', () => {
+  const reserveCase = (extra: Partial<Character>, points: number) => {
+    const econ = createEcon('free', { talentStyle: 'balanced' });
+    log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 900);
+    econ.points = points;
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    return spendGold(hero(300, extra), habits, econ, 1, 1, WEEK, createRng(3));
+  };
+
+  it('holds nothing back while talents are locked', () => {
+    expect(reserveCase({ level: 1, talentsUnlocked: false }, 5).slotUpgrades).toBe(1);
+  });
+
+  it('holds nothing back without a point to spend', () => {
+    expect(reserveCase({}, 0).slotUpgrades).toBe(1);
+  });
+});
+
 describe('pickGoal', () => {
   it('picks by weight and only open goals', () => {
     const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0 } });

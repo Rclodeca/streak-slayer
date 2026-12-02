@@ -33,21 +33,21 @@ Free gem sources are unchanged (§4 explains why).
 
 | Milestone | Target (free / payer) | Free | Light | Heavy |
 |---|---|---|---|---|
-| First rare from the shop | day 2–3 / day 1 | d6 late | d2 | d2 late |
-| First epic from the shop | ~day 10 / ~day 5 | d27 late | d11 | d6 hit |
-| 6th slot | day 7 / half | d16 late | d6 | d5 hit |
-| 8th slot | ~day 25 / half | d55 (II·27) late | d36 | d16 early |
-| First top talent node | late climb II / late climb I | d254 (V+) late | d143 | d72 (II·38) late |
-| Tree full | ~day 250 / ~rank IV | never | d230 | d192 (V·23) late |
-| First relic | climb II / late climb I | d256 (V) late | d105 | d14 (I·14) early |
-| First hero skin | ~day 60 / day 1 | d69 hit | d30 | d1 hit |
-| First gem dungeon | ~day 120 / ~day 30 | d129 hit | d61 | d29 hit |
+| First rare from the shop | day 2–3 / day 1 | d4 late | d2 | d3 late |
+| First epic from the shop | ~day 10 / ~day 5 | d28 late | d4 | d4 hit |
+| 6th slot | day 7 / half | d12 late | d5 | d5 hit |
+| 8th slot | ~day 25 / half | d52 (II·23) late | d48 | d9 early |
+| First top talent node | late climb II / late climb I | d255 (V·57) late | d150 | d72 (II·44) late |
+| Tree full | ~day 250 / ~rank IV | never | d231 | d190 (V·20) late |
+| First relic | climb II / late climb I | d265 (V+) late | d104 | d16 (I·16) early |
+| First hero skin | ~day 60 / day 1 | d70 hit | d30 | d1 hit |
+| First gem dungeon | ~day 120 / ~day 30 | d127 hit | d61 | d27 hit |
 
-The light payer lands between the free player and the heavy payer on every row.
+The light payer lands between the free player and the heavy payer on every row except the first rare, where it's a day ahead of the heavy payer (d2 vs d3).
 
 **Other players (free):**
-- `good`: misses the same item, slot, talent and relic rows, by about the same margin.
-- `sloppy`: the skin lands on day 99 and the dungeon on day 249. It never reaches a top node, a full tree or a relic.
+- `good`: misses the same item, slot, talent and relic rows: rare d4, epic d25, 6th slot d13, 8th slot d52, top node d234, relic d235.
+- `sloppy`: the skin lands on day 103 and the dungeon on day 245. It never reaches a top node, a full tree or a relic.
 
 ## 3. What's off, and why
 
@@ -59,11 +59,13 @@ The "fits" column shows the gold a free player has left for that buy on the targ
 
 | Milestone | Gold in hand for it | Price |
 |---|---|---|
-| Rare by day 3 | 425 | 300 |
+| Rare by day 3 | 405 | 300 |
 | Epic by day 10 | 725 | 660 |
-| Slots 5–6 by day 7 | 525 | 400 |
+| Slots 5–6 by day 7 | 440 | 400 |
 
-So a player who wants the rare can have it on day 2–3. The typical mixed player gets it on day 6.
+So a player who wants the rare can have it on day 2–3. The typical mixed player gets it on day 4.
+
+Slots 5–8 are the exception: by day 25 a free player has about 1,305 gold for them, against 1,800. Cutting them to about 1,300 would bring the free 8th slot closer, but the heavy payer already has it on day 9 (early).
 
 **Question for you:** should a target mean "the day a player saving for it can have it" (met for rare, epic and the 6th slot), or "the day a typical player has it" (then the targets need moving, or prices cut close to nothing)?
 
@@ -71,11 +73,11 @@ So a player who wants the rare can have it on day 2–3. The typical mixed playe
 
 | Milestone (free) | Eager | Balanced | Light |
 |---|---|---|---|
-| First top node | d113 | d254 | never |
-| Tree full | d208 | never | never |
-| 8th slot | d103 | d55 | d27 |
+| First top node | d124 | d255 | never |
+| Tree full | d209 | never | never |
+| 8th slot | d98 | d52 | d31 |
 
-Eager fills the tree near the target, but its 8th slot slips to day 103.
+Eager fills the tree near the target, but its 8th slot slips to day 98.
 
 Balanced is a third of each climb's gold. This changes what I told you in the plan. A talent rank as one random goal among the others never reached a top node, because a single rank goal gets almost no gold. And spending every point per goal made balanced the same as eager.
 
@@ -87,7 +89,7 @@ Cheaper bands would speed up all three styles alike.
 
 **3. The relic is late for free players and early for the heavy payer.**
 
-A free player only saves for the relic when nothing cheaper is in reach. The heavy payer buys it on day 14 with Gold Pouch gold.
+A free player only saves for the relic when nothing cheaper is in reach. The heavy payer buys it on day 16 with Gold Pouch gold.
 
 ## 4. Gems
 
@@ -95,16 +97,16 @@ A free player only saves for the relic when nothing cheaper is in reach. The hea
 
 A cut can't hit both columns. With free gems halved and the skin at 120, the dungeon would have to cost about 85 gems, and the heavy payer would buy both on day 1 (target ~day 30). Most free gems come early (trials, then 80 at each prestige), so the gem price sets the timing.
 
-**Second chances:** a free player spends about 29 gems a climb, as intended: one week of freezes (14) and, usually, one revive (15).
+**Second chances:** a free player spends 14 gems a climb on a week of freezes. The median revive is 0 in climb I (most players don't die) and 15 in climb II, so about 29 gems once deaths start, as intended.
 
-**Perfect week:** it never paid out for `decent` in the sim, because a week with every habit done is rare at its done rates.
+**Perfect week:** it almost never paid out for `decent` in the sim (median 0), because a week with every habit done is rare at its done rates.
 
 **Gold Pouch:** it's strong. The heavy payer's pouches earn more gold than everything else combined:
 
 | Heavy payer | Pouch gold | Other gold |
 |---|---|---|
-| Climb I | 7,260 | about 5,700 |
-| Climb II | 17,340 | about 10,300 |
+| Climb I | 7,500 | about 5,800 |
+| Climb II | 18,000 | about 10,300 |
 
 That's why the heavy payer is early on the 8th slot and the relic. Cutting it to 2 boss kills of gold would bring those rows back toward target.
 
@@ -112,9 +114,9 @@ That's why the heavy payer is early on the 8th slot and the relic. Cutting it to
 
 | Shortcut | Epic | 8th slot | Top node | Relic |
 |---|---|---|---|---|
-| Gold Pouch | 6.2 | 7.7 | 16.0 | 51.1 |
-| Double EXP | 1.1 | 0 | 4.5 | 6.0 |
-| Restock | 0 | 0 | ~0 | 0.8 |
+| Gold Pouch | 7.7 | 11.2 | 16.1 | 49.4 |
+| Double EXP | 0.8 | ~0 | 4.6 | 6.4 |
+| Restock | 0 | ~0 | ~0 | 2.9 |
 
 Gems spent include the skin and dungeon, so these are lower bounds.
 
@@ -128,18 +130,21 @@ Restock does almost nothing, because the stock floor (§5) always holds somethin
 
 ## 6. Ledger per climb (median per run)
 
+Each row is the median of that row alone. Combined rows add up medians, so columns don't balance exactly.
+
 | | Free I | Free II | Heavy I | Heavy II |
 |---|---|---|---|---|
-| Gold: kills | 3,960 | 7,490 | 3,960 | 7,310 |
-| Gold: purse | 1,095 | 2,415 | 1,070 | 2,130 |
-| Gold: trials + start + sell | 705 | 730 | 730 | 935 |
-| Gold: Gold Pouch | — | — | 7,260 | 17,340 |
-| Spent: shop + catalog | 660 | 1,820 | 3,360 | 5,980 |
+| Gold: kills | 3,960 | 7,190 | 3,960 | 7,310 |
+| Gold: purse | 1,170 | 2,470 | 1,030 | 2,140 |
+| Gold: trials + start + sell | 715 | 670 | 795 | 845 |
+| Gold: Gold Pouch | — | — | 7,500 | 18,000 |
+| Spent: shop + catalog | 960 | 1,820 | 3,430 | 7,660 |
 | Spent: slots | 950 | 1,800 | 1,800 | 1,800 |
-| Spent: talents | 1,725 | 3,400 | 2,500 | 8,575 |
-| Spent: upgrades | 1,700 | 2,550 | 2,850 | 7,850 |
-| Lost at prestige | 750 | 930 | 3,005 | 2,250 |
-| Gems in (levels, trials, start, prestige) | 155 | 160 | 154 | 160 |
+| Spent: talents | 1,725 | 3,175 | 2,450 | 8,850 |
+| Spent: upgrades | 1,650 | 2,400 | 4,500 | 7,700 |
+| Lost to deaths | 0 | 0 | 0 | 0 |
+| Lost at prestige | 600 | 1,120 | 1,145 | 2,050 |
+| Gems in (levels, trials, start, prestige) | 155 | 160 | 162 | 160 |
 | Gems bought | — | — | 500 | 1,000 |
 
 ## 7. Not simmed
