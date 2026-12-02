@@ -137,7 +137,7 @@ Prices come from time targets, not the other way round.
 
 **The Gold Pouch is the payer's main shortcut** (gems → gold → shop, catalog, upgrades). That's the speed-up the user asked for, not the "direct power" the anti-goals rule out: the player still spends gold at the same fixed prices. It keeps paying a set number of boss kills of gold, so one pouch is always about the same number of days saved. (My call.)
 
-**Real money at launch:** gem packs only. The builder proposes pack sizes and gems per dollar in stage 0 from standard store price tiers; the user reviews them with the tables. (My call.)
+**Real money at launch:** gem packs only. Pack sizes and gems per dollar are deferred until the system works (the user's call).
 
 ## 11. Approaches
 
