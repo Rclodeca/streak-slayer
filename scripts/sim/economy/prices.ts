@@ -29,10 +29,12 @@ export interface StockBand {
 }
 
 export const PRICES = {
-  /** Catalog price by rarity: what a repurchase costs. */
+  /** Full price by rarity: the weekly stock, the catalog and a swap's sale each take a share of it. */
   items: { common: 40, uncommon: 335, rare: 535, epic: 1765, relic: 3015 } as Record<ItemRarity, number>,
-  /** The weekly stock sells at this share of the catalog price. */
+  /** The weekly stock sells at this share of the full price. */
   shopShare: 0.7,
+  /** The catalog (a repurchase) sells at this share of the full price: 0.28 is 40% of the shop's price. */
+  catalogShare: 1,
   /**
    * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
    * `size` items, by the hero's level when it's drawn. Level resets at every
@@ -49,8 +51,10 @@ export const PRICES = {
     ] as StockBand[],
     /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
     relicAfterDry: 2,
+    /** Stock only items never owned (none in the catalog); otherwise anything the hero isn't holding. */
+    unfoundOnly: false,
   },
-  /** A worn item replaced on a swap sells for this share of its catalog price. */
+  /** A worn item replaced on a swap sells for this share of its full price. */
   sellShare: 0.2,
   /** The 5th, 6th, 7th and 8th slots. */
   slots: [255, 535, 780, 1040],
@@ -111,7 +115,7 @@ export function treeGold(sheet: PriceSheet = PRICES): number {
 }
 
 export function catalogPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
-  return roundPrice(sheet.items[rarity]);
+  return roundPrice(sheet.items[rarity] * sheet.catalogShare);
 }
 
 export function shopPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {

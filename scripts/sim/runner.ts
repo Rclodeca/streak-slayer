@@ -13,6 +13,7 @@ import { resolveDoom } from '../../src/game-engine/bossSkills';
 import { createCharacter } from '../../src/game-engine/character';
 import type { HeroClass } from '../../src/game-engine/character';
 import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead, reviveForGems } from '../../src/game-engine/combat';
+import { ITEM_CATALOG } from '../../src/game-engine/constants/itemCatalog';
 import { UNLOCK_LEVELS } from '../../src/game-engine/constants/unlocks';
 import { PERFECT_WEEK_GEMS, PRESTIGE_GEMS, bossGold, purseGold } from '../../src/game-engine/constants/economy';
 import { characterGold } from '../../src/game-engine/gold';
@@ -94,10 +95,10 @@ export interface RunResult {
    * With `economy`: the milestones hit, the ledger rows, the day each climb
    * began (1 first), the catalog's size at each climb's end, the gear worn at
    * each climb's end (`rarity|source` per worn item, the last climb at the run's
-   * end), and per prestige the days from its opening to taking it (saving for
-   * its price).
+   * end), per prestige the days from its opening to taking it (saving for
+   * its price), and the relics found by the run's end.
    */
-  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[]; pointsEarned: number; climbPeaks: number[]; climbGear: string[][]; prestigeWaits: number[] };
+  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[]; relicsFound?: number; pointsEarned: number; climbPeaks: number[]; climbGear: string[][]; prestigeWaits: number[] };
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'medium', 'hard'];
@@ -486,7 +487,8 @@ export function runOnce(opts: RunOptions): RunResult {
   if (eco) {
     catalogSizes.push(eco.catalog.size);
     climbGear.push(wornGear(character, eco));
-    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes, pointsEarned, climbPeaks, climbGear, prestigeWaits };
+    const relicsFound = ITEM_CATALOG.filter((item) => item.rarity === 'relic' && eco.catalog.has(item.id)).length;
+    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes, relicsFound, pointsEarned, climbPeaks, climbGear, prestigeWaits };
   }
   return result;
 }

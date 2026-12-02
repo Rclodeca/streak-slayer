@@ -163,6 +163,20 @@ describe('wearAndSell', () => {
     const after = wearAndSell(hero(0, { ownedItemIds: [rares[0].id] }), habits, econ, 3);
     expect(wornGear(after, econ)).toEqual(['rare|other']);
   });
+
+  it('notes when the catalog first holds every non-relic, then every item', () => {
+    const econ = createEcon('free', {});
+    for (const item of ITEM_CATALOG.filter((i) => i.rarity !== 'relic').slice(1)) econ.catalog.add(item.id);
+    const last = ITEM_CATALOG.find((i) => i.rarity !== 'relic' && !econ.catalog.has(i.id))!;
+    wearAndSell(hero(0), habits, econ, 5);
+    expect(econ.hits['catalog-gear']).toBeUndefined();
+    wearAndSell(hero(0, { ownedItemIds: [last.id] }), habits, econ, 6);
+    expect(econ.hits['catalog-gear']?.day).toBe(6);
+    expect(econ.hits['catalog-full']).toBeUndefined();
+    for (const item of ITEM_CATALOG) econ.catalog.add(item.id);
+    wearAndSell(hero(0), habits, econ, 9);
+    expect(econ.hits['catalog-full']?.day).toBe(9);
+  });
 });
 
 describe('retarget', () => {
@@ -202,6 +216,18 @@ describe('item goals', () => {
 
   it('saves for the best item when none is in reach', () => {
     expect(pickItem(0, 0)).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
+  });
+
+  it('buys an item in both places from the cheaper', () => {
+    const goal = () => {
+      const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
+      econ.catalog.add(epic.id);
+      econ.stock = { weekKey: WEEK, itemIds: [epic.id] };
+      return pickGoal(hero(5000), habits, econ, createRng(4), 3);
+    };
+    expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
+    PRICES.catalogShare = 0.28;
+    expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'catalog' });
   });
 });
 
@@ -340,6 +366,13 @@ describe('drawStock', () => {
       expect(ids).toHaveLength(10);
       expect(ids.some((id) => commons.includes(id))).toBe(false);
     }
+  });
+
+  it('leaves out every item found before with unfoundOnly, and only then', () => {
+    const found = new Set(ITEM_CATALOG.filter((item) => item.rarity !== 'common').slice(0, 40).map((item) => item.id));
+    const seen = (unfoundOnly: boolean) => Array.from({ length: 30 }, (_, seed) => drawStock(hero(0, { level: 40 }), createRng(seed), { ...PRICES.stock, unfoundOnly }, false, found)).flat();
+    expect(seen(true).some((id) => found.has(id))).toBe(false);
+    expect(seen(false).some((id) => found.has(id))).toBe(true);
   });
 
   it('always has a relic when forced, while one is unfound', () => {

@@ -9,6 +9,7 @@
 // the rest of the sim reads them; gold tables and counts are means per run, so
 // their rows add up.
 
+import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
 import { TRIAL_SETS } from '../../../src/game-engine/constants/trials';
 import type { RunResult } from '../runner';
 import { daysSets, perDayFromRuns, priceFromDays, sheetPrices } from './effort';
@@ -266,6 +267,21 @@ export function firstWornTable(results: RunResult[]): string[][] {
   });
 }
 
+export const CATALOG_HEAD = ['Payer', 'Found, end of I', 'II', 'III', 'IV', 'V', `All ${ITEM_CATALOG.filter((item) => item.rarity !== 'relic').length} non-relics`, `All ${ITEM_CATALOG.length}`, 'Relics by the end'];
+
+/** Per payer: the items found (the catalog's size) by each climb's end, mean over the runs that finished it; when a run first held every non-relic and every item (median, with the share of runs that got there); and the relics found by the run's end (mean). */
+export function catalogTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+  return (['free', 'light', 'heavy'] as const).filter((payer) => byPayer[payer].length).map((payer) => {
+    const runs = byPayer[payer];
+    const sizes = [1, 2, 3, 4, 5].map((climb) => {
+      const done = runs.filter((r) => eco(r).climbStarts[climb] !== undefined);
+      return done.length ? mean(done.map((r) => eco(r).catalogSizes[climb - 1])).toFixed(0) : '—';
+    });
+    const all = (id: MilestoneId) => `${cell(hitOf(runs, id))} (${pct(mean(runs.map((r) => (eco(r).hits[id] ? 1 : 0))))})`;
+    return [payer, ...sizes, all('catalog-gear'), all('catalog-full'), mean(runs.map((r) => eco(r).relicsFound ?? 0)).toFixed(1)];
+  });
+}
+
 export const GOALS_HEAD = ['Goal', 'Aim', 'I', 'II', 'III', 'IV', 'V'];
 
 /**
@@ -465,6 +481,7 @@ export function printEconomy(runs: Runs, players: string[]): void {
     printRows(`== Drops per climb (${main}, free, mean per run)`, DROP_HEAD, dropTable(free));
   }
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
+  printRows(`== Catalog (${main}, balanced talents; items found)`, CATALOG_HEAD, catalogTable(byPayer));
   if (free.length) printRows(`== Unspent gold (${main}, free)`, UNSPENT_HEAD, unspentTable(free));
   if (byPayer.light.length || byPayer.heavy.length) printRows(`== Gold Pouch share of the climb's gold (cap ${pct(POUCH_CAP)} heavy)`, POUCH_HEAD, pouchTable(byPayer.light, byPayer.heavy));
   for (const payer of ['light', 'heavy'] as const) {

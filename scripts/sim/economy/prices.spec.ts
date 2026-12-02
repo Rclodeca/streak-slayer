@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogPrice, ladderPrice, nodeHeight, prestigePrice, sellPrice, shopPrice, talentGold, treeGold } from './prices';
+import { PRICES, catalogPrice, ladderPrice, nodeHeight, prestigePrice, sellPrice, shopPrice, talentGold, treeGold } from './prices';
 
 describe('prices', () => {
   it('counts main nodes from the foot, offshoots at their parent, the top above', () => {
@@ -20,6 +20,11 @@ describe('prices', () => {
     expect(catalogPrice('epic')).toBe(1765);
     expect(shopPrice('epic')).toBe(1235);
     expect(sellPrice('rare')).toBe(105);
+  });
+
+  it('prices the catalog at its share of the full price', () => {
+    expect(catalogPrice('epic', { ...PRICES, catalogShare: 0.28 })).toBe(495);
+    expect(catalogPrice('relic', { ...PRICES, catalogShare: 0.42 })).toBe(1265);
   });
 
   it('prices each prestige by rank taken, the last repeating', () => {

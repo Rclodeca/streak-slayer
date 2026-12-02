@@ -18,7 +18,9 @@ export type MilestoneId =
   | 'worn-epic'
   | 'worn-relic'
   | 'first-skin'
-  | 'first-dungeon';
+  | 'first-dungeon'
+  | 'catalog-gear'
+  | 'catalog-full';
 
 /** Where a worn item came from: a boss drop, the weekly shop, the catalog, or anything else (a trial, say). */
 export type GearSource = 'drop' | 'shop' | 'catalog' | 'other';
@@ -57,6 +59,8 @@ export const LABELS: Record<MilestoneId, string> = {
   'tree-full': 'Tree full',
   'first-skin': 'First hero skin',
   'first-dungeon': 'First gem dungeon',
+  'catalog-gear': 'Every non-relic found',
+  'catalog-full': 'Every item found',
 };
 
 /** The time targets for the milestones off the shopping list (the relic is on it too, but keeps its climb target). */

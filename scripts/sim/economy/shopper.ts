@@ -146,14 +146,15 @@ export function stockBand(level: number, stock: PriceSheet['stock'] = PRICES.sto
  * A week's stock, by the band for the hero's level (PRICES.stock): at the
  * band's chance (or always, when `forceRelic`) a relic while one is unfound,
  * then each rarity's count, then the band's `rest` up to `size`, all drawn
- * evenly from what the hero doesn't own. A rarity that runs dry is made up
- * from the others, `rest` first.
+ * evenly from what the hero doesn't own (with `unfoundOnly`, nothing in
+ * `found`, the catalog). A rarity that runs dry is made up from the others,
+ * `rest` first.
  */
-export function drawStock(character: Character, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false): string[] {
+export function drawStock(character: Character, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false, found: ReadonlySet<string> = new Set()): string[] {
   const band = stockBand(character.level, stock);
   const ids: string[] = [];
   const add = (rarity: ItemRarity) => {
-    const pool = (rarity === 'relic' ? availableRelics(character) : ITEM_CATALOG.filter((item) => item.rarity === rarity && !character.ownedItemIds.includes(item.id))).filter((item) => !ids.includes(item.id));
+    const pool = (rarity === 'relic' ? availableRelics(character) : ITEM_CATALOG.filter((item) => item.rarity === rarity && !character.ownedItemIds.includes(item.id))).filter((item) => !ids.includes(item.id) && !(stock.unfoundOnly && found.has(item.id)));
     if (pool.length && ids.length < stock.size) ids.push(pool[Math.floor(rng() * pool.length)].id);
     return pool.length > 0;
   };
@@ -181,9 +182,13 @@ export function wornGear(character: Character, econ: Econ): string[] {
   return character.equippedItemIds.filter((id) => byId.has(id)).map((id) => `${byId.get(id)!.rarity}|${sourceOf(econ, id)}`);
 }
 
-/** Wears the best set from what the hero owns, adds it all to the catalog, notes the first rare, epic and relic worn (with where each came from), and sells each worn item the swap replaced. */
+const NON_RELICS = ITEM_CATALOG.filter((item) => item.rarity !== 'relic').map((item) => item.id);
+
+/** Wears the best set from what the hero owns, adds it all to the catalog (noting when it first holds every non-relic, then every item), notes the first rare, epic and relic worn (with where each came from), and sells each worn item the swap replaced. */
 export function wearAndSell(character: Character, habits: Habit[], econ: Econ, day: number): Character {
   for (const id of character.ownedItemIds) econ.catalog.add(id);
+  if (NON_RELICS.every((id) => econ.catalog.has(id))) noteHit(econ, 'catalog-gear', day);
+  if (econ.catalog.size >= ITEM_CATALOG.length) noteHit(econ, 'catalog-full', day);
   const before = character.equippedItemIds;
   const after = chooseGear(character, habits);
   for (const id of after.equippedItemIds) {
@@ -203,21 +208,31 @@ const UPGRADE_REACH_DAYS = 7;
 /** Gold earned over the `days` days through `day`. */
 const recentIncome = (econ: Econ, day: number, days: number) => sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day }) - sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day - days });
 
+/** Whether the catalog sells a rarity for less than the weekly stock. */
+const catalogCheaper = (rarity: ItemRarity) => catalogPrice(rarity) < shopPrice(rarity);
+
 /**
- * A wearable item goal, from the stock before the catalog: the best rarity in
- * reach (the gold held plus about REACH_DAYS days of income), else the best
- * rarity there is, to save for.
+ * A wearable item goal, from the cheaper place first (the stock, unless the
+ * catalog is cheaper for the rarity), an item in both bought from the cheaper:
+ * the best rarity in reach (the gold held plus about REACH_DAYS days of
+ * income), else the best rarity there is, to save for.
  */
 function itemGoal(character: Character, habits: Habit[], econ: Econ, day: number): Goal | null {
   const owned = new Set(character.ownedItemIds);
   const stock = (econ.stock?.itemIds ?? []).filter((id) => !owned.has(id));
-  const catalog = [...econ.catalog].filter((id) => !owned.has(id) && !stock.includes(id));
+  const catalog = [...econ.catalog].filter((id) => !owned.has(id));
   const options: { goal: Goal & { kind: 'item' }; price: number }[] = [];
   for (const rarity of [...RARITIES].reverse()) {
     const of = (ids: string[]) => ids.filter((id) => byId.get(id)?.rarity === rarity).slice(0, WEAR_TRIES);
-    const fromStock = of(stock).find((id) => wouldWear(character, habits, id));
-    const found = fromStock ?? of(catalog).find((id) => wouldWear(character, habits, id));
-    if (found) options.push({ goal: { kind: 'item', itemId: found, from: fromStock ? 'stock' : 'catalog' }, price: fromStock ? shopPrice(rarity) : catalogPrice(rarity) });
+    const places: ['stock' | 'catalog', string[]][] = catalogCheaper(rarity)
+      ? [['catalog', catalog], ['stock', stock.filter((id) => !econ.catalog.has(id))]]
+      : [['stock', stock], ['catalog', catalog.filter((id) => !stock.includes(id))]];
+    for (const [from, ids] of places) {
+      const found = of(ids).find((id) => wouldWear(character, habits, id));
+      if (!found) continue;
+      options.push({ goal: { kind: 'item', itemId: found, from }, price: from === 'stock' ? shopPrice(rarity) : catalogPrice(rarity) });
+      break;
+    }
   }
   const income = recentIncome(econ, day, REACH_DAYS);
   return (options.find((o) => o.price <= gold(character) + income) ?? options[0])?.goal ?? null;
@@ -269,7 +284,7 @@ export function pickGoal(character: Character, habits: Habit[], econ: Econ, rng:
 export function retarget(character: Character, habits: Habit[], econ: Econ, goal: Goal): Goal {
   if (goal.kind !== 'item' || goal.from !== 'stock' || econ.stock?.itemIds.includes(goal.itemId)) return goal;
   const rarity = byId.get(goal.itemId)!.rarity;
-  const next = econ.stock?.itemIds.find((id) => !character.ownedItemIds.includes(id) && byId.get(id)?.rarity === rarity && wouldWear(character, habits, id));
+  const next = econ.stock?.itemIds.find((id) => !character.ownedItemIds.includes(id) && !(catalogCheaper(rarity) && econ.catalog.has(id)) && byId.get(id)?.rarity === rarity && wouldWear(character, habits, id));
   return next ? { kind: 'item', itemId: next, from: 'stock' } : goal;
 }
 
@@ -344,7 +359,7 @@ function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'resto
 export function spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character {
   if (econ.stock?.weekKey !== weekKey) {
     const relics = stockBand(character.level).relicChance > 0;
-    const itemIds = drawStock(character, rng, PRICES.stock, relics && econ.dryStocks >= PRICES.stock.relicAfterDry);
+    const itemIds = drawStock(character, rng, PRICES.stock, relics && econ.dryStocks >= PRICES.stock.relicAfterDry, econ.catalog);
     econ.stock = { weekKey, itemIds };
     econ.dryStocks = !relics || itemIds.some((id) => byId.get(id)!.rarity === 'relic') ? 0 : econ.dryStocks + 1;
   }
@@ -355,7 +370,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
   const stockWearable = () => econ.stock!.itemIds.some((id) => !character.ownedItemIds.includes(id) && wouldWear(character, habits, id));
   while (econ.shortcut === 'restock' && econ.restocksToday < PRICES.gems.restockCap && !stockWearable() && spendPot(econ, PRICES.gems.restock, 'restock', day)) {
     econ.restocksToday++;
-    econ.stock = { weekKey, itemIds: drawStock(character, rng) };
+    econ.stock = { weekKey, itemIds: drawStock(character, rng, PRICES.stock, false, econ.catalog) };
   }
   if (econ.saving) return character;
 
