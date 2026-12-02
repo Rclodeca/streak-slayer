@@ -28,7 +28,7 @@ How the prices were set: two passes of the list (`To apply:` in the report). Fiv
 | 8th slot | 1,085 | 780 |
 | Relic | 2,095 | 2,220 |
 
-The 8th slot is the noisy one. Its price is what's left of climb II's day-25 gold after about 2,100 of re-bought climb I buys, so a 5% wobble in income moves it about 30%. The sheet uses pass 1's derived prices, because those are the ones whose afford days were measured.
+The 8th slot is the sensitive one. Its price is what's left of climb II's day-25 gold after about 2,100 of re-bought climb I buys, so a 5% change in income moves it about 30%. The runs use fixed seeds, so this isn't noise, and iterating doesn't settle it: 930 applied gave 1,085, and 1,085 applied gave 780, so each pass swings wider. The price where the two agree is about 980; the sheet's 1,085 is about 10% over that. The sheet uses pass 1's derived prices, because those are the ones whose afford days were measured.
 
 ## 2. The shopping list
 
@@ -51,12 +51,14 @@ Every free afford day is within 2 days of its list day. The light payer lands be
 - **The epic is the furthest out.** It's bought in climb III, though a balanced player could afford it on climb I day 16. At stage 0's 660 it came in climb II (d33).
 - **The 7th slot slips into climb II.**
 - **The relic is never bought by a free player.**
-- The rest land within 4 days of afford. The 6th slot comes 6 days early, so the random player favors cheap slots.
+- The rest land within 2 days of afford. The 6th slot comes 6 days early because the list charges the 1,090 epic before it, and the random player usually hasn't bought the epic yet.
+
+**The "First uncommon" row isn't a real measurement.** While the uncommon costs more than the rare, nobody buys one first. In all 20 free runs the first uncommon lands on the same day as the first rare, because a rare counts as "uncommon or better". That row is the rare's purchase, so leave it out of the comparison.
 
 This is the random goal order at work: the epic is one goal among many, and it has to be in that week's stock and worth wearing. It doesn't mean the price is wrong. A player who wants it can have it on day 16.
 
 **The heavy payer** affords each buy at about a third to half of the free day. Against "about half the free day" (±20%):
-- **The relic and the 7th and 8th slots come early**, at about a third of the free day. The pouch drives this (§5).
+- **The epic, the 7th and 8th slots and the relic come early**, at about a third of the free day. The pouch drives this (§5).
 - **The uncommon and the 5th slot read "late".** That's only because half of day 2 is day 1, which can't be beaten.
 
 **My two picks, for you to confirm:**
@@ -73,7 +75,7 @@ This is the random goal order at work: the epic is one goal among many, and it h
 | First hero skin | ~day 60 / day 1 | d76 (II·45) late | d30 | d1 hit |
 | First gem dungeon | ~day 120 / ~day 30 | d133 hit | d68 | d30 hit |
 
-Compared with stage 0's prices:
+Compared with stage 0's prices on today's stock rules (epics from level 5, the relic guarantee):
 - **The free top node is 19 days later** (d248 then).
 - **The skin is 7 days later**, d69 → d76. It lands with the second prestige's gems, and climb II runs a day longer.
 - **The relic is earlier for payers** (light d154 → d98, heavy d90 → d63), because it's cheaper.
@@ -92,7 +94,7 @@ Compared with stage 0's prices:
 | IV | 1,125 | 2,067 | 8% |
 | V | 1,330 | 1,804 | 7% |
 
-Every climb still has something to save for. Two thirds in, the free player holds less than one more slot or epic, and still buys 1.6–1.8 things a week in climb V (§6). They lose 7–13% of each climb's gold at prestige.
+Every climb still has something to save for: the free player still buys 1.6–1.8 things a week in climb V (§6). Two thirds in, they hold less than one more slot or epic in climbs I–III. In IV and V they hold about one epic's worth (1,125 and 1,330), with the upgrade ladders still to buy. They lose 7–13% of each climb's gold at prestige.
 
 ## 5. Gems
 
@@ -181,7 +183,7 @@ The extra gold brings the free relic and the full tree into the run. Re-pricing 
 | | 60% (now) | 70% |
 |---|---|---|
 | Shop price: uncommon / rare / epic / relic | 315 / 255 / 1,090 / 2,095 | 370 / 300 / 1,270 / 2,445 |
-| Free afford days | on the list | 1–3 days later |
+| Free afford days | on the list | 1–3 days later; the relic past the curve |
 | Free epic / 7th slot / 8th slot purchase | d81 / d39 / d61 | d74 / d29 / d53 |
 | Free relic | never | d250 |
 | Catalog prices it would give | 525 / 460 / 1,785 / 3,700 | 450 / 420 / 1,650 / 2,935 |
@@ -203,8 +205,8 @@ At 40% the tree fills by day 269, inside its ~day 250 window, and the top node c
 
 ## 8. Still open (yours to decide)
 
-1. **The uncommon costs more than the rare** (§1). I'd price it by hand under the rare.
-2. **The epic and the 7th slot come a climb late, and the free relic never comes.** The random order explains the first two, but they're the furthest from afford. A free player only gets a relic at all with 45% talents or 20% sell, and then not until climb V or later.
+1. **The pricing method ties each price to the gap between list days, not to the item's tier.** Each buy gets whatever gold is left between the list day before it and its own. That's why the first buy (day 2, which also gets the starting gold) costs more than the rare, and why the 8th slot swings so much (§1). Either price the uncommon by hand under the rare and re-derive the rest, or change the method to keep tier order, for example by never pricing an item below the tier under it.
+2. **The epic and the 7th slot come a climb late, and the free relic never comes.** The random order explains the first two, but they're the furthest from afford. A free player only gets a relic at all with 45% talents, 20% sell or a 70% shop, and then not until climb V or later.
 3. **The top node is late for everyone.** Free is V·69 against late climb II; even 45% talents only gets it to IV·37.
 4. **The Gold Pouch is over 40%.** §7 suggests 2 kills for 25 gems next.
 5. **Combining the recommendations.** 20% sell and 40% talents should be run together and re-priced together, since both move the list prices.

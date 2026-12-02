@@ -95,6 +95,15 @@ describe('the shopping list', () => {
     expect(rows.find((r) => r[0] === '7th slot')!.slice(4, 7)).toEqual(['—', '—', '—']);
   });
 
+  it('leaves the heavy check blank when the free player can\'t afford the buy', () => {
+    const free = [run({}, fill(150), STARTS)];
+    const heavy = [run({}, fill(300), STARTS)];
+    const relic = listTable({ free, light: free, heavy }).find((r) => r[0] === 'First relic')!;
+    expect(relic[3]).toBe('—');
+    expect(relic[9]).toBe('II·40');
+    expect(relic[10]).toBe('—');
+  });
+
   it('reads a climb II buy made in climb I as a climb sooner', () => {
     expect(purchaseGap(SHOPPING_LIST.find((e) => e.id === 'slot-8' && !e.replay)!, 25, at(20))).toEqual({ late: 'climb sooner', ratio: '—' });
   });

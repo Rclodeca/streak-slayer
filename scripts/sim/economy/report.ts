@@ -86,7 +86,8 @@ export function listTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
       LABELS[entry.id], climbDay(entry.climb, entry.day), String(listPrice(entry.buy)),
       climbDay(entry.climb, free[entry.id]), cell(hit), late, ratio,
       climbDay(entry.climb, light[entry.id]), checkBetween(light[entry.id], free[entry.id], h),
-      climbDay(entry.climb, h), checkTarget({ ofFree: 0.5 }, h === undefined ? undefined : { day: h, climb: entry.climb, climbDay: h }, 30, free[entry.id]),
+      climbDay(entry.climb, h),
+      free[entry.id] === undefined && h !== undefined ? '—' : checkTarget({ ofFree: 0.5 }, h === undefined ? undefined : { day: h, climb: entry.climb, climbDay: h }, 30, free[entry.id]),
     ];
   });
 }
