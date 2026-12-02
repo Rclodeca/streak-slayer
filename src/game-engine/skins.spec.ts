@@ -13,7 +13,7 @@ const homeSkin = SKIN_CATALOG.find((skin) => skin.kind === 'home')!;
 describe('the skin catalog', () => {
   it('has skins for every class, the home base and the arena, priced by kind', () => {
     for (const slot of ['warrior', 'cleric', 'ranger', 'home', 'arena'] as const) expect(skinsFor(slot).length).toBeGreaterThan(0);
-    for (const skin of SKIN_CATALOG) expect(skin.gems).toBe(skin.mythic ? 0 : SKIN_PRICES[skin.kind]);
+    for (const skin of SKIN_CATALOG) expect(skin.gems).toBe(skin.mythic ? 0 : skin.premium ? SKIN_PRICES.premium : SKIN_PRICES[skin.kind]);
     expect(new Set(SKIN_CATALOG.map((skin) => skin.id)).size).toBe(SKIN_CATALOG.length);
   });
 });

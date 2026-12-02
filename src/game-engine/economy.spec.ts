@@ -63,7 +63,7 @@ describe('the gem price sheet', () => {
 
   it('prices the gem sinks', () => {
     expect(REVIVE_GEMS).toBe(15);
-    expect(SKIN_PRICES).toEqual({ hero: 120, home: 90, arena: 90 });
+    expect(SKIN_PRICES).toEqual({ hero: 120, home: 90, arena: 90, premium: 150 });
     expect(GEM_WARE_PRICES).toEqual({ rare: 6, epic: 12, relic: 20 });
     expect(GOLD_POUCH.gems).toBe(15);
   });

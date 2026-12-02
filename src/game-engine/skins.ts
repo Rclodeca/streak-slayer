@@ -22,6 +22,8 @@ export interface SkinDef {
   heroClass?: HeroClass;
   /** Given at prestige V, never sold: hidden until owned. */
   mythic?: boolean;
+  /** A home base or arena sold at the premium price. */
+  premium?: boolean;
 }
 
 const hero = (id: string, name: string, heroClass: HeroClass): SkinDef => ({
@@ -30,7 +32,15 @@ const hero = (id: string, name: string, heroClass: HeroClass): SkinDef => ({
 const mythic = (id: string, name: string, heroClass: HeroClass, art: string): SkinDef => ({
   id, kind: 'hero', name, gems: 0, art, heroClass, mythic: true,
 });
-const scene = (id: string, kind: 'home' | 'arena', name: string, art: string): SkinDef => ({ id, kind, name, gems: SKIN_PRICES[kind], art });
+const scene = (id: string, kind: 'home' | 'arena', name: string, art: string, premium = false): SkinDef => ({
+  id, kind, name, gems: premium ? SKIN_PRICES.premium : SKIN_PRICES[kind], art, ...(premium && { premium }),
+});
+// The picked backdrops (docs/mockups/skin-picker.html, docs/pixellab-runs.md): arenas in
+// public/sprites/stage/skin-<name>.png, homes in public/sprites/home/<name>.png, each regular
+// ones then premium ones.
+const arena = (name: string, premium = false): SkinDef => scene(`arena-${name}`, 'arena', title(name), `stage/skin-${name}`, premium);
+const home = (name: string, premium = false): SkinDef => scene(`home-${name}`, 'home', title(name), `home/${name}`, premium);
+const title = (slug: string) => slug.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ');
 
 // Placeholders, picked at random from art already made (built by npm run
 // hero-art from scripts/hero-art/skins.json); the real catalog comes later.
@@ -45,10 +55,11 @@ export const SKIN_CATALOG: readonly SkinDef[] = [
   mythic('mythic-warrior', 'Mythic Warlord', 'warrior', 'player/skins/warrior-steel'), // placeholder until the Pixellab run
   mythic('mythic-mage', 'Mythic Archmage', 'cleric', 'player/skins/mage-dusk'), // placeholder until the Pixellab run
   mythic('mythic-ranger', 'Mythic Pathfinder', 'ranger', 'player/skins/ranger-ash'), // placeholder until the Pixellab run
-  scene('home-barred-hall', 'home', 'Barred Hall', 'stage/arena7b'),
-  scene('home-moonlit-hall', 'home', 'Moonlit Hall', 'stage/arena6b'),
-  scene('arena-barred-hall', 'arena', 'Barred Hall', 'stage/arena7b'),
   scene('arena-mossy-hall', 'arena', 'Mossy Hall', 'stage/arena3'),
+  ...['autumn-meadow', 'dwarven-forge', 'haunted-swamp', 'moonlit-graveyard', 'mushroom-cavern', 'shipwreck-beach', 'snowy-pass', 'stone-quarry'].map((name) => arena(name)),
+  ...['caldera', 'drowned-reef', 'eclipse-battlefield', 'frozen-lake', 'observatory', 'sky-ruin', 'void-throne'].map((name) => arena(name, true)),
+  ...['airship-deck', 'bonfire-shrine', 'dwarven-hall', 'forge', 'library', 'mountain-lodge', 'pine-campsite', 'tavern', 'training-yard'].map((name) => home(name)),
+  ...['royal-hall', 'sky-temple', 'wizard-study', 'world-tree'].map((name) => home(name, true)),
 ];
 
 /** The Mythic skins prestige V gives, in class order. */
