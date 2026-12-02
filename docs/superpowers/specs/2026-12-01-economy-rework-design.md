@@ -103,12 +103,12 @@ Shop tab
 Prices come from time targets, not the other way round. Two measures, kept apart (the user's pick, 2026-12-01, after stage 0's first numbers):
 
 - **Time to afford** sets the prices: the day a regular player can have something while buying along a normal **shopping list** (below).
-- **Time to purchase** is the check: the day the sim's random-order player actually buys it. For climb I's early buys, more than about 1.5× time to afford means too much competes for gold early. Long goals get more slack.
+- **Time to purchase** is the check: the day the sim's random-order player actually buys it, shown with how many days late it is and as a ratio of time to afford. There's no pass/fail limit (the user's call, 2026-12-02): the sim's player picks goals at random, so the gap says as much about that rule as about the prices. It's read by comparison: the buys that come in latest show where too much competes for gold, and each experiment is compared with today's.
 
 1. **Ledger:** every gold and gem source and sink, with when it pays or is bought (built in stage 0).
 2. **Income curve:** gold earned by day of climb, per climb and player type, from the sim. Income isn't flat: it rises through a climb (each boss pays 10 more) and resets at prestige, and prestiged heroes kill faster (climb V earns about 2.5× climb I's gold by day 10).
 3. **Prices from the shopping list:** each run price is set so that a regular (`decent`) player, giving a third of their gold to talents, can afford each item on the list on its day, after the items before it. The list is a pricing yardstick, not how the sim plays; the sim keeps buying in random order.
-4. **Time-to-purchase check:** the random-order sim's day for each item, next to its time to afford.
+4. **Time-to-purchase check:** the random-order sim's day for each item, next to its time to afford, with days late and the ratio.
 5. **Unspent gold:** gold left at each prestige and late in each climb, to check every climb still has something worth saving for.
 6. **Speed-up check:** for each gem shortcut, days saved per gem; check the payer profiles hit their targets.
 7. **Also reported** (ChatGPT review, 2026-12-01):
