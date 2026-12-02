@@ -17,9 +17,9 @@ describe('prices', () => {
   });
 
   it('sells in the shop at 60% and buys back on a swap at 10%', () => {
-    expect(catalogPrice('epic')).toBe(1100);
-    expect(shopPrice('epic')).toBe(660);
-    expect(sellPrice('rare')).toBe(50);
+    expect(catalogPrice('epic')).toBe(1815);
+    expect(shopPrice('epic')).toBe(1090);
+    expect(sellPrice('rare')).toBe(45);
   });
 
   it('repeats the last ladder step', () => {

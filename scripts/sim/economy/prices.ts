@@ -1,7 +1,9 @@
 // The proposed price sheet the sim plays (the economy rework design, §5–§10):
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
-// gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md); up for review. A plain object so
-// the worker can patch it (--set PRICES.items.rare=700) before the runner loads.
+// gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
+// shop items and slots re-priced from the shopping list on 2026-12-02
+// (shoppingList.ts); up for review. A plain object so the worker can patch it
+// (--set PRICES.items.rare=700) before the runner loads.
 
 import { roundPrice } from '../../../src/game-engine/constants/economy';
 import { TALENT_DEFS } from '../../../src/game-engine/constants/talentTree';
@@ -20,7 +22,7 @@ export interface StockBand {
 
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
-  items: { common: 40, uncommon: 120, rare: 500, epic: 1100, relic: 4000 } as Record<ItemRarity, number>,
+  items: { common: 40, uncommon: 525, rare: 425, epic: 1815, relic: 3490 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
   /**
@@ -40,7 +42,7 @@ export const PRICES = {
   /** A worn item replaced on a swap sells for this share of its catalog price. */
   sellShare: 0.1,
   /** The 5th, 6th, 7th and 8th slots. */
-  slots: [100, 300, 550, 850],
+  slots: [265, 580, 710, 1085],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
   upgrades: { enchant: [300, 600, 1200, 2400], overdrive: [800, 1600, 3200], reroll: [150, 300, 600] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
