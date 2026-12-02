@@ -66,3 +66,28 @@ Lessons: the floor line is not reliable from a floor share alone ("bottom third"
 - Keep the same canvas and the same clear floor patch in the middle, so the same component and hero placement work.
 - Reuse the opening of the description (`fantasy RPG ... interior/exterior, side view`) and change the rooms, props and light.
 - If a scene should follow the player (level, progress), generate a small set of the same size and swap the file in `HomeBase.vue`; nothing else changes.
+
+## 7. Arena skins: the recipe that works (set B, 2026-12-01)
+
+Ten new-location arena skins were made in three rounds (`docs/pixellab-runs.md`, 2026-11-29 arena skins). **Set B is the approved recipe** (user: "THESE are perfect"). Use it for every future arena, dungeon or shop backdrop skin.
+
+**The call:** `create_image_pro`, **216x116**, `no_background=false`, style image `assets/pixellab/2026-11-11-heroes/sheet.png` (all four aspects, re-upload it, uploads last 3 days), no references, palette or seed. 10 generations, 1 candidate, about a minute. The account runs 8 jobs at once: submit 8, then the rest when a slot frees (a rejected submit is not charged).
+
+**The description** is always:
+
+`fantasy RPG boss arena, side view with depth, camera just above ground level, <LOCATION>, finely detailed <GROUND> filling the bottom half of the image, plain open <GROUND> across the whole width, <ONE OR TWO SET PIECES at the far left edge>, <LIGHT>, no other objects, wide empty open floor in the centre and on the right where the fighters stand, dark and plain at the top left, no characters`
+
+Why each part is there:
+- **A brand-new location, not the default stone hall re-skinned.** Re-using run 6's wording with new materials gave the same room in a new palette (the frozen crypt) and put the floor at row 85. Pick places: outdoors, caves, underwater, sky, interiors that are not a walled hall.
+- **"<GROUND> filling the bottom half of the image, plain open <GROUND> across the whole width"** sets the floor height. Seams land around rows 55-77 (the stage wants about 56-72). Wording is still not a guarantee, so measure (below).
+- **Set pieces only at the far left edge, "no other objects", open floor in the centre and on the right.** The hero stands left of centre and the boss in the right half (rows 14-86), so the background must be calm there. A prop behind the boss (the wrecked ship in skin 3 v1) reads as clutter.
+- **"finely detailed", never "minimal detail, uncluttered".** The user wants less busy backgrounds without losing detail quality; "minimal detail" flattened the mushroom cavern. Cut the number of objects, not the texture.
+- **Per-skin extra, only when needed.** The sky ruin needed "the floor fills the bottom half all the way down to the bottom edge ... no platform edge and no clouds below it" so the hero has somewhere to stand. Don't add this universally.
+
+**Check each result without viewing it** (token-cheap): mean brightness per row over the middle half of the image, biggest change between rows y-3 and y+3. Accept 56-72 and judge the look by eye in the gallery, because outdoor scenes and tiled floors fool it. A weak or low seam (rows 85+, the boss's feet line) means rerun.
+
+**Preview with a hero and boss:** composite the warrior (64 px, shown at 2 CSS px per art px) and a boss on the tile at the stage's positions for a 390-wide phone (art cropped 21 CSS px each side): hero centre 87 CSS px (`StageScene.vue` 71u + 6px, plus the 10px right shift in `FightStage.vue`), feet on art row 108; boss centre 258 CSS px (`BossPanel.vue`), feet on art row 86, boss image shown at half size. `bossArenaDrop` is not applied, so a tall boss sits a little high. Open the previews in one local HTML page so they all show together.
+
+**Did not work, don't retry:** a flat layout sketch as the starting image for `create_image_pixflux` (strengths 50, 80, 120; "did not work at all"); a layout reference image in `create_image_pro` (ignored); a taller canvas (216x148) or tall bands of invented wall.
+
+The approved locations (set B): frozen lake, volcanic caldera, shipwreck beach, haunted swamp, desert colossus, drowned reef, mushroom cavern, sky ruin, cathedral nave, dwarven forge city.
