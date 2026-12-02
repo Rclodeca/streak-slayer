@@ -252,6 +252,7 @@ export function runOnce(opts: RunOptions): RunResult {
       payLevels();
       if (eco) {
         log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'kills', defeat.goldReward);
+        log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'kills', 1);
         trial({ type: 'boss-defeated', boss: slain, byTrueSkill: false, byCrit: false });
         trial({ type: 'items-found', rarities: defeat.itemsDropped.map((item) => item.rarity) });
         character = wearAndSell(character, habits, eco, day + 1);

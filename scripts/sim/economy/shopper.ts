@@ -76,6 +76,9 @@ export interface Econ {
 const SHOOT_WEIGHTS: [TalentShoot, number][] = [['damage', 0.7], ['tank', 0.15], ['support', 0.15]];
 const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
 const UPGRADES: UpgradeId[] = ['enchant', 'overdrive', 'reroll'];
+/** The milestone for the nth slot bought (5th to 8th), and for an item of a rarity or better. */
+const SLOT_HITS: MilestoneId[] = ['slot-5', 'slot-6', 'slot-7', 'slot-8'];
+const ITEM_HITS: [ItemRarity, MilestoneId][] = [['uncommon', 'first-uncommon'], ['rare', 'first-rare'], ['epic', 'first-epic'], ['relic', 'first-relic']];
 /** How many candidates of a rarity are tried for a wearable one, per place. */
 const WEAR_TRIES = 4;
 const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
@@ -280,22 +283,24 @@ function buyGoal(character: Character, habits: Habit[], econ: Econ, goal: Goal, 
       const slots = (character.slotUpgrades ?? 0) + 1;
       next = { ...next, slotUpgrades: slots };
       log(econ.ledger, day, econ.climb, 'gold', 'spend', 'slots', price);
-      if (slots === 2) noteHit(econ, 'slot-6', day);
-      if (slots === 4) noteHit(econ, 'slot-8', day);
+      log(econ.ledger, day, econ.climb, 'count', 'spend', 'slots', 1);
+      const slot = SLOT_HITS[slots - 1];
+      if (slot) noteHit(econ, slot, day);
       return wearAndSell(next, habits, econ, day);
     }
     case 'item': {
-      log(econ.ledger, day, econ.climb, 'gold', 'spend', goal.from === 'stock' ? 'shop' : 'catalog', price);
+      const key = goal.from === 'stock' ? 'shop' : 'catalog';
+      log(econ.ledger, day, econ.climb, 'gold', 'spend', key, price);
+      log(econ.ledger, day, econ.climb, 'count', 'spend', key, 1);
       if (econ.stock) econ.stock.itemIds = econ.stock.itemIds.filter((id) => id !== goal.itemId);
-      const rarity = byId.get(goal.itemId)!.rarity;
-      if (rarity === 'rare') noteHit(econ, 'first-rare', day);
-      if (rarity === 'epic') noteHit(econ, 'first-epic', day);
-      if (rarity === 'relic') noteHit(econ, 'first-relic', day);
+      const rank = RARITIES.indexOf(byId.get(goal.itemId)!.rarity);
+      for (const [rarity, id] of ITEM_HITS) if (rank >= RARITIES.indexOf(rarity)) noteHit(econ, id, day);
       return wearAndSell({ ...next, ownedItemIds: [...next.ownedItemIds, goal.itemId] }, habits, econ, day);
     }
     default:
       econ.upgrades[goal.kind]++;
       log(econ.ledger, day, econ.climb, 'gold', 'spend', 'upgrades', price);
+      log(econ.ledger, day, econ.climb, 'count', 'spend', 'upgrades', 1);
       return next;
   }
 }

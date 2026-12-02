@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { createLedger, fromJSON, log, sum, toJSON } from './ledger';
+import { createLedger, firstDay, fromJSON, log, sum, toJSON } from './ledger';
 
 describe('ledger', () => {
+  it('finds the first day a row matches', () => {
+    const l = createLedger();
+    log(l, 7, 2, 'count', 'spend', 'slots', 1);
+    log(l, 4, 2, 'count', 'spend', 'slots', 1);
+    expect(firstDay(l, { currency: 'count', key: 'slots', climb: 2 })).toBe(4);
+    expect(firstDay(l, { currency: 'count', key: 'slots', climb: 1 })).toBeUndefined();
+  });
+
   it('adds up entries on the same row', () => {
     const l = createLedger();
     log(l, 1, 1, 'gold', 'earn', 'kills', 50);

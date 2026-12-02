@@ -1,11 +1,15 @@
-// The milestones the economy is paced by, and their time targets for a free
-// player and a payer (the economy rework design, §9; "~" read as ±20%).
+// The milestones the economy is paced by (the economy rework design, §9).
+// The shopping-list buys are checked by time to afford (shoppingList.ts); the
+// rest against time targets for a free player and a payer ("~" read as ±20%).
 // "Payer" is the heavy payer; the light payer should land between the two.
 
 export type MilestoneId =
+  | 'first-uncommon'
+  | 'slot-5'
   | 'first-rare'
   | 'first-epic'
   | 'slot-6'
+  | 'slot-7'
   | 'slot-8'
   | 'first-top-node'
   | 'tree-full'
@@ -25,16 +29,29 @@ export type Target = { days: [number, number] } | { climb: number; late?: boolea
 
 export type Check = 'hit' | 'early' | 'late' | 'missed';
 
-export const TARGETS: Record<MilestoneId, { label: string; free: Target; payer: Target; text: [string, string] }> = {
-  'first-rare': { label: 'First rare from the shop', free: { days: [2, 3] }, payer: { days: [1, 1] }, text: ['climb I, day 2–3', 'day 1'] },
-  'first-epic': { label: 'First epic from the shop', free: { days: [8, 12] }, payer: { days: [4, 6] }, text: ['~day 10', '~day 5'] },
-  'slot-6': { label: '6th slot', free: { days: [6, 8] }, payer: { ofFree: 0.5 }, text: ['day 7', 'half the time'] },
-  'slot-8': { label: '8th slot', free: { days: [20, 30] }, payer: { ofFree: 0.5 }, text: ['~day 25', 'half the time'] },
-  'first-top-node': { label: 'First top talent node', free: { climb: 2, late: true }, payer: { climb: 1, late: true }, text: ['late climb II', 'late climb I'] },
-  'tree-full': { label: 'Tree full', free: { days: [200, 300] }, payer: { climb: 4 }, text: ['~rank V (~day 250)', '~rank IV'] },
-  'first-relic': { label: 'First relic', free: { climb: 2 }, payer: { climb: 1, late: true }, text: ['climb II', 'late climb I'] },
-  'first-skin': { label: 'First hero skin', free: { days: [48, 72] }, payer: { days: [1, 1] }, text: ['~day 60', 'day 1'] },
-  'first-dungeon': { label: 'First gem dungeon', free: { days: [96, 144] }, payer: { days: [24, 36] }, text: ['~day 120', '~day 30'] },
+/** Every milestone's name in the report, in report order. A buy counts for its rarity and every one below it. */
+export const LABELS: Record<MilestoneId, string> = {
+  'first-uncommon': 'First uncommon',
+  'slot-5': '5th slot',
+  'first-rare': 'First rare',
+  'first-epic': 'First epic',
+  'slot-6': '6th slot',
+  'slot-7': '7th slot',
+  'slot-8': '8th slot',
+  'first-relic': 'First relic',
+  'first-top-node': 'First top talent node',
+  'tree-full': 'Tree full',
+  'first-skin': 'First hero skin',
+  'first-dungeon': 'First gem dungeon',
+};
+
+/** The time targets for the milestones off the shopping list (the relic is on it too, but keeps its climb target). */
+export const TARGETS: Partial<Record<MilestoneId, { free: Target; payer: Target; text: [string, string] }>> = {
+  'first-top-node': { free: { climb: 2, late: true }, payer: { climb: 1, late: true }, text: ['late climb II', 'late climb I'] },
+  'tree-full': { free: { days: [200, 300] }, payer: { climb: 4 }, text: ['~rank V (~day 250)', '~rank IV'] },
+  'first-relic': { free: { climb: 2 }, payer: { climb: 1, late: true }, text: ['climb II', 'late climb I'] },
+  'first-skin': { free: { days: [48, 72] }, payer: { days: [1, 1] }, text: ['~day 60', 'day 1'] },
+  'first-dungeon': { free: { days: [96, 144] }, payer: { days: [24, 36] }, text: ['~day 120', '~day 30'] },
 };
 
 const LATE_FROM = 2 / 3;

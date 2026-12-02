@@ -3,7 +3,7 @@ import type { RunResult } from '../runner';
 import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
-import { fitPrices, incomeTable, medianHit, speedUp, targetTable } from './report';
+import { incomeTable, medianHit, speedUp, targetTable } from './report';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
 
@@ -22,11 +22,11 @@ describe('medianHit', () => {
 
 describe('targetTable', () => {
   it('marks a milestone no run reached, and one on time', () => {
-    const runs = [run({ 'first-epic': at(10) })];
+    const runs = [run({ 'first-skin': at(60) })];
     const rows = targetTable({ free: runs, light: runs, heavy: runs });
-    const epic = rows.find((r) => r[0] === 'First epic from the shop')!;
-    expect(epic).toContain('d10 (I·10)');
-    expect(epic[4]).toBe('hit');
+    const skin = rows.find((r) => r[0] === 'First hero skin')!;
+    expect(skin).toContain('d60 (I·60)');
+    expect(skin[4]).toBe('hit');
     const dungeon = rows.find((r) => r[0] === 'First gem dungeon')!;
     expect(dungeon[3]).toBe('—');
     expect(dungeon[4]).toBe('missed');
@@ -41,23 +41,11 @@ describe('climb labels', () => {
   });
 });
 
-describe('fitPrices', () => {
-  it('reads the gold in hand on the target day, less what went elsewhere', () => {
-    const runs = [run({}, (l) => {
-      for (let day = 1; day <= 30; day++) log(l, day, 1, 'gold', 'earn', 'kills', 100);
-      log(l, 4, 1, 'gold', 'spend', 'slots', 200);
-    })];
-    const epic = fitPrices(runs).find((r) => r[0] === 'First epic from the shop')!;
-    expect(epic[1]).toBe('d10');
-    expect(epic[2]).toBe('800');
-  });
-});
-
 describe('speedUp', () => {
   it('reads days saved per 100 gems', () => {
     const free = [run({ 'first-epic': at(10) })];
     const payer = [run({ 'first-epic': at(5) }, (l) => log(l, 3, 1, 'gems', 'spend', 'pouch', 50))];
-    const epic = speedUp(free, payer).find((r) => r[0] === 'First epic from the shop')!;
+    const epic = speedUp(free, payer).find((r) => r[0] === 'First epic')!;
     expect(epic.slice(1)).toEqual(['d10', 'd5', '5', '10.0']);
   });
 });

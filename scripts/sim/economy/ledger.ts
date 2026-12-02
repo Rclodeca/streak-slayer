@@ -1,8 +1,9 @@
 // The sim's gold and gem ledger: every amount earned, spent or lost, by day,
 // climb and key, summed into one row per (day, climb, currency, flow, key) so
-// a 300-day run stays small and goes through the worker's JSON.
+// a 300-day run stays small and goes through the worker's JSON. Count rows
+// hold how many: kills earned, and buys spent by their gold key.
 
-export type Currency = 'gold' | 'gems';
+export type Currency = 'gold' | 'gems' | 'count';
 /** `lose` is gold taken rather than spent: a death's share, or what a prestige wipes. */
 export type Flow = 'earn' | 'spend' | 'lose';
 
@@ -38,20 +39,32 @@ export function log(ledger: Ledger, day: number, climb: number, currency: Curren
   ledger.rows.set(row, (ledger.rows.get(row) ?? 0) + amount);
 }
 
+/** Whether a row (its `day|climb|currency|flow|key`) matches `f`. */
+function matches(row: string, f: LedgerFilter): boolean {
+  const [day, climb, currency, flow, key] = row.split('|');
+  if (currency !== f.currency) return false;
+  if (f.flow !== undefined && flow !== f.flow) return false;
+  if (f.key !== undefined && key !== f.key) return false;
+  if (f.climb !== undefined && Number(climb) !== f.climb) return false;
+  if (f.toDay !== undefined && Number(day) > f.toDay) return false;
+  return !f.notKeys?.includes(key);
+}
+
 /** The total of every row matching `f`. */
 export function sum(ledger: Ledger, f: LedgerFilter): number {
   let total = 0;
-  for (const [row, amount] of ledger.rows) {
-    const [day, climb, currency, flow, key] = row.split('|');
-    if (currency !== f.currency) continue;
-    if (f.flow !== undefined && flow !== f.flow) continue;
-    if (f.key !== undefined && key !== f.key) continue;
-    if (f.climb !== undefined && Number(climb) !== f.climb) continue;
-    if (f.toDay !== undefined && Number(day) > f.toDay) continue;
-    if (f.notKeys?.includes(key)) continue;
-    total += amount;
-  }
+  for (const [row, amount] of ledger.rows) if (matches(row, f)) total += amount;
   return total;
+}
+
+/** The earliest day with a row matching `f`, or undefined when none does. */
+export function firstDay(ledger: Ledger, f: LedgerFilter): number | undefined {
+  let first: number | undefined;
+  for (const row of ledger.rows.keys()) {
+    const day = Number(row.split('|')[0]);
+    if ((first === undefined || day < first) && matches(row, f)) first = day;
+  }
+  return first;
 }
 
 export function toJSON(ledger: Ledger): [string, number][] {

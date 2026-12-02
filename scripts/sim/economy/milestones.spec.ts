@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TARGETS, checkBetween, checkTarget } from './milestones';
+import { LABELS, TARGETS, checkBetween, checkTarget } from './milestones';
 
 const at = (day: number, climb = 1, climbDay = day) => ({ day, climb, climbDay });
 
@@ -31,10 +31,9 @@ describe('checkTarget', () => {
     expect(checkTarget({ days: [1, 1] }, undefined, 30)).toBe('missed');
   });
 
-  it('holds every milestone', () => {
-    expect(Object.keys(TARGETS)).toHaveLength(9);
-    expect(TARGETS['first-epic'].free).toEqual({ days: [8, 12] });
-    expect(TARGETS['slot-8'].payer).toEqual({ ofFree: 0.5 });
+  it('labels every milestone, and holds targets for the ones off the shopping list', () => {
+    expect(Object.keys(LABELS)).toHaveLength(12);
+    expect(Object.keys(TARGETS)).toEqual(['first-top-node', 'tree-full', 'first-relic', 'first-skin', 'first-dungeon']);
   });
 });
 

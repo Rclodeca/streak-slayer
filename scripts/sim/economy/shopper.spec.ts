@@ -46,6 +46,15 @@ describe('spendGold', () => {
     expect(sum(econ.ledger, { currency: 'gold', key: 'slots' })).toBe(300);
   });
 
+  it('notes the 7th slot', () => {
+    const econ = createEcon('free', {});
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(PRICES.slots[2], { slotUpgrades: 2 }), habits, econ, 1, 4, WEEK, createRng(3));
+    expect(econ.hits['slot-7']).toEqual({ day: 4, climb: 1, climbDay: 4 });
+    expect(sum(econ.ledger, { currency: 'count', key: 'slots' })).toBe(1);
+  });
+
   it('buys a wearable rare from the stock at the shop price', () => {
     const econ = createEcon('free', {});
     econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
@@ -54,6 +63,9 @@ describe('spendGold', () => {
     expect(after.equippedItemIds).toContain(rares[0].id);
     expect(sum(econ.ledger, { currency: 'gold', key: 'shop' })).toBe(360);
     expect(econ.hits['first-rare']).toEqual({ day: 2, climb: 1, climbDay: 2 });
+    expect(econ.hits['first-uncommon']).toEqual({ day: 2, climb: 1, climbDay: 2 });
+    expect(econ.hits['first-epic']).toBeUndefined();
+    expect(sum(econ.ledger, { currency: 'count', key: 'shop' })).toBe(1);
     expect(econ.stock.itemIds).not.toContain(rares[0].id);
     expect(econ.catalog.has(rares[0].id)).toBe(true);
   });

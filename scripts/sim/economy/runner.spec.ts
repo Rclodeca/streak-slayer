@@ -30,6 +30,11 @@ describe('the economy run', () => {
     expect(Object.keys(eco.hits).length).toBeGreaterThan(0);
   });
 
+  it('counts every kill', () => {
+    const r = runOnce(base);
+    expect(sum(fromJSON(r.economy!.ledger), { currency: 'count', key: 'kills' })).toBe(r.killDays.length);
+  });
+
   it('plays the same run twice', () => {
     expect(runOnce(base)).toEqual(runOnce(base));
   });

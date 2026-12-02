@@ -1,19 +1,17 @@
-// The economy report (npm run sim -- --economy): the target table, the prices
-// that would land on target, days saved per gem, the ledger per climb, and how
-// the talent styles move the milestones. Medians only when half the runs got
-// there, as the rest of the sim reads them.
+// The economy report (npm run sim -- --economy): the target table, days saved
+// per gem, the ledger per climb, and how the talent styles move the milestones.
+// Medians only when half the runs got there, as the rest of the sim reads them.
 
 import { TRIAL_SETS } from '../../../src/game-engine/constants/trials';
 import type { RunResult } from '../runner';
 import { fromJSON, sum } from './ledger';
 import type { Ledger } from './ledger';
-import { TARGETS, checkBetween, checkTarget } from './milestones';
+import { LABELS, TARGETS, checkBetween, checkTarget } from './milestones';
 import type { Hit, MilestoneId } from './milestones';
-import { PRICES, shopPrice } from './prices';
 import type { PayerKind } from './prices';
 import type { TalentStyle } from './shopper';
 
-const MILESTONES = Object.keys(TARGETS) as MilestoneId[];
+const MILESTONES = Object.keys(LABELS) as MilestoneId[];
 /** Climb names: the climb after rank V (no more prestige) is V+. */
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'V+'];
 
@@ -46,41 +44,16 @@ export const TARGET_HEAD = ['Milestone', 'Free target', 'Payer target', 'Free', 
 
 /** Per milestone: the targets, then the free, light and heavy medians, each with its check. */
 export function targetTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
-  return MILESTONES.map((id) => {
-    const t = TARGETS[id];
+  return (Object.keys(TARGETS) as MilestoneId[]).map((id) => {
+    const t = TARGETS[id]!;
     const [free, light, heavy] = (['free', 'light', 'heavy'] as const).map((p) => hitOf(byPayer[p], id));
     const len = (p: PayerKind, hit: Hit | undefined) => (hit ? climbLength(byPayer[p], hit.climb) : 30);
     return [
-      t.label, t.text[0], t.text[1],
+      LABELS[id], t.text[0], t.text[1],
       cell(free), checkTarget(t.free, free, len('free', free)),
       cell(light), checkBetween(light?.day, free?.day, heavy?.day),
       cell(heavy), checkTarget(t.payer, heavy, len('heavy', heavy), free?.day),
     ];
-  });
-}
-
-/** The gold milestones with a day target, the ledger key their buys go under, and the sheet price they compare with. */
-const GOLD_TARGETS: { id: MilestoneId; key: string; sheet: () => number; note: string }[] = [
-  { id: 'first-rare', key: 'shop', sheet: () => shopPrice('rare'), note: 'all shop buys by then' },
-  { id: 'first-epic', key: 'shop', sheet: () => shopPrice('epic'), note: 'all shop buys by then' },
-  { id: 'slot-6', key: 'slots', sheet: () => PRICES.slots[0] + PRICES.slots[1], note: 'slots 5–6 together' },
-  { id: 'slot-8', key: 'slots', sheet: () => PRICES.slots.reduce((a, b) => a + b, 0), note: 'slots 5–8 together' },
-];
-
-export const FIT_HEAD = ['Milestone', 'Target day', 'Fits', 'Sheet', 'Compares'];
-
-/** Per gold milestone: the median gold earned by the target's middle day, less what went to other sinks and what was lost. The price that would land on target. */
-export function fitPrices(free: RunResult[]): string[][] {
-  return GOLD_TARGETS.map(({ id, key, sheet, note }) => {
-    const target = TARGETS[id].free as { days: [number, number] };
-    const day = Math.round((target.days[0] + target.days[1]) / 2);
-    const fits = median(free.map((r) => {
-      const l = ledgerOf(r);
-      return sum(l, { currency: 'gold', flow: 'earn', toDay: day })
-        - sum(l, { currency: 'gold', flow: 'spend', toDay: day, notKeys: [key] })
-        - sum(l, { currency: 'gold', flow: 'lose', toDay: day });
-    }));
-    return [TARGETS[id].label, `d${day}`, String(Math.round(fits)), String(sheet()), note];
   });
 }
 
@@ -91,10 +64,10 @@ export function speedUp(free: RunResult[], payer: RunResult[]): string[][] {
   return MILESTONES.map((id) => {
     const f = hitOf(free, id);
     const p = hitOf(payer, id);
-    if (!f || !p) return [TARGETS[id].label, dayCell(f), dayCell(p), '—', '—'];
+    if (!f || !p) return [LABELS[id], dayCell(f), dayCell(p), '—', '—'];
     const saved = f.day - p.day;
     const gems = median(payer.map((r) => sum(ledgerOf(r), { currency: 'gems', flow: 'spend', toDay: p.day })));
-    return [TARGETS[id].label, dayCell(f), dayCell(p), String(saved), gems > 0 ? ((saved / gems) * 100).toFixed(1) : '—'];
+    return [LABELS[id], dayCell(f), dayCell(p), String(saved), gems > 0 ? ((saved / gems) * 100).toFixed(1) : '—'];
   });
 }
 
@@ -103,7 +76,7 @@ export function ledgerTable(results: RunResult[], climb: number): string[][] {
   const rows = new Set<string>();
   for (const r of results) for (const [row] of eco(r).ledger) {
     const [, c, currency, flow, key] = row.split('|');
-    if (Number(c) === climb) rows.add(`${currency}|${flow}|${key}`);
+    if (Number(c) === climb && currency !== 'count') rows.add(`${currency}|${flow}|${key}`);
   }
   const order = ['gold|earn', 'gold|spend', 'gold|lose', 'gems|earn', 'gems|spend'];
   return [...rows]
@@ -137,7 +110,7 @@ export function incomeTable(results: RunResult[]): string[][] {
 
 /** Per milestone: the median day for each talent style. */
 export function talentTable(byStyle: Record<TalentStyle, RunResult[]>): string[][] {
-  return MILESTONES.map((id) => [TARGETS[id].label, ...(['eager', 'balanced', 'light'] as const).map((s) => dayCell(hitOf(byStyle[s], id)))]);
+  return MILESTONES.map((id) => [LABELS[id], ...(['eager', 'balanced', 'light'] as const).map((s) => dayCell(hitOf(byStyle[s], id)))]);
 }
 
 export function printRows(title: string, head: string[], rows: string[][]): void {
@@ -160,7 +133,6 @@ export function printEconomy(runs: Runs, players: string[]): void {
   const byPayer = { free: pick(main, 'free'), light: pick(main, 'light'), heavy: pick(main, 'heavy') };
   if (byPayer.free.length) printRows(`== Income per climb (${main}, free)`, INCOME_HEAD, incomeTable(byPayer.free));
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
-  if (byPayer.free.length) printRows('== Prices that would land on target (free player)', FIT_HEAD, fitPrices(byPayer.free));
   for (const payer of ['light', 'heavy'] as const) {
     if (byPayer.free.length && byPayer[payer].length) printRows(`== Days saved, ${payer} payer vs free`, SPEED_HEAD, speedUp(byPayer.free, byPayer[payer]));
   }
