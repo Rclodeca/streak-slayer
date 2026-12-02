@@ -45,6 +45,7 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 - Shop wares and catalog buys (§7).
 - Upgrades: slots 5–8, enchant, Overdrive, reroll. Each has a fixed price ladder (the nth buy has its own price). Always open, no rotation (§8).
 - Talent ranks (§6).
+- **Prestige** (the user's idea, 2026-12-02): taking a rank costs gold, 1,000 for the first, rising to 3,060 for the fifth (about 4½ to 7 days of that climb's gold), so prestige is a deliberate choice and each climb runs a few days longer. A flat price barely bites after climb II, since prestige wipes leftover gold anyway.
 - Gold supplies: Health Potion, crit and heal boosts.
 
 **Removed:** the prestige price factor (`GOLD_PRICE_FACTOR`) and every `× bossGold` price. Prestige resets boss gold, so each climb repeats the arc from "can't afford an epic" to "epics are cheap"; a prestiged hero climbs faster and reaches the big buys sooner. `RUN_PRICE_FACTOR` goes too.
@@ -103,6 +104,9 @@ Shop tab
 Prices come from time targets, not the other way round. Two measures, kept apart (the user's pick, 2026-12-01, after stage 0's first numbers):
 
 - **Time to afford** sets the prices: the day a regular player can have something while buying along a normal **shopping list** (below).
+- **Superseded 2026-12-02 (second outside review):** prices now come from **days of income** (`scripts/sim/economy/effort.ts`). Each price is meant for a point in a climb and costs a set number of days of the free player's gold there; a ladder names its first and last step and rises by one factor between. Each price reads only its own point, so changing one no longer moves another (the gap pricing below bounced). The shopping list stays as the check (time to afford in list order and on its own), rebuilt around drops and the user's goals. Numbers and results: `2026-12-02-economy-report.md`.
+- **The user's goals (2026-12-02):** all slots by the end of climb II; 2 epics and 3–5 rares by the end of climb I, from buying and drops; the tree on track to fill by the end of climb V; a few Health Potions each climb; 1–2 Overdrives and 1–3 rerolls each climb; enchants dear, with all 8 very hard and very late.
+- **Drops gear the hero:** the sim now counts wear from every source. Rares are worn from about day 3 and an epic from about day 20, nearly all from drops, so the list buys no uncommon or rare, and the shop's job is epics and relics.
 - **Time to purchase** is the check: the day the sim's random-order player actually buys it, shown with how many days late it is and as a ratio of time to afford. There's no pass/fail limit (the user's call, 2026-12-02): the sim's player picks goals at random, so the gap says as much about that rule as about the prices. It's read by comparison: the buys that come in latest show where too much competes for gold, and each experiment is compared with today's.
 
 1. **Ledger:** every gold and gem source and sink, with when it pays or is bought (built in stage 0).
@@ -151,7 +155,7 @@ The shop should beat drops: a boss drops 1–3 items, so the first rare drop com
 | Shop items and slots | the shopping list above (time to afford) | about half the days |
 | First top talent node | late climb II | late climb I |
 | Tree full | eager: ~rank V (~day 250); balanced: the climb after rank V | ~rank IV |
-| First relic (shop or catalog) | climb II | late climb I |
+| First relic (shop or catalog) | climb III (was climb II; moved 2026-12-02, open) | climb II (was late climb I) |
 | First hero skin (gems) | ~day 60 | day 1 |
 | First gem dungeon | ~day 120 | ~day 30 |
 

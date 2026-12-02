@@ -24,7 +24,7 @@ import type { Character, Habit } from '../../../src/game-engine/types';
 import { chooseGear } from '../brain';
 import { createLedger, log, sum } from './ledger';
 import type { Ledger } from './ledger';
-import type { Hit, MilestoneId } from './milestones';
+import type { GearSource, Hit, MilestoneId } from './milestones';
 import { PRICES, catalogPrice, ladderPrice, nodeHeight, sellPrice, shopPrice, talentGold } from './prices';
 import type { PayerKind, PriceSheet, StockBand } from './prices';
 
@@ -54,6 +54,10 @@ export interface Econ {
   points: number;
   /** Every item ever owned, kept through prestige. */
   catalog: Set<string>;
+  /** Where each item held came from, by item id (the latest way it came in). */
+  sources: Map<string, GearSource>;
+  /** Saving for the prestige price: set once prestige opens while the gold is short, until the hero prestiges. No buys meanwhile. */
+  saving: boolean;
   stock: { weekKey: string; itemIds: string[] } | null;
   climb: number;
   /** The account day the climb began on. */
@@ -79,6 +83,8 @@ const UPGRADES: UpgradeId[] = ['enchant', 'overdrive', 'reroll'];
 /** The milestone for the nth slot bought (5th to 8th), and for an item of a rarity or better. */
 const SLOT_HITS: MilestoneId[] = ['slot-5', 'slot-6', 'slot-7', 'slot-8'];
 const ITEM_HITS: [ItemRarity, MilestoneId][] = [['uncommon', 'first-uncommon'], ['rare', 'first-rare'], ['epic', 'first-epic'], ['relic', 'first-relic']];
+/** The milestone for wearing an item of a rarity or better, from any source. */
+const WORN_HITS: [ItemRarity, MilestoneId][] = [['rare', 'worn-rare'], ['epic', 'worn-epic'], ['relic', 'worn-relic']];
 /** How many candidates of a rarity are tried for a wearable one, per place. */
 const WEAR_TRIES = 4;
 const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
@@ -97,6 +103,8 @@ export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortc
     shortcutPot: 0,
     points: 0,
     catalog: new Set(),
+    sources: new Map(),
+    saving: false,
     stock: null,
     climb: 1,
     climbStart: 1,
@@ -114,9 +122,9 @@ export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortc
   };
 }
 
-/** Records milestone `id` on account day `day`, the first time only. */
-export function noteHit(econ: Econ, id: MilestoneId, day: number): void {
-  if (!econ.hits[id]) econ.hits[id] = { day, climb: econ.climb, climbDay: day - econ.climbStart + 1 };
+/** Records milestone `id` on account day `day`, the first time only; `from` for a worn milestone. */
+export function noteHit(econ: Econ, id: MilestoneId, day: number, from?: GearSource): void {
+  if (!econ.hits[id]) econ.hits[id] = { day, climb: econ.climb, climbDay: day - econ.climbStart + 1, ...(from ? { from } : {}) };
 }
 
 function pick<T>(options: [T, number][], rng: Rng): T | null {
@@ -179,11 +187,25 @@ function wouldWear(character: Character, habits: Habit[], id: string): boolean {
   return chooseGear({ ...character, ownedItemIds: [...character.equippedItemIds, id] }, habits).equippedItemIds.includes(id);
 }
 
-/** Wears the best set from what the hero owns, adds it all to the catalog, and sells each worn item the swap replaced. */
+/** Where a held item came from ('other' when nothing recorded it). */
+export function sourceOf(econ: Econ, id: string): GearSource {
+  return econ.sources.get(id) ?? 'other';
+}
+
+/** The worn items as `rarity|source`, for the gear a climb ends with. */
+export function wornGear(character: Character, econ: Econ): string[] {
+  return character.equippedItemIds.filter((id) => byId.has(id)).map((id) => `${byId.get(id)!.rarity}|${sourceOf(econ, id)}`);
+}
+
+/** Wears the best set from what the hero owns, adds it all to the catalog, notes the first rare, epic and relic worn (with where each came from), and sells each worn item the swap replaced. */
 export function wearAndSell(character: Character, habits: Habit[], econ: Econ, day: number): Character {
   for (const id of character.ownedItemIds) econ.catalog.add(id);
   const before = character.equippedItemIds;
   const after = chooseGear(character, habits);
+  for (const id of after.equippedItemIds) {
+    const rank = byId.has(id) ? RARITIES.indexOf(byId.get(id)!.rarity) : -1;
+    for (const [rarity, hit] of WORN_HITS) if (rank >= RARITIES.indexOf(rarity)) noteHit(econ, hit, day, sourceOf(econ, id));
+  }
   const sale = before.filter((id) => !after.equippedItemIds.includes(id)).reduce((s, id) => s + (byId.has(id) ? sellPrice(byId.get(id)!.rarity) : 0), 0);
   log(econ.ledger, day, econ.climb, 'gold', 'earn', 'sell', sale);
   return withGold(after, sale);
@@ -191,6 +213,11 @@ export function wearAndSell(character: Character, habits: Habit[], econ: Econ, d
 
 /** Gold coming in: what the last REACH_DAYS days earned. */
 const REACH_DAYS = 3;
+/** An upgrade is a goal only within the gold held plus this many days of income: no one saves weeks for an enchant. */
+const UPGRADE_REACH_DAYS = 7;
+
+/** Gold earned over the `days` days through `day`. */
+const recentIncome = (econ: Econ, day: number, days: number) => sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day }) - sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day - days });
 
 /**
  * A wearable item goal, from the stock before the catalog: the best rarity in
@@ -208,7 +235,7 @@ function itemGoal(character: Character, habits: Habit[], econ: Econ, day: number
     const found = fromStock ?? of(catalog).find((id) => wouldWear(character, habits, id));
     if (found) options.push({ goal: { kind: 'item', itemId: found, from: fromStock ? 'stock' : 'catalog' }, price: fromStock ? shopPrice(rarity) : catalogPrice(rarity) });
   }
-  const income = sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day }) - sum(econ.ledger, { currency: 'gold', flow: 'earn', toDay: day - REACH_DAYS });
+  const income = recentIncome(econ, day, REACH_DAYS);
   return (options.find((o) => o.price <= gold(character) + income) ?? options[0])?.goal ?? null;
 }
 
@@ -242,15 +269,24 @@ function talentPot(econ: Econ, character: Character): number {
   return Math.max(0, PRICES.talentShare[econ.talentStyle] * earned - sum(econ.ledger, { currency: 'gold', key: 'talents', climb: econ.climb }));
 }
 
-/** One of the open goals at random by the goal weights. */
+/** One of the open goals at random by the goal weights; an upgrade only within UPGRADE_REACH_DAYS of income. */
 export function pickGoal(character: Character, habits: Habit[], econ: Econ, rng: Rng, day: number): Goal | null {
   const w = econ.goalWeights;
   const options: [Goal, number][] = [];
   if ((character.slotUpgrades ?? 0) < PRICES.slots.length) options.push([{ kind: 'slot' }, w.slot]);
   const item = w.item > 0 ? itemGoal(character, habits, econ, day) : null;
   if (item) options.push([item, w.item]);
-  for (const kind of UPGRADES) options.push([{ kind }, w.upgrade / UPGRADES.length]);
+  const reach = gold(character) + recentIncome(econ, day, UPGRADE_REACH_DAYS);
+  for (const kind of UPGRADES) if (ladderPrice(PRICES.upgrades[kind], econ.upgrades[kind]) <= reach) options.push([{ kind }, w.upgrade / UPGRADES.length]);
   return pick(options, rng);
+}
+
+/** A stock item goal whose item left at the weekly turnover goes on as the new stock's first wearable item of the same rarity, so the saving isn't lost; otherwise the goal as it was. */
+export function retarget(character: Character, habits: Habit[], econ: Econ, goal: Goal): Goal {
+  if (goal.kind !== 'item' || goal.from !== 'stock' || econ.stock?.itemIds.includes(goal.itemId)) return goal;
+  const rarity = byId.get(goal.itemId)!.rarity;
+  const next = econ.stock?.itemIds.find((id) => !character.ownedItemIds.includes(id) && byId.get(id)?.rarity === rarity && wouldWear(character, habits, id));
+  return next ? { kind: 'item', itemId: next, from: 'stock' } : goal;
 }
 
 function goalPrice(character: Character, econ: Econ, goal: Goal): number {
@@ -292,6 +328,7 @@ function buyGoal(character: Character, habits: Habit[], econ: Econ, goal: Goal, 
       const key = goal.from === 'stock' ? 'shop' : 'catalog';
       log(econ.ledger, day, econ.climb, 'gold', 'spend', key, price);
       log(econ.ledger, day, econ.climb, 'count', 'spend', key, 1);
+      econ.sources.set(goal.itemId, key);
       if (econ.stock) econ.stock.itemIds = econ.stock.itemIds.filter((id) => id !== goal.itemId);
       const rank = RARITIES.indexOf(byId.get(goal.itemId)!.rarity);
       for (const [rarity, id] of ITEM_HITS) if (rank >= RARITIES.indexOf(rarity)) noteHit(econ, id, day);
@@ -301,6 +338,7 @@ function buyGoal(character: Character, habits: Habit[], econ: Econ, goal: Goal, 
       econ.upgrades[goal.kind]++;
       log(econ.ledger, day, econ.climb, 'gold', 'spend', 'upgrades', price);
       log(econ.ledger, day, econ.climb, 'count', 'spend', 'upgrades', 1);
+      log(econ.ledger, day, econ.climb, 'count', 'spend', goal.kind, 1);
       return next;
   }
 }
@@ -316,7 +354,8 @@ function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'resto
  * A day's gold: the week's stock (and a restock, for the restock shortcut),
  * the ranks the talent style's share covers, then the goal, bought once the wallet covers it
  * (a Gold Pouch first, for the pouch shortcut, when it doesn't), and the next
- * goal after it. `day` is the account day, 1-based.
+ * goal after it. Nothing is bought while saving for the prestige price, though
+ * the week's stock still turns over. `day` is the account day, 1-based.
  */
 export function spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character {
   if (econ.stock?.weekKey !== weekKey) {
@@ -334,6 +373,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
     econ.restocksToday++;
     econ.stock = { weekKey, itemIds: drawStock(character, bossIndex, `${weekKey}#${day}#${econ.restocksToday}`, rng) };
   }
+  if (econ.saving) return character;
 
   for (let guard = 0; guard < 50 && econ.points > 0; guard++) {
     const id = nextRank(character, rng);
@@ -344,6 +384,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
   }
 
   for (let guard = 0; guard < 20; guard++) {
+    if (econ.goal) econ.goal = retarget(character, habits, econ, econ.goal);
     if (econ.goal && !goalStands(character, habits, econ, econ.goal)) econ.goal = null;
     econ.goal ??= pickGoal(character, habits, econ, rng, day);
     if (!econ.goal) break;

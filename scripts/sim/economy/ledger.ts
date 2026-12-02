@@ -1,18 +1,21 @@
 // The sim's gold and gem ledger: every amount earned, spent or lost, by day,
 // climb and key, summed into one row per (day, climb, currency, flow, key) so
 // a 300-day run stays small and goes through the worker's JSON. Count rows
-// hold how many: kills earned, and buys spent by their gold key.
+// hold how many: kills and drops earned (drops by rarity, and how many were
+// worn), buys spent by their gold key and by upgrade, and potions drunk or
+// missed for want of gold.
 
 export type Currency = 'gold' | 'gems' | 'count';
-/** `lose` is gold taken rather than spent: a death's share, or what a prestige wipes. */
+/** `lose` is gold taken rather than spent: a death's share, or what a prestige wipes (its price is a spend). */
 export type Flow = 'earn' | 'spend' | 'lose';
 
 export type GoldEarnKey = 'kills' | 'purse' | 'trials' | 'start' | 'sell' | 'pouch';
-export type GoldSpendKey = 'shop' | 'catalog' | 'slots' | 'talents' | 'upgrades' | 'supplies';
+export type GoldSpendKey = 'shop' | 'catalog' | 'slots' | 'talents' | 'upgrades' | 'supplies' | 'prestige';
 export type GoldLoseKey = 'death' | 'prestige';
 export type GemEarnKey = 'start' | 'levels' | 'trials' | 'prestige' | 'perfect-week' | 'bought';
 export type GemSpendKey = 'revive' | 'freeze' | 'skin' | 'dungeon' | 'pouch' | 'double-exp' | 'restock';
-export type LedgerKey = GoldEarnKey | GoldSpendKey | GoldLoseKey | GemEarnKey | GemSpendKey;
+export type CountKey = 'drops-common' | 'drops-uncommon' | 'drops-rare' | 'drops-epic' | 'drops-worn' | 'enchant' | 'overdrive' | 'reroll' | 'potions' | 'potions-missed';
+export type LedgerKey = GoldEarnKey | GoldSpendKey | GoldLoseKey | GemEarnKey | GemSpendKey | CountKey;
 
 export interface Ledger {
   rows: Map<string, number>;

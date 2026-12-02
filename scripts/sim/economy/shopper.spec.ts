@@ -7,7 +7,7 @@ import { createRng } from '../../../src/game-engine/rng';
 import type { Character, Habit } from '../../../src/game-engine/types';
 import { log, sum } from './ledger';
 import { PRICES, sellPrice } from './prices';
-import { createEcon, drawStock, pickGoal, spendGems, spendGold, wantsRevive, wearAndSell } from './shopper';
+import { createEcon, drawStock, pickGoal, retarget, spendGems, spendGold, wantsRevive, wearAndSell, wornGear } from './shopper';
 
 // These tests read a fixed sheet (the stage 0 draft), so tuning the real one doesn't move them.
 const tuned = structuredClone(PRICES);
@@ -71,6 +71,35 @@ describe('spendGold', () => {
     expect(econ.catalog.has(rares[0].id)).toBe(true);
   });
 
+  it('notes a bought rare as worn from the shop', () => {
+    const econ = createEcon('free', {});
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    econ.goal = { kind: 'item', itemId: rares[0].id, from: 'stock' };
+    spendGold(hero(360), habits, econ, 1, 2, WEEK, createRng(3));
+    expect(econ.hits['worn-rare']).toEqual({ day: 2, climb: 1, climbDay: 2, from: 'shop' });
+    expect(econ.hits['worn-epic']).toBeUndefined();
+    expect(econ.sources.get(rares[0].id)).toBe('shop');
+  });
+
+  it('buys nothing while saving for the prestige price', () => {
+    const econ = createEcon('free', {});
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.saving = true;
+    const after = spendGold(hero(5000), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(after.gold).toBe(5000);
+    expect(sum(econ.ledger, { currency: 'gold', flow: 'spend' })).toBe(0);
+  });
+
+  it('counts each upgrade bought by kind', () => {
+    const econ = createEcon('free', {});
+    econ.goal = { kind: 'overdrive' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(1000), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'count', key: 'overdrive' })).toBe(1);
+    expect(sum(econ.ledger, { currency: 'count', key: 'upgrades' })).toBe(1);
+  });
+
   it('buys an enchant without waiting for slots', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'enchant' };
@@ -115,6 +144,46 @@ describe('spendGold', () => {
     expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(50);
     expect(Object.values(after.talents ?? {}).reduce((a, b) => a + b, 0)).toBe(1);
     expect(econ.points).toBe(0);
+  });
+});
+
+describe('wearAndSell', () => {
+  it('notes the first rare and epic worn, with where each came from', () => {
+    const epic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!;
+    const econ = createEcon('free', {});
+    econ.sources.set(epic.id, 'drop');
+    const after = wearAndSell(hero(0, { ownedItemIds: [epic.id] }), habits, econ, 7);
+    expect(after.equippedItemIds).toContain(epic.id);
+    expect(econ.hits['worn-epic']).toEqual({ day: 7, climb: 1, climbDay: 7, from: 'drop' });
+    expect(econ.hits['worn-rare']).toEqual({ day: 7, climb: 1, climbDay: 7, from: 'drop' });
+    expect(econ.hits['first-epic']).toBeUndefined();
+  });
+
+  it('reads an item nothing recorded as from elsewhere', () => {
+    const econ = createEcon('free', {});
+    const after = wearAndSell(hero(0, { ownedItemIds: [rares[0].id] }), habits, econ, 3);
+    expect(wornGear(after, econ)).toEqual(['rare|other']);
+  });
+});
+
+describe('retarget', () => {
+  const epics = ITEM_CATALOG.filter((item) => item.rarity === 'epic');
+
+  it('keeps saving for the same rarity when the saved-for item leaves at the turnover', () => {
+    const econ = createEcon('free', {});
+    const wearable = epics.filter((item) => wearAndSell(hero(0, { ownedItemIds: [item.id] }), habits, createEcon('free', {}), 1).equippedItemIds.includes(item.id));
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, wearable[1].id] };
+    expect(retarget(hero(0), habits, econ, { kind: 'item', itemId: wearable[0].id, from: 'stock' })).toEqual({ kind: 'item', itemId: wearable[1].id, from: 'stock' });
+  });
+
+  it('leaves the goal as it was when the item is still there, or none of its rarity is', () => {
+    const econ = createEcon('free', {});
+    econ.stock = { weekKey: WEEK, itemIds: [epics[0].id] };
+    const goal = { kind: 'item' as const, itemId: epics[0].id, from: 'stock' as const };
+    expect(retarget(hero(0), habits, econ, goal)).toBe(goal);
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    expect(retarget(hero(0), habits, econ, goal)).toBe(goal);
+    expect(retarget(hero(0), habits, econ, { kind: 'slot' })).toEqual({ kind: 'slot' });
   });
 });
 
@@ -201,6 +270,16 @@ describe('the talent reserve', () => {
 });
 
 describe('pickGoal', () => {
+  it('picks an upgrade only within a week of income', () => {
+    const econ = createEcon('free', { goalWeights: { slot: 0, item: 0, upgrade: 1 } });
+    econ.upgrades.overdrive = 2; // 4000 next
+    econ.upgrades.reroll = 2; // 800 next
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 700); // 100 held + 700 this week: the enchant (400) and reroll (800), not the Overdrive
+    const picks = new Set(Array.from({ length: 40 }, (_, i) => pickGoal(hero(100), habits, econ, createRng(i), 7)!.kind));
+    expect(picks).toEqual(new Set(['enchant', 'reroll']));
+  });
+
   it('picks by weight and only open goals', () => {
     const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0 } });
     slotOnly.stock = { weekKey: WEEK, itemIds: [] };

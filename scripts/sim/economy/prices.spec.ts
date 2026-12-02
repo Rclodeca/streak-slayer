@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogPrice, ladderPrice, nodeHeight, sellPrice, shopPrice, talentGold } from './prices';
+import { catalogPrice, ladderPrice, nodeHeight, prestigePrice, sellPrice, shopPrice, talentGold, treeGold } from './prices';
 
 describe('prices', () => {
   it('counts main nodes from the foot, offshoots at their parent, the top above', () => {
@@ -17,9 +17,18 @@ describe('prices', () => {
   });
 
   it('sells in the shop at 70% and buys back on a swap at 20%', () => {
-    expect(catalogPrice('epic')).toBe(1810);
-    expect(shopPrice('epic')).toBe(1265);
-    expect(sellPrice('rare')).toBe(115);
+    expect(catalogPrice('epic')).toBe(1765);
+    expect(shopPrice('epic')).toBe(1235);
+    expect(sellPrice('rare')).toBe(105);
+  });
+
+  it('prices each prestige by rank taken, the last repeating', () => {
+    expect([0, 1, 4, 7].map((rank) => prestigePrice(rank))).toEqual([1000, 1325, 3060, 3060]);
+  });
+
+  it('totals the whole tree\'s gold, both Deeper roots in', () => {
+    expect(treeGold()).toBeGreaterThan(25_000);
+    expect(treeGold()).toBeLessThan(40_000);
   });
 
   it('repeats the last ladder step', () => {

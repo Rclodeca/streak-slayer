@@ -36,10 +36,11 @@ import { buyTalents, chooseGear, gearRarities, maybeDrinkPotion, wearAtRandom } 
 import { doneChance, missRate } from './players';
 import type { PlayerKind } from './players';
 import { log, toJSON } from './economy/ledger';
+import type { CountKey } from './economy/ledger';
 import type { Hit, MilestoneId } from './economy/milestones';
-import { PRICES } from './economy/prices';
+import { PRICES, prestigePrice } from './economy/prices';
 import type { PayerKind } from './economy/prices';
-import { createEcon, payRevive, spendGems, spendGold, wantsRevive, wearAndSell } from './economy/shopper';
+import { createEcon, payRevive, spendGems, spendGold, wantsRevive, wearAndSell, wornGear } from './economy/shopper';
 import type { Shortcut, TalentStyle } from './economy/shopper';
 
 export interface RunOptions {
@@ -89,8 +90,14 @@ export interface RunResult {
   killsByPrestige?: number;
   talentsByPrestige?: number;
   potions: number;
-  /** With `economy`: the milestones hit, the ledger rows, the day each climb began (1 first), and the catalog's size at each climb's end. */
-  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[]; pointsEarned: number; climbPeaks: number[] };
+  /**
+   * With `economy`: the milestones hit, the ledger rows, the day each climb
+   * began (1 first), the catalog's size at each climb's end, the gear worn at
+   * each climb's end (`rarity|source` per worn item, the last climb at the run's
+   * end), and per prestige the days from its opening to taking it (saving for
+   * its price).
+   */
+  economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[]; pointsEarned: number; climbPeaks: number[]; climbGear: string[][]; prestigeWaits: number[] };
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'medium', 'hard'];
@@ -133,6 +140,12 @@ export function runOnce(opts: RunOptions): RunResult {
   const scale = PRICES.freeGemScale;
   const climbStarts = [1];
   const catalogSizes: number[] = [];
+  const climbGear: string[][] = [];
+  const prestigeWaits: number[] = [];
+  /** The day this climb's prestige opened, while saving for its price. */
+  let prestigeOpened: number | undefined;
+  /** The potion window a potion was last missed in for want of gold, so a window counts once. */
+  let missedWindow = -1;
   /** Talent points come from levels above the climb's best, so levels lost to a death don't pay twice. */
   let climbBest = character.level;
   let pointsEarned = 0;
@@ -217,13 +230,20 @@ export function runOnce(opts: RunOptions): RunResult {
   const isDead = () => Math.round(character.currentHealth) <= 0;
   const afterHit = () => {
     if (isDead()) fell = true;
-    else if (!opts.noRpg && (!eco || characterGold(character) >= PRICES.supplies.health)) {
+    else if (!opts.noRpg) {
       const drink = maybeDrinkPotion(character, day, potionWindow);
+      if (eco && drink.window !== potionWindow && characterGold(character) < PRICES.supplies.health) {
+        // Wanted one but the gold's short: no potion, and the window stays open for later.
+        if (missedWindow !== drink.window) log(eco.ledger, day + 1, eco.climb, 'count', 'lose', 'potions-missed', 1);
+        missedWindow = drink.window;
+        return;
+      }
       if (drink.window !== potionWindow) {
         result.potions++;
         if (eco) {
           drink.character = { ...drink.character, gold: characterGold(drink.character) - PRICES.supplies.health };
           log(eco.ledger, day + 1, eco.climb, 'gold', 'spend', 'supplies', PRICES.supplies.health);
+          log(eco.ledger, day + 1, eco.climb, 'count', 'spend', 'potions', 1);
         }
       }
       character = drink.character;
@@ -255,7 +275,12 @@ export function runOnce(opts: RunOptions): RunResult {
         log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'kills', 1);
         trial({ type: 'boss-defeated', boss: slain, byTrueSkill: false, byCrit: false });
         trial({ type: 'items-found', rarities: defeat.itemsDropped.map((item) => item.rarity) });
+        for (const item of defeat.itemsDropped) {
+          eco.sources.set(item.id, 'drop');
+          log(eco.ledger, day + 1, eco.climb, 'count', 'earn', `drops-${item.rarity}` as CountKey, 1);
+        }
         character = wearAndSell(character, habits, eco, day + 1);
+        log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'drops-worn', defeat.itemsDropped.filter((item) => character.equippedItemIds.includes(item.id)).length);
       } else if (opts.noRpg) {
         character = wearAtRandom(character, defeat.itemsDropped.map((item) => item.id), rng);
       } else {
@@ -313,14 +338,32 @@ export function runOnce(opts: RunOptions): RunResult {
     fell = false;
   };
 
-  /** Takes the next rank when it's open: a fresh run with the talents, habit ranks and unlocks kept. */
+  /**
+   * Takes the next rank when it's open: a fresh run with the talents, habit
+   * ranks and unlocks kept. In the economy it costs its price first: while the
+   * gold is short the hero saves for it (buying nothing), and takes it the
+   * moment the gold covers it.
+   */
   const maybePrestige = () => {
     if (!(opts.prestige || eco) || !canPrestige(character, rank)) return;
+    if (eco) {
+      prestigeOpened ??= day + 1;
+      if (characterGold(character) < prestigePrice(rank)) {
+        eco.saving = true;
+        return;
+      }
+    }
     const next = prestigeRun(character, boss, habits, rank, rng);
     if (!next) return;
     if (eco) {
-      log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'prestige', characterGold(character));
+      const price = prestigePrice(rank);
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'spend', 'prestige', price);
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'prestige', characterGold(character) - price);
       catalogSizes.push(eco.catalog.size);
+      climbGear.push(wornGear(character, eco));
+      prestigeWaits.push(day + 1 - prestigeOpened!);
+      prestigeOpened = undefined;
+      eco.saving = false;
     }
     result.prestigeDays.push(day + 1);
     result.runTalents.push(Object.values(character.talents ?? {}).reduce((a, b) => a + b, 0));
@@ -442,7 +485,8 @@ export function runOnce(opts: RunOptions): RunResult {
   }
   if (eco) {
     catalogSizes.push(eco.catalog.size);
-    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes, pointsEarned, climbPeaks };
+    climbGear.push(wornGear(character, eco));
+    result.economy = { hits: eco.hits, ledger: toJSON(eco.ledger), climbStarts, catalogSizes, pointsEarned, climbPeaks, climbGear, prestigeWaits };
   }
   return result;
 }

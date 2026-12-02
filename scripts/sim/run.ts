@@ -327,7 +327,7 @@ async function economyMain(opts: Opts, variants: Override[][]) {
   const started = Date.now();
   const results = await pool(tasks, Math.max(1, cpus().length - 1));
   console.log(`Economy sim: ${opts.seeds} seeds, ${opts.days} days, ${habits} habits, shortcut ${opts.shortcut} (${opts.shortcutShare} of bought gems), payers ${opts.payers.join('/')}, talents ${opts.talents.join('/')}`);
-  console.log('Cells: median account day (climb·day in climb); — when under half the runs got there.');
+  console.log('Days: I·5 = climb I, day 5; d97 = account day 97. Milestones are medians (— when under half the runs got there); gold tables and counts are means per run, so their rows add up.');
   variants.forEach((overrides, variant) => {
     // The report reads the price sheet here too (the sheet column), so the variant's prices go into this process as well.
     for (const o of overrides.filter((o) => o.path.startsWith('PRICES.'))) setPrice(o.path.split('.').slice(1), o.value);

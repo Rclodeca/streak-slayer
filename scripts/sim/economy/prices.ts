@@ -1,17 +1,18 @@
 // The proposed price sheet the sim plays (the economy rework design, §5–§10):
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
 // gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
-// shop items and slots re-priced from the shopping list on 2026-12-02, with
-// tiers kept in order (the rare set by hand at 1.5× the uncommon), 20% sell,
-// 40% balanced talents and a 2-kill, 25-gem pouch; by hand, enchants from 750
-// on a ×1.6 ladder for all 8 slots and Overdrive halved
-// (shoppingList.ts); up for review. A plain object so the worker can patch it
+// 20% sell, 40% balanced talents and a 2-kill, 25-gem pouch from 2026-12-02's
+// experiments. Every gold price but the talents' now comes from days of income
+// (effort.ts, the user's goals of 2026-12-02; a 50-seed run's "To apply"
+// line), including the new prestige price; up for review. A plain object so the worker can patch it
 // (--set PRICES.items.rare=700) before the runner loads.
 
 import { roundPrice } from '../../../src/game-engine/constants/economy';
 import { TALENT_DEFS } from '../../../src/game-engine/constants/talentTree';
 import type { TalentId } from '../../../src/game-engine/constants/talentTree';
 import type { ItemRarity } from '../../../src/game-engine/items';
+import { MAX_PRESTIGE } from '../../../src/game-engine/prestige';
+import { talentMaxRank } from '../../../src/game-engine/talents';
 
 export type PayerKind = 'free' | 'light' | 'heavy';
 
@@ -25,7 +26,7 @@ export interface StockBand {
 
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
-  items: { common: 40, uncommon: 385, rare: 575, epic: 1810, relic: 3125 } as Record<ItemRarity, number>,
+  items: { common: 40, uncommon: 335, rare: 535, epic: 1765, relic: 3015 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.7,
   /**
@@ -45,14 +46,22 @@ export const PRICES = {
   /** A worn item replaced on a swap sells for this share of its catalog price. */
   sellShare: 0.2,
   /** The 5th, 6th, 7th and 8th slots. */
-  slots: [280, 515, 700, 1005],
+  slots: [255, 535, 780, 1040],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
-  upgrades: { enchant: [750, 1200, 1920, 3070, 4915, 7865, 12585, 20135], overdrive: [400, 800, 1600], reroll: [150, 300, 600] },
+  upgrades: { enchant: [1370, 2130, 3300, 5120, 7945, 12325, 19120, 29660], overdrive: [385, 770, 1545], reroll: [145, 310, 660] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
   talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
   /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
   talentShare: { balanced: 0.4, light: 0.1 },
   supplies: { health: 60 },
+  /**
+   * Gold to prestige, by rank taken (the 1st prestige takes the 1st step; the
+   * last repeats). Paid from the climb's gold, the rest wiped as before. The
+   * user's idea (2026-12-02, "maybe 1k"), rising so every prestige is a short
+   * save: ~4½ days of climb I's gold to ~7 of climb V's. Steps 2–5 from days
+   * of income; the first kept at the user's 1,000 (the days give ~900).
+   */
+  prestige: [1000, 1325, 1750, 2315, 3060],
   gems: {
     /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
     pouch: { gems: 25, bossKills: 2, everyDays: 1 },
@@ -89,6 +98,11 @@ export function talentGold(id: TalentId, sheet: PriceSheet = PRICES): number {
   return bands[Math.min(nodeHeight(id), bands.length) - 1];
 }
 
+/** The gold to fill the whole tree, both Deeper roots included: every node's ranks at its price. */
+export function treeGold(sheet: PriceSheet = PRICES): number {
+  return TALENT_DEFS.reduce((total, def) => total + talentMaxRank({ prestige: MAX_PRESTIGE }, def) * talentGold(def.id, sheet), 0);
+}
+
 export function catalogPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
   return roundPrice(sheet.items[rarity]);
 }
@@ -99,6 +113,11 @@ export function shopPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): numbe
 
 export function sellPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
   return roundPrice(sheet.items[rarity] * sheet.sellShare);
+}
+
+/** The gold to take prestige rank `rank` + 1 with `rank` ranks held. */
+export function prestigePrice(rank: number, sheet: PriceSheet = PRICES): number {
+  return ladderPrice(sheet.prestige, rank);
 }
 
 /** The price of the next buy on a ladder with `bought` already bought. */

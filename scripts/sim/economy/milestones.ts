@@ -14,14 +14,21 @@ export type MilestoneId =
   | 'first-top-node'
   | 'tree-full'
   | 'first-relic'
+  | 'worn-rare'
+  | 'worn-epic'
+  | 'worn-relic'
   | 'first-skin'
   | 'first-dungeon';
 
-/** When a milestone landed: the account's day, the climb (1 = before the first prestige) and the day within that climb, all 1-based. */
+/** Where a worn item came from: a boss drop, the weekly shop, the catalog, or anything else (a trial, say). */
+export type GearSource = 'drop' | 'shop' | 'catalog' | 'other';
+
+/** When a milestone landed: the account's day, the climb (1 = before the first prestige) and the day within that climb, all 1-based; for a worn milestone, where the item came from. */
 export interface Hit {
   day: number;
   climb: number;
   climbDay: number;
+  from?: GearSource;
 }
 
 /** A window of account days; a climb (late = its last third); or a share of the free player's day. */
@@ -29,16 +36,23 @@ export type Target = { days: [number, number] } | { climb: number; late?: boolea
 
 export type Check = 'hit' | 'early' | 'late' | 'missed';
 
-/** Every milestone's name in the report, in report order. A buy counts for its rarity and every one below it. */
+/**
+ * Every milestone's name in the report, in report order. "Bought" counts a buy
+ * of that rarity or better; "worn" counts the first time one is worn, from any
+ * source (drops included).
+ */
 export const LABELS: Record<MilestoneId, string> = {
-  'first-uncommon': 'First uncommon',
+  'first-uncommon': 'Uncommon+ bought',
   'slot-5': '5th slot',
-  'first-rare': 'First rare',
-  'first-epic': 'First epic',
+  'first-rare': 'Rare+ bought',
+  'first-epic': 'Epic+ bought',
   'slot-6': '6th slot',
   'slot-7': '7th slot',
   'slot-8': '8th slot',
-  'first-relic': 'First relic',
+  'first-relic': 'Relic bought',
+  'worn-rare': 'Rare+ worn',
+  'worn-epic': 'Epic+ worn',
+  'worn-relic': 'Relic worn',
   'first-top-node': 'First top talent node',
   'tree-full': 'Tree full',
   'first-skin': 'First hero skin',
@@ -49,7 +63,8 @@ export const LABELS: Record<MilestoneId, string> = {
 export const TARGETS: Partial<Record<MilestoneId, { free: Target; payer: Target; text: [string, string] }>> = {
   'first-top-node': { free: { climb: 2, late: true }, payer: { climb: 1, late: true }, text: ['late climb II', 'late climb I'] },
   'tree-full': { free: { days: [200, 300] }, payer: { climb: 4 }, text: ['~rank V (~day 250)', '~rank IV'] },
-  'first-relic': { free: { climb: 2 }, payer: { climb: 1, late: true }, text: ['climb II', 'late climb I'] },
+  // Moved from climb II (payer late climb I) on 2026-12-02: with all slots, 1–2 Overdrives and rerolls and the prestige price in climb II, the relic is climb III's save.
+  'first-relic': { free: { climb: 3 }, payer: { climb: 2 }, text: ['climb III', 'climb II'] },
   'first-skin': { free: { days: [48, 72] }, payer: { days: [1, 1] }, text: ['~day 60', 'day 1'] },
   'first-dungeon': { free: { days: [96, 144] }, payer: { days: [24, 36] }, text: ['~day 120', '~day 30'] },
 };

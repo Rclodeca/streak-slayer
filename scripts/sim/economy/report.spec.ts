@@ -3,16 +3,16 @@ import type { RunResult } from '../runner';
 import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
-import { PRICES } from './prices';
-import { climbTable, curveTable, incomeTable, listPriceTable, listTable, medianHit, pouchTable, purchaseGap, speedUp, styleLengths, targetTable, unspentTable } from './report';
-import { SHOPPING_LIST } from './shoppingList';
+import { PRICES, prestigePrice, treeGold } from './prices';
+import { budgetTable, byClimbTable, climbTable, curveTable, dropTable, firstWornTable, gearTable, goalsTable, incomeTable, ladderDaysTable, listTable, medianHit, pouchTable, priceDaysTable, speedUp, styleLengths, targetTable, unspentTable } from './report';
+import { SHOPPING_LIST, listPrice } from './shoppingList';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
 
-function run(hits: Partial<Record<MilestoneId, Hit>>, fill?: (l: Ledger) => void, climbStarts = [1, 31]): RunResult {
+function run(hits: Partial<Record<MilestoneId, Hit>>, fill?: (l: Ledger) => void, climbStarts = [1, 31], extra: { climbGear?: string[][]; prestigeWaits?: number[] } = {}): RunResult {
   const ledger = createLedger();
   fill?.(ledger);
-  return { economy: { hits, ledger: toJSON(ledger), climbStarts, catalogSizes: [5, 9] } } as RunResult;
+  return { economy: { hits, ledger: toJSON(ledger), climbStarts, catalogSizes: [5, 9], climbGear: extra.climbGear ?? [], prestigeWaits: extra.prestigeWaits ?? [] } } as unknown as RunResult;
 }
 
 describe('medianHit', () => {
@@ -47,7 +47,7 @@ describe('speedUp', () => {
   it('reads days saved per 100 gems', () => {
     const free = [run({ 'first-epic': at(10) })];
     const payer = [run({ 'first-epic': at(5) }, (l) => log(l, 3, 1, 'gems', 'spend', 'pouch', 50))];
-    const epic = speedUp(free, payer).find((r) => r[0] === 'First epic')!;
+    const epic = speedUp(free, payer).find((r) => r[0] === 'Epic+ bought')!;
     expect(epic.slice(1)).toEqual(['d10', 'd5', '5', '10.0']);
   });
 });
@@ -63,15 +63,9 @@ describe('incomeTable', () => {
 });
 
 describe('the shopping list', () => {
-  // Task 4's round-trip sheet: at 150 gold a day, every afford day lands on its list day.
   const saved = structuredClone(PRICES);
   beforeEach(() => {
-    Object.assign(PRICES, {
-      shopShare: 0.5,
-      talentShare: { balanced: 1 / 3, light: 0.1 },
-      items: { ...PRICES.items, uncommon: 400, rare: 400, epic: 1800, relic: 6000 },
-      slots: [200, 400, 600, 2500],
-    });
+    Object.assign(PRICES, { shopShare: 0.5, items: { ...PRICES.items, uncommon: 200, rare: 400, epic: 1800, relic: 6000 }, slots: [200, 400, 600, 2500] });
   });
   afterEach(() => {
     Object.assign(PRICES, structuredClone(saved));
@@ -82,40 +76,146 @@ describe('the shopping list', () => {
     for (let day = 1; day <= 74; day++) log(l, day, day <= 30 ? 1 : 2, 'gold', 'earn', 'kills', perDay);
   };
   const STARTS = [1, 31, 75];
+  const before = (label: string) => SHOPPING_LIST.slice(0, SHOPPING_LIST.findIndex((e) => e.label === label) + 1).reduce((a, e) => a + listPrice(e), 0);
 
-  it('sets time to purchase beside time to afford', () => {
-    const free = [run({ 'first-rare': at(9), 'first-epic': { day: 40, climb: 2, climbDay: 10 } }, fill(150), STARTS)];
-    const heavy = [run({ 'slot-8': at(20) }, fill(300), STARTS)];
-    const rows = listTable({ free, light: free, heavy });
-    const rare = rows.find((r) => r[0] === 'First rare')!;
-    expect(rare.slice(1, 7)).toEqual(['I·6', '200', 'I·6', 'd9 (I·9)', '3', '1.5']);
-    expect(rare[9]).toBe('I·3');
-    expect(rare[10]).toBe('hit');
-    expect(rows.find((r) => r[0] === 'First epic')!.slice(5, 7)).toEqual(['climb later', '—']);
-    expect(rows.find((r) => r[0] === '7th slot')!.slice(4, 7)).toEqual(['—', '—', '—']);
-  });
-
-  it('leaves the heavy check blank when the free player can\'t afford the buy', () => {
-    const free = [run({}, fill(150), STARTS)];
+  it('sets time to purchase beside time to afford, in list order and alone', () => {
+    const free = [run({ 'first-epic': at(9) }, fill(150), STARTS)];
     const heavy = [run({}, fill(300), STARTS)];
-    const relic = listTable({ free, light: free, heavy }).find((r) => r[0] === 'First relic')!;
-    expect(relic[3]).toBe('—');
-    expect(relic[9]).toBe('II·40');
-    expect(relic[10]).toBe('—');
+    const rows = listTable({ free, light: free, heavy });
+    const epic = rows.find((r) => r[0] === 'Epic (shop)')!;
+    const price = listPrice(SHOPPING_LIST.find((e) => e.label === 'Epic (shop)')!);
+    expect(epic.slice(1, 6)).toEqual(['I·15', String(price), `I·${Math.ceil(before('Epic (shop)') / 150)}`, `I·${Math.ceil(price / 150)}`, 'I·9']);
+    expect(epic[8]).toBe(`I·${Math.ceil(before('Epic (shop)') / 300)}`);
+    expect(rows.find((r) => r[0] === '1st reroll')![5]).toBe('');
+    expect(rows.find((r) => r[0] === '5th slot')![5]).toBe('—');
   });
 
-  it('reads a climb II buy made in climb I as a climb sooner', () => {
-    expect(purchaseGap(SHOPPING_LIST.find((e) => e.id === 'slot-8' && !e.replay)!, 25, at(20))).toEqual({ late: 'climb sooner', ratio: '—' });
+  it('leaves out climb II\'s re-buys and reads the prestige on the climb\'s last day', () => {
+    const free = [run({}, fill(150), STARTS)];
+    const rows = listTable({ free, light: free, heavy: free });
+    expect(rows.filter((r) => r[0] === '5th slot')).toHaveLength(1);
+    expect(rows.filter((r) => r[0] === 'Prestige').map((r) => r[1])).toEqual(['I·30', 'II·44']);
   });
 
-  it('shows a buy made before its afford day as negative days late', () => {
-    expect(purchaseGap(SHOPPING_LIST.find((e) => e.id === 'first-epic')!, 15, at(12))).toEqual({ late: '-3', ratio: '0.8' });
+  it('totals each climb\'s list against the gold left after talents', () => {
+    const free = [run({}, (l) => {
+      fill(150)(l);
+      for (let day = 1; day <= 30; day++) log(l, day, 1, 'gold', 'spend', 'talents', 50);
+    }, STARTS)];
+    const total = SHOPPING_LIST.filter((e) => e.climb === 1).reduce((a, e) => a + listPrice(e), 0);
+    expect(budgetTable(free)[0]).toEqual(['I', String(total), '3000', String(3000 - total)]);
+  });
+});
+
+describe('days of income', () => {
+  const STARTS = [1, 31, 75, 125, 185, 255];
+  const LENGTHS = [30, 44, 50, 60, 70];
+  /** 100 kill gold a day in climb I, rising 100 a climb; 200 starting gold each climb. */
+  const climbs = (l: Ledger) => LENGTHS.forEach((length, i) => {
+    log(l, STARTS[i], i + 1, 'gold', 'earn', 'start', 200);
+    for (let d = 0; d < length; d++) log(l, STARTS[i] + d, i + 1, 'gold', 'earn', 'kills', 100 * (i + 1));
   });
 
-  it('prints the prices from the list and the --set line', () => {
-    const { rows, sets } = listPriceTable([run({}, fill(150), STARTS)]);
-    expect(rows.find((r) => r[0] === 'First epic')!.slice(1, 4)).toEqual(['I·15', '1500', '900']);
-    expect(sets).toContain('PRICES.items.epic=1800');
+  it('prices from days of income, leaving the starting gold out', () => {
+    const { rows, sets } = priceDaysTable([run({}, climbs, STARTS)]);
+    const epic = rows.find((r) => r[0] === 'Epic (shop)')!;
+    expect(epic.slice(1, 5)).toEqual(['I·15', '6.25', '100', '625']);
+    expect(rows.find((r) => r[0] === 'Enchant 8th')![3]).toBe('500');
+    expect(sets.find((s) => s.startsWith('PRICES.items.epic'))).toBe(`PRICES.items.epic=${Math.round(625 / PRICES.shopShare / 5) * 5}`);
+  });
+
+  it('reads every price in days of each climb\'s gold a day', () => {
+    const { head, rows } = ladderDaysTable([run({}, climbs, STARTS)]);
+    expect(head.slice(2)).toEqual(['I (100/d)', 'II (200/d)', 'III (300/d)', 'IV (400/d)', 'V (500/d)']);
+    const potion = rows.find((r) => r[0] === 'Health Potion')!;
+    expect(potion[2]).toBe((PRICES.supplies.health / 100).toFixed(1));
+    expect(rows.find((r) => r[0].startsWith('Prestige'))![3]).toBe((prestigePrice(1) / 200).toFixed(1));
+  });
+});
+
+describe('gear and drops', () => {
+  it('reads the gear each climb ends with, and where it came from', () => {
+    const runs = [
+      run({}, undefined, [1, 31], { climbGear: [['epic|drop', 'epic|shop', 'rare|drop', 'rare|drop', 'rare|catalog', 'uncommon|drop']] }),
+      run({}, undefined, [1, 31], { climbGear: [['epic|drop', 'rare|shop', 'uncommon|drop', 'uncommon|other']] }),
+    ];
+    expect(gearTable(runs)[0]).toEqual(['I', '5.0', '1.5', '2.0', '1.5', '0.0', '50%', '50%', '60%', '30%']);
+  });
+
+  it('reads the first worn rarity, where it came from, beside the first bought', () => {
+    const runs = [
+      run({ 'worn-epic': { ...at(12), from: 'drop' }, 'first-epic': at(30) }),
+      run({ 'worn-epic': { ...at(20), from: 'shop' }, 'first-epic': at(20) }),
+    ];
+    const epic = firstWornTable(runs).find((r) => r[0] === 'Epic+')!;
+    expect(epic).toEqual(['Epic+', 'd20 (I·20)', '50%', '50%', '0%', 'd30 (I·30)']);
+  });
+
+  it('reads drops per climb and the share worn at once', () => {
+    const runs = [run({}, (l) => {
+      log(l, 1, 1, 'count', 'earn', 'kills', 10);
+      log(l, 1, 1, 'count', 'earn', 'drops-common', 8);
+      log(l, 1, 1, 'count', 'earn', 'drops-rare', 2);
+      log(l, 1, 1, 'count', 'earn', 'drops-worn', 5);
+    })];
+    expect(dropTable(runs)[0]).toEqual(['I', '10.0', '8.0', '0.0', '2.0', '0.0', '50%']);
+  });
+});
+
+describe('goalsTable', () => {
+  it('reads slots, gear, potions, upgrades and the prestige wait per finished climb', () => {
+    const runs = [run({}, (l) => {
+      log(l, 3, 1, 'count', 'spend', 'slots', 4);
+      log(l, 5, 1, 'count', 'spend', 'potions', 3);
+      log(l, 6, 1, 'count', 'lose', 'potions-missed', 1);
+      log(l, 7, 1, 'count', 'spend', 'overdrive', 2);
+      log(l, 8, 1, 'count', 'spend', 'reroll', 1);
+      log(l, 9, 1, 'count', 'spend', 'enchant', 1);
+    }, [1, 31], { climbGear: [['epic|drop', 'epic|shop', 'rare|drop']], prestigeWaits: [3] })];
+    const rows = goalsTable(runs);
+    const row = (goal: string) => rows.find((r) => r[0] === goal)!.slice(2);
+    expect(row('Slots bought')).toEqual(['4.0 (100%)']);
+    expect(row('Epics worn at the end')).toEqual(['2.0 (100%)']);
+    expect(row('Rares worn at the end')).toEqual(['1.0 (0%)']);
+    expect(row('Potions drunk / missed')).toEqual(['3.0 / 1.0']);
+    expect(row('Overdrive bought')).toEqual(['2.0']);
+    expect(row('Rerolls bought')).toEqual(['1.0']);
+    expect(row('Enchants bought (most)')).toEqual(['1.0 (1)']);
+    expect(row('Days saving to prestige')).toEqual(['3']);
+  });
+
+  it('reads the tree bought by each climb\'s end against the pace that fills it by rank V', () => {
+    const starts = [1, 11, 21, 31, 41, 51];
+    const runs = [run({}, (l) => {
+      for (let climb = 1; climb <= 5; climb++) log(l, starts[climb - 1], climb, 'gold', 'earn', 'kills', 1000);
+      log(l, 2, 1, 'gold', 'spend', 'talents', treeGold() / 10);
+    }, starts)];
+    expect(goalsTable(runs).find((r) => r[0] === 'Tree bought (pace)')!.slice(2)).toEqual(['10% (20%)', '10% (40%)', '10% (60%)', '10% (80%)', '10% (100%)']);
+  });
+});
+
+describe('byClimbTable', () => {
+  it('reads each key\'s mean per run, each flow\'s total, and what\'s left', () => {
+    const runs = [
+      run({}, (l) => {
+        log(l, 1, 1, 'gold', 'earn', 'kills', 1000);
+        log(l, 2, 1, 'gold', 'spend', 'slots', 300);
+        log(l, 30, 1, 'gold', 'spend', 'prestige', 500);
+        log(l, 30, 1, 'gold', 'lose', 'prestige', 200);
+      }),
+      run({}, (l) => {
+        log(l, 1, 1, 'gold', 'earn', 'kills', 600);
+        log(l, 1, 1, 'gold', 'earn', 'purse', 200);
+        log(l, 30, 1, 'gold', 'spend', 'prestige', 500);
+        log(l, 30, 1, 'gold', 'lose', 'prestige', 300);
+      }),
+    ];
+    const { head, rows } = byClimbTable(runs, 'gold');
+    expect(head).toEqual(['Flow', 'Key', 'I', 'II']);
+    const at = (flow: string, key: string) => rows.find((r) => r[0] === flow && r[1] === key)![2];
+    expect([at('earn', 'kills'), at('earn', 'purse'), at('earn', 'total')]).toEqual(['800', '100', '900']);
+    expect([at('spend', 'slots'), at('spend', 'prestige'), at('spend', 'total')]).toEqual(['150', '500', '650']);
+    expect([at('lose', 'prestige'), at('lose', 'total'), at('', 'left')]).toEqual(['250', '250', '0']);
   });
 });
 
@@ -142,13 +242,14 @@ describe('climb tables', () => {
     expect(climbTable(runs)[0]).toEqual(['I', '30', '1.1', '100', '6', '4', '1.4', '80%']);
   });
 
-  it('reads gold held at two-thirds of the climb and lost at prestige', () => {
+  it('reads gold held at two-thirds of the climb, the prestige price and the gold wiped', () => {
     const runs = [run({}, (l) => {
       daily(l, 'kills', 100);
       for (let day = 1; day <= 30; day++) log(l, day, 1, 'gold', 'spend', 'upgrades', 50);
-      log(l, 30, 1, 'gold', 'lose', 'prestige', 1500);
+      log(l, 30, 1, 'gold', 'spend', 'prestige', 1000);
+      log(l, 30, 1, 'gold', 'lose', 'prestige', 500);
     })];
-    expect(unspentTable(runs)[0]).toEqual(['I', '1000', '1500', '50%']);
+    expect(unspentTable(runs)[0]).toEqual(['I', '1000', '1000', '500', '17%']);
   });
 
   it('flags a heavy payer over the pouch cap', () => {

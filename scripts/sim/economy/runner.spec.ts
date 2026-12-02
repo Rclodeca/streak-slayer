@@ -3,6 +3,7 @@ import { LEVEL_GEM_MILESTONES } from '../../../src/game-engine/constants/economy
 import { runOnce } from '../runner';
 import type { RunOptions } from '../runner';
 import { fromJSON, sum } from './ledger';
+import { PRICES, prestigePrice } from './prices';
 
 const base: RunOptions = {
   player: 'decent',
@@ -68,6 +69,43 @@ describe('the economy run', () => {
     for (const seed of [5000, 5001, 5002, 5003]) {
       const eco = runOnce({ ...base, seed, days: 300 }).economy!;
       expect(eco.pointsEarned).toBe(eco.climbPeaks.reduce((a, peak) => a + peak - 1, 0));
+    }
+  });
+
+  it('counts drops by rarity, and how many were worn', () => {
+    const r = runOnce({ ...base, days: 60 });
+    const ledger = fromJSON(r.economy!.ledger);
+    const drops = ['common', 'uncommon', 'rare', 'epic'].reduce((a, rarity) => a + sum(ledger, { currency: 'count', key: `drops-${rarity}` }), 0);
+    expect(drops).toBeGreaterThanOrEqual(r.killDays.length);
+    expect(sum(ledger, { currency: 'count', key: 'drops-worn' })).toBeGreaterThan(0);
+    expect(sum(ledger, { currency: 'count', key: 'drops-worn' })).toBeLessThanOrEqual(drops);
+  });
+
+  it('records the gear each climb ends with, and where it came from', () => {
+    const eco = runOnce({ ...base, days: 120 }).economy!;
+    expect(eco.climbGear).toHaveLength(eco.climbStarts.length);
+    expect(eco.climbGear[0].length).toBeGreaterThan(0);
+    for (const worn of eco.climbGear.flat()) expect(worn).toMatch(/^(common|uncommon|rare|epic|relic)\|(drop|shop|catalog|other)$/);
+  });
+
+  it('pays the prestige price at each prestige and wipes the rest', () => {
+    const eco = runOnce({ ...base, days: 120 }).economy!;
+    const ledger = fromJSON(eco.ledger);
+    const prestiges = eco.climbStarts.length - 1;
+    expect(prestiges).toBeGreaterThanOrEqual(1);
+    expect(eco.prestigeWaits).toHaveLength(prestiges);
+    const owed = Array.from({ length: prestiges }, (_, rank) => prestigePrice(rank)).reduce((a, b) => a + b, 0);
+    expect(sum(ledger, { currency: 'gold', flow: 'spend', key: 'prestige' })).toBe(owed);
+  });
+
+  it('takes prestige the day it opens when it costs nothing', () => {
+    const saved = PRICES.prestige;
+    PRICES.prestige = [0];
+    try {
+      const eco = runOnce({ ...base, days: 120 }).economy!;
+      expect(eco.prestigeWaits.every((w) => w === 0)).toBe(true);
+    } finally {
+      PRICES.prestige = saved;
     }
   });
 

@@ -32,7 +32,7 @@ describe('checkTarget', () => {
   });
 
   it('labels every milestone, and holds targets for the ones off the shopping list', () => {
-    expect(Object.keys(LABELS)).toHaveLength(12);
+    expect(Object.keys(LABELS)).toHaveLength(15);
     expect(Object.keys(TARGETS)).toEqual(['first-top-node', 'tree-full', 'first-relic', 'first-skin', 'first-dungeon']);
   });
 });
