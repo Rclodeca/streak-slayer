@@ -847,14 +847,14 @@ describe('completeHabit — rank multiplier', () => {
   const S = statAtLevel(character.starterStats.physicalDamage, character.level, 'physicalDamage');
 
   it('hits for 1 + rank + 1% a day, then bumps the streak', () => {
-    const habit = makeHabit({ rank: 3, streakCount: 29 });
+    const habit = makeHabit({ rank: 3, streakCount: 29, rankProgress: 25 });
     const result = completeHabit(character, habit, [habit], boss, DAY_KEY, noCritRng);
     expect(result.damageDealt).toBeCloseTo(S * 4.29, 10);
     expect(result.updatedHabit).toMatchObject({ streakCount: 30, rank: 3 });
   });
 
   it('uses the pre-completion rank on the hit that ranks it up', () => {
-    const habit = makeHabit({ rank: 0, streakCount: 9 });
+    const habit = makeHabit({ rank: 0, streakCount: 9, rankProgress: 2 });
     const result = completeHabit(character, habit, [habit], boss, DAY_KEY, noCritRng);
     expect(result.damageDealt).toBeCloseTo(S * 1.09, 10);
     expect(result.updatedHabit.rank).toBe(1);
@@ -874,9 +874,10 @@ describe('completeHabit — rank multiplier', () => {
   });
 
   it('Overdrive never bumps the streak or the rank', () => {
-    const habit = makeHabit({ isOverdrive: true, rank: 0, streakCount: 9 });
+    const habit = makeHabit({ isOverdrive: true, rank: 0, streakCount: 9, rankProgress: 9 });
     const result = overdriveHabit(character, habit, [habit], boss, DAY_KEY, 'period-key', noCritRng);
     expect(result.updatedHabit).toMatchObject({ streakCount: 9, rank: 0 });
+    expect(result.updatedHabit.rankProgress).toBe(habit.rankProgress);
   });
 
   it('breaks the multiplier into rank and streak', () => {

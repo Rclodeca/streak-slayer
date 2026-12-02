@@ -99,8 +99,10 @@ export {
   migrateHabitRank,
   nextRankMilestone,
   rankBonus,
-  rankForStreak,
+  rankForProgress,
+  rankLine,
   rankMultiplier,
+  rankProgressOf,
   resetHabitStreak,
   streakBonus,
 } from './streaks';

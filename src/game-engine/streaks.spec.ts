@@ -3,8 +3,10 @@ import {
   completeHabitStreak,
   migrateHabitRank,
   nextRankMilestone,
-  rankForStreak,
+  rankForProgress,
+  rankLine,
   rankMultiplier,
+  rankProgressOf,
   resetHabitStreak,
 } from './streaks';
 import type { Habit } from './types';
@@ -115,27 +117,55 @@ describe('resetHabitStreak', () => {
 });
 
 describe('skill ranks', () => {
-  it('counts reached milestones per period', () => {
-    expect([9, 10, 49, 50, 500, 9999].map((s) => rankForStreak(s, 'daily'))).toEqual([0, 1, 3, 4, 8, 8]);
-    expect([2, 3, 9, 10, 167].map((s) => rankForStreak(s, 'weekly'))).toEqual([0, 1, 2, 3, 8]);
+  it('counts reached rank lines per period', () => {
+    expect([2, 3, 9, 10, 299, 300, 9999].map((p) => rankForProgress(p, 'daily'))).toEqual([0, 1, 1, 2, 7, 8, 8]);
+    expect([2, 3, 5, 6, 100].map((p) => rankForProgress(p, 'weekly'))).toEqual([0, 1, 1, 2, 8]);
   });
-  it('names the next milestone, none past rank 8', () => {
-    expect(nextRankMilestone(0, 'daily')).toBe(10);
-    expect(nextRankMilestone(5, 'daily')).toBe(200);
+  it('gives the line a rank sits on, 0 for no rank', () => {
+    expect(rankLine(0, 'daily')).toBe(0);
+    expect(rankLine(1, 'daily')).toBe(3);
+    expect(rankLine(4, 'daily')).toBe(30);
+    expect(rankLine(8, 'daily')).toBe(300);
+    expect(rankLine(3, 'weekly')).toBe(10);
+  });
+  it('names the next rank line, none past rank 8', () => {
+    expect(nextRankMilestone(0, 'daily')).toBe(3);
+    expect(nextRankMilestone(5, 'daily')).toBe(100);
     expect(nextRankMilestone(2, 'weekly')).toBe(10);
     expect(nextRankMilestone(8, 'daily')).toBeUndefined();
   });
-  it('ranks up on reaching the next milestone, and only then', () => {
-    expect(completeHabitStreak(makeHabit({ streakCount: 9, rank: 0 })).habit.rank).toBe(1);
-    expect(completeHabitStreak(makeHabit({ streakCount: 49, rank: 3 })).habit.rank).toBe(4);
-    expect(completeHabitStreak(makeHabit({ streakCount: 2, period: 'weekly' })).habit.rank).toBe(1);
-    expect(completeHabitStreak(makeHabit({ streakCount: 599, rank: 8 })).habit.rank).toBe(8);
+  it('reads rank progress from the field, else the streak, never below the rank line', () => {
+    expect(rankProgressOf(makeHabit({ streakCount: 7 }))).toBe(7);
+    expect(rankProgressOf(makeHabit({ rank: 4, streakCount: 0 }))).toBe(30);
+    expect(rankProgressOf(makeHabit({ rank: 4, rankProgress: 40 }))).toBe(40);
   });
-  it('a rank III skill rebuilding after a miss keeps rank III through 10, 20 and 30', () => {
-    for (const s of [9, 19, 29]) expect(completeHabitStreak(makeHabit({ streakCount: s, rank: 3 })).habit.rank).toBe(3);
+  it('adds 1 progress a completion and ranks up on reaching the next line, and only then', () => {
+    expect(completeHabitStreak(makeHabit({ rank: 0, rankProgress: 2 })).habit).toMatchObject({ rank: 1, rankProgress: 3 });
+    expect(completeHabitStreak(makeHabit({ rank: 3, rankProgress: 49 })).habit).toMatchObject({ rank: 5, rankProgress: 50 });
+    expect(completeHabitStreak(makeHabit({ period: 'weekly', rankProgress: 2 })).habit.rank).toBe(1);
+    expect(completeHabitStreak(makeHabit({ rank: 8, rankProgress: 599 })).habit.rank).toBe(8);
+  });
+  it('a rank III skill rebuilding after a miss keeps rank III until its next line', () => {
+    for (const p of [10, 15, 19]) expect(completeHabitStreak(makeHabit({ rank: 3, rankProgress: p })).habit.rank).toBe(3);
+  });
+  it('moves progress and streak independently', () => {
+    const after = completeHabitStreak(makeHabit({ streakCount: 0, rank: 4, rankProgress: 37 })).habit;
+    expect(after.streakCount).toBe(1);
+    expect(after.rankProgress).toBe(38);
   });
   it('a miss resets the streak but never the rank', () => {
-    expect(resetHabitStreak(makeHabit({ streakCount: 40, rank: 3 }))).toMatchObject({ streakCount: 0, rank: 3 });
+    expect(resetHabitStreak(makeHabit({ streakCount: 40, rank: 3, rankProgress: 40 }))).toMatchObject({ streakCount: 0, rank: 3 });
+  });
+  it('a miss keeps 75% of progress, never below the current rank line', () => {
+    const miss = (overrides: Partial<Habit>) => resetHabitStreak(makeHabit(overrides));
+    expect(miss({ streakCount: 40, rank: 4, rankProgress: 40 })).toMatchObject({ streakCount: 0, rank: 4, rankProgress: 30 });
+    expect(miss({ rank: 4, rankProgress: 45 }).rankProgress).toBe(33);
+    expect(miss({ rank: 5, rankProgress: 52 }).rankProgress).toBe(50);
+    expect(miss({ rank: 5, rankProgress: 50 }).rankProgress).toBe(50);
+    expect(miss({ rank: 0, rankProgress: 1 }).rankProgress).toBe(0);
+    expect(miss({ rank: 8, rankProgress: 400 }).rankProgress).toBe(300);
+    expect(miss({ period: 'weekly', rank: 3, rankProgress: 14 }).rankProgress).toBe(10);
+    expect(miss({ streakCount: 40, rank: 0 }).rankProgress).toBe(30);
   });
   it('multiplies by 1 + rank + 1% a day (healing alike, weeklies 3% a week)', () => {
     expect(rankMultiplier(makeHabit({ rank: 5, streakCount: 112 }))).toBeCloseTo(7.12);
@@ -145,7 +175,7 @@ describe('skill ranks', () => {
     expect(rankMultiplier(makeHabit({ streakCount: 0 }))).toBe(1); // no rank field
   });
   it('migrates a missing rank from the current streak, and only a missing one', () => {
-    expect(migrateHabitRank(makeHabit({ streakCount: 34 })).rank).toBe(3);
+    expect(migrateHabitRank(makeHabit({ streakCount: 34 })).rank).toBe(4);
     expect(migrateHabitRank(makeHabit({ streakCount: 12, period: 'weekly' })).rank).toBe(3);
     const ranked = makeHabit({ streakCount: 50, rank: 2 });
     expect(migrateHabitRank(ranked)).toBe(ranked);

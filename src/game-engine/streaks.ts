@@ -2,12 +2,27 @@ import { MILESTONE_EXP, MILESTONES } from './constants/milestones';
 import { TUNING } from './constants/tuning';
 import type { Habit, Period } from './types';
 
-/** How many of the period's rank milestones `streakCount` has reached (0-8). */
-export function rankForStreak(streakCount: number, period: Period): number {
-  return TUNING.RANK_MILESTONES[period].filter((milestone) => streakCount >= milestone).length;
+/** How many of the period's rank lines `progress` has reached (0-8). */
+export function rankForProgress(progress: number, period: Period): number {
+  return TUNING.RANK_MILESTONES[period].filter((line) => progress >= line).length;
 }
 
-/** The streak that earns `rank + 1`; undefined once the last rank is reached. */
+/** The progress a rank sits on: 0 for no rank; a rank past the table reads as the last line. */
+export function rankLine(rank: number, period: Period): number {
+  const lines = TUNING.RANK_MILESTONES[period];
+  return rank <= 0 ? 0 : lines[Math.min(rank, lines.length) - 1];
+}
+
+/**
+ * A skill's rank progress. A habit from before rank progress reads as its
+ * streak; it is never below its rank's line, so a rank always has its
+ * progress behind it.
+ */
+export function rankProgressOf(habit: Habit): number {
+  return Math.max(habit.rankProgress ?? habit.streakCount, rankLine(habit.rank ?? 0, habit.period));
+}
+
+/** The progress that earns `rank + 1`; undefined once the last rank is reached. */
 export function nextRankMilestone(rank: number, period: Period): number | undefined {
   return TUNING.RANK_MILESTONES[period][rank];
 }
@@ -29,20 +44,23 @@ export function rankMultiplier(habit: Habit): number {
   return 1 + rankBonus(habit) + streakBonus(habit);
 }
 
-/** Bumps the streak and ranks up on reaching the next milestone. A rank never goes down. */
+/** Bumps the streak and the rank progress, and ranks up on reaching the next line. A rank never goes down. */
 export function completeHabitStreak(habit: Habit): { habit: Habit; milestoneExp: number } {
   const streakCount = habit.streakCount + 1;
   const milestoneExp = MILESTONES.includes(streakCount) ? MILESTONE_EXP[streakCount] : 0;
-  const rank = Math.max(habit.rank ?? 0, rankForStreak(streakCount, habit.period));
-  return { habit: { ...habit, streakCount, rank }, milestoneExp };
+  const rankProgress = rankProgressOf(habit) + 1;
+  const rank = Math.max(habit.rank ?? 0, rankForProgress(rankProgress, habit.period));
+  return { habit: { ...habit, streakCount, rankProgress, rank }, milestoneExp };
 }
 
-/** A miss drops the streak to 0; the rank stays. */
+/** A miss drops the streak to 0 and cuts the rank progress by RANK_PROGRESS_MISS_LOSS, never below the rank's line; the rank stays. */
 export function resetHabitStreak(habit: Habit): Habit {
-  return { ...habit, streakCount: 0 };
+  const kept = Math.floor(rankProgressOf(habit) * (1 - TUNING.RANK_PROGRESS_MISS_LOSS));
+  const rankProgress = Math.max(rankLine(habit.rank ?? 0, habit.period), kept);
+  return { ...habit, streakCount: 0, rankProgress };
 }
 
 /** Gives a saved habit from before ranks the rank its current streak has earned; a habit with a rank comes back unchanged. */
 export function migrateHabitRank(habit: Habit): Habit {
-  return habit.rank === undefined ? { ...habit, rank: rankForStreak(habit.streakCount, habit.period) } : habit;
+  return habit.rank === undefined ? { ...habit, rank: rankForProgress(habit.streakCount, habit.period) } : habit;
 }

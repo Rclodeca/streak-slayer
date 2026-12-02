@@ -447,7 +447,8 @@ export interface Habit {
   isOverdrive?: boolean; // can be activated up to OVERDRIVE_MAX_EXTRA_USES extra times per period, each at reduced damage
   overdrivePeriodKey?: string | null; // period key overdriveUsesThisPeriod applies to — a stale key means 0 used
   overdriveUsesThisPeriod?: number;
-  rank?: number; // 0-8, earned at streak milestones and never lost (see rankForStreak); undefined reads as 0
+  rank?: number; // 0-8, earned at rank progress lines and never lost (see rankForProgress); undefined reads as 0
+  rankProgress?: number; // +1 a completion, cut by a miss, never below the rank's line; undefined reads as the streak (see rankProgressOf)
   createdDayKey?: string; // dailyPeriodKey of the day it was added; undefined (older saves) means it can be removed any time
   // Days a streak freeze covers for this skill (sorted day keys; a weekly's
   // frozen weeks as all seven of their days), bought ahead with gems (see

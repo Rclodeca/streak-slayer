@@ -1303,18 +1303,18 @@ describe('useCombatActions', () => {
     }
 
     it('logs a rank-up above the skill\'s own entry', () => {
-      const entries = checkOff({ streakCount: 9, rank: 0, damageType: 'physical' });
+      const entries = checkOff({ streakCount: 9, rankProgress: 2, rank: 0, damageType: 'physical' });
       expect(entries[0]).toMatchObject({ kind: 'rank-up', habitName: 'Run', rank: 1 });
       expect(entries[1]).toMatchObject({ kind: 'skill-damage', habitName: 'Run' });
     });
 
     it('logs nothing while a ranked skill rebuilds its streak', () => {
-      expect(checkOff({ streakCount: 29, rank: 3, damageType: 'physical' }).some((e) => e.kind === 'rank-up')).toBe(false);
+      expect(checkOff({ streakCount: 29, rankProgress: 25, rank: 3, damageType: 'physical' }).some((e) => e.kind === 'rank-up')).toBe(false);
     });
 
-    it('logs the next rank once the streak passes it', () => {
+    it('logs the next rank once the rank progress passes it', () => {
       // Streak 50 is also a milestone, so a level-up may land above it.
-      expect(checkOff({ streakCount: 49, rank: 3, damageType: 'physical' }).find((e) => e.kind === 'rank-up')).toMatchObject({ rank: 4 });
+      expect(checkOff({ streakCount: 49, rankProgress: 29, rank: 3, damageType: 'physical' }).find((e) => e.kind === 'rank-up')).toMatchObject({ rank: 4 });
     });
   });
 

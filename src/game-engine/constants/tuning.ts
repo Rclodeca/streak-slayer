@@ -54,12 +54,16 @@ export const TUNING = {
   // 9.5% puts a level-30 hero near 20k max HP (+20% health items) against a
   // ~230k boss.
   LEVEL_HEALTH_HEALING_GROWTH_RATE: 0.0584,
-  // Streak milestones that earn a skill's ranks I-VIII (weeklies count weeks).
-  // A rank is permanent: a miss drops the streak to 0, never the rank.
+  // Rank progress lines that earn a skill's ranks I-VIII (weeklies count
+  // weeks). Ranks are checkpoints: rank progress (not the streak) climbs +1 a
+  // completion and reaches them; a miss cuts progress, never the rank.
   RANK_MILESTONES: {
-    daily: [10, 20, 30, 50, 100, 200, 300, 500],
-    weekly: [3, 7, 10, 17, 33, 67, 100, 167],
+    daily: [3, 10, 20, 30, 50, 100, 200, 300],
+    weekly: [3, 6, 10, 16, 25, 40, 65, 100],
   } as Record<Period, number[]>,
+  // A miss keeps 1 - this of a skill's rank progress, never dropping below
+  // its current rank's line (see resetHabitStreak in streaks.ts).
+  RANK_PROGRESS_MISS_LOSS: 0.25,
   // A hit's multiplier is 1 + RANK_BONUS * rank + STREAK_BONUS * streak
   // (see rankMultiplier in streaks.ts). Healing ranks are worth as much as
   // damage ranks, on a base heal cut to 60%: unranked heals are small and a
