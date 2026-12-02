@@ -68,7 +68,11 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 **Shop (Wares):**
 - Turns over **weekly**: 10 items, a "Nd left" ribbon.
-- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01, band moved to level 5 on 2026-12-02): below level 5, at least 3 rares and no epics or relics; from level 5, at least 3 rares and 2 epics, and a relic in about a third of weeks. The stock only ever turns over weekly; nothing changes it mid-week except a gem restock. Every climb starts at level 1, so each climb's first week has no epics. A regular player reaches level 5 around day 4, so epics arrive with the week-2 stock (day 8).
+- What it stocks depends on the hero's level when the week's stock is drawn, in three steps (the user's steps, 2026-12-02, replacing the two-band sketch of 2026-12-01):
+  - Levels 1–9: 1 rare, 3 uncommons, the rest commons.
+  - Levels 10–39: 2 epics, 3 rares, the rest uncommons.
+  - Level 40+: 1–3 epics, 1–2 uncommons, the rest rares, and a relic in about a third of weeks.
+  The stock only ever turns over weekly; nothing changes it mid-week except a gem restock. Every climb starts at level 1, so each climb starts over at the first step. A regular free player reaches level 10 around climb day 8 (3–5 in later climbs) and level 40 around day 39 of 47 in climb II, 31 of 57 in climb III. In the sim (100 seeds) that late relic step pushes the payers' first relic from day 98 to 181 (heavy) and 187 to 242 (light); starting it at level 30 (climb II day ~24) is the proposed fix (open).
 - **Relic guarantee:** once relics can stock, after two weekly stocks in a row with no relic the next one has one, so saving for a first relic never waits on luck. Once a relic is found, the catalog always has it.
 - Sells at ~60% of catalog price.
 - Leans toward items the player hasn't found yet (the shop's job is discovery and deals).

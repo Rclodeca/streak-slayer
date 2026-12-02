@@ -16,11 +16,15 @@ import { talentMaxRank } from '../../../src/game-engine/talents';
 
 export type PayerKind = 'free' | 'light' | 'heavy';
 
+/** How many of a rarity a weekly stock has: a set number, or [fewest, most], picked evenly. */
+export type StockCount = number | [number, number];
+
 export interface StockBand {
   fromLevel: number;
-  top: ItemRarity;
-  rare: number;
-  epic: number;
+  /** Each rarity's count; `rest` fills the stock to its size. */
+  counts: Partial<Record<Exclude<ItemRarity, 'relic'>, StockCount>>;
+  rest: Exclude<ItemRarity, 'relic'>;
+  /** The chance of one relic, in place of a `rest` item. */
   relicChance: number;
 }
 
@@ -30,15 +34,18 @@ export const PRICES = {
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.7,
   /**
-   * The weekly stock (a stage 2 proposal, the design's 2026-12-02 bands): `size`
-   * items, and by the hero's level when it's drawn, the highest rarity allowed,
-   * the fewest rares and epics, and the chance of one relic.
+   * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
+   * `size` items, by the hero's level when it's drawn. Level resets at every
+   * prestige, so each climb starts over at the first step; the last step opens
+   * late in climb II (level 40 of 45), so a payer's first relic can still come
+   * in climb II and a free player's in climb III.
    */
   stock: {
     size: 10,
     bands: [
-      { fromLevel: 1, top: 'rare', rare: 3, epic: 0, relicChance: 0 },
-      { fromLevel: 5, top: 'relic', rare: 3, epic: 2, relicChance: 1 / 3 },
+      { fromLevel: 1, counts: { rare: 1, uncommon: 3 }, rest: 'common', relicChance: 0 },
+      { fromLevel: 10, counts: { epic: 2, rare: 3 }, rest: 'uncommon', relicChance: 0 },
+      { fromLevel: 40, counts: { epic: [1, 3], uncommon: [1, 2] }, rest: 'rare', relicChance: 1 / 3 },
     ] as StockBand[],
     /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
     relicAfterDry: 2,

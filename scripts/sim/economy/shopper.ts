@@ -17,7 +17,6 @@ import type { ItemRarity } from '../../../src/game-engine/items';
 import { activeExpBoost, applyExpBoost, clampHealthToMax } from '../../../src/game-engine/leveling';
 import { deeperRootsCount } from '../../../src/game-engine/prestige';
 import type { Rng } from '../../../src/game-engine/rng';
-import { stockShop } from '../../../src/game-engine/shop';
 import { TALENT_DEFS, isTalentUnlocked, talentMaxRank, talentRank, talentsOpen } from '../../../src/game-engine/talents';
 import type { TalentId, TalentShoot } from '../../../src/game-engine/talents';
 import type { Character, Habit } from '../../../src/game-engine/types';
@@ -144,42 +143,27 @@ export function stockBand(level: number, stock: PriceSheet['stock'] = PRICES.sto
 }
 
 /**
- * A week's stock, by the band for the hero's level (PRICES.stock): the
- * engine's draws (what the hero doesn't own, unfound relics included) up to
- * `size` items, as ids; their prices and gem flags aren't used. Anything above
- * the band's top rarity is swapped for one at the top; then the band's rares
- * and epics take the place of the lowest-rarity items; then, at the band's
- * chance (or always, when `forceRelic`), a relic while one is unfound.
+ * A week's stock, by the band for the hero's level (PRICES.stock): at the
+ * band's chance (or always, when `forceRelic`) a relic while one is unfound,
+ * then each rarity's count, then the band's `rest` up to `size`, all drawn
+ * evenly from what the hero doesn't own. A rarity that runs dry is made up
+ * from the others, `rest` first.
  */
-export function drawStock(character: Character, bossIndex: number, key: string, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false): string[] {
+export function drawStock(character: Character, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false): string[] {
   const band = stockBand(character.level, stock);
   const ids: string[] = [];
-  for (let draw = 0; draw < 3 && ids.length < stock.size; draw++) {
-    const shop = stockShop({ ...character, shop: undefined }, bossIndex, draw ? `${key}#${draw}` : key, rng).shop;
-    const drawn = shop ? [...(shop.featured ? [shop.featured.itemId] : []), ...shop.wares.map((w) => w.itemId)] : [];
-    for (const id of drawn) if (!ids.includes(id) && ids.length < stock.size) ids.push(id);
-  }
-  const rank = (id: string) => RARITIES.indexOf(byId.get(id)!.rarity);
-  const kept = new Set<string>();
-  const fresh = (rarity: ItemRarity) => {
+  const add = (rarity: ItemRarity) => {
     const pool = (rarity === 'relic' ? availableRelics(character) : ITEM_CATALOG.filter((item) => item.rarity === rarity && !character.ownedItemIds.includes(item.id))).filter((item) => !ids.includes(item.id));
-    return pool.length ? pool[Math.floor(rng() * pool.length)].id : undefined;
+    if (pool.length && ids.length < stock.size) ids.push(pool[Math.floor(rng() * pool.length)].id);
+    return pool.length > 0;
   };
-  /** Puts a fresh `rarity` item in place of `out` (the lowest-rarity unkept item when not given). */
-  const put = (rarity: ItemRarity, out = ids.filter((i) => !kept.has(i)).sort((a, b) => rank(a) - rank(b))[0]) => {
-    const id = fresh(rarity);
-    if (!id || out === undefined) return false;
-    ids[ids.indexOf(out)] = id;
-    kept.add(id);
-    return true;
-  };
-  const top = RARITIES.indexOf(band.top);
-  for (const id of ids.filter((i) => rank(i) > top)) put(band.top, id);
-  for (const rarity of ['epic', 'rare'] as const) {
-    for (const id of ids.filter((i) => byId.get(i)!.rarity === rarity).slice(0, band[rarity])) kept.add(id);
-    while (ids.filter((i) => byId.get(i)!.rarity === rarity).length < band[rarity] && put(rarity));
+  if (band.relicChance > 0 && (forceRelic || rng() < band.relicChance)) add('relic');
+  for (const rarity of RARITIES) {
+    const want = band.counts[rarity as keyof StockBand['counts']];
+    const n = want === undefined ? 0 : typeof want === 'number' ? want : want[0] + Math.floor(rng() * (want[1] - want[0] + 1));
+    for (let i = 0; i < n; i++) add(rarity);
   }
-  if (!ids.some((i) => byId.get(i)!.rarity === 'relic') && (forceRelic || rng() < band.relicChance)) put('relic');
+  for (const rarity of [band.rest, ...RARITIES.filter((r) => r !== band.rest && r !== 'relic')]) while (ids.length < stock.size && add(rarity));
   return ids;
 }
 
@@ -359,8 +343,8 @@ function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'resto
  */
 export function spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character {
   if (econ.stock?.weekKey !== weekKey) {
-    const relics = stockBand(character.level).top === 'relic';
-    const itemIds = drawStock(character, bossIndex, weekKey, rng, PRICES.stock, relics && econ.dryStocks >= PRICES.stock.relicAfterDry);
+    const relics = stockBand(character.level).relicChance > 0;
+    const itemIds = drawStock(character, rng, PRICES.stock, relics && econ.dryStocks >= PRICES.stock.relicAfterDry);
     econ.stock = { weekKey, itemIds };
     econ.dryStocks = !relics || itemIds.some((id) => byId.get(id)!.rarity === 'relic') ? 0 : econ.dryStocks + 1;
   }
@@ -371,7 +355,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
   const stockWearable = () => econ.stock!.itemIds.some((id) => !character.ownedItemIds.includes(id) && wouldWear(character, habits, id));
   while (econ.shortcut === 'restock' && econ.restocksToday < PRICES.gems.restockCap && !stockWearable() && spendPot(econ, PRICES.gems.restock, 'restock', day)) {
     econ.restocksToday++;
-    econ.stock = { weekKey, itemIds: drawStock(character, bossIndex, `${weekKey}#${day}#${econ.restocksToday}`, rng) };
+    econ.stock = { weekKey, itemIds: drawStock(character, rng) };
   }
   if (econ.saving) return character;
 
