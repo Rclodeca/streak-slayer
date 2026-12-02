@@ -10,13 +10,31 @@ import type { ItemRarity } from '../../../src/game-engine/items';
 
 export type PayerKind = 'free' | 'light' | 'heavy';
 
+export interface StockBand {
+  fromLevel: number;
+  top: ItemRarity;
+  rare: number;
+  epic: number;
+  relicChance: number;
+}
+
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
   items: { common: 40, uncommon: 120, rare: 500, epic: 1100, relic: 4000 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
-  /** The fewest of each rarity a weekly stock holds (a stage 2 proposal: the engine's daily odds rarely stock a rare or epic early). */
-  stockFloor: { rare: 1, epic: 1, relic: 1 } as Partial<Record<ItemRarity, number>>,
+  /**
+   * The weekly stock (a stage 2 proposal, the user's 2026-12-01 sketch): `size`
+   * items, and by the hero's level when it's drawn, the highest rarity allowed,
+   * the fewest rares and epics, and the chance of one relic.
+   */
+  stock: {
+    size: 10,
+    bands: [
+      { fromLevel: 1, top: 'rare', rare: 3, epic: 0, relicChance: 0 },
+      { fromLevel: 11, top: 'relic', rare: 3, epic: 2, relicChance: 1 / 3 },
+    ] as StockBand[],
+  },
   /** A worn item replaced on a swap sells for this share of its catalog price. */
   sellShare: 0.1,
   /** The 5th, 6th, 7th and 8th slots. */

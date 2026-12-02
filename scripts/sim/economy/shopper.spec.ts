@@ -14,7 +14,7 @@ const tuned = structuredClone(PRICES);
 beforeEach(() => {
   Object.assign(PRICES, structuredClone(tuned), {
     items: { common: 50, uncommon: 150, rare: 600, epic: 2500, relic: 8000 },
-    stockFloor: { rare: 1, epic: 1 },
+    stock: tuned.stock,
     slots: [300, 800, 2000, 4500],
     upgrades: { enchant: [400, 800, 1600, 3200], overdrive: [1000, 2000, 4000], reroll: [200, 400, 800] },
     talentGold: { byHeight: [50, 100, 200, 350, 550, 800], top: 3000 },
@@ -188,12 +188,29 @@ describe('drawStock', () => {
     SHOP_STOCK.relicShare = share;
   });
 
-  it('holds the sheet\'s floor of each rarity', () => {
-    const ids = drawStock(hero(0, { level: 1 }), 1, WEEK, createRng(9), { rare: 1, epic: 1 });
-    const count = (rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
-    expect(ids).toHaveLength(7);
-    expect(count('rare')).toBeGreaterThanOrEqual(1);
-    expect(count('epic')).toBeGreaterThanOrEqual(1);
+  const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
+  const stocks = (level: number, n: number) => Array.from({ length: n }, (_, seed) => drawStock(hero(0, { level }), 3, WEEK, createRng(seed)));
+
+  it('stocks 10 items, 3 rares and nothing above rare through level 10', () => {
+    for (const ids of stocks(5, 20)) {
+      expect(ids).toHaveLength(10);
+      expect(count(ids, 'rare')).toBeGreaterThanOrEqual(3);
+      expect(count(ids, 'epic') + count(ids, 'relic')).toBe(0);
+    }
+  });
+
+  it('stocks 3 rares and 2 epics from level 11', () => {
+    for (const ids of stocks(20, 20)) {
+      expect(ids).toHaveLength(10);
+      expect(count(ids, 'rare')).toBeGreaterThanOrEqual(3);
+      expect(count(ids, 'epic')).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('adds a relic to about a third of stocks from level 11', () => {
+    const share = stocks(20, 90).filter((ids) => count(ids, 'relic') > 0).length / 90;
+    expect(share).toBeGreaterThan(0.2);
+    expect(share).toBeLessThan(0.5);
   });
 
   it('offers unfound relics', () => {

@@ -3,7 +3,7 @@ import type { RunResult } from '../runner';
 import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
-import { fitPrices, medianHit, speedUp, targetTable } from './report';
+import { fitPrices, incomeTable, medianHit, speedUp, targetTable } from './report';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
 
@@ -59,5 +59,15 @@ describe('speedUp', () => {
     const payer = [run({ 'first-epic': at(5) }, (l) => log(l, 3, 1, 'gems', 'spend', 'pouch', 50))];
     const epic = speedUp(free, payer).find((r) => r[0] === 'First epic from the shop')!;
     expect(epic.slice(1)).toEqual(['d10', 'd5', '5', '10.0']);
+  });
+});
+
+describe('incomeTable', () => {
+  it('reads each finished climb\'s length, gold, gold a day and gems', () => {
+    const runs = [run({}, (l) => {
+      for (let day = 1; day <= 30; day++) log(l, day, 1, 'gold', 'earn', 'kills', 100);
+      log(l, 1, 1, 'gems', 'earn', 'start', 30);
+    })];
+    expect(incomeTable(runs)[0]).toEqual(['I', '30', '3000', '100', '30']);
   });
 });

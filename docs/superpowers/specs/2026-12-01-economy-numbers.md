@@ -124,7 +124,26 @@ Restock does almost nothing, because the stock floor (§5) always holds somethin
 
 ## 5. Proposals that change the design (yours to approve)
 
-1. **Stock floor:** every weekly stock holds at least 1 rare, 1 epic and 1 relic. Today's odds stock a rare in only 7–14% of slots and an epic in 1–2% early, so "first epic ~day 10" can't happen without it. This replaces "the weekly stock keeps rolling unfound relics" (§7). The relic's price becomes its gate.
+1. **Weekly stock by level (the user's sketch, now the sim's default; §2–§4 above were run on the earlier floor of 1 rare, 1 epic and 1 relic):** 10 items. Through level 10: at least 3 rares, no epics or relics. From level 11: at least 3 rares and 2 epics, and a relic in about a third of stocks. Today's odds stock a rare in only 7–14% of slots and an epic in 1–2% early. Results (decent, balanced, 20 seeds):
+
+   | Milestone | Free | Heavy |
+   |---|---|---|
+   | First rare | d6 | d3 |
+   | First epic | d37 (II·8) | d16 |
+   | First relic | never (most runs) | d76 (II·43) |
+   | 8th slot | d58 | d13 |
+
+   The first epic slips from d28 to d37. A free player reaches level 11 on about day 9, after the week-2 stock is drawn (day 8), so the first stock with epics is week 3 (day 15). Each climb starts again at level 1 with no epics until about day 9. Guaranteeing 1 epic instead of 2 changes little (free d38).
+
+   **Income per climb (decent, free):**
+
+   | Climb | Days | Gold earned | Gold a day | Free gems |
+   |---|---|---|---|---|
+   | I | 31 | 5,875 | 198 | 162 |
+   | II | 44 | 10,535 | 232 | 153 |
+   | III | 57 | 15,235 | 293 | 130 |
+   | IV | 67 | 21,320 | 330 | 111 |
+   | V | 67 | 27,970 | 406 | 87 |
 2. **Gem gates by price, not a free-gem cut:** see §4.
 3. **Balanced talents = a third of the gold:** see §3.2.
 

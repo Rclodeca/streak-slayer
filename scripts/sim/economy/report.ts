@@ -114,6 +114,27 @@ export function ledgerTable(results: RunResult[], climb: number): string[][] {
     });
 }
 
+export const INCOME_HEAD = ['Climb', 'Days', 'Gold earned', 'Gold a day', 'Free gems'];
+
+/** Per finished climb (I–V): its median length, gold earned (all sources), gold a day, and free gems earned (bought gems left out). */
+export function incomeTable(results: RunResult[]): string[][] {
+  const rows: string[][] = [];
+  for (let climb = 1; climb <= 5; climb++) {
+    const done = results.filter((r) => eco(r).climbStarts[climb] !== undefined);
+    if (!done.length) break;
+    const length = (r: RunResult) => eco(r).climbStarts[climb] - eco(r).climbStarts[climb - 1];
+    const goldOf = (r: RunResult) => sum(ledgerOf(r), { currency: 'gold', flow: 'earn', climb });
+    rows.push([
+      ROMAN[climb - 1],
+      String(median(done.map(length))),
+      String(Math.round(median(done.map(goldOf)))),
+      String(Math.round(median(done.map((r) => goldOf(r) / length(r))))),
+      String(Math.round(median(done.map((r) => sum(ledgerOf(r), { currency: 'gems', flow: 'earn', climb, notKeys: ['bought'] }))))),
+    ]);
+  }
+  return rows;
+}
+
 /** Per milestone: the median day for each talent style. */
 export function talentTable(byStyle: Record<TalentStyle, RunResult[]>): string[][] {
   return MILESTONES.map((id) => [TARGETS[id].label, ...(['eager', 'balanced', 'light'] as const).map((s) => dayCell(hitOf(byStyle[s], id)))]);
@@ -137,6 +158,7 @@ export function printEconomy(runs: Runs, players: string[]): void {
   const main = players.includes('decent') ? 'decent' : players[0];
   const pick = (player: string, payer: PayerKind, style: TalentStyle = 'balanced') => runs(player, payer, style) ?? [];
   const byPayer = { free: pick(main, 'free'), light: pick(main, 'light'), heavy: pick(main, 'heavy') };
+  if (byPayer.free.length) printRows(`== Income per climb (${main}, free)`, INCOME_HEAD, incomeTable(byPayer.free));
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
   if (byPayer.free.length) printRows('== Prices that would land on target (free player)', FIT_HEAD, fitPrices(byPayer.free));
   for (const payer of ['light', 'heavy'] as const) {
