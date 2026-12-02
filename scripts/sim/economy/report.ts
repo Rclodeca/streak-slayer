@@ -1,5 +1,6 @@
-// The economy report (npm run sim -- --economy): the target table, days saved
-// per gem, the ledger per climb, and how the talent styles move the milestones.
+// The economy report (npm run sim -- --economy): the shopping list (time to
+// afford against time to purchase, and the prices it gives), the target table
+// for the rest, days saved per gem, the ledger per climb, and how the talent styles move the milestones.
 // Medians only when half the runs got there, as the rest of the sim reads them.
 
 import { TRIAL_SETS } from '../../../src/game-engine/constants/trials';
@@ -10,6 +11,8 @@ import { LABELS, TARGETS, checkBetween, checkTarget } from './milestones';
 import type { Hit, MilestoneId } from './milestones';
 import type { PayerKind } from './prices';
 import type { TalentStyle } from './shopper';
+import { SHOPPING_LIST, affordDays, incomeCurve, listPrice, listSets, priceFromList } from './shoppingList';
+import type { ListEntry } from './shoppingList';
 
 const MILESTONES = Object.keys(LABELS) as MilestoneId[];
 /** Climb names: the climb after rank V (no more prestige) is V+. */
@@ -55,6 +58,49 @@ export function targetTable(byPayer: Record<PayerKind, RunResult[]>): string[][]
       cell(heavy), checkTarget(t.payer, heavy, len('heavy', heavy), free?.day),
     ];
   });
+}
+
+export const LIST_HEAD = ['Buy', 'List', 'Price', 'Afford', 'Purchase', 'Days late', '×', 'Light', '', 'Heavy', ''];
+
+const LIST = SHOPPING_LIST.filter((e) => !e.replay);
+const climbDay = (climb: number, day: number | undefined) => (day === undefined ? '—' : `${ROMAN[climb - 1]}·${day}`);
+const curvesOf = (results: RunResult[]) => [incomeCurve(results, 1), incomeCurve(results, 2)];
+
+/** How a purchase sits against its afford day: days late and the ratio, in the entry's climb; no verdict. */
+export function purchaseGap(entry: ListEntry, afford: number | undefined, hit: Hit | undefined): { late: string; ratio: string } {
+  if (!hit || afford === undefined) return { late: '—', ratio: '—' };
+  if (hit.climb !== entry.climb) return { late: hit.climb < entry.climb ? 'climb sooner' : 'climb later', ratio: '—' };
+  return { late: String(hit.climbDay - afford), ratio: (hit.climbDay / afford).toFixed(1) };
+}
+
+/** Per list buy: its list day and sheet price, the free player's afford and purchase days and the gap, then the light and heavy afford days with their checks. */
+export function listTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+  const [free, light, heavy] = (['free', 'light', 'heavy'] as const).map((p) => affordDays(curvesOf(byPayer[p])));
+  return LIST.map((entry) => {
+    const hit = hitOf(byPayer.free, entry.id);
+    const { late, ratio } = purchaseGap(entry, free[entry.id], hit);
+    const h = heavy[entry.id];
+    return [
+      LABELS[entry.id], climbDay(entry.climb, entry.day), String(listPrice(entry.buy)),
+      climbDay(entry.climb, free[entry.id]), cell(hit), late, ratio,
+      climbDay(entry.climb, light[entry.id]), checkBetween(light[entry.id], free[entry.id], h),
+      climbDay(entry.climb, h), checkTarget({ ofFree: 0.5 }, h === undefined ? undefined : { day: h, climb: entry.climb, climbDay: h }, 30, free[entry.id]),
+    ];
+  });
+}
+
+export const LIST_PRICE_HEAD = ['Buy', 'List', 'Spendable', 'From list', 'Sheet'];
+
+/** Per list buy: the gold a free balanced player can spend on its day, the price the list gives, and the sheet's; with the `--set` lines that apply them. */
+export function listPriceTable(free: RunResult[]): { rows: string[][]; sets: string[] } {
+  const prices = priceFromList(curvesOf(free));
+  const rows = prices.map(({ entry, spendable, raw, price }) => [
+    LABELS[entry.id], climbDay(entry.climb, entry.day),
+    spendable === undefined ? '—' : String(spendable),
+    price !== undefined ? String(price) : raw !== undefined ? '≤0' : '—',
+    String(listPrice(entry.buy)),
+  ]);
+  return { rows, sets: listSets(prices) };
 }
 
 export const SPEED_HEAD = ['Milestone', 'Free', 'Payer', 'Days saved', 'Per 100 gems'];
@@ -132,6 +178,12 @@ export function printEconomy(runs: Runs, players: string[]): void {
   const pick = (player: string, payer: PayerKind, style: TalentStyle = 'balanced') => runs(player, payer, style) ?? [];
   const byPayer = { free: pick(main, 'free'), light: pick(main, 'light'), heavy: pick(main, 'heavy') };
   if (byPayer.free.length) printRows(`== Income per climb (${main}, free)`, INCOME_HEAD, incomeTable(byPayer.free));
+  if (byPayer.free.length) {
+    printRows('== Shopping list (time to afford vs time to purchase)', LIST_HEAD, listTable(byPayer));
+    const { rows, sets } = listPriceTable(byPayer.free);
+    printRows('== Prices from the shopping list (free)', LIST_PRICE_HEAD, rows);
+    console.log(`To apply: ${sets.map((s) => `--set '${s}'`).join(' ')}`);
+  }
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
   for (const payer of ['light', 'heavy'] as const) {
     if (byPayer.free.length && byPayer[payer].length) printRows(`== Days saved, ${payer} payer vs free`, SPEED_HEAD, speedUp(byPayer.free, byPayer[payer]));
