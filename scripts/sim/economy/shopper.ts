@@ -1,0 +1,365 @@
+// The sim player's spending under the proposed economy (the economy rework
+// design; the rules are listed in the stage 0 plan, Task 4). No fixed buying
+// order: the player saves for one goal at a time, picked at random. Talents
+// follow the player's talent style. Gems go to second chances, then looks,
+// with a payer's shortcut share in its own pot.
+
+import { createAccount } from '../../../src/game-engine/account';
+import type { Account } from '../../../src/game-engine/account';
+import { STARTING_GEMS, bossGold } from '../../../src/game-engine/constants/economy';
+import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
+import { TUNING } from '../../../src/game-engine/constants/tuning';
+import { characterGold } from '../../../src/game-engine/gold';
+import type { ItemRarity } from '../../../src/game-engine/items';
+import { activeExpBoost, applyExpBoost, clampHealthToMax } from '../../../src/game-engine/leveling';
+import { deeperRootsCount } from '../../../src/game-engine/prestige';
+import type { Rng } from '../../../src/game-engine/rng';
+import { stockShop } from '../../../src/game-engine/shop';
+import { TALENT_DEFS, isTalentUnlocked, talentMaxRank, talentRank, talentsOpen } from '../../../src/game-engine/talents';
+import type { TalentId, TalentShoot } from '../../../src/game-engine/talents';
+import type { Character, Habit } from '../../../src/game-engine/types';
+import { chooseGear } from '../brain';
+import { createLedger, log, sum } from './ledger';
+import type { Ledger } from './ledger';
+import type { Hit, MilestoneId } from './milestones';
+import { PRICES, catalogPrice, ladderPrice, nodeHeight, sellPrice, shopPrice, talentGold } from './prices';
+import type { PayerKind } from './prices';
+
+export type TalentStyle = 'eager' | 'balanced' | 'light';
+export type Shortcut = 'pouch' | 'double-exp' | 'restock';
+export type UpgradeId = 'enchant' | 'overdrive' | 'reroll';
+
+export type Goal =
+  | { kind: 'slot' | UpgradeId }
+  | { kind: 'talent'; id: TalentId }
+  | { kind: 'item'; itemId: string; from: 'stock' | 'catalog' };
+
+export interface GoalWeights {
+  slot: number;
+  item: number;
+  /** Split evenly over enchant, Overdrive and reroll. */
+  upgrade: number;
+  /** Only for the balanced talent style. */
+  talent: number;
+}
+
+export interface Econ {
+  payer: PayerKind;
+  shortcut: Shortcut;
+  shortcutShare: number;
+  talentStyle: TalentStyle;
+  goalWeights: GoalWeights;
+  account: Account;
+  /** A payer's gems for shortcuts, apart from the account's. */
+  shortcutPot: number;
+  /** Unspent talent points: one per level gained, kept through prestige. */
+  points: number;
+  /** Every item ever owned, kept through prestige. */
+  catalog: Set<string>;
+  stock: { weekKey: string; itemIds: string[] } | null;
+  climb: number;
+  /** The account day the climb began on. */
+  climbStart: number;
+  /** Upgrades bought this climb, for their ladders. */
+  upgrades: Record<UpgradeId, number>;
+  revivedThisClimb: boolean;
+  frozeThisClimb: boolean;
+  restocksToday: number;
+  restockDay: number;
+  lastPouchDay: number;
+  lastBoughtDay: number;
+  goal: Goal | null;
+  ledger: Ledger;
+  hits: Partial<Record<MilestoneId, Hit>>;
+}
+
+/** A light player's talents get this share of the climb's gold. */
+const LIGHT_TALENT_SHARE = 0.1;
+const SHOOT_WEIGHTS: [TalentShoot, number][] = [['damage', 0.7], ['tank', 0.15], ['support', 0.15]];
+const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
+const UPGRADES: UpgradeId[] = ['enchant', 'overdrive', 'reroll'];
+/** How many candidates of a rarity are tried for a wearable one, per place. */
+const WEAR_TRIES = 4;
+const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
+
+export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortcutShare?: number; talentStyle?: TalentStyle; goalWeights?: GoalWeights }): Econ {
+  const ledger = createLedger();
+  const gems = Math.round(STARTING_GEMS * PRICES.freeGemScale.start);
+  log(ledger, 1, 1, 'gems', 'earn', 'start', gems);
+  return {
+    payer,
+    shortcut: opts.shortcut ?? 'pouch',
+    shortcutShare: opts.shortcutShare ?? 0.5,
+    talentStyle: opts.talentStyle ?? 'balanced',
+    goalWeights: opts.goalWeights ?? { slot: 1, item: 1, upgrade: 1, talent: 1 },
+    account: { ...createAccount(), gems },
+    shortcutPot: 0,
+    points: 0,
+    catalog: new Set(),
+    stock: null,
+    climb: 1,
+    climbStart: 1,
+    upgrades: { enchant: 0, overdrive: 0, reroll: 0 },
+    revivedThisClimb: false,
+    frozeThisClimb: false,
+    restocksToday: 0,
+    restockDay: 0,
+    lastPouchDay: 0,
+    lastBoughtDay: 0,
+    goal: null,
+    ledger,
+    hits: {},
+  };
+}
+
+/** Records milestone `id` on account day `day`, the first time only. */
+export function noteHit(econ: Econ, id: MilestoneId, day: number): void {
+  if (!econ.hits[id]) econ.hits[id] = { day, climb: econ.climb, climbDay: day - econ.climbStart + 1 };
+}
+
+function pick<T>(options: [T, number][], rng: Rng): T | null {
+  const live = options.filter(([, w]) => w > 0);
+  const total = live.reduce((s, [, w]) => s + w, 0);
+  if (!live.length) return null;
+  let roll = rng() * total;
+  return live.find(([, w]) => (roll -= w) < 0)?.[0] ?? live[live.length - 1][0];
+}
+
+const gold = (character: Character) => characterGold(character);
+const withGold = (character: Character, amount: number): Character => ({ ...character, gold: gold(character) + amount });
+
+/** A week's stock: the engine's draw (what the hero doesn't own, unfound relics included), as item ids; its prices and gem flags aren't used. */
+export function drawStock(character: Character, bossIndex: number, key: string, rng: Rng): string[] {
+  const shop = stockShop({ ...character, shop: undefined }, bossIndex, key, rng).shop;
+  return shop ? [...(shop.featured ? [shop.featured.itemId] : []), ...shop.wares.map((w) => w.itemId)] : [];
+}
+
+function wouldWear(character: Character, habits: Habit[], id: string): boolean {
+  return chooseGear({ ...character, ownedItemIds: [...character.equippedItemIds, id] }, habits).equippedItemIds.includes(id);
+}
+
+/** Wears the best set from what the hero owns, adds it all to the catalog, and sells each worn item the swap replaced. */
+export function wearAndSell(character: Character, habits: Habit[], econ: Econ, day: number): Character {
+  for (const id of character.ownedItemIds) econ.catalog.add(id);
+  const before = character.equippedItemIds;
+  const after = chooseGear(character, habits);
+  const sale = before.filter((id) => !after.equippedItemIds.includes(id)).reduce((s, id) => s + (byId.has(id) ? sellPrice(byId.get(id)!.rarity) : 0), 0);
+  log(econ.ledger, day, econ.climb, 'gold', 'earn', 'sell', sale);
+  return withGold(after, sale);
+}
+
+/** A wearable item goal: one rarity at random among those with a wearable item, from the stock before the catalog. */
+function itemGoal(character: Character, habits: Habit[], econ: Econ, rng: Rng): Goal | null {
+  const owned = new Set(character.ownedItemIds);
+  const stock = (econ.stock?.itemIds ?? []).filter((id) => !owned.has(id));
+  const catalog = [...econ.catalog].filter((id) => !owned.has(id) && !stock.includes(id));
+  const options: [Goal, number][] = [];
+  for (const rarity of RARITIES) {
+    const of = (ids: string[]) => ids.filter((id) => byId.get(id)?.rarity === rarity).slice(0, WEAR_TRIES);
+    const fromStock = of(stock).find((id) => wouldWear(character, habits, id));
+    const found = fromStock ?? of(catalog).find((id) => wouldWear(character, habits, id));
+    if (found) options.push([{ kind: 'item', itemId: found, from: fromStock ? 'stock' : 'catalog' }, 1]);
+  }
+  return pick(options, rng);
+}
+
+/** The next rank to buy: a shoot by SHOOT_WEIGHTS among those with an open node, then its lowest open node. Null when none is open. */
+function nextRank(character: Character, rng: Rng): TalentId | null {
+  if (!talentsOpen(character)) return null;
+  const open = TALENT_DEFS.filter((def) => isTalentUnlocked(character, def.id) && talentRank(character, def.id) < talentMaxRank(character, def));
+  const shoot = pick(SHOOT_WEIGHTS.filter(([s]) => open.some((def) => def.shoot === s)), rng);
+  const nodes = open.filter((def) => def.shoot === shoot);
+  if (!nodes.length) return null;
+  return nodes.reduce((low, def) => (nodeHeight(def.id) < nodeHeight(low.id) ? def : low)).id;
+}
+
+function buyRank(character: Character, econ: Econ, id: TalentId, day: number): Character {
+  const cost = talentGold(id);
+  const def = TALENT_DEFS.find((d) => d.id === id)!;
+  const next = clampHealthToMax({ ...withGold(character, -cost), talents: { ...character.talents, [id]: talentRank(character, id) + 1 } });
+  econ.points--;
+  log(econ.ledger, day, econ.climb, 'gold', 'spend', 'talents', cost);
+  if (def.kind === 'top') noteHit(econ, 'first-top-node', day);
+  if (deeperRootsCount(next.prestige ?? 0) === 2 && TALENT_DEFS.every((d) => talentRank(next, d.id) >= talentMaxRank(next, d))) noteHit(econ, 'tree-full', day);
+  return next;
+}
+
+/** Gold a light player's talents still have this climb. */
+function lightPot(econ: Econ): number {
+  const earned = sum(econ.ledger, { currency: 'gold', flow: 'earn', climb: econ.climb });
+  return Math.max(0, LIGHT_TALENT_SHARE * earned - sum(econ.ledger, { currency: 'gold', key: 'talents', climb: econ.climb }));
+}
+
+/** One of the open goals at random by the goal weights. */
+export function pickGoal(character: Character, habits: Habit[], econ: Econ, rng: Rng): Goal | null {
+  const w = econ.goalWeights;
+  const options: [Goal, number][] = [];
+  if ((character.slotUpgrades ?? 0) < PRICES.slots.length) options.push([{ kind: 'slot' }, w.slot]);
+  const item = w.item > 0 ? itemGoal(character, habits, econ, rng) : null;
+  if (item) options.push([item, w.item]);
+  for (const kind of UPGRADES) options.push([{ kind }, w.upgrade / UPGRADES.length]);
+  const rank = econ.talentStyle === 'balanced' && econ.points > 0 && w.talent > 0 ? nextRank(character, rng) : null;
+  if (rank) options.push([{ kind: 'talent', id: rank }, w.talent]);
+  return pick(options, rng);
+}
+
+function goalPrice(character: Character, econ: Econ, goal: Goal): number {
+  switch (goal.kind) {
+    case 'slot': return PRICES.slots[character.slotUpgrades ?? 0];
+    case 'item': {
+      const rarity = byId.get(goal.itemId)!.rarity;
+      return goal.from === 'stock' ? shopPrice(rarity) : catalogPrice(rarity);
+    }
+    case 'talent': return talentGold(goal.id);
+    default: return ladderPrice(PRICES.upgrades[goal.kind], econ.upgrades[goal.kind]);
+  }
+}
+
+/** Whether a saved-for goal still stands: the slot still to buy, the item still there and still worth wearing, the node still open with a point to spend. */
+function goalStands(character: Character, habits: Habit[], econ: Econ, goal: Goal): boolean {
+  switch (goal.kind) {
+    case 'slot': return (character.slotUpgrades ?? 0) < PRICES.slots.length;
+    case 'item':
+      if (character.ownedItemIds.includes(goal.itemId)) return false;
+      if (goal.from === 'stock' && !econ.stock?.itemIds.includes(goal.itemId)) return false;
+      return wouldWear(character, habits, goal.itemId);
+    case 'talent': {
+      const def = TALENT_DEFS.find((d) => d.id === goal.id)!;
+      return econ.points > 0 && isTalentUnlocked(character, goal.id) && talentRank(character, goal.id) < talentMaxRank(character, def);
+    }
+    default: return true;
+  }
+}
+
+function buyGoal(character: Character, habits: Habit[], econ: Econ, goal: Goal, price: number, day: number): Character {
+  if (goal.kind === 'talent') return buyRank(character, econ, goal.id, day);
+  let next = withGold(character, -price);
+  switch (goal.kind) {
+    case 'slot': {
+      const slots = (character.slotUpgrades ?? 0) + 1;
+      next = { ...next, slotUpgrades: slots };
+      log(econ.ledger, day, econ.climb, 'gold', 'spend', 'slots', price);
+      if (slots === 2) noteHit(econ, 'slot-6', day);
+      if (slots === 4) noteHit(econ, 'slot-8', day);
+      return wearAndSell(next, habits, econ, day);
+    }
+    case 'item': {
+      log(econ.ledger, day, econ.climb, 'gold', 'spend', goal.from === 'stock' ? 'shop' : 'catalog', price);
+      if (econ.stock) econ.stock.itemIds = econ.stock.itemIds.filter((id) => id !== goal.itemId);
+      const rarity = byId.get(goal.itemId)!.rarity;
+      if (rarity === 'rare') noteHit(econ, 'first-rare', day);
+      if (rarity === 'epic') noteHit(econ, 'first-epic', day);
+      if (rarity === 'relic') noteHit(econ, 'first-relic', day);
+      return wearAndSell({ ...next, ownedItemIds: [...next.ownedItemIds, goal.itemId] }, habits, econ, day);
+    }
+    default:
+      econ.upgrades[goal.kind]++;
+      log(econ.ledger, day, econ.climb, 'gold', 'spend', 'upgrades', price);
+      return next;
+  }
+}
+
+function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'restock', day: number): boolean {
+  if (econ.shortcutPot < gems) return false;
+  econ.shortcutPot -= gems;
+  log(econ.ledger, day, econ.climb, 'gems', 'spend', key, gems);
+  return true;
+}
+
+/**
+ * A day's gold: the week's stock (and a restock, for the restock shortcut),
+ * the talent style's ranks, then the goal, bought once the wallet covers it
+ * (a Gold Pouch first, for the pouch shortcut, when it doesn't), and the next
+ * goal after it. `day` is the account day, 1-based.
+ */
+export function spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character {
+  if (econ.stock?.weekKey !== weekKey) econ.stock = { weekKey, itemIds: drawStock(character, bossIndex, weekKey, rng) };
+  if (econ.restockDay !== day) {
+    econ.restockDay = day;
+    econ.restocksToday = 0;
+  }
+  const stockWearable = () => econ.stock!.itemIds.some((id) => !character.ownedItemIds.includes(id) && wouldWear(character, habits, id));
+  while (econ.shortcut === 'restock' && econ.restocksToday < PRICES.gems.restockCap && !stockWearable() && spendPot(econ, PRICES.gems.restock, 'restock', day)) {
+    econ.restocksToday++;
+    econ.stock = { weekKey, itemIds: drawStock(character, bossIndex, `${weekKey}#${day}#${econ.restocksToday}`, rng) };
+  }
+
+  if (econ.talentStyle !== 'balanced') {
+    for (let guard = 0; guard < 50 && econ.points > 0; guard++) {
+      const id = nextRank(character, rng);
+      if (!id) break;
+      const cost = talentGold(id);
+      if (gold(character) < cost || (econ.talentStyle === 'light' && lightPot(econ) < cost)) break;
+      character = buyRank(character, econ, id, day);
+    }
+  }
+
+  for (let guard = 0; guard < 20; guard++) {
+    if (econ.goal && !goalStands(character, habits, econ, econ.goal)) econ.goal = null;
+    econ.goal ??= pickGoal(character, habits, econ, rng);
+    if (!econ.goal) break;
+    const price = goalPrice(character, econ, econ.goal);
+    const reserve = econ.talentStyle === 'light' ? Math.min(gold(character), lightPot(econ)) : 0;
+    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && econ.lastPouchDay !== day && spendPot(econ, PRICES.gems.pouch.gems, 'pouch', day)) {
+      econ.lastPouchDay = day;
+      const pouch = Math.round(PRICES.gems.pouch.bossKills * bossGold(bossIndex));
+      log(econ.ledger, day, econ.climb, 'gold', 'earn', 'pouch', pouch);
+      character = withGold(character, pouch);
+    }
+    if (gold(character) - reserve < price) break;
+    character = buyGoal(character, habits, econ, econ.goal, price, day);
+    econ.goal = null;
+  }
+  return character;
+}
+
+function spendAccount(econ: Econ, gems: number, key: 'freeze' | 'skin' | 'dungeon' | 'revive', day: number): void {
+  econ.account = { ...econ.account, gems: econ.account.gems - gems };
+  log(econ.ledger, day, econ.climb, 'gems', 'spend', key, gems);
+}
+
+/** Whether to revive on a fall: a free player once a climb, a payer every fall, while the gems cover it. */
+export function wantsRevive(econ: Econ): boolean {
+  return econ.account.gems >= PRICES.gems.revive && (econ.payer !== 'free' || !econ.revivedThisClimb);
+}
+
+/**
+ * A day's gems: a payer's buy (day 1 and every 30 days, the shortcut share to
+ * its pot), a week of freezes from climb day 14, the hero skin, then the
+ * dungeon, each keeping a revive's worth back; Double EXP from the pot for
+ * that shortcut. `day` is the account day, 1-based.
+ */
+export function spendGems(character: Character, econ: Econ, day: number, dayKey: string): Character {
+  const bought = PRICES.boughtGems[econ.payer];
+  if (bought > 0 && (day - 1) % 30 === 0 && econ.lastBoughtDay !== day) {
+    econ.lastBoughtDay = day;
+    const pot = Math.round(bought * econ.shortcutShare);
+    econ.shortcutPot += pot;
+    econ.account = { ...econ.account, gems: econ.account.gems + bought - pot };
+    log(econ.ledger, day, econ.climb, 'gems', 'earn', 'bought', bought);
+  }
+  const g = PRICES.gems;
+  const freeze = 7 * g.freezePerDay;
+  if (!econ.frozeThisClimb && day - econ.climbStart + 1 >= 14 && econ.account.gems >= freeze + g.revive) {
+    econ.frozeThisClimb = true;
+    spendAccount(econ, freeze, 'freeze', day);
+  }
+  if (!econ.hits['first-skin'] && econ.account.gems >= g.heroSkin + g.revive) {
+    spendAccount(econ, g.heroSkin, 'skin', day);
+    noteHit(econ, 'first-skin', day);
+  }
+  if (econ.hits['first-skin'] && !econ.hits['first-dungeon'] && econ.account.gems >= g.dungeon + g.revive) {
+    spendAccount(econ, g.dungeon, 'dungeon', day);
+    noteHit(econ, 'first-dungeon', day);
+  }
+  if (econ.shortcut === 'double-exp' && !activeExpBoost(character, dayKey) && spendPot(econ, g.doubleExp, 'double-exp', day)) {
+    character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
+  }
+  return character;
+}
+
+/** Spends a revive's gems from the account (the runner revives the hero). */
+export function payRevive(econ: Econ, day: number): void {
+  econ.revivedThisClimb = true;
+  spendAccount(econ, PRICES.gems.revive, 'revive', day);
+}

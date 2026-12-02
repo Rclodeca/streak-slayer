@@ -1,0 +1,156 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { createCharacter } from '../../../src/game-engine/character';
+import { SHOP_STOCK } from '../../../src/game-engine/constants/economy';
+import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
+import { createHabit } from '../../../src/game-engine/habits';
+import { createRng } from '../../../src/game-engine/rng';
+import type { Character, Habit } from '../../../src/game-engine/types';
+import { log, sum } from './ledger';
+import { createEcon, drawStock, pickGoal, spendGems, spendGold, wantsRevive, wearAndSell } from './shopper';
+
+const WEEK = '2026-W02';
+const DAY = '2026-01-05';
+
+function hero(gold: number, extra: Partial<Character> = {}): Character {
+  return { ...createCharacter(createRng(1), 'warrior'), level: 10, talentsUnlocked: true, gold, ...extra };
+}
+
+const habits: Habit[] = [createHabit('Run', 'daily', 'medium', false, createRng(2), undefined, true, false, 'warrior', false)];
+const rares = ITEM_CATALOG.filter((item) => item.rarity === 'rare');
+
+describe('spendGold', () => {
+  it('buys the 5th slot when the goal is a slot', () => {
+    const econ = createEcon('free', {});
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    const after = spendGold(hero(300), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(after.slotUpgrades).toBe(1);
+    expect(after.gold).toBe(0);
+    expect(sum(econ.ledger, { currency: 'gold', key: 'slots' })).toBe(300);
+  });
+
+  it('buys a wearable rare from the stock at the shop price', () => {
+    const econ = createEcon('free', {});
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    econ.goal = { kind: 'item', itemId: rares[0].id, from: 'stock' };
+    const after = spendGold(hero(360), habits, econ, 1, 2, WEEK, createRng(3));
+    expect(after.equippedItemIds).toContain(rares[0].id);
+    expect(sum(econ.ledger, { currency: 'gold', key: 'shop' })).toBe(360);
+    expect(econ.hits['first-rare']).toEqual({ day: 2, climb: 1, climbDay: 2 });
+    expect(econ.stock.itemIds).not.toContain(rares[0].id);
+    expect(econ.catalog.has(rares[0].id)).toBe(true);
+  });
+
+  it('buys an enchant without waiting for slots', () => {
+    const econ = createEcon('free', {});
+    econ.goal = { kind: 'enchant' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(400), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(econ.upgrades.enchant).toBe(1);
+    expect(sum(econ.ledger, { currency: 'gold', key: 'upgrades' })).toBe(400);
+  });
+
+  it('lets an eager player buy a rank for each point first', () => {
+    const econ = createEcon('free', { talentStyle: 'eager' });
+    econ.points = 2;
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    const after = spendGold(hero(200), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(100);
+    expect(econ.points).toBe(0);
+    expect(after.slotUpgrades ?? 0).toBe(0);
+  });
+
+  it('gives a light player\'s talents a tenth of the climb\'s gold', () => {
+    const econ = createEcon('free', { talentStyle: 'light' });
+    log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 1000);
+    econ.points = 5;
+    econ.goal = { kind: 'reroll' };
+    econ.upgrades.reroll = 2; // the next reroll costs 800, out of reach
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(1000), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(100);
+    expect(econ.points).toBe(3);
+  });
+
+  it('needs a point for a rank', () => {
+    const econ = createEcon('free', { talentStyle: 'eager' });
+    econ.goal = { kind: 'reroll' };
+    econ.upgrades.reroll = 2;
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(500), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(0);
+    econ.points = 1;
+    const after = spendGold(hero(500), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(50);
+    expect(Object.values(after.talents ?? {}).reduce((a, b) => a + b, 0)).toBe(1);
+    expect(econ.points).toBe(0);
+  });
+});
+
+describe('pickGoal', () => {
+  it('picks by weight and only open goals', () => {
+    const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0, talent: 0 } });
+    slotOnly.stock = { weekKey: WEEK, itemIds: [] };
+    expect(pickGoal(hero(0), habits, slotOnly, createRng(4))).toEqual({ kind: 'slot' });
+    expect(pickGoal(hero(0, { slotUpgrades: 4 }), habits, slotOnly, createRng(4))).toBeNull();
+    const balanced = createEcon('free', { talentStyle: 'balanced', goalWeights: { slot: 0, item: 0, upgrade: 0, talent: 1 } });
+    balanced.stock = { weekKey: WEEK, itemIds: [] };
+    expect(pickGoal(hero(0), habits, balanced, createRng(4))).toBeNull();
+    balanced.points = 1;
+    expect(pickGoal(hero(0), habits, balanced, createRng(4))?.kind).toBe('talent');
+  });
+});
+
+describe('wearAndSell', () => {
+  it('sells a worn item a swap replaces', () => {
+    const econ = createEcon('free', {});
+    const worn = rares.slice(0, 4).map((item) => item.id);
+    const epic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!;
+    const before = hero(0, { equippedItemIds: worn, ownedItemIds: [...worn, epic.id] });
+    const after = wearAndSell(before, habits, econ, 3);
+    const sold = worn.filter((id) => !after.equippedItemIds.includes(id)).length;
+    expect(after.equippedItemIds).toContain(epic.id);
+    expect(sold).toBe(1);
+    expect(sum(econ.ledger, { currency: 'gold', key: 'sell' })).toBe(60 * sold);
+    expect(after.gold).toBe(60 * sold);
+  });
+});
+
+describe('drawStock', () => {
+  const share = SHOP_STOCK.relicShare;
+  afterEach(() => {
+    SHOP_STOCK.relicShare = share;
+  });
+
+  it('offers unfound relics', () => {
+    SHOP_STOCK.relicShare = 1;
+    const found = Array.from({ length: 20 }, (_, seed) => drawStock(hero(0, { level: 60 }), 10, WEEK, createRng(seed)))
+      .some((ids) => ids.some((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === 'relic'));
+    expect(found).toBe(true);
+  });
+});
+
+describe('gems', () => {
+  it('revives once a climb for a free player, every fall for a payer', () => {
+    const free = createEcon('free', {});
+    expect(wantsRevive(free)).toBe(true);
+    free.revivedThisClimb = true;
+    expect(wantsRevive(free)).toBe(false);
+    const heavy = createEcon('heavy', {});
+    heavy.revivedThisClimb = true;
+    expect(wantsRevive(heavy)).toBe(true);
+    free.revivedThisClimb = false;
+    free.account = { ...free.account, gems: 14 };
+    expect(wantsRevive(free)).toBe(false);
+  });
+
+  it('pays a heavy payer\'s gems on day 1, half to shortcuts, and buys the skin', () => {
+    const econ = createEcon('heavy', {});
+    spendGems(hero(0), econ, 1, DAY);
+    expect(sum(econ.ledger, { currency: 'gems', key: 'bought' })).toBe(500);
+    expect(econ.shortcutPot).toBe(250);
+    expect(econ.hits['first-skin']?.day).toBe(1);
+    expect(econ.account.gems).toBe(30 + 250 - 120);
+  });
+});
