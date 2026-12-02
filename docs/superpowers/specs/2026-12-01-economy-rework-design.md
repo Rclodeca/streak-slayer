@@ -67,8 +67,8 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 **Shop (Wares):**
 - Turns over **weekly**: 10 items, a "Nd left" ribbon.
-- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01): through level 10, at least 3 rares and no epics or relics; from level 11, at least 3 rares and 2 epics, and a relic in about a third of weeks. On first reaching level 11 in a climb, the current week's stock is upgraded once: the epics are added and the rest of the week's items stay (a regular player reaches level 11 around day 9, just after the week-2 stock is drawn).
-- **Relic guarantee:** after two weekly stocks in a row with no relic, the next one has one, so saving for a first relic never waits on luck. Once a relic is found, the catalog always has it.
+- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01, band moved to level 5 on 2026-12-02): below level 5, at least 3 rares and no epics or relics; from level 5, at least 3 rares and 2 epics, and a relic in about a third of weeks. The stock only ever turns over weekly; nothing changes it mid-week except a gem restock. Every climb starts at level 1, so each climb's first week has no epics. A regular player reaches level 5 around day 4, so epics arrive with the week-2 stock (day 8).
+- **Relic guarantee:** once relics can stock, after two weekly stocks in a row with no relic the next one has one, so saving for a first relic never waits on luck. Once a relic is found, the catalog always has it.
 - Sells at ~60% of catalog price.
 - Leans toward items the player hasn't found yet (the shop's job is discovery and deals).
 - Gold only. The Vault's gem-priced items go away.
