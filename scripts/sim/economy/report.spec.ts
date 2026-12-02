@@ -4,7 +4,7 @@ import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
 import { PRICES } from './prices';
-import { incomeTable, listPriceTable, listTable, medianHit, purchaseGap, speedUp, targetTable } from './report';
+import { climbTable, curveTable, incomeTable, listPriceTable, listTable, medianHit, pouchTable, purchaseGap, speedUp, styleLengths, targetTable, unspentTable } from './report';
 import { SHOPPING_LIST } from './shoppingList';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
@@ -107,5 +107,55 @@ describe('the shopping list', () => {
     const { rows, sets } = listPriceTable([run({}, fill(150), STARTS)]);
     expect(rows.find((r) => r[0] === 'First epic')!.slice(1, 4)).toEqual(['I·15', '1500', '900']);
     expect(sets).toContain('PRICES.items.epic=1800');
+  });
+});
+
+describe('climb tables', () => {
+  const daily = (l: Ledger, key: 'kills' | 'pouch', amount: number, days = 30) => {
+    for (let day = 1; day <= days; day++) log(l, day, 1, 'gold', 'earn', key, amount);
+  };
+
+  it('reads the income curve on its days', () => {
+    expect(curveTable([run({}, (l) => daily(l, 'kills', 100))])[0]).toEqual(['I', '300', '700', '1000', '1400', '2100', '2800']);
+  });
+
+  it('reads kills, buys and the shop share per climb', () => {
+    const runs = [run({}, (l) => {
+      for (let day = 1; day <= 30; day++) {
+        const kills = day <= 3 ? 2 : 1;
+        log(l, day, 1, 'count', 'earn', 'kills', kills);
+        log(l, day, 1, 'gold', 'earn', 'kills', 100 * kills);
+      }
+      log(l, 4, 1, 'count', 'spend', 'slots', 1);
+      log(l, 5, 1, 'count', 'spend', 'shop', 4);
+      log(l, 6, 1, 'count', 'spend', 'catalog', 1);
+    })];
+    expect(climbTable(runs)[0]).toEqual(['I', '30', '1.1', '100', '6', '4', '1.4', '80%']);
+  });
+
+  it('reads gold held at two-thirds of the climb and lost at prestige', () => {
+    const runs = [run({}, (l) => {
+      daily(l, 'kills', 100);
+      for (let day = 1; day <= 30; day++) log(l, day, 1, 'gold', 'spend', 'upgrades', 50);
+      log(l, 30, 1, 'gold', 'lose', 'prestige', 1500);
+    })];
+    expect(unspentTable(runs)[0]).toEqual(['I', '1000', '1500', '50%']);
+  });
+
+  it('flags a heavy payer over the pouch cap', () => {
+    const light = [run({}, (l) => {
+      daily(l, 'kills', 30);
+      log(l, 1, 1, 'gold', 'earn', 'pouch', 100);
+    })];
+    const heavy = [run({}, (l) => {
+      daily(l, 'kills', 20);
+      daily(l, 'pouch', 20);
+    })];
+    expect(pouchTable(light, heavy)[0]).toEqual(['I', '10%', '50%', 'over']);
+  });
+
+  it('reads each talent style\'s climb lengths and the day rank V lands', () => {
+    const eager = [run({}, undefined, [1, 21, 51, 91, 141, 201])];
+    expect(styleLengths({ eager, balanced: [], light: [] })[0]).toEqual(['eager', '20', '30', '40', '50', '60', 'd201']);
   });
 });

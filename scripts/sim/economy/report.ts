@@ -1,11 +1,13 @@
-// The economy report (npm run sim -- --economy): the shopping list (time to
-// afford against time to purchase, and the prices it gives), the target table
-// for the rest, days saved per gem, the ledger per climb, and how the talent styles move the milestones.
-// Medians only when half the runs got there, as the rest of the sim reads them.
+// The economy report (npm run sim -- --economy): income per climb and its
+// curve, the shopping list (time to afford against time to purchase, and the
+// prices it gives), the target table for the rest, unspent gold and pouch
+// share, days saved per gem, the ledger, kills and buys per climb, and how the
+// talent styles move the milestones and climb lengths. Medians only when half
+// the runs got there, as the rest of the sim reads them.
 
 import { TRIAL_SETS } from '../../../src/game-engine/constants/trials';
 import type { RunResult } from '../runner';
-import { fromJSON, sum } from './ledger';
+import { firstDay, fromJSON, sum } from './ledger';
 import type { Ledger } from './ledger';
 import { LABELS, TARGETS, checkBetween, checkTarget } from './milestones';
 import type { Hit, MilestoneId } from './milestones';
@@ -154,6 +156,105 @@ export function incomeTable(results: RunResult[]): string[][] {
   return rows;
 }
 
+export const CURVE_DAYS = [3, 7, 10, 14, 21, 28];
+
+/** Per climb begun (I–V): the income curve (gold earned less death losses, pouches in) on each of CURVE_DAYS, '—' past its end. */
+export function curveTable(results: RunResult[]): string[][] {
+  const rows: string[][] = [];
+  for (let climb = 1; climb <= 5 && results.some((r) => eco(r).climbStarts[climb - 1] !== undefined); climb++) {
+    const curve = incomeCurve(results, climb);
+    rows.push([ROMAN[climb - 1], ...CURVE_DAYS.map((d) => (curve[d] === undefined ? '—' : String(Math.round(curve[d]!))))]);
+  }
+  return rows;
+}
+
+/** Each finished climb (I–V, stopping at the first none finished): the runs that finished it and each one's length. */
+function finishedClimbs(results: RunResult[]): { climb: number; done: RunResult[]; start: (r: RunResult) => number; length: (r: RunResult) => number }[] {
+  const climbs = [];
+  for (let climb = 1; climb <= 5; climb++) {
+    const done = results.filter((r) => eco(r).climbStarts[climb] !== undefined);
+    if (!done.length) break;
+    const start = (r: RunResult) => eco(r).climbStarts[climb - 1];
+    climbs.push({ climb, done, start, length: (r: RunResult) => eco(r).climbStarts[climb] - start(r) });
+  }
+  return climbs;
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+export const UNSPENT_HEAD = ['Climb', 'Held at ⅔', 'Lost at prestige', 'Share of gold'];
+
+/** Per finished climb: gold held on the climb day at ⅔ of its length, gold lost at prestige, and that loss as a share of the climb's gold earned. */
+export function unspentTable(results: RunResult[]): string[][] {
+  return finishedClimbs(results).map(({ climb, done, start, length }) => {
+    const held = (r: RunResult) => {
+      const toDay = start(r) + Math.round((2 / 3) * length(r)) - 1;
+      const l = ledgerOf(r);
+      return sum(l, { currency: 'gold', flow: 'earn', climb, toDay }) - sum(l, { currency: 'gold', flow: 'spend', climb, toDay }) - sum(l, { currency: 'gold', flow: 'lose', climb, toDay });
+    };
+    const lost = (r: RunResult) => sum(ledgerOf(r), { currency: 'gold', key: 'prestige', climb });
+    const earned = (r: RunResult) => sum(ledgerOf(r), { currency: 'gold', flow: 'earn', climb });
+    return [ROMAN[climb - 1], String(Math.round(median(done.map(held)))), String(Math.round(median(done.map(lost)))), pct(median(done.map((r) => lost(r) / (earned(r) || 1))))];
+  });
+}
+
+/** The Gold Pouch's most a heavy payer's climb gold should come from (§10). */
+export const POUCH_CAP = 0.4;
+export const POUCH_HEAD = ['Climb', 'Light', 'Heavy', 'Check'];
+
+/** Per finished climb: the share of the climb's gold from pouches, light and heavy, and whether heavy is over POUCH_CAP. */
+export function pouchTable(light: RunResult[], heavy: RunResult[]): string[][] {
+  const shareOf = (results: RunResult[], climb: number) => {
+    const done = results.filter((r) => eco(r).climbStarts[climb] !== undefined);
+    return done.length ? median(done.map((r) => sum(ledgerOf(r), { currency: 'gold', key: 'pouch', climb }) / (sum(ledgerOf(r), { currency: 'gold', flow: 'earn', climb }) || 1))) : undefined;
+  };
+  return finishedClimbs([...light, ...heavy]).map(({ climb }) => {
+    const [l, h] = [shareOf(light, climb), shareOf(heavy, climb)];
+    return [ROMAN[climb - 1], l === undefined ? '—' : pct(l), h === undefined ? '—' : pct(h), h === undefined ? '—' : h > POUCH_CAP ? 'over' : 'ok'];
+  });
+}
+
+export const CLIMB_HEAD = ['Climb', 'Days', 'Kills a day', 'Gold a kill', 'Kills d1–3', '5th slot', 'Buys a week', 'Shop share'];
+
+/** Per finished climb: its length, kills a day, gold a kill, kills on days 1–3, the climb day of its first slot buy, buys a week, and the shop's share of item buys. */
+export function climbTable(results: RunResult[]): string[][] {
+  return finishedClimbs(results).map(({ climb, done, start, length }) => {
+    const count = (r: RunResult, key: string, toDay?: number) => sum(ledgerOf(r), { currency: 'count', key, climb, toDay });
+    const kills = (r: RunResult) => count(r, 'kills');
+    const slotDays = done.map((r) => firstDay(ledgerOf(r), { currency: 'count', key: 'slots', climb })).map((d, i) => (d === undefined ? undefined : d - start(done[i]) + 1));
+    const slotGot = slotDays.filter((d): d is number => d !== undefined);
+    const buys = (r: RunResult) => ['shop', 'catalog', 'slots', 'upgrades'].reduce((a, k) => a + count(r, k), 0);
+    const withItems = done.filter((r) => count(r, 'shop') + count(r, 'catalog') > 0);
+    return [
+      ROMAN[climb - 1],
+      String(median(done.map(length))),
+      median(done.map((r) => kills(r) / length(r))).toFixed(1),
+      String(Math.round(median(done.map((r) => sum(ledgerOf(r), { currency: 'gold', key: 'kills', climb }) / (kills(r) || 1))))),
+      String(median(done.map((r) => count(r, 'kills', start(r) + 2)))),
+      slotGot.length * 2 >= done.length && slotGot.length ? String(median(slotGot)) : '—',
+      median(done.map((r) => buys(r) / (length(r) / 7))).toFixed(1),
+      withItems.length ? pct(median(withItems.map((r) => count(r, 'shop') / (count(r, 'shop') + count(r, 'catalog'))))) : '—',
+    ];
+  });
+}
+
+/** Per talent style played: the median length of climbs I–V and the day rank V lands, '—' when under half the runs got there. */
+export function styleLengths(byStyle: Record<TalentStyle, RunResult[]>): string[][] {
+  return (Object.entries(byStyle) as [TalentStyle, RunResult[]][]).filter(([, results]) => results.length).map(([style, results]) => {
+    const starts = results.map((r) => eco(r).climbStarts);
+    const at = (i: number) => {
+      const got = starts.filter((s) => s[i] !== undefined);
+      return got.length * 2 >= starts.length ? got : undefined;
+    };
+    const lengths = [1, 2, 3, 4, 5].map((c) => {
+      const got = at(c);
+      return got ? String(median(got.map((s) => s[c] - s[c - 1]))) : '—';
+    });
+    const rankV = at(5);
+    return [style, ...lengths, rankV ? `d${median(rankV.map((s) => s[5]))}` : '—'];
+  });
+}
+
 /** Per milestone: the median day for each talent style. */
 export function talentTable(byStyle: Record<TalentStyle, RunResult[]>): string[][] {
   return MILESTONES.map((id) => [LABELS[id], ...(['eager', 'balanced', 'light'] as const).map((s) => dayCell(hitOf(byStyle[s], id)))]);
@@ -178,6 +279,7 @@ export function printEconomy(runs: Runs, players: string[]): void {
   const pick = (player: string, payer: PayerKind, style: TalentStyle = 'balanced') => runs(player, payer, style) ?? [];
   const byPayer = { free: pick(main, 'free'), light: pick(main, 'light'), heavy: pick(main, 'heavy') };
   if (byPayer.free.length) printRows(`== Income per climb (${main}, free)`, INCOME_HEAD, incomeTable(byPayer.free));
+  if (byPayer.free.length) printRows(`== Income curve (${main}, free; gold by climb day, death losses off)`, ['Climb', ...CURVE_DAYS.map((d) => `d${d}`)], curveTable(byPayer.free));
   if (byPayer.free.length) {
     printRows('== Shopping list (time to afford vs time to purchase)', LIST_HEAD, listTable(byPayer));
     const { rows, sets } = listPriceTable(byPayer.free);
@@ -185,8 +287,13 @@ export function printEconomy(runs: Runs, players: string[]): void {
     console.log(`To apply: ${sets.map((s) => `--set '${s}'`).join(' ')}`);
   }
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
+  if (byPayer.free.length) printRows(`== Unspent gold (${main}, free)`, UNSPENT_HEAD, unspentTable(byPayer.free));
+  if (byPayer.light.length || byPayer.heavy.length) printRows(`== Gold Pouch share of the climb's gold (cap ${pct(POUCH_CAP)} heavy)`, POUCH_HEAD, pouchTable(byPayer.light, byPayer.heavy));
   for (const payer of ['light', 'heavy'] as const) {
     if (byPayer.free.length && byPayer[payer].length) printRows(`== Days saved, ${payer} payer vs free`, SPEED_HEAD, speedUp(byPayer.free, byPayer[payer]));
+  }
+  for (const payer of ['free', 'heavy'] as const) {
+    if (byPayer[payer].length) printRows(`== Climbs (${main}, ${payer})`, CLIMB_HEAD, climbTable(byPayer[payer]));
   }
   for (const climb of [1, 2]) {
     for (const payer of ['free', 'heavy'] as const) {
@@ -202,7 +309,8 @@ export function printEconomy(runs: Runs, players: string[]): void {
   for (const payer of ['free', 'heavy'] as const) {
     const byStyle = { eager: pick(main, payer, 'eager'), balanced: pick(main, payer, 'balanced'), light: pick(main, payer, 'light') };
     if (Object.values(byStyle).every((r) => r.length)) printRows(`== Talent styles, ${main}, ${payer}`, ['Milestone', 'Eager', 'Balanced', 'Light'], talentTable(byStyle));
+    if (payer === 'free' && Object.values(byStyle).some((r) => r.length)) printRows(`== Climb length by talent style, ${main}, free`, ['Style', 'I', 'II', 'III', 'IV', 'V', 'Rank V'], styleLengths(byStyle));
   }
   const trialGems = NOT_SIMMED_TRIALS.map((id) => `${id} ${TRIAL_SETS.find((s) => s.id === id)!.rungs.reduce((a, r) => a + r.gems, 0)}`).join(', ');
-  console.log(`\nNot simmed: trials (${trialGems} gems), what enchants, Overdrive and rerolls do (priced only), dungeons themselves, the shop's lean toward unfound items.`);
+  console.log(`\nNot simmed: trials (${trialGems} gems), what enchants, Overdrive and rerolls do (priced only), dungeons themselves, the shop's lean toward unfound items, class change mid-run.`);
 }
