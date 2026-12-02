@@ -60,7 +60,10 @@ export function resetHabitStreak(habit: Habit): Habit {
   return { ...habit, streakCount: 0, rankProgress };
 }
 
-/** Gives a saved habit from before ranks the rank its current streak has earned; a habit with a rank comes back unchanged. */
+/** Gives a saved habit from before rank progress its progress (its streak, at least its rank's line) and the ranks that earns; a habit with rank progress comes back unchanged. */
 export function migrateHabitRank(habit: Habit): Habit {
-  return habit.rank === undefined ? { ...habit, rank: rankForProgress(habit.streakCount, habit.period) } : habit;
+  if (habit.rankProgress !== undefined) return habit;
+  const rankProgress = Math.max(habit.streakCount, rankLine(habit.rank ?? 0, habit.period));
+  const rank = Math.max(habit.rank ?? 0, rankForProgress(rankProgress, habit.period));
+  return { ...habit, rankProgress, rank };
 }

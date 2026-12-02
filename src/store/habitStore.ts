@@ -12,8 +12,8 @@ export const useHabitStore = defineStore('habit', {
   actions: {
     /**
      * Hydrates from a save slice (re-rolling any habit whose damage type was
-     * removed, and ranking a habit from before ranks by its streak), or
-     * bootstraps an empty habit list.
+     * removed, and giving a habit from before rank progress its progress and
+     * the ranks it earns), or bootstraps an empty habit list.
      */
     initFromSave(saved: Habit[] | null, rng: Rng) {
       this.habits = (saved ?? []).map((habit) => migrateHabitRank(migrateHabitDamageType(habit, rng)));

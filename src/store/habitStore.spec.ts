@@ -119,7 +119,7 @@ describe('habitStore.initFromSave ranks', () => {
     setActivePinia(createPinia());
   });
 
-  it('ranks a saved habit from before ranks by its streak', () => {
+  it('gives a saved habit from before rank progress its progress and the ranks it earns', () => {
     const store = useHabitStore();
     const saved = {
       id: 'h',
@@ -133,7 +133,7 @@ describe('habitStore.initFromSave ranks', () => {
       lastCheckedPeriodKey: null,
     };
     store.initFromSave([saved], createRng(1));
-    expect(store.habits[0].rank).toBe(2);
+    expect(store.habits[0]).toMatchObject({ rank: 3, rankProgress: 21 });
   });
 });
 

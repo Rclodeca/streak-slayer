@@ -174,10 +174,19 @@ describe('skill ranks', () => {
     expect(rankMultiplier(makeHabit({ rank: 2, streakCount: 9, period: 'weekly' }))).toBeCloseTo(3.27);
     expect(rankMultiplier(makeHabit({ streakCount: 0 }))).toBe(1); // no rank field
   });
-  it('migrates a missing rank from the current streak, and only a missing one', () => {
-    expect(migrateHabitRank(makeHabit({ streakCount: 34 })).rank).toBe(4);
-    expect(migrateHabitRank(makeHabit({ streakCount: 12, period: 'weekly' })).rank).toBe(3);
-    const ranked = makeHabit({ streakCount: 50, rank: 2 });
-    expect(migrateHabitRank(ranked)).toBe(ranked);
+  it('migrates a skill from before rank progress: progress from the streak, rank from the new table', () => {
+    expect(migrateHabitRank(makeHabit({ streakCount: 34 }))).toMatchObject({ rank: 4, rankProgress: 34 });
+    expect(migrateHabitRank(makeHabit({ streakCount: 12, period: 'weekly' }))).toMatchObject({ rank: 3, rankProgress: 12 });
+    expect(migrateHabitRank(makeHabit({ rank: 4, streakCount: 0 }))).toMatchObject({ rank: 4, rankProgress: 30 });
+    expect(migrateHabitRank(makeHabit({ rank: 2, streakCount: 25 }))).toMatchObject({ rank: 3, rankProgress: 25 });
+  });
+  it('jumps straight to the highest rank a saved streak earns', () => {
+    expect(migrateHabitRank(makeHabit({ streakCount: 120 })).rank).toBe(6);
+  });
+  it('leaves a skill that has rank progress alone, so migrating twice changes nothing', () => {
+    const has = makeHabit({ rank: 1, rankProgress: 5 });
+    expect(migrateHabitRank(has)).toBe(has);
+    const once = migrateHabitRank(makeHabit({ streakCount: 34 }));
+    expect(migrateHabitRank(once)).toBe(once);
   });
 });
