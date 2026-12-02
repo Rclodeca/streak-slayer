@@ -10,6 +10,7 @@ import {
   overdriveDamagePreview,
   overdriveUsesRemaining,
   periodKeyFor,
+  rankProgressOf,
   removalLocked,
 } from '../../game-engine';
 import type { DamageType, Habit } from '../../game-engine';
@@ -63,13 +64,14 @@ const damageColor = computed(() => DAMAGE_TYPE_COLORS[props.habit.damageType]);
 const periodLabel = computed(() => (props.habit.period === 'weekly' ? 'Weekly' : 'Daily'));
 const DIFFICULTY_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as const;
 
-// The rank block: the rank, its diamonds, and the streak's way to the next
-// one. A weekly counts weeks.
+// The rank block: the rank, its diamonds, and the rank's progress toward the
+// next one (not the streak, which a miss resets). A weekly counts weeks.
 const rank = computed(() => props.habit.rank ?? 0);
+const rankProgress = computed(() => rankProgressOf(props.habit));
 const nextMilestone = computed(() => nextRankMilestone(rank.value, props.habit.period));
 const unit = computed(() => (props.habit.period === 'weekly' ? ' wk' : ''));
 const rankBarPct = computed(() =>
-  nextMilestone.value === undefined ? 100 : Math.min(100, (props.habit.streakCount * 100) / nextMilestone.value),
+  nextMilestone.value === undefined ? 100 : Math.min(100, (rankProgress.value * 100) / nextMilestone.value),
 );
 
 // The hit, worked out top to bottom: the base, then each multiplier that
@@ -168,7 +170,7 @@ function removeHabit() {
       </div>
       <div class="rank-bar"><i :style="{ width: `${rankBarPct}%` }" /></div>
       <div class="rank-caption">
-        <span>{{ habit.streakCount }}{{ unit }}</span>
+        <span>{{ rankProgress }}{{ unit }}</span>
         <span v-if="nextMilestone !== undefined"><b>{{ rankNumeral(rank + 1) }}</b> at {{ nextMilestone }}{{ unit }}</span>
       </div>
     </div>

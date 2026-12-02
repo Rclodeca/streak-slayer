@@ -118,34 +118,43 @@ describe('HabitStatsModal', () => {
     });
 
     it('a ranked skill shows its rank, pips, the way to the next, and the Rank and Streak lines', () => {
-      addHabit('daily', { damageType: 'physical', rank: 5, streakCount: 112 });
+      addHabit('daily', { damageType: 'physical', rank: 5, rankProgress: 75, streakCount: 12 });
       mountPopup();
       expect(text('.rank-label')).toBe('Rank V');
       expect(document.body.querySelectorAll('.rank-block .rank-pips i')).toHaveLength(5);
-      expect(text('.rank-caption')).toContain('VI at 200');
-      expect((q('.rank-bar i') as HTMLElement).style.width).toBe('56%');
+      expect(text('.rank-caption')).toContain('75');
+      expect(text('.rank-caption')).toContain('VI at 100');
+      expect((q('.rank-bar i') as HTMLElement).style.width).toBe('75%');
       expect(sumRow('Rank')?.querySelector('dd')?.textContent).toBe('×6.0');
-      // Rank and streak add into 1 + 5 + 1.12 = 7.12; the streak row is 7.12 / 6.
-      expect(sumRow('Streak')?.querySelector('dd')?.textContent).toBe('×1.19');
+      // Rank and streak add into 1 + 5 + 0.12 = 6.12; the streak row is 6.12 / 6.
+      expect(sumRow('Streak')?.querySelector('dd')?.textContent).toBe('×1.02');
+    });
+
+    it('after a miss the bar shows the progress kept while the streak reads 0', () => {
+      addHabit('daily', { rank: 4, rankProgress: 30, streakCount: 0 });
+      mountPopup();
+      expect((q('.rank-bar i') as HTMLElement).style.width).toBe('60%');
+      expect(text('.rank-caption')).toContain('V at 50');
+      expect(sumRow('Streak')?.querySelector('dt small')?.textContent).toBe('0');
     });
 
     it('a weekly counts weeks', () => {
-      addHabit('weekly', { rank: 2, streakCount: 9 });
+      addHabit('weekly', { rank: 2, rankProgress: 9, streakCount: 9 });
       mountPopup();
       expect(text('.rank-caption')).toContain('9 wk');
       expect(text('.rank-caption')).toContain('III at 10 wk');
     });
 
     it('an unranked skill reads Unranked and shows no rank bonus', () => {
-      addHabit('daily', { rank: 0, streakCount: 4 });
+      addHabit('daily', { rank: 0, streakCount: 1 });
       mountPopup();
       expect(text('.rank-label')).toBe('Unranked');
-      expect(text('.rank-caption')).toContain('I at 10');
+      expect(text('.rank-caption')).toContain('I at 3');
       expect(sumRow('Rank')?.querySelector('dd')?.textContent).toBe('—');
     });
 
     it('rank VIII fills the bar with nothing left to reach', () => {
-      addHabit('daily', { rank: 8, streakCount: 520 });
+      addHabit('daily', { rank: 8, rankProgress: 400, streakCount: 12 });
       mountPopup();
       expect((q('.rank-bar i') as HTMLElement).style.width).toBe('100%');
       expect(text('.rank-caption')).not.toContain(' at ');
