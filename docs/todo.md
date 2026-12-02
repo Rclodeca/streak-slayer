@@ -54,6 +54,7 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 - Home screen widgets
 - Player data export, backup, reset
 - Anytime habits (maybe): check off for a reward whenever, never required daily or weekly, so no boss hit on a miss; reward small and capped, like tasks
+- Rank progress rework (agreed 2026-12-01, not built): daily ranks at 3/10/20/30/50/100/200/300; ranks are checkpoints that never drop; a hidden rank-progress number climbs +1 a completion and loses 25% on a miss, never below the current rank's line; the streak itself still resets to 0. Then run `npm run sim` and retune boss HP, since every rank now comes sooner
 
 ## Ideas (later)
 - Friends and social
