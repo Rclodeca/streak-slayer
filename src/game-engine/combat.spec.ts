@@ -526,6 +526,23 @@ describe('missHabit', () => {
     expect(nextDay.character.bossHitsToday).toEqual({ dayKey: '2099-01-02', count: 1 });
   });
 
+  it("files a recap hit under yesterday's count, so today's count starts fresh", () => {
+    const habit = makeHabit({ difficulty: 'medium' });
+    const boss = makeBoss({ physicalAttack: 1000, magicAttack: 1000 });
+    const full = bossMissDamage(1000);
+    const yesterday = '2025-12-31';
+    let character = makeCharacter({ currentHealth: 100000 });
+    for (let i = 0; i < 3; i++) character = missHabit(character, habit, boss, DAY_KEY, noCritRng, yesterday).character;
+    expect(character.bossHitsToday).toEqual({ dayKey: yesterday, count: 3 });
+
+    const today = missHabit(character, habit, boss, DAY_KEY, noCritRng);
+    expect(character.currentHealth - today.character.currentHealth).toBeCloseTo(full, 6);
+
+    // A recap hit never wipes a later day's count.
+    const after = missHabit(today.character, habit, boss, DAY_KEY, noCritRng, yesterday);
+    expect(after.character.bossHitsToday).toEqual({ dayKey: DAY_KEY, count: 1 });
+  });
+
   it('never softens a hit below a tenth of a full one', () => {
     const habit = makeHabit({ difficulty: 'medium' });
     const boss = makeBoss({ physicalAttack: 1000, magicAttack: 1000 });

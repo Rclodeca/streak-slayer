@@ -412,6 +412,8 @@ type BossStrike = {
  * Wounds: that's a boss skill now (see bossSkills.ts). Each hit already
  * landed today softens this one by MISS_DAMAGE_FALLOFF, never below
  * MISS_DAMAGE_FLOOR (a dodge doesn't count). `currentDayKey` must be `dailyPeriodKey(now)`.
+ * `hitCountDayKey` files the hit under another day's count (the recap's hits
+ * belong to yesterday), so today's count starts fresh.
  */
 function bossStrike(
   character: Character,
@@ -419,6 +421,7 @@ function bossStrike(
   difficulty: Difficulty,
   currentDayKey: string,
   rng: Rng,
+  hitCountDayKey: string = currentDayKey,
 ): BossStrike {
   const attackType: 'physical' | 'magic' = rng() < (boss.physicalShare ?? 0.5) ? 'physical' : 'magic';
   const attack = attackType === 'physical' ? boss.physicalAttack : boss.magicAttack;
@@ -429,7 +432,7 @@ function bossStrike(
   const dodgeRoll = rng();
   if (dodgeRoll * 100 < dodgeChancePct(character)) return { character, boss, wasCrit: false, attackType, dodged: true };
   // Each boss hit already landed today softens this one (MISS_DAMAGE_FALLOFF), down to MISS_DAMAGE_FLOOR.
-  const hitsToday = character.bossHitsToday?.dayKey === currentDayKey ? character.bossHitsToday.count : 0;
+  const hitsToday = character.bossHitsToday?.dayKey === hitCountDayKey ? character.bossHitsToday.count : 0;
   const damage =
     attack * TUNING.MISS_DAMAGE_FACTOR * (DIFFICULTY_WEIGHT[difficulty] / 1.5) *
     (wasCrit ? TUNING.CRIT_MULTIPLIER : 1) * Math.max(TUNING.MISS_DAMAGE_FLOOR, TUNING.MISS_DAMAGE_FALLOFF ** hitsToday);
@@ -458,7 +461,14 @@ function bossStrike(
   const hitCharacter = dawnguard ? stampEffectDay(character, 'dawnguard', currentDayKey) : character;
 
   return {
-    character: { ...hitCharacter, currentHealth: newHealth, bossHitsToday: { dayKey: currentDayKey, count: hitsToday + 1 } },
+    character: {
+      ...hitCharacter,
+      currentHealth: newHealth,
+      // A later day's count stays: a recap hit never wipes today's.
+      bossHitsToday: character.bossHitsToday && character.bossHitsToday.dayKey > hitCountDayKey
+        ? character.bossHitsToday
+        : { dayKey: hitCountDayKey, count: hitsToday + 1 },
+    },
     boss: newBoss,
     wasCrit,
     attackType,
@@ -477,8 +487,9 @@ export function missHabit(
   boss: Boss,
   currentDayKey: string,
   rng: Rng,
+  hitCountDayKey?: string,
 ): BossStrike & { updatedHabit: Habit } {
-  const strike = bossStrike(character, boss, habit.difficulty, currentDayKey, rng);
+  const strike = bossStrike(character, boss, habit.difficulty, currentDayKey, rng, hitCountDayKey);
   return { ...strike, updatedHabit: resetHabitStreak(habit) };
 }
 

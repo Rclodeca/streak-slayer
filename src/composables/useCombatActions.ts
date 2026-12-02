@@ -39,6 +39,7 @@ import {
   claimableTrials,
   completeHabit,
   createRng,
+  addDaysToDayKey,
   dailyPeriodKey,
   deathToll,
   DEFAULT_HERO_NAME,
@@ -457,18 +458,20 @@ export function useCombatActions() {
    * once via `missHabit`, updates the habit store, and lands the strike (see
    * `landBossStrike`; a lifesteal boss heals off this same attack). Used for
    * both a good habit's rollover-detected miss and a bad habit's checkbox
-   * tap. `stampPeriodKey` mirrors `applyReward`'s.
+   * tap. `stampPeriodKey` mirrors `applyReward`'s. `fromRecap` files the hit
+   * under yesterday's hit count, so the morning's recap doesn't soften today's hits.
    *
    * Returns whether the hero fell.
    */
-  function applyPenalty(habitId: string, stampPeriodKey?: string): boolean {
+  function applyPenalty(habitId: string, stampPeriodKey?: string, fromRecap = false): boolean {
     const habit = habitStore.habits.find((h) => h.id === habitId);
     if (!habit) return false;
 
     const healthBefore = characterStore.character.currentHealth;
     const bossBefore = bossStore.boss;
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
-    const result = missHabit(characterStore.character, habit, bossBefore, currentDayKey, rng);
+    const hitCountDayKey = fromRecap ? addDaysToDayKey(currentDayKey, -1) : undefined;
+    const result = missHabit(characterStore.character, habit, bossBefore, currentDayKey, rng, hitCountDayKey);
 
     const updatedHabit: Habit = stampPeriodKey
       ? { ...result.updatedHabit, lastCompletedPeriodKey: stampPeriodKey, lastCheckedPeriodKey: stampPeriodKey }
@@ -530,7 +533,7 @@ export function useCombatActions() {
    * untouched (`lastCheckedPeriodKey` is stamped separately by the gate).
    */
   function checkMissedHabit(habitId: string): void {
-    applyPenalty(habitId);
+    applyPenalty(habitId, undefined, true);
   }
 
   /**
