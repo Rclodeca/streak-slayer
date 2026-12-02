@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, Check, Download, Focus, Gift, ScrollText, Settings, Trophy, Undo2, Upload } from 'lucide-vue-next';
+import { BookOpen, Check, Download, Focus, Gift, ScrollText, Settings, SlidersHorizontal, Trophy, Undo2, Upload } from 'lucide-vue-next';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { exportSaveFile } from '../../composables/useSaveFileTransfer';
 import { useTrialsBadge } from '../../composables/useTrialsBadge';
@@ -12,6 +12,7 @@ import type { SaveFile, SaveFileSummary } from '../../store/saveFile';
 import { THEME_CHOICES, useThemeStore } from '../../store/themeStore';
 import type { ThemePreference } from '../../store/themeStore';
 import Modal from '../ui/Modal.vue';
+import DevRankProgressModal from './DevRankProgressModal.vue';
 
 // Top-right menu: Undo, the log, High Scores, How to play, Focus mode, save export/import,
 // and the theme picker (it hides itself if there is only one theme). On a
@@ -83,6 +84,13 @@ function openHighScores() {
 function openHowToPlay() {
   open.value = false;
   emit('how-to-play');
+}
+
+// Temporary dev entry: sets a skill's rank progress (DevRankProgressModal).
+const devRankOpen = ref(false);
+function openDevRank() {
+  open.value = false;
+  devRankOpen.value = true;
 }
 
 function pickTheme(preference: ThemePreference) {
@@ -207,6 +215,7 @@ onBeforeUnmount(() => {
         <span class="menu-label">Save</span>
         <button type="button" class="menu-item" role="menuitem" @click="exportSave"><Upload :size="15" />Export</button>
         <button type="button" class="menu-item" role="menuitem" @click="pickImport"><Download :size="15" />Import</button>
+        <button type="button" class="menu-item" role="menuitem" @click="openDevRank"><SlidersHorizontal :size="15" />Dev: rank progress</button>
         <!-- Hidden if there's only one theme to pick. -->
         <template v-if="THEME_CHOICES.length > 1">
           <div class="menu-divider" role="separator" />
@@ -227,6 +236,8 @@ onBeforeUnmount(() => {
     </Teleport>
     <input ref="fileInput" type="file" class="file-input" tabindex="-1" aria-hidden="true" @change="onFilePicked" />
   </div>
+
+  <DevRankProgressModal v-model="devRankOpen" />
 
   <Modal :model-value="pending !== null" title="Replace run?" max-width="380px" @update:model-value="pending = null">
     <p class="import-who">{{ pendingWho }}</p>
