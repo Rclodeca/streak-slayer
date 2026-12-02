@@ -67,7 +67,7 @@ So a player who wants the rare can have it on day 2–3. The typical mixed playe
 
 Slots 5–8 are the exception: by day 25 a free player has about 1,305 gold for them, against 1,800. Cutting them to about 1,300 would bring the free 8th slot closer, but the heavy payer already has it on day 9 (early).
 
-**Question for you:** should a target mean "the day a player saving for it can have it" (met for rare, epic and the 6th slot), or "the day a typical player has it" (then the targets need moving, or prices cut close to nothing)?
+**Answered (2026-12-01):** prices are set from time to afford along a regular player's shopping list, and the random-order sim's time to purchase is the check. See the design doc §9. The prices in §1 are from before that decision and will be re-set.
 
 **2. Talents depend almost entirely on the talent style.**
 

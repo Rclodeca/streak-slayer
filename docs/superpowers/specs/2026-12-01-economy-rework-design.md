@@ -64,7 +64,8 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 **Drops:** unchanged (level-based rarity odds, 1–3 per kill as today).
 
 **Shop (Wares):**
-- Turns over **weekly**: 7 items, a "Nd left" ribbon.
+- Turns over **weekly**: 10 items, a "Nd left" ribbon.
+- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01): through level 10, at least 3 rares and no epics or relics; from level 11, at least 3 rares and 2 epics, and a relic in about a third of weeks. Open: a regular player reaches level 11 around day 9, after the week-2 stock (day 8), so epics first appear in week 3 (day 15). Either refresh the stock on reaching level 11, or start the epic band at level 8.
 - Sells at ~60% of catalog price.
 - Leans toward items the player hasn't found yet (the shop's job is discovery and deals).
 - Gold only. The Vault's gem-priced items go away.
@@ -96,24 +97,41 @@ Shop tab
 
 ## 9. Method: ledger, targets, prices
 
-Prices come from time targets, not the other way round.
+Prices come from time targets, not the other way round. Two measures, kept apart (the user's pick, 2026-12-01, after stage 0's first numbers):
 
-1. **Ledger:** every gold and gem source and sink, with when it pays or is bought.
-2. **Income curves:** the sim (`npm run sim`) prints gold and gems earned per day for each player type, per climb. Today's sim has no gem or shop tracking; extending it is the first build step.
-3. **Prices from targets:** a price = what the target player has earned (minus what they'd spend elsewhere) by the target day.
-4. **Speed-up check:** for each gem shortcut, days saved per gem; check the payer profiles hit their targets.
+- **Time to afford** sets the prices: the day a regular player can have something while buying along a normal **shopping list** (below).
+- **Time to purchase** is the check: the day the sim's random-order player actually buys it. If it runs far behind time to afford (over about 1.5×), too much competes for gold early.
+
+1. **Ledger:** every gold and gem source and sink, with when it pays or is bought (built in stage 0).
+2. **Income curve:** gold earned by day of climb, per climb and player type, from the sim. Income isn't flat: it rises through a climb (each boss pays 10 more) and resets at prestige, and prestiged heroes kill faster (climb V earns about 2.5× climb I's gold by day 10).
+3. **Prices from the shopping list:** each run price is set so that a regular (`decent`) player, giving a third of their gold to talents, can afford each item on the list on its day, after the items before it. The list is a pricing yardstick, not how the sim plays; the sim keeps buying in random order.
+4. **Time-to-purchase check:** the random-order sim's day for each item, next to its time to afford.
+5. **Unspent gold:** gold left at each prestige and late in each climb, to check every climb still has something worth saving for.
+6. **Speed-up check:** for each gem shortcut, days saved per gem; check the payer profiles hit their targets.
+
+**Shopping list, climb I (time to afford; days from the user's notes, the rest my proposal):**
+
+| Day | Buy |
+|---|---|
+| 2 | first uncommon (shop) |
+| 4 | 5th slot |
+| 5–6 | first rare (shop) |
+| 15 | first epic (shop) |
+| 19 | 6th slot |
+| 25 | 7th slot |
+| climb II | 8th slot, first relic |
+
+The shop should beat drops: a boss drops 1–3 items, so the first rare drop comes around day 7–8 and the first epic drop around day 21 (estimated from the drop tables). Later climbs reach the list sooner as income rises; that's intended (§5), and the unspent-gold check watches that later climbs still have save-ups (relic, upgrade ladders, catalog rebuys, the tree). Upgrades aren't on the list: they're the sinks for gold past it.
 
 **Today's pacing (sim, median, 5 habits):** climbs take ~30 / 40 / 50 / 60 / 70 days; rank V lands ~day 240–265. EXP sets these, not gold, and they stay.
 
 **Player profiles:** free = the sim's `decent` player (also check `good` and `sloppy` stay sane). Light payer = **125 bought gems a month**, heavy payer = **500 a month** (stand-ins for ~$5 and ~$20; the 4:1 ratio is what matters). Pack sizes and dollar prices are deferred until the system works; the user isn't setting them yet. (Gem amounts are my call.)
 
-**Targets (the user approved this draft):**
+**Targets (the user approved this draft; the item and slot rows were replaced by the shopping list on 2026-12-01):**
 
 | Milestone | Free player | Payer |
 |---|---|---|
-| First rare from the shop | climb I, day 2–3 | day 1 |
-| First epic from the shop | climb I, ~day 10 | ~day 5 |
-| 6th slot / 8th slot | climb I, day 7 / ~day 25 | half the time |
+| Shop items and slots | the shopping list above (time to afford) | about half the days |
 | First top talent node | late climb II | late climb I |
 | Tree full | ~rank V (~day 250) | ~rank IV |
 | First relic (shop or catalog) | climb II | late climb I |
