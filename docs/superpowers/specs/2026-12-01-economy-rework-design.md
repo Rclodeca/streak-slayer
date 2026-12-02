@@ -158,7 +158,7 @@ Choices within the design, all the user's: shop cheaper than catalog (vs same pr
 
 - Every owned talent rank is kept as is. No gem or gold refund.
 - No back-dated talent points: points start from the next level gained.
-- The catalog starts from the items the save already records as owned.
+- The catalog starts from the items the save already records: the hero's current items (`ownedItemIds` holds only what's held now, not a history) plus the items in saved high-score run snapshots. (Which records to read is my call.)
 - Gems already spent (tree, Vault) stay spent. Three players are affected; the run-conversion backup still applies.
 
 ## 14. Left to the builder
