@@ -182,33 +182,34 @@ describe('wearAndSell', () => {
   });
 });
 
+const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
+
 describe('drawStock', () => {
   const share = SHOP_STOCK.relicShare;
   afterEach(() => {
     SHOP_STOCK.relicShare = share;
   });
 
-  const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
   const stocks = (level: number, n: number) => Array.from({ length: n }, (_, seed) => drawStock(hero(0, { level }), 3, WEEK, createRng(seed)));
 
-  it('stocks 10 items, 3 rares and nothing above rare through level 10', () => {
-    for (const ids of stocks(5, 20)) {
+  it('stocks 10 items, 3 rares and nothing above rare below level 5', () => {
+    for (const ids of stocks(4, 20)) {
       expect(ids).toHaveLength(10);
       expect(count(ids, 'rare')).toBeGreaterThanOrEqual(3);
       expect(count(ids, 'epic') + count(ids, 'relic')).toBe(0);
     }
   });
 
-  it('stocks 3 rares and 2 epics from level 11', () => {
-    for (const ids of stocks(20, 20)) {
+  it('stocks 3 rares and 2 epics from level 5', () => {
+    for (const ids of stocks(5, 20)) {
       expect(ids).toHaveLength(10);
       expect(count(ids, 'rare')).toBeGreaterThanOrEqual(3);
       expect(count(ids, 'epic')).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it('adds a relic to about a third of stocks from level 11', () => {
-    const share = stocks(20, 90).filter((ids) => count(ids, 'relic') > 0).length / 90;
+  it('adds a relic to about a third of stocks from level 5', () => {
+    const share = stocks(5, 90).filter((ids) => count(ids, 'relic') > 0).length / 90;
     expect(share).toBeGreaterThan(0.2);
     expect(share).toBeLessThan(0.5);
   });
@@ -218,6 +219,48 @@ describe('drawStock', () => {
     const found = Array.from({ length: 20 }, (_, seed) => drawStock(hero(0, { level: 60 }), 10, WEEK, createRng(seed)))
       .some((ids) => ids.some((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === 'relic'));
     expect(found).toBe(true);
+  });
+
+  it('always has a relic when forced, while one is unfound', () => {
+    for (let seed = 0; seed < 10; seed++) {
+      expect(count(drawStock(hero(0, { level: 20 }), 3, WEEK, createRng(seed), PRICES.stock, true), 'relic')).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('still stocks 10 items when forced and every relic is found', () => {
+    const relics = ITEM_CATALOG.filter((item) => item.rarity === 'relic').map((item) => item.id);
+    const ids = drawStock(hero(0, { level: 20, ownedItemIds: relics }), 3, WEEK, createRng(1), PRICES.stock, true);
+    expect(ids).toHaveLength(10);
+    expect(count(ids, 'relic')).toBe(0);
+  });
+});
+
+describe('relic guarantee', () => {
+  const share = SHOP_STOCK.relicShare;
+  beforeEach(() => {
+    SHOP_STOCK.relicShare = 0;
+    PRICES.stock = structuredClone(PRICES.stock);
+    PRICES.stock.bands[1].relicChance = 0;
+  });
+  afterEach(() => {
+    SHOP_STOCK.relicShare = share;
+  });
+
+  it('puts a relic in the third stock after two dry ones', () => {
+    const econ = createEcon('free', {});
+    const h = hero(0, { level: 20 });
+    for (const week of ['2026-W02', '2026-W03']) spendGold(h, habits, econ, 3, 1, week, createRng(4));
+    expect(econ.dryStocks).toBe(2);
+    spendGold(h, habits, econ, 3, 1, '2026-W04', createRng(4));
+    expect(count(econ.stock!.itemIds, 'relic')).toBe(1);
+    expect(econ.dryStocks).toBe(0);
+  });
+
+  it('starts the count again in a band without relics', () => {
+    const econ = createEcon('free', {});
+    econ.dryStocks = 2;
+    spendGold(hero(0, { level: 2 }), habits, econ, 3, 1, WEEK, createRng(4));
+    expect(econ.dryStocks).toBe(0);
   });
 });
 

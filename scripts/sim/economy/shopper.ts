@@ -26,7 +26,7 @@ import { createLedger, log, sum } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
 import { PRICES, catalogPrice, ladderPrice, nodeHeight, sellPrice, shopPrice, talentGold } from './prices';
-import type { PayerKind, PriceSheet } from './prices';
+import type { PayerKind, PriceSheet, StockBand } from './prices';
 
 export type TalentStyle = 'eager' | 'balanced' | 'light';
 export type Shortcut = 'pouch' | 'double-exp' | 'restock';
@@ -64,6 +64,8 @@ export interface Econ {
   frozeThisClimb: boolean;
   restocksToday: number;
   restockDay: number;
+  /** Weekly stocks in a row with no relic, in bands that can stock one. */
+  dryStocks: number;
   lastPouchDay: number;
   lastBoughtDay: number;
   goal: Goal | null;
@@ -102,6 +104,7 @@ export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortc
     frozeThisClimb: false,
     restocksToday: 0,
     restockDay: 0,
+    dryStocks: 0,
     lastPouchDay: 0,
     lastBoughtDay: 0,
     goal: null,
@@ -126,16 +129,21 @@ function pick<T>(options: [T, number][], rng: Rng): T | null {
 const gold = (character: Character) => characterGold(character);
 const withGold = (character: Character, amount: number): Character => ({ ...character, gold: gold(character) + amount });
 
+/** The stock band for a hero's level. */
+export function stockBand(level: number, stock: PriceSheet['stock'] = PRICES.stock): StockBand {
+  return [...stock.bands].reverse().find((b) => level >= b.fromLevel) ?? stock.bands[0];
+}
+
 /**
  * A week's stock, by the band for the hero's level (PRICES.stock): the
  * engine's draws (what the hero doesn't own, unfound relics included) up to
  * `size` items, as ids; their prices and gem flags aren't used. Anything above
  * the band's top rarity is swapped for one at the top; then the band's rares
  * and epics take the place of the lowest-rarity items; then, at the band's
- * chance, a relic.
+ * chance (or always, when `forceRelic`), a relic while one is unfound.
  */
-export function drawStock(character: Character, bossIndex: number, key: string, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock): string[] {
-  const band = [...stock.bands].reverse().find((b) => character.level >= b.fromLevel) ?? stock.bands[0];
+export function drawStock(character: Character, bossIndex: number, key: string, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false): string[] {
+  const band = stockBand(character.level, stock);
   const ids: string[] = [];
   for (let draw = 0; draw < 3 && ids.length < stock.size; draw++) {
     const shop = stockShop({ ...character, shop: undefined }, bossIndex, draw ? `${key}#${draw}` : key, rng).shop;
@@ -162,7 +170,7 @@ export function drawStock(character: Character, bossIndex: number, key: string, 
     for (const id of ids.filter((i) => byId.get(i)!.rarity === rarity).slice(0, band[rarity])) kept.add(id);
     while (ids.filter((i) => byId.get(i)!.rarity === rarity).length < band[rarity] && put(rarity));
   }
-  if (!ids.some((i) => byId.get(i)!.rarity === 'relic') && rng() < band.relicChance) put('relic');
+  if (!ids.some((i) => byId.get(i)!.rarity === 'relic') && (forceRelic || rng() < band.relicChance)) put('relic');
   return ids;
 }
 
@@ -308,7 +316,12 @@ function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'resto
  * goal after it. `day` is the account day, 1-based.
  */
 export function spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character {
-  if (econ.stock?.weekKey !== weekKey) econ.stock = { weekKey, itemIds: drawStock(character, bossIndex, weekKey, rng) };
+  if (econ.stock?.weekKey !== weekKey) {
+    const relics = stockBand(character.level).top === 'relic';
+    const itemIds = drawStock(character, bossIndex, weekKey, rng, PRICES.stock, relics && econ.dryStocks >= PRICES.stock.relicAfterDry);
+    econ.stock = { weekKey, itemIds };
+    econ.dryStocks = !relics || itemIds.some((id) => byId.get(id)!.rarity === 'relic') ? 0 : econ.dryStocks + 1;
+  }
   if (econ.restockDay !== day) {
     econ.restockDay = day;
     econ.restocksToday = 0;

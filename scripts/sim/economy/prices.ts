@@ -24,7 +24,7 @@ export const PRICES = {
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
   /**
-   * The weekly stock (a stage 2 proposal, the user's 2026-12-01 sketch): `size`
+   * The weekly stock (a stage 2 proposal, the design's 2026-12-02 bands): `size`
    * items, and by the hero's level when it's drawn, the highest rarity allowed,
    * the fewest rares and epics, and the chance of one relic.
    */
@@ -32,8 +32,10 @@ export const PRICES = {
     size: 10,
     bands: [
       { fromLevel: 1, top: 'rare', rare: 3, epic: 0, relicChance: 0 },
-      { fromLevel: 11, top: 'relic', rare: 3, epic: 2, relicChance: 1 / 3 },
+      { fromLevel: 5, top: 'relic', rare: 3, epic: 2, relicChance: 1 / 3 },
     ] as StockBand[],
+    /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
+    relicAfterDry: 2,
   },
   /** A worn item replaced on a swap sells for this share of its catalog price. */
   sellShare: 0.1,
