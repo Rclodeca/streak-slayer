@@ -20,7 +20,8 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 - Real-money packs (starter pack, hero packs, dungeon packs): parked; the user will design them later. Rough idea on record: 2 new heroes sold inside packs; a starter pack with gems, gold, a skin and more.
 - Paid analytics unlock, subscription: parked.
-- Gem shelf of items: parked as a later idea (see §6).
+- Gem shelf of items: parked as a later idea (see §7).
+- New late-game systems (more Overdrive ranks, permanent account upgrades, rewards for completing relic collections in the catalog): parked as ideas (ChatGPT review, 2026-12-01). Within this design, longer and steeper upgrade ladders give late climbs things to save for.
 - Chests (gold for random items): parked; drops are already the random part.
 - Habit tools (delete a habit added today, rename a habit for gems): separate small task, not in this design.
 - Dungeons themselves: their own design (see `project-dungeons-design` notes); this design only sets that they cost gems.
@@ -56,6 +57,7 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 - **Gold:** each rank also costs gold, set by how high its node sits on the shoot (bottom cheap, top nodes like Executioner the big save-ups). The price shows on the node.
 - **No gems.** Ranks stay permanent. Deeper roots (prestige II/IV) adds ranks the same way.
 - Points can pile up early in a climb and get spent as gold catches up; that's intended.
+- **Total:** about 32,000 gold for the whole tree, Deeper roots included (the user's call, 2026-12-01). The user may add nodes later, keeping that total. At a third of all gold, a balanced player has about 27,000 by rank V, so the tree is meant to outlast rank V for most players: eager players finish around rank V, balanced ones in the climb after it, which never ends.
 
 ## 7. Items: drops, shop, catalog
 
@@ -65,7 +67,8 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 **Shop (Wares):**
 - Turns over **weekly**: 10 items, a "Nd left" ribbon.
-- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01): through level 10, at least 3 rares and no epics or relics; from level 11, at least 3 rares and 2 epics, and a relic in about a third of weeks. Open: a regular player reaches level 11 around day 9, after the week-2 stock (day 8), so epics first appear in week 3 (day 15). Either refresh the stock on reaching level 11, or start the epic band at level 8.
+- What it stocks depends on the hero's level when the week's stock is drawn (the user's sketch, 2026-12-01): through level 10, at least 3 rares and no epics or relics; from level 11, at least 3 rares and 2 epics, and a relic in about a third of weeks. On first reaching level 11 in a climb, the current week's stock is upgraded once: the epics are added and the rest of the week's items stay (a regular player reaches level 11 around day 9, just after the week-2 stock is drawn).
+- **Relic guarantee:** after two weekly stocks in a row with no relic, the next one has one, so saving for a first relic never waits on luck. Once a relic is found, the catalog always has it.
 - Sells at ~60% of catalog price.
 - Leans toward items the player hasn't found yet (the shop's job is discovery and deals).
 - Gold only. The Vault's gem-priced items go away.
@@ -100,7 +103,7 @@ Shop tab
 Prices come from time targets, not the other way round. Two measures, kept apart (the user's pick, 2026-12-01, after stage 0's first numbers):
 
 - **Time to afford** sets the prices: the day a regular player can have something while buying along a normal **shopping list** (below).
-- **Time to purchase** is the check: the day the sim's random-order player actually buys it. If it runs far behind time to afford (over about 1.5×), too much competes for gold early.
+- **Time to purchase** is the check: the day the sim's random-order player actually buys it. For climb I's early buys, more than about 1.5× time to afford means too much competes for gold early. Long goals get more slack.
 
 1. **Ledger:** every gold and gem source and sink, with when it pays or is bought (built in stage 0).
 2. **Income curve:** gold earned by day of climb, per climb and player type, from the sim. Income isn't flat: it rises through a climb (each boss pays 10 more) and resets at prestige, and prestiged heroes kill faster (climb V earns about 2.5× climb I's gold by day 10).
@@ -108,6 +111,20 @@ Prices come from time targets, not the other way round. Two measures, kept apart
 4. **Time-to-purchase check:** the random-order sim's day for each item, next to its time to afford.
 5. **Unspent gold:** gold left at each prestige and late in each climb, to check every climb still has something worth saving for.
 6. **Speed-up check:** for each gem shortcut, days saved per gem; check the payer profiles hit their targets.
+7. **Also reported** (ChatGPT review, 2026-12-01):
+   - the share of a payer's gold that comes from Gold Pouches
+   - shop vs catalog share of purchases
+   - purchases per week
+   - each climb's first 3 days: time to the 5th slot and the first kills
+   - kills a day and gold a kill per climb
+   - climb length per talent style, as the measure of each style's power
+
+   Why later climbs earn more early: prestige bonuses and kept talents and habit ranks let a later hero tear through a climb's early bosses (24 kills by day 10 in climb V, against 11 in climb I). Over a whole climb the kill rate barely changes (0.77 to 0.91 a day), and gold a kill rises because later climbs go deeper.
+8. **Experiments for the re-pricing:**
+   - Gold Pouch at 3 vs 2 boss kills for 15 gems
+   - sell on swap at 10% vs 20%
+   - weekly shop at 60% vs 70% of catalog price
+   - balanced talent share at 33% vs 40% vs 45% (the share becomes a price-sheet setting)
 
 **Shopping list, climb I (time to afford; days from the user's notes, the rest my proposal):**
 
@@ -133,7 +150,7 @@ The shop should beat drops: a boss drops 1–3 items, so the first rare drop com
 |---|---|---|
 | Shop items and slots | the shopping list above (time to afford) | about half the days |
 | First top talent node | late climb II | late climb I |
-| Tree full | ~rank V (~day 250) | ~rank IV |
+| Tree full | eager: ~rank V (~day 250); balanced: the climb after rank V | ~rank IV |
 | First relic (shop or catalog) | climb II | late climb I |
 | First hero skin (gems) | ~day 60 | day 1 |
 | First gem dungeon | ~day 120 | ~day 30 |
@@ -154,6 +171,8 @@ The shop should beat drops: a boss drops 1–3 items, so the first rare drop com
 - New: change class mid-run.
 
 **The Gold Pouch is the payer's main shortcut** (gems → gold → shop, catalog, upgrades). That's the speed-up the user asked for, not the "direct power" the anti-goals rule out: the player still spends gold at the same fixed prices. It keeps paying a set number of boss kills of gold, so one pouch is always about the same number of days saved. (My call.)
+
+Stage 0 found it too strong: a heavy payer's pouches out-earned all their other gold (7,500 against about 5,800 in climb I, 56% of their gold). Next to try: 2 boss kills for 15 gems. Target: no more than about 35–40% of a heavy payer's gold from pouches. At 2 kills that's still about 46%, so the once-a-day limit may need tightening too.
 
 **Real money at launch:** gem packs only. Pack sizes and gems per dollar are deferred until the system works (the user's call).
 
