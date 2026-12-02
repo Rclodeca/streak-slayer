@@ -3,8 +3,9 @@
 // gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
 // shop items and slots re-priced from the shopping list on 2026-12-02, with
 // tiers kept in order (the rare set by hand at 1.5× the uncommon), 20% sell,
-// 40% balanced talents and a 2-kill, 25-gem
-// pouch (shoppingList.ts); up for review. A plain object so the worker can patch it
+// 40% balanced talents and a 2-kill, 25-gem pouch; by hand, enchants from 750
+// on a ×1.6 ladder for all 8 slots and Overdrive halved
+// (shoppingList.ts); up for review. A plain object so the worker can patch it
 // (--set PRICES.items.rare=700) before the runner loads.
 
 import { roundPrice } from '../../../src/game-engine/constants/economy';
@@ -26,7 +27,7 @@ export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
   items: { common: 40, uncommon: 385, rare: 575, epic: 1810, relic: 3125 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
-  shopShare: 0.6,
+  shopShare: 0.7,
   /**
    * The weekly stock (a stage 2 proposal, the design's 2026-12-02 bands): `size`
    * items, and by the hero's level when it's drawn, the highest rarity allowed,
@@ -46,7 +47,7 @@ export const PRICES = {
   /** The 5th, 6th, 7th and 8th slots. */
   slots: [280, 515, 700, 1005],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
-  upgrades: { enchant: [300, 600, 1200, 2400], overdrive: [800, 1600, 3200], reroll: [150, 300, 600] },
+  upgrades: { enchant: [750, 1200, 1920, 3070, 4915, 7865, 12585, 20135], overdrive: [400, 800, 1600], reroll: [150, 300, 600] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
   talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
   /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
