@@ -45,9 +45,12 @@ export const PRICES = {
   upgrades: { enchant: [300, 600, 1200, 2400], overdrive: [800, 1600, 3200], reroll: [150, 300, 600] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
   talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
+  /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
+  talentShare: { balanced: 1 / 3, light: 0.1 },
   supplies: { health: 60 },
   gems: {
-    pouch: { gems: 15, bossKills: 3 },
+    /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
+    pouch: { gems: 15, bossKills: 3, everyDays: 1 },
     doubleExp: 25,
     restock: 10,
     restockCap: 1,

@@ -2,7 +2,7 @@
 // design; the rules are listed in the stage 0 plan, Task 4). No fixed buying
 // order: the player saves for one goal at a time, picked at random. Talents
 // follow the player's talent style: eager buys a rank for each point first,
-// balanced gives them a third of the gold, light a tenth. Gems go to second
+// balanced and light give them the sheet's share of the gold. Gems go to second
 // chances, then looks,
 // with a payer's shortcut share in its own pot.
 
@@ -73,8 +73,6 @@ export interface Econ {
   hits: Partial<Record<MilestoneId, Hit>>;
 }
 
-/** The share of the climb's gold a balanced or light player's talents get (eager has no cap). */
-const TALENT_SHARE: Record<TalentStyle, number> = { eager: 1, balanced: 1 / 3, light: 0.1 };
 const SHOOT_WEIGHTS: [TalentShoot, number][] = [['damage', 0.7], ['tank', 0.15], ['support', 0.15]];
 const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
 const UPGRADES: UpgradeId[] = ['enchant', 'overdrive', 'reroll'];
@@ -238,7 +236,7 @@ function talentPot(econ: Econ, character: Character): number {
   if (!canBuy) return 0;
   if (econ.talentStyle === 'eager') return gold(character);
   const earned = sum(econ.ledger, { currency: 'gold', flow: 'earn', climb: econ.climb });
-  return Math.max(0, TALENT_SHARE[econ.talentStyle] * earned - sum(econ.ledger, { currency: 'gold', key: 'talents', climb: econ.climb }));
+  return Math.max(0, PRICES.talentShare[econ.talentStyle] * earned - sum(econ.ledger, { currency: 'gold', key: 'talents', climb: econ.climb }));
 }
 
 /** One of the open goals at random by the goal weights. */
@@ -346,7 +344,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
     if (!econ.goal) break;
     const price = goalPrice(character, econ, econ.goal);
     const reserve = econ.talentStyle === 'eager' ? 0 : Math.min(gold(character), talentPot(econ, character));
-    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && econ.lastPouchDay !== day && spendPot(econ, PRICES.gems.pouch.gems, 'pouch', day)) {
+    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && (!econ.lastPouchDay || day - econ.lastPouchDay >= PRICES.gems.pouch.everyDays) && spendPot(econ, PRICES.gems.pouch.gems, 'pouch', day)) {
       econ.lastPouchDay = day;
       const pouch = Math.round(PRICES.gems.pouch.bossKills * bossGold(bossIndex));
       log(econ.ledger, day, econ.climb, 'gold', 'earn', 'pouch', pouch);

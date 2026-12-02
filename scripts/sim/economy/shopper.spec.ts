@@ -125,7 +125,8 @@ describe('item goals', () => {
 });
 
 describe('balanced talents', () => {
-  it('get a third of the climb\'s gold', () => {
+  /** Talent gold spent from 900 earned, with 20 points and a reroll goal. */
+  const talentSpend = () => {
     const econ = createEcon('free', { talentStyle: 'balanced' });
     log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 900);
     econ.points = 20;
@@ -133,9 +134,36 @@ describe('balanced talents', () => {
     econ.upgrades.reroll = 2;
     econ.stock = { weekKey: WEEK, itemIds: [] };
     spendGold(hero(900), habits, econ, 1, 1, WEEK, createRng(3));
-    const spent = sum(econ.ledger, { currency: 'gold', key: 'talents' });
+    return sum(econ.ledger, { currency: 'gold', key: 'talents' });
+  };
+
+  it('get a third of the climb\'s gold', () => {
+    const spent = talentSpend();
     expect(spent).toBeGreaterThanOrEqual(200);
     expect(spent).toBeLessThanOrEqual(300);
+  });
+
+  it('reads the balanced share from the sheet', () => {
+    const third = talentSpend();
+    PRICES.talentShare.balanced = 0.5;
+    const half = talentSpend();
+    expect(half).toBeGreaterThan(third);
+    expect(half).toBeLessThanOrEqual(450);
+  });
+});
+
+describe('Gold Pouch', () => {
+  it('opens at most every `everyDays` days, day 1 included', () => {
+    PRICES.gems.pouch.everyDays = 2;
+    const econ = createEcon('heavy', {});
+    econ.shortcutPot = 100;
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    const pouches = [1, 2, 3].map((day) => {
+      spendGold(hero(0), habits, econ, 1, day, WEEK, createRng(3));
+      return sum(econ.ledger, { currency: 'gems', key: 'pouch', toDay: day });
+    });
+    expect(pouches).toEqual([15, 15, 30]);
   });
 });
 
