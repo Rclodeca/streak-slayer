@@ -175,10 +175,11 @@ describe('prices', () => {
 **Interfaces:**
 - Consumes: Tasks 1–3. Engine: `stockShop` (shop.ts), `chooseGear` (brain.ts), `isTalentUnlocked`, `talentRank`, `talentMaxRank`, `TALENT_DEFS` (talents.ts), `maxEquipSlots` (items.ts), `characterGold` (gold.ts), `addGems`/`spendGems` (account.ts), `bossGold` (economy.ts), `applyExpBoost`/`activeExpBoost` (leveling.ts), `deeperRootsCount` (prestige.ts), `clampHealthToMax`.
 - Produces:
-  - `interface Econ { payer: PayerKind; shortcut: 'pouch' | 'double-exp' | 'restock'; shortcutShare: number; talentShare: number; account: Account; shortcutPot: number; points: number; catalog: Set<string>; stock: { weekKey: string; itemIds: string[] } | null; climb: number; climbStart: number; talentBudget: number; revivedThisClimb: boolean; frozeThisClimb: boolean; restocksToday: number; lastPouchDay: number; goal: Goal | null; ledger: Ledger; hits: Partial<Record<MilestoneId, Hit>> }`
-  - `type Goal = { kind: 'slot' | 'enchant' | 'overdrive' | 'reroll' } | { kind: 'item'; itemId: string; from: 'stock' | 'catalog' }`
-  - `createEcon(payer, opts: { shortcut?; shortcutShare?: number /* 0.5 */; talentShare?: number /* 0.4 */; goalWeights?: { slot: number; item: number; upgrade: number } /* 1, 1, 1 */ }): Econ`
-  - `pickGoal(character, habits, econ, rng): Goal | null`: one of the open goals at random by `goalWeights` (`upgrade` split evenly over enchant, Overdrive and reroll). An item goal is the highest-rarity stock or catalog item that `chooseGear` would wear, from the cheaper place.
+  - `interface Econ { payer: PayerKind; shortcut: 'pouch' | 'double-exp' | 'restock'; shortcutShare: number; talentStyle: TalentStyle; account: Account; shortcutPot: number; points: number; catalog: Set<string>; stock: { weekKey: string; itemIds: string[] } | null; climb: number; climbStart: number; talentBudget: number; revivedThisClimb: boolean; frozeThisClimb: boolean; restocksToday: number; lastPouchDay: number; goal: Goal | null; ledger: Ledger; hits: Partial<Record<MilestoneId, Hit>> }`
+  - `type Goal = { kind: 'slot' | 'enchant' | 'overdrive' | 'reroll' | 'talent' } | { kind: 'item'; itemId: string; from: 'stock' | 'catalog' }`
+  - `type TalentStyle = 'eager' | 'balanced' | 'light'`
+  - `createEcon(payer, opts: { shortcut?; shortcutShare?: number /* 0.5 */; talentStyle?: TalentStyle /* 'balanced' */; goalWeights?: { slot: number; item: number; upgrade: number; talent: number } /* 1, 1, 1, 1 */ }): Econ`
+  - `pickGoal(character, habits, econ, rng): Goal | null`: one of the open goals at random by `goalWeights` (`upgrade` split evenly over enchant, Overdrive and reroll; `talent` only for `balanced`, and only with a point to spend and an open node). An item goal is the highest-rarity stock or catalog item that `chooseGear` would wear, from the cheaper place.
   - `noteHit(econ, id: MilestoneId, day: number): void`: records the first time only.
   - `spendGold(character: Character, habits: Habit[], econ: Econ, bossIndex: number, day: number, weekKey: string, rng: Rng): Character`
   - `spendGems(character: Character, econ: Econ, bossIndex: number, day: number, dayKey: string): Character`
@@ -187,7 +188,10 @@ describe('prices', () => {
 **Rules (my calls, to be reviewed with the tables):**
 - **Stock:** a new 7-item stock each `weekKey`, or after a restock: `stockShop(character, bossIndex, weekKey, rng).shop`, taking `featured` and every `wares` id and ignoring the engine's prices and gem flags. Bought items leave the stock. Priced with `shopPrice`.
 - **Catalog:** every item that enters `ownedItemIds` (drop or buy) joins `econ.catalog`, which outlives prestige. Catalog buys cost `catalogPrice`, for items not owned now.
-- **Gold, each day:** there's no fixed buying order. The player saves for one goal at a time (`pickGoal`): the next slot, a wearable item, or the next enchant, Overdrive or reroll. They buy it once the item wallet covers it, then pick the next goal. Across seeds, that mixes the orders. An item goal is picked again if its item leaves the stock or would no longer be worn. Talent ranks come from `talentBudget` alongside: each takes 1 point plus `talentGold`, choosing a shoot with the brain's 70/15/15 weights and then the lowest open node. The item wallet is gold minus `talentBudget`. Each climb, `talentBudget` grows by `talentShare` of the gold earned. Upgrade effects aren't simmed; they're priced only.
+- **Gold, each day:** there's no fixed buying order. The player saves for one goal at a time (`pickGoal`): the next slot, a wearable item, or the next enchant, Overdrive or reroll. They buy it once the item wallet covers it, then pick the next goal. Across seeds, that mixes the orders. An item goal is picked again if its item leaves the stock or would no longer be worn. A talent rank takes 1 point plus `talentGold`, choosing a shoot with the brain's 70/15/15 weights and then the lowest open node. How talents get gold depends on the talent style:
+  - `eager` buys a rank whenever it has a point and the gold, before saving for the goal (each level, as long as gold allows).
+  - `light` gives talents 10% of the gold earned: `talentBudget` grows by 10% of each climb's gold, and the goal saves from the rest.
+  - `balanced` makes a talent rank one more goal in the random pick, competing for the same gold as everything else. Upgrade effects aren't simmed; they're priced only.
 - **Sell on swap:** a worn item that `chooseGear` drops sells for `sellPrice` (ledger `gold earn sell`). A drop that's never worn sells for nothing.
 - **Hits:** `first-rare`/`first-epic`/`first-relic` when one is bought from the stock or catalog; `slot-6`/`slot-8` when that slot is bought; `first-top-node` on any top node's first rank; `tree-full` when every node is at `talentMaxRank` and `deeperRootsCount(prestige) === 2`.
 - **Gems:** bought gems land on day 1 and every 30 days after. `shortcutShare` of each buy goes to `shortcutPot`; the rest joins the free gems.
@@ -198,7 +202,8 @@ describe('prices', () => {
   - With the goal set to `slot`, 4 slots and 300 gold, `spendGold` buys the 5th slot. `slotUpgrades` becomes 1, gold drops to 0, and the ledger shows `slots` 300.
   - With an item goal on a wearable rare in the stock, buying it costs 360 (`shopPrice`) and records `first-rare`.
   - With an `enchant` goal and 4 slots, 400 gold buys the first enchant (upgrades don't wait for slots).
-  - `pickGoal` with weights `{ slot: 1, item: 0, upgrade: 0 }` returns `slot`; with all 8 slots bought it never returns `slot`.
+  - `pickGoal` with weights `{ slot: 1, item: 0, upgrade: 0, talent: 0 }` returns `slot`; with all 8 slots bought it never returns `slot`; for `balanced` with 0 points it never returns `talent`.
+  - `eager` with 2 points and 200 gold buys two foot ranks (100) before its goal. `light` with 1,000 gold earned this climb spends at most 100 on talents. Neither ever goes below 0 points.
   - A talent rank needs a point. With 0 points and a big budget, nothing is bought. With 1 point, one rank of the shoot's foot node is bought at 50 gold.
   - Replacing a worn rare logs `sell` 60.
   - A stock drawn for a character owning no relic, with `SHOP_STOCK.relicShare` set to 1 and a seed that rolls an epic, holds a relic (pins the Review Focus relic line).
@@ -221,7 +226,7 @@ describe('prices', () => {
 **Interfaces:**
 - Consumes: Task 4's `createEcon`, `spendGold`, `spendGems`, `wantsRevive`, `noteHit`. Engine: `createAccount`, `payStartingGems`, `recordLevel`, `addGems`, `spendGems` (account.ts), `seedTrials`, `applyTrialEvent`, `claimableTrials`, `markTrialClaimed` (trials.ts), `reviveForGems` (combat.ts), `PRESTIGE_GEMS`, `PERFECT_WEEK_GEMS`, `STARTING_GOLD`.
 - Produces:
-  - `RunOptions.economy?: { payer: PayerKind; shortcut?: 'pouch' | 'double-exp' | 'restock'; shortcutShare?: number; talentShare?: number }`
+  - `RunOptions.economy?: { payer: PayerKind; shortcut?: 'pouch' | 'double-exp' | 'restock'; shortcutShare?: number; talentStyle?: TalentStyle }`
   - `RunResult.economy?: { hits: Partial<Record<MilestoneId, Hit>>; ledger: [string, number][]; climbStarts: number[]; catalogSizes: number[] }` (`climbStarts[0] = 1`, then each prestige day; `catalogSizes` = the catalog's size at each climb's end)
 
 **Wiring with `economy` on (the old paths untouched when it's off):**
@@ -261,13 +266,14 @@ describe('prices', () => {
 **Interfaces:**
 - Consumes: `RunResult.economy` (Task 5), `TARGETS`/`checkTarget`/`checkBetween` (Task 3), `fromJSON`/`sum` (Task 2).
 - Produces:
-  - `run.ts` options: `--economy` (turns on `prestige`, days default 300, players default `decent,good,sloppy`, habits default 5), `--payers free,light,heavy`, `--shortcut pouch|double-exp|restock`, `--shortcut-share 0.5`, `--talent-share 0.4`. `--set PRICES.items.rare=700` works through the worker root.
+  - `run.ts` options: `--economy` (turns on `prestige`, days default 300, players default `decent,good,sloppy`, habits default 5), `--payers free,light,heavy`, `--shortcut pouch|double-exp|restock`, `--shortcut-share 0.5`, `--talents eager,balanced,light` (default all three; each is its own set of runs). `--set PRICES.items.rare=700` works through the worker root.
   - `medianHit(hits: (Hit | undefined)[]): Hit | undefined`: the median by `day` when at least half the runs got there (the `medianDay` rule).
   - `ledgerTable(results: RunResult[], climb: number): string[][]`: rows of source/sink, the median per climb for gold and gems, with lost gold (death, prestige) on its own rows.
   - `targetTable(byPayer: Record<PayerKind, RunResult[]>): string[][]`: per milestone: label, target texts, free/light/heavy median as `d42 (II·12)`, and each one's check (`hit`/`early`/`late`/`missed`; `between`/`outside` for light).
   - `fitPrices(free: RunResult[]): string[][]`: per gold milestone with a day target, the median of gold earned up to the target's middle day, minus gold spent on other sinks by then (`sum` with `notKeys`). That's the price that would land on target, shown next to today's sheet price.
   - `speedUp(free: RunResult[], payer: RunResult[]): string[][]`: per milestone, (free median day − payer median day) and days saved per 100 gems spent by the payer's median day.
-  - `printEconomy(byPayer, opts)` prints, for the `decent` player, the target table, fitting prices, speed-up (light and heavy) and the ledger for climbs I and II, plus one line each for `good` and `sloppy` with their misses. It ends with the not-simmed list: crits, enchants, ranks, feats trials (with gems), upgrade effects, dungeons themselves, the shop's lean toward unfound items.
+  - `talentTable(byStyle: Record<TalentStyle, RunResult[]>): string[][]`: per milestone, the median day for each talent style, so it's visible which targets move with how a player treats talents.
+  - `printEconomy(byPayer, opts)` prints, for the `decent` player with `balanced` talents, the target table, fitting prices, speed-up (light and heavy) and the ledger for climbs I and II, plus one line each for `good` and `sloppy` with their misses, then the talent-style table for the free and heavy players. It ends with the not-simmed list: crits, enchants, ranks, feats trials (with gems), upgrade effects, dungeons themselves, the shop's lean toward unfound items.
 
 - [ ] **Step 1: Write the failing tests** with hand-made `RunResult`s (only `economy` filled):
   - `medianHit` of 3 runs where 1 got there is undefined; of [d5, d7, undefined] it is d7.
@@ -289,7 +295,7 @@ describe('prices', () => {
 - Create: `docs/superpowers/specs/2026-12-01-economy-numbers.md`
 
 - [ ] **Step 1: Baseline.** Run `--economy --seeds 20` with the draft sheet and save the output to the scratchpad.
-- [ ] **Step 2: Tune gold prices from the fitting-price table.** Set each item, slot and top-node price to its fitting price (rounded to a clean number), using `--set PRICES.…`. At most 6 runs, each under the 180s cap. Then tune `talentGold` bands so tree full lands in its window. The talent share may move instead, if the bands can't land it without breaking the first top node.
+- [ ] **Step 2: Tune gold prices from the fitting-price table.** Set each item, slot and top-node price to its fitting price (rounded to a clean number), using `--set PRICES.…`. At most 6 runs, each under the 180s cap. Then tune `talentGold` bands so tree full lands in its window for `balanced`, with `eager` earlier and `light` later. Flag any target that only one style can hit.
 - [ ] **Step 3: Tune gems.** Set `freeGemScale` so a free player clears about 30 gems a climb on second chances and still lands the skin (~day 60) and dungeon (~day 120). Set `dungeon` and the pouch rate so the heavy payer lands day ~30 and the payer gold targets. Check the light payer reads `between`.
 - [ ] **Step 4: Speed-up check.** One run each with `--shortcut double-exp` and `--shortcut restock` for the heavy payer, to get days saved per 100 gems for every shortcut.
 - [ ] **Step 5: Write the tuned values into `prices.ts`,** and run `npx vitest run scripts/sim/economy` (update only the price assertions in `prices.spec.ts` that hold tuned numbers).
