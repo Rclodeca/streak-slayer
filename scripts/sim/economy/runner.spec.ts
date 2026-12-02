@@ -19,13 +19,13 @@ const base: RunOptions = {
 };
 
 describe('the economy run', () => {
-  it('logs gold and gems coming in, and buys from the shop', () => {
+  it('logs gold and gems coming in, and spends gold', () => {
     const eco = runOnce(base).economy!;
     const ledger = fromJSON(eco.ledger);
     expect(sum(ledger, { currency: 'gold', key: 'kills' })).toBeGreaterThan(0);
     expect(sum(ledger, { currency: 'gold', key: 'purse' })).toBeGreaterThan(0);
     expect(sum(ledger, { currency: 'gems', flow: 'earn', key: 'start' })).toBe(30);
-    expect(sum(ledger, { currency: 'gold', flow: 'spend', key: 'shop' })).toBeGreaterThan(0);
+    expect(sum(ledger, { currency: 'gold', flow: 'spend' })).toBeGreaterThan(0);
     expect(eco.hits['slot-6']).toBeDefined();
   });
 

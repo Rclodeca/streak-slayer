@@ -33,6 +33,14 @@ describe('targetTable', () => {
   });
 });
 
+describe('climb labels', () => {
+  it('reads the climb after rank V as V+', () => {
+    const runs = [run({ 'tree-full': { day: 283, climb: 6, climbDay: 36 } })];
+    const row = targetTable({ free: runs, light: runs, heavy: runs }).find((r) => r[0] === 'Tree full')!;
+    expect(row[3]).toBe('d283 (V+·36)');
+  });
+});
+
 describe('fitPrices', () => {
   it('reads the gold in hand on the target day, less what went elsewhere', () => {
     const runs = [run({}, (l) => {

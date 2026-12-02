@@ -1,6 +1,6 @@
 // The proposed price sheet the sim plays (the economy rework design, §5–§10):
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
-// gems. Draft numbers until stage 0's tables are reviewed. A plain object so
+// gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md); up for review. A plain object so
 // the worker can patch it (--set PRICES.items.rare=700) before the runner loads.
 
 import { roundPrice } from '../../../src/game-engine/constants/economy';
@@ -12,17 +12,19 @@ export type PayerKind = 'free' | 'light' | 'heavy';
 
 export const PRICES = {
   /** Catalog price by rarity: what a repurchase costs. */
-  items: { common: 50, uncommon: 150, rare: 600, epic: 2500, relic: 8000 } as Record<ItemRarity, number>,
+  items: { common: 40, uncommon: 120, rare: 500, epic: 1100, relic: 4000 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the catalog price. */
   shopShare: 0.6,
+  /** The fewest of each rarity a weekly stock holds (a stage 2 proposal: the engine's daily odds rarely stock a rare or epic early). */
+  stockFloor: { rare: 1, epic: 1, relic: 1 } as Partial<Record<ItemRarity, number>>,
   /** A worn item replaced on a swap sells for this share of its catalog price. */
   sellShare: 0.1,
   /** The 5th, 6th, 7th and 8th slots. */
-  slots: [300, 800, 2000, 4500],
+  slots: [100, 300, 550, 850],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
-  upgrades: { enchant: [400, 800, 1600, 3200], overdrive: [1000, 2000, 4000], reroll: [200, 400, 800] },
+  upgrades: { enchant: [300, 600, 1200, 2400], overdrive: [800, 1600, 3200], reroll: [150, 300, 600] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
-  talentGold: { byHeight: [50, 100, 200, 350, 550, 800], top: 3000 },
+  talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
   supplies: { health: 60 },
   gems: {
     pouch: { gems: 15, bossKills: 3 },
@@ -31,8 +33,8 @@ export const PRICES = {
     restockCap: 1,
     revive: 15,
     freezePerDay: 2,
-    heroSkin: 120,
-    dungeon: 300,
+    heroSkin: 250,
+    dungeon: 170,
   },
   /** Scales each free gem source, for setting the cut. */
   freeGemScale: { start: 1, levels: 1, trials: 1, prestige: 1, perfectWeek: 1 },

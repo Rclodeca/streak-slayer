@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCharacter } from '../../../src/game-engine/character';
 import { SHOP_STOCK } from '../../../src/game-engine/constants/economy';
 import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
@@ -6,7 +6,24 @@ import { createHabit } from '../../../src/game-engine/habits';
 import { createRng } from '../../../src/game-engine/rng';
 import type { Character, Habit } from '../../../src/game-engine/types';
 import { log, sum } from './ledger';
+import { PRICES } from './prices';
 import { createEcon, drawStock, pickGoal, spendGems, spendGold, wantsRevive, wearAndSell } from './shopper';
+
+// These tests read a fixed sheet (the stage 0 draft), so tuning the real one doesn't move them.
+const tuned = structuredClone(PRICES);
+beforeEach(() => {
+  Object.assign(PRICES, structuredClone(tuned), {
+    items: { common: 50, uncommon: 150, rare: 600, epic: 2500, relic: 8000 },
+    stockFloor: { rare: 1, epic: 1 },
+    slots: [300, 800, 2000, 4500],
+    upgrades: { enchant: [400, 800, 1600, 3200], overdrive: [1000, 2000, 4000], reroll: [200, 400, 800] },
+    talentGold: { byHeight: [50, 100, 200, 350, 550, 800], top: 3000 },
+    gems: { ...tuned.gems, heroSkin: 120, dungeon: 300 },
+  });
+});
+afterEach(() => {
+  Object.assign(PRICES, structuredClone(tuned));
+});
 
 const WEEK = '2026-W02';
 const DAY = '2026-01-05';
@@ -88,17 +105,46 @@ describe('spendGold', () => {
   });
 });
 
+describe('item goals', () => {
+  const epic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!;
+  const pickItem = (gold: number, income: number) => {
+    const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
+    log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', income * 3);
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, epic.id] };
+    return pickGoal(hero(gold), habits, econ, createRng(4), 3);
+  };
+
+  it('aims for the best item it can afford within about 3 days', () => {
+    expect(pickItem(100, 100)).toEqual({ kind: 'item', itemId: rares[0].id, from: 'stock' });
+    expect(pickItem(1200, 100)).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
+  });
+
+  it('saves for the best item when none is in reach', () => {
+    expect(pickItem(0, 0)).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
+  });
+});
+
+describe('balanced talents', () => {
+  it('get a third of the climb\'s gold', () => {
+    const econ = createEcon('free', { talentStyle: 'balanced' });
+    log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 900);
+    econ.points = 20;
+    econ.goal = { kind: 'reroll' };
+    econ.upgrades.reroll = 2;
+    econ.stock = { weekKey: WEEK, itemIds: [] };
+    spendGold(hero(900), habits, econ, 1, 1, WEEK, createRng(3));
+    const spent = sum(econ.ledger, { currency: 'gold', key: 'talents' });
+    expect(spent).toBeGreaterThanOrEqual(200);
+    expect(spent).toBeLessThanOrEqual(300);
+  });
+});
+
 describe('pickGoal', () => {
   it('picks by weight and only open goals', () => {
-    const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0, talent: 0 } });
+    const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0 } });
     slotOnly.stock = { weekKey: WEEK, itemIds: [] };
-    expect(pickGoal(hero(0), habits, slotOnly, createRng(4))).toEqual({ kind: 'slot' });
-    expect(pickGoal(hero(0, { slotUpgrades: 4 }), habits, slotOnly, createRng(4))).toBeNull();
-    const balanced = createEcon('free', { talentStyle: 'balanced', goalWeights: { slot: 0, item: 0, upgrade: 0, talent: 1 } });
-    balanced.stock = { weekKey: WEEK, itemIds: [] };
-    expect(pickGoal(hero(0), habits, balanced, createRng(4))).toBeNull();
-    balanced.points = 1;
-    expect(pickGoal(hero(0), habits, balanced, createRng(4))?.kind).toBe('talent');
+    expect(pickGoal(hero(0), habits, slotOnly, createRng(4), 1)).toEqual({ kind: 'slot' });
+    expect(pickGoal(hero(0, { slotUpgrades: 4 }), habits, slotOnly, createRng(4), 1)).toBeNull();
   });
 });
 
@@ -121,6 +167,14 @@ describe('drawStock', () => {
   const share = SHOP_STOCK.relicShare;
   afterEach(() => {
     SHOP_STOCK.relicShare = share;
+  });
+
+  it('holds the sheet\'s floor of each rarity', () => {
+    const ids = drawStock(hero(0, { level: 1 }), 1, WEEK, createRng(9), { rare: 1, epic: 1 });
+    const count = (rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
+    expect(ids).toHaveLength(7);
+    expect(count('rare')).toBeGreaterThanOrEqual(1);
+    expect(count('epic')).toBeGreaterThanOrEqual(1);
   });
 
   it('offers unfound relics', () => {

@@ -11,15 +11,15 @@ describe('prices', () => {
   });
 
   it('prices talents by height, the top at its own price', () => {
-    expect(talentGold('might')).toBe(50);
-    expect(talentGold('precision-2')).toBe(800);
-    expect(talentGold('executioner')).toBe(3000);
+    expect(talentGold('might')).toBe(25);
+    expect(talentGold('precision-2')).toBe(400);
+    expect(talentGold('executioner')).toBe(1500);
   });
 
   it('sells in the shop at 60% and buys back on a swap at 10%', () => {
-    expect(catalogPrice('epic')).toBe(2500);
-    expect(shopPrice('epic')).toBe(1500);
-    expect(sellPrice('rare')).toBe(60);
+    expect(catalogPrice('epic')).toBe(1100);
+    expect(shopPrice('epic')).toBe(660);
+    expect(sellPrice('rare')).toBe(50);
   });
 
   it('repeats the last ladder step', () => {

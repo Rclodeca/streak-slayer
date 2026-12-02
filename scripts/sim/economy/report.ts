@@ -14,7 +14,8 @@ import type { PayerKind } from './prices';
 import type { TalentStyle } from './shopper';
 
 const MILESTONES = Object.keys(TARGETS) as MilestoneId[];
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+/** Climb names: the climb after rank V (no more prestige) is V+. */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'V+'];
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const eco = (r: RunResult) => r.economy!;

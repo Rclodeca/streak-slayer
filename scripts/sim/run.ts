@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import type { RunOptions, RunResult } from './runner';
 import type { Job, Override } from './worker';
 import { printEconomy } from './economy/report';
+import { PRICES } from './economy/prices';
 import type { PayerKind } from './economy/prices';
 import type { Shortcut, TalentStyle } from './economy/shopper';
 
@@ -304,6 +305,13 @@ async function main() {
   }
 }
 
+/** Sets a price-sheet key (the path below PRICES) in this process. */
+function setPrice(path: string[], value: unknown) {
+  let target = PRICES as unknown as Record<string, unknown>;
+  for (const key of path.slice(0, -1)) target = target[key] as Record<string, unknown>;
+  target[path[path.length - 1]] = value;
+}
+
 /** --economy: every player, payer and talent style asked for, at the first habit count, then the economy report for each variant. */
 async function economyMain(opts: Opts, variants: Override[][]) {
   const habits = opts.habits[0];
@@ -321,6 +329,8 @@ async function economyMain(opts: Opts, variants: Override[][]) {
   console.log(`Economy sim: ${opts.seeds} seeds, ${opts.days} days, ${habits} habits, shortcut ${opts.shortcut} (${opts.shortcutShare} of bought gems), payers ${opts.payers.join('/')}, talents ${opts.talents.join('/')}`);
   console.log('Cells: median account day (climb·day in climb); — when under half the runs got there.');
   variants.forEach((overrides, variant) => {
+    // The report reads the price sheet here too (the sheet column), so the variant's prices go into this process as well.
+    for (const o of overrides.filter((o) => o.path.startsWith('PRICES.'))) setPrice(o.path.split('.').slice(1), o.value);
     if (variants.length > 1 || overrides.length) console.log(`\n######## ${overrides.length ? overrides.map((o) => `${o.path}=${JSON.stringify(o.value)}`).join(', ') : 'today'}`);
     printEconomy((player, payer, style) => {
       const i = keys.findIndex((k) => k.variant === variant && k.player === player && k.payer === payer && k.style === style);
