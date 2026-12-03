@@ -109,11 +109,9 @@ describe('economy gold sheet', () => {
     expect(pouchGold('large', 10)).toBe(280);
   });
 
-  it('a set of seven purses rises from 85% to 115% of a fifth of a kill, in whole gold, averaging the fifth', () => {
-    expect(purseSet(20)).toEqual([41, 43, 46, 48, 50, 53, 55]); // a fifth of 240 is 48
-    expect(purseSet(1)).toEqual([9, 9, 10, 10, 11, 11, 12]);
-    const sum = purseSet(50).reduce((a, b) => a + b, 0);
-    expect(Math.abs(sum - 7 * 0.2 * 540)).toBeLessThanOrEqual(2);
+  it('a set of seven purses pays a fifth of a kill, each day priced one boss further on, in whole gold', () => {
+    expect(purseSet(20)).toEqual([48, 50, 52, 54, 56, 58, 60]); // a fifth of 240, 250, …
+    expect(purseSet(1)).toEqual([10, 12, 14, 16, 18, 20, 22]);
   });
 });
 

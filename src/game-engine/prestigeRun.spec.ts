@@ -107,11 +107,11 @@ describe('prestigeAccount', () => {
     expect(prestigeAccount({ gems: 0, highestLevel: 61, prestige: 2 })).toEqual({ gems: PRESTIGE_GEMS, highestLevel: 61, prestige: 3 });
   });
 
-  it('reprices the purse days still ahead from boss 1, keeping the days done', () => {
+  it('reprices the purse days still ahead from boss 1 today, keeping the days done', () => {
     const mid = { ...createAccount(), highestLevel: 31, loginDays: 3, purseWeek: purseSet(40) };
     const after = prestigeAccount(mid);
     expect(after.loginDays).toBe(3);
-    expect(after.purseWeek).toEqual([...purseSet(40).slice(0, 3), ...purseSet(1).slice(3)]);
+    expect(after.purseWeek).toEqual([...purseSet(40).slice(0, 3), ...purseSet(1).slice(0, 4)]);
   });
 
   it('gives every Mythic skin at V', () => {

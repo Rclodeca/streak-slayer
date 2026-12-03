@@ -106,7 +106,7 @@ svg { flex: none; }
 <body>
 <div class="page">
   <h1>PURSE DAYS</h1>
-  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Each set of seven is priced on its day 1 from the boss then (here boss 20): 85% of the purse on day 1 rising to 115% on day 7, locked until the seven are done. Day 7 pays its gold and 2 gems. Claimed days checked off in red. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Each set of seven is priced on its day 1 from the boss then (here boss 20): a fifth of a kill, each day one boss further on, locked until the seven are done. Day 7 pays its gold and 2 gems. Claimed days checked off in red. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
 
   <section class="opt">
     <h2>Checked off</h2>
@@ -130,8 +130,8 @@ const ICONS = {
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
-// Boss 20: a fifth of its 240-gold kill, 85% on day 1 up to 115% on day 7, locked on day 1.
-const WEEK = [41, 43, 46, 48, 50, 53, 55];
+// Boss 20: a fifth of a kill, each day priced one boss further on, locked on day 1.
+const WEEK = [48, 50, 52, 54, 56, 58, 60];
 const strip = () => `<div class="strip"><h3 class="title">A new day</h3></div>`;
 const goldSum = (day) => `<p class="sum">${ic('coins')}<b>+${WEEK[day - 1]}</b></p>`;
 const bothSum = () => `<p class="sum"><span class="pair">${ic('coins')}<b>+${WEEK[6]}</b></span><span class="sep"></span><span class="pair gem">${ic('gem')}<b>+2</b></span></p>`;

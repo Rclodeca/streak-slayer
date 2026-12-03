@@ -382,7 +382,7 @@ export function runOnce(opts: RunOptions): RunResult {
     }
     // The purse days still ahead are repriced from boss 1 (prestigeAccount).
     const purseDay = day % LOGIN_BONUS.everyDays;
-    if (purseWeek.length > 0 && purseDay > 0) purseWeek = [...purseWeek.slice(0, purseDay), ...purseSet(1).slice(purseDay)];
+    if (purseWeek.length > 0 && purseDay > 0) purseWeek = [...purseWeek.slice(0, purseDay), ...purseSet(1).slice(0, purseWeek.length - purseDay)];
     result.prestigeDays.push(day + 1);
     result.runTalents.push(Object.values(character.talents ?? {}).reduce((a, b) => a + b, 0));
     result.runKills.push(result.killDays.length - runKillsStart);

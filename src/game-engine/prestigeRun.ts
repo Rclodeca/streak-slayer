@@ -55,7 +55,7 @@ export function prestigeRun(
  * The account after a prestige: one rank up and PRESTIGE_GEMS paid, plus the
  * new rank's special, if any (every Mythic skin at V; Deeper roots needs
  * nothing stored). The purse days still ahead in the set of seven are
- * repriced from boss 1, so a fresh hero isn't paid a late boss's purse. The
+ * repriced from boss 1 today, so a fresh hero isn't paid a late boss's purse. The
  * same object at MAX_PRESTIGE.
  */
 export function prestigeAccount(account: Account): Account {
@@ -64,7 +64,7 @@ export function prestigeAccount(account: Account): Account {
   const special = PRESTIGE_RANKS[rank].special;
   const next: Account = { ...account, prestige: rank + 1, gems: account.gems + PRESTIGE_GEMS };
   const day = purseDay(account);
-  if (account.purseWeek && day > 0) next.purseWeek = [...account.purseWeek.slice(0, day), ...purseSet(1).slice(day)];
+  if (account.purseWeek && day > 0) next.purseWeek = [...account.purseWeek.slice(0, day), ...purseSet(1).slice(0, account.purseWeek.length - day)];
   if (special === 'mythic-skin') {
     const owned = account.ownedSkinIds ?? [];
     next.ownedSkinIds = [...owned, ...MYTHIC_SKIN_IDS.filter((id) => !owned.includes(id))];
