@@ -4,7 +4,7 @@ import { ITEM_CATALOG, dropRarityShares } from './items';
 import { createRng } from './rng';
 import { createAccount, foundOf, recordFound } from './account';
 import type { Account } from './account';
-import { buyWare, buyWeekly, drawStock, headlineFloor, restockShop, restockState, restockWeek, sellItem, shopRarityShares, stockShop, stockWeek, wareState, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
+import { buyCatalog, buyWare, buyWeekly, catalogEntries, catalogState, drawStock, headlineFloor, restockShop, restockState, restockWeek, sellItem, shopRarityShares, stockShop, stockWeek, wareState, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
 import type { Character, ShopWare } from './types';
 
 function makeCharacter(overrides: Partial<Character> = {}): Character {
@@ -437,5 +437,53 @@ describe('the weekly stock', () => {
       expect(restockWeek(rich(30), hero, '2026-12-07', createRng(5))).toBeNull();
       expect(restockWeek(rich(30), { ...hero, currentHealth: 0 }, WED, createRng(5))).toBeNull();
     });
+  });
+});
+
+describe('the permanent shop', () => {
+  const of = (rarity: string) => ITEM_CATALOG.filter((item) => item.rarity === rarity).map((item) => item.id);
+  const RANKED = ['relic', 'epic', 'rare', 'uncommon', 'common'];
+
+  it('lists every item, relics first down to commons, with every common and uncommon found', () => {
+    const entries = catalogEntries(createAccount());
+    expect(entries).toHaveLength(94);
+    const ranks = entries.map((entry) => RANKED.indexOf(entry.item.rarity));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    expect(entries.filter((entry) => entry.found).map((entry) => entry.item.id).sort()).toEqual([...of('common'), ...of('uncommon')].sort());
+    expect(entries.filter((entry) => entry.item.rarity === 'epic').map((entry) => entry.item.id)).toEqual(of('epic'));
+  });
+
+  it('opens an epic once it is found', () => {
+    const epic = of('epic')[0];
+    expect(catalogEntries(recordFound(createAccount(), [epic])).find((entry) => entry.item.id === epic)!.found).toBe(true);
+  });
+
+  it('reads unfound, owned, short or buy', () => {
+    const epic = of('epic')[0];
+    const found = recordFound(createAccount(), [epic]);
+    expect(catalogState(createAccount(), makeCharacter({ gold: 99999 }), of('rare')[0])).toBe('unfound');
+    expect(catalogState(found, makeCharacter({ gold: 99999, ownedItemIds: [epic], equippedItemIds: [epic] }), epic)).toBe('owned');
+    expect(catalogState(found, makeCharacter({ gold: 739 }), epic)).toBe('short');
+    expect(catalogState(found, makeCharacter({ gold: 740 }), epic)).toBe('buy');
+    expect(catalogState(createAccount(), makeCharacter({ gold: 20 }), of('common')[0])).toBe('buy');
+  });
+
+  it('sells a found epic for 740 and a found relic as earned', () => {
+    const [epic, relic] = [of('epic')[0], of('relic')[0]];
+    const found = recordFound(createAccount(), [epic, relic]);
+    const bought = buyCatalog(found, makeCharacter({ gold: 1000 }), epic)!;
+    expect(bought.price).toBe(740);
+    expect(bought.character.gold).toBe(260);
+    expect(bought.character.ownedItemIds).toEqual([epic]);
+    expect(buyCatalog(found, makeCharacter({ gold: 1265 }), relic)!.character.earnedRelicIds).toEqual([relic]);
+  });
+
+  it('sells nothing unfound, owned, short, or to a fallen hero', () => {
+    const epic = of('epic')[0];
+    const found = recordFound(createAccount(), [epic]);
+    expect(buyCatalog(createAccount(), makeCharacter({ gold: 99999 }), epic)).toBeNull();
+    expect(buyCatalog(found, makeCharacter({ gold: 99999, ownedItemIds: [epic], equippedItemIds: [epic] }), epic)).toBeNull();
+    expect(buyCatalog(found, makeCharacter({ gold: 739 }), epic)).toBeNull();
+    expect(buyCatalog(found, makeCharacter({ gold: 99999, currentHealth: 0 }), epic)).toBeNull();
   });
 });

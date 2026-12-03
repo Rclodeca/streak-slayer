@@ -6,7 +6,7 @@
 
 import { foundOf, spendGems } from './account';
 import type { Account } from './account';
-import { GEM_WARE_PRICES, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, SHOP_STOCK, WEEKLY_STOCK, dealPrice, restockFee, sellPrice, warePrice } from './constants/economy';
+import { CATALOG_ALL, GEM_WARE_PRICES, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, SHOP_STOCK, WEEKLY_STOCK, catalogPrice, dealPrice, restockFee, sellPrice, warePrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
@@ -283,4 +283,31 @@ export function restockWeek(account: Account, character: Character, dayKey: stri
   const restocks = (week.restockDayKey === dayKey ? (week.restocks ?? 0) : 0) + 1;
   const stock: WeeklyStock = { ...week, wares: drawWeek(paid, character, rng, false, week.dryStocks).wares, restockDayKey: dayKey, restocks };
   return { ...paid, weeklyStock: stock };
+}
+
+/** Whether the permanent shop sells `item`: every common and uncommon, and every item the account found. */
+function inCatalog(account: Account, item: ItemDef): boolean {
+  return CATALOG_ALL.includes(item.rarity) || foundOf(account).includes(item.id);
+}
+
+/** The permanent shop: every item, relics first down to commons (catalog order within), each with whether it's for sale yet. */
+export function catalogEntries(account: Account): { item: ItemDef; found: boolean }[] {
+  return [...ITEM_CATALOG].sort((a, b) => RANK[b.rarity] - RANK[a.rarity]).map((item) => ({ item, found: inCatalog(account, item) }));
+}
+
+/** What a permanent shop row shows: buyable, too dear, held by the hero (`owned`), or not yet found (`unfound`, a dark shape). */
+export function catalogState(account: Account, character: Character, itemId: string): 'buy' | 'short' | 'owned' | 'unfound' {
+  const item = byId.get(itemId);
+  if (!item || !inCatalog(account, item)) return 'unfound';
+  if (character.ownedItemIds.includes(itemId)) return 'owned';
+  return characterGold(character) >= catalogPrice(item.rarity) ? 'buy' : 'short';
+}
+
+/** Buys from the permanent shop at catalogPrice: the gold taken, the item held (a relic earned). Null unless its row reads `buy`, or for a fallen hero. */
+export function buyCatalog(account: Account, character: Character, itemId: string): { character: Character; item: ItemDef; price: number } | null {
+  const item = byId.get(itemId);
+  if (!item || !standing(character) || catalogState(account, character, itemId) !== 'buy') return null;
+  const price = catalogPrice(item.rarity);
+  const bought: Character = { ...character, gold: characterGold(character) - price, ownedItemIds: [...character.ownedItemIds, itemId] };
+  return { character: recordRelicEarned(bought, itemId), item, price };
 }
