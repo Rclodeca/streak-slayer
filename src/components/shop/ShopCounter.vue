@@ -41,7 +41,7 @@ watch(
 );
 
 watch(
-  () => [tabStore.shopSide, shopNews.todayKey.value, shopNews.turnStart.value] as const,
+  () => [tabStore.shopSide, shopNews.todayKey.value] as const,
   ([side]) => {
     if (!isSealed(side)) shopNews.see(side);
   },

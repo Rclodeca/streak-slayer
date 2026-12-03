@@ -117,26 +117,24 @@ export function tonicPrice(): number {
   return TONIC_GOLD;
 }
 
-/** The gold services' base price (as boss kills' worth of gold) and how much it climbs for each one held: skills with Overdrive, enchanted worn items, rerolls bought this turn. Steep, so the last climbs always have somewhere to put their gold. */
+/** The old services' base price, as boss kills' worth of gold, climbing ×`climb` per buy. Read only by the old gold-budget test; goes with it. */
 export const SERVICE_PRICES = {
   reroll: { base: 2, climb: 2 },
   overdrive: { base: 5, climb: 2 },
   enchant: { base: 3, climb: 2 },
 } as const;
 
-/** The price of a reroll, Overdrive or enchant while boss `bossIndex` is up, with `bought` held (see SERVICE_PRICES). Live, not locked. */
-export function servicePrice(id: keyof typeof SERVICE_PRICES, bought: number, bossIndex: number, prestige: number): number {
-  const { base, climb } = SERVICE_PRICES[id];
-  return goldPrice(base * climb ** bought * RUN_PRICE_FACTOR, bossIndex, prestige);
-}
-
-/** Boss kills' worth of gold for each slot bought: the 5th, 6th, 7th and 8th. */
+/** The old slot prices as boss kills' worth of gold. Read only by the old gold-budget test; goes with it. */
 export const SLOT_PRICE_FACTORS = [2, 4, 6, 8] as const;
 
+/** The price of a reroll, Overdrive or enchant with `bought` of it bought this run (see UPGRADE_PRICES). */
+export function servicePrice(id: keyof typeof UPGRADE_PRICES, bought: number): number {
+  return ladderPrice(UPGRADE_PRICES[id], bought);
+}
+
 /** The price of the next slot with `upgrades` bought this run, or null once all 8 are open. */
-export function slotPrice(upgrades: number, bossIndex: number, prestige: number): number | null {
-  const factor = SLOT_PRICE_FACTORS[upgrades];
-  return factor === undefined ? null : goldPrice(factor * RUN_PRICE_FACTOR, bossIndex, prestige);
+export function slotPrice(upgrades: number): number | null {
+  return SLOT_PRICES[upgrades] ?? null;
 }
 
 /**

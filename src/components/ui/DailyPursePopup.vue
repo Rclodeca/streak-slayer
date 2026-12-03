@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ChevronRight, Coins } from 'lucide-vue-next';
+import { Coins } from 'lucide-vue-next';
 import { useCenteredArt } from '../../composables/useCenteredArt';
 import { useDailyPurse } from '../../composables/useDailyPurse';
 import { useModalPriority } from '../../composables/useModalPriority';
@@ -8,11 +8,10 @@ import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
 
 // The daily purse (docs/mockups/daily-login.html, option A): the shopkeeper's
-// room across the top, the day's gold in a sunk well, and Claim. On the day a
-// new service begins its turn, it rides along as a card that claims and opens
-// Shop → Services. A perfect week's gems (paid already) sit in a smaller well
+// room across the top, the day's gold in a sunk well, and Claim. A perfect
+// week's gems (paid already) sit in a smaller well
 // under the gold. Shows before the Daily update (useModalPriority).
-const { gold, weekGems, newService, claim, claimAndVisitServices } = useDailyPurse();
+const { gold, weekGems, claim } = useDailyPurse();
 const { purseVisible } = useModalPriority();
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -40,16 +39,6 @@ const offset = useCenteredArt(strip, ART_W);
       <p v-if="weekGems" class="purse-week" :aria-label="`Perfect week, ${weekGems} gems`">
         <StatIcon name="gems" :size="18" /><b>+{{ weekGems }}</b>Perfect week
       </p>
-
-      <button v-if="newService" type="button" class="purse-service" @click="claimAndVisitServices">
-        <img :src="`${baseUrl}sprites/services/${newService.id}.png`" alt="" />
-        <span class="purse-service-text">
-          <small>New service</small>
-          <strong>{{ newService.name }}</strong>
-          <span>{{ newService.effect }}</span>
-        </span>
-        <ChevronRight :size="20" aria-hidden="true" />
-      </button>
 
       <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" />Claim</button>
     </div>
@@ -153,60 +142,6 @@ const offset = useCenteredArt(strip, ART_W);
   line-height: 1;
   color: var(--icon-gem);
   text-shadow: 0 1px 0 #000;
-}
-
-/* A lifted card: the service's seal, its name and effect, and a way to it. */
-.purse-service {
-  display: grid;
-  grid-template-columns: 64px 1fr auto;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  margin-top: 12px;
-  padding: 8px 10px;
-  border: 0;
-  text-align: left;
-  color: var(--text);
-  background: var(--card);
-  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
-  box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo);
-  cursor: pointer;
-}
-
-/* The 32x32 seal at 2 CSS px per art pixel, as in the service popups. */
-.purse-service img {
-  width: 64px;
-  height: 64px;
-  image-rendering: pixelated;
-}
-
-.purse-service-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.purse-service-text small {
-  font-family: var(--heading);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--brass, var(--accent));
-}
-
-.purse-service-text strong {
-  font-family: var(--serif);
-  font-size: 0.95rem;
-  color: var(--text-h);
-}
-
-.purse-service-text span {
-  font-size: 0.8rem;
-}
-
-.purse-service svg {
-  color: var(--moon, var(--accent));
 }
 
 .claim {

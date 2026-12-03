@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { HandCoins } from 'lucide-vue-next';
 import { FREEZE, MAX_EQUIP_SLOTS, SERVICE_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, maxEquipSlots } from '../../game-engine';
+import type { ServiceId } from '../../game-engine';
 import { useServices } from '../../composables/useServices';
 import { useVault } from '../../composables/useVault';
 import { useAccountStore } from '../../store/accountStore';
@@ -14,25 +15,15 @@ import ShopServicePicker from './ShopServicePicker.vue';
 import ShopWareRow from './ShopWareRow.vue';
 
 // The Services side (docs/mockups/services-rotation.html): work done at once,
-// to a skill, a worn item or the hero. One gold service on offer for each
-// 3-day turn (Item slots, Overdrive, Reroll, Enchant) on a big card with its
-// scene, the next one peeking out under it; below, the streak freeze and the
-// Gold Pouch for gems, always there, each with its round seal
-// (docs/mockups/services-art.html, B). The turn is put on the character when
-// the side opens, a turn runs out (or the dev Skip day) and on a new run.
+// to a skill, a worn item or the hero. The four gold upgrades (Item slots,
+// Overdrive, Reroll, Enchant), always open, each on a card with its scene and
+// its next price; below, the streak freeze and the Gold Pouch for gems, each
+// with its round seal (docs/mockups/services-art.html, B).
 const accountStore = useAccountStore();
 const characterStore = useCharacterStore();
 const habitStore = useHabitStore();
 const services = useServices();
 const vault = useVault();
-
-watch(
-  () => characterStore.character.serviceTurn !== services.turn.value,
-  (stale) => {
-    if (stale) services.ensureTurn();
-  },
-  { immediate: true },
-);
 
 // A slot buys in one tap, the others ask for a target first.
 const SERVICE_LABELS = { none: { reroll: 'No habits', overdrive: 'No habits', enchant: 'Nothing worn', slot: '' }, maxed: 'Full' } as const;
@@ -44,27 +35,17 @@ const pickerOpen = computed({
   },
 });
 
-const defOf = (id: string) => SERVICE_DEFS.find((def) => def.id === id)!;
-const card = computed(() => {
-  const def = defOf(services.turn.value.id);
-  const state = services.state(def.id);
-  const label = state.status === 'none' ? SERVICE_LABELS.none[def.id] : state.status === 'maxed' ? SERVICE_LABELS.maxed : undefined;
-  const next = defOf(services.next.value);
-  const slots = maxEquipSlots(characterStore.character);
-  const change = def.id === 'slot' && slots < MAX_EQUIP_SLOTS ? `${slots} → ${slots + 1} slots` : undefined;
-  return {
-    ...def,
-    price: state.price,
-    buyable: state.status === 'buy',
-    short: state.status === 'short',
-    label,
-    next: { id: next.id, name: next.name },
-    change,
-  };
-});
+const cards = computed(() =>
+  SERVICE_DEFS.map((def) => {
+    const state = services.state(def.id);
+    const label = state.status === 'none' ? SERVICE_LABELS.none[def.id] : state.status === 'maxed' ? SERVICE_LABELS.maxed : undefined;
+    const slots = maxEquipSlots(characterStore.character);
+    const change = def.id === 'slot' && slots < MAX_EQUIP_SLOTS ? `${slots} → ${slots + 1} slots` : undefined;
+    return { ...def, price: state.price, buyable: state.status === 'buy', short: state.status === 'short', label, change };
+  }),
+);
 
-function onService() {
-  const id = card.value.id;
+function onService(id: ServiceId) {
   if (id === 'slot') services.buySlot();
   else pickerService.value = id;
 }
@@ -99,17 +80,17 @@ const pouch = computed(() => {
 <template>
   <div class="shop-wares">
     <ShopServiceCard
+      v-for="card in cards"
       :id="card.id"
+      :key="card.id"
       :name="card.name"
       :text="card.effect"
       :price="card.price"
       :buyable="card.buyable"
       :short="card.short"
       :label="card.label"
-      :days-left="services.daysLeft.value"
-      :next="card.next"
       :change="card.change"
-      @buy="onService"
+      @buy="onService(card.id)"
     />
 
     <SectionTitle title="Services"><HandCoins :size="20" class="section-icon" /></SectionTitle>

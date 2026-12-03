@@ -1,6 +1,7 @@
 // What the shop's "new" dots have been cleared for (see useShopNews): the day
-// whose stock the player last saw on Items, the start of the service turn they
-// last saw on Services, and whether they have opened Looks. A UI setting, not
+// whose stock the player last saw on Items, the day they first opened
+// Services (empty until then; the side has no rotation any more), and whether
+// they have opened Looks. A UI setting, not
 // game state: it lives in its own localStorage key (like hintStore's) so a
 // death reset or a SaveState schema bump never lights a dot again.
 

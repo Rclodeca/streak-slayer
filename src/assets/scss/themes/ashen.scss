@@ -4457,27 +4457,18 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     border-top: 2px solid var(--rarity);
   }
 
-  // The service on its turn (docs/mockups/services-rotation.html): its scene
-  // in place of the velvet, a parchment ribbon for the days left, a brass
-  // seam, and a dim strip under it for the next one.
-  .shop-featured.service-turn {
+  // An upgrade's card (docs/mockups/services-rotation.html): its scene in
+  // place of the velvet and a brass seam.
+  .shop-featured.upgrade-card {
     --rarity: var(--brass-solid);
   }
 
-  .shop-featured.service-turn .velvet {
+  .shop-featured.upgrade-card .velvet {
     background: #07080c;
   }
 
-  .shop-featured.service-turn .velvet::after {
+  .shop-featured.upgrade-card .velvet::after {
     content: none;
-  }
-
-  .shop-featured.service-turn .ribbon {
-    padding: 4px 8px;
-    letter-spacing: 0.08em;
-    text-transform: none;
-    color: #2a2014;
-    background: #e9dcc0;
   }
 
   // The foot-of-screen note (docs/mockups/potion-toast.html, A): a lifted
@@ -4507,32 +4498,9 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   // What a buy changes ("7 → 8 slots"): bold, in the card's ink.
-  .shop-featured.service-turn .service-change {
+  .shop-featured.upgrade-card .service-change {
     font-weight: 800;
     color: var(--card-ink);
-  }
-
-  .service-turn .service-next {
-    @include true-sans(0.8rem);
-    color: var(--spent-text);
-    background: color-mix(in srgb, var(--card) 70%, #000);
-    border-top: 2px solid var(--card-lo);
-  }
-
-  .service-turn .service-next b {
-    @include name-serif(700);
-    color: var(--text);
-  }
-
-  .service-turn .service-next-seal {
-    opacity: 0.7;
-    filter: grayscale(0.4);
-  }
-
-  .service-turn .service-next-when {
-    @include plain-label(0.65rem, 700);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .shop-note {

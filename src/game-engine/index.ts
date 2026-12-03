@@ -27,7 +27,6 @@ export type {
   BlindStatusEffect,
   SeverStatusEffect,
   SunderStatusEffect,
-  ServiceTurn,
 } from './types';
 
 export {
@@ -221,21 +220,17 @@ export type { TonicId } from './shop';
 export { buyPouch, pouchState } from './vault';
 export {
   SERVICE_DEFS,
-  SERVICE_TURN_DAYS,
   buyEnchant,
   buyOverdrive,
   buyReroll,
   buySlot,
   enchantTargets,
   overdriveTargets,
-  nextService,
   rerollTargets,
   serviceState,
-  serviceTurn,
-  syncServiceTurn,
-  turnDaysLeft,
+  upgradesBoughtOf,
 } from './services';
-export type { ServiceId } from './services';
+export type { LadderUpgradeId, ServiceId } from './services';
 
 export type { TalentDef, TalentEffectId, TalentId, TalentShoot } from './talents';
 export {

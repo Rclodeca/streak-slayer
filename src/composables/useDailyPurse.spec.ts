@@ -7,8 +7,6 @@ import { useAccountStore } from '../store/accountStore';
 import { useBossStore } from '../store/bossStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useHabitStore } from '../store/habitStore';
-import { useShopSeenStore } from '../store/shopSeenStore';
-import { useTabStore } from '../store/tabStore';
 import { useDailyPurse } from './useDailyPurse';
 import { useDeathScreen } from './useDeathScreen';
 import { useMissedSkillsGate } from './useMissedSkillsGate';
@@ -79,36 +77,12 @@ describe('useDailyPurse', () => {
     expect(useModalPriority().purseVisible.value).toBe(true);
   });
 
-  it('brings the news of a service whose turn began today, and opens it', () => {
+  it('offers no new-service card: the Upgrades are always open', () => {
     const characterStore = useCharacterStore();
-    characterStore.setCharacter({ ...characterStore.character, servicesUnlocked: true, serviceTurn: { id: 'overdrive', startDayKey: TODAY } });
+    characterStore.setCharacter({ ...characterStore.character, servicesUnlocked: true });
     const purse = useDailyPurse();
-    expect(purse.newService.value?.id).toBe('overdrive');
-
-    purse.notice(TODAY);
-    purse.claimAndVisitServices();
-    expect(purse.due.value).toBe(false);
-    expect(useTabStore().tab).toBe('shop');
-    expect(useTabStore().shopSide).toBe('services');
-  });
-
-  it('has no news while Services is still sealed', () => {
-    const characterStore = useCharacterStore();
-    characterStore.setCharacter({ ...characterStore.character, serviceTurn: { id: 'overdrive', startDayKey: TODAY } });
-    expect(useDailyPurse().newService.value).toBeNull();
-  });
-
-  it('has no news once the service was seen, on a later day of its turn, or before the run had a turn', () => {
-    const characterStore = useCharacterStore();
-    const purse = useDailyPurse();
-    expect(purse.newService.value).toBeNull();
-
-    characterStore.setCharacter({ ...characterStore.character, serviceTurn: { id: 'overdrive', startDayKey: '2026-11-16' } });
-    expect(purse.newService.value).toBeNull();
-
-    characterStore.setCharacter({ ...characterStore.character, serviceTurn: { id: 'overdrive', startDayKey: TODAY } });
-    useShopSeenStore().seeServices(TODAY);
-    expect(purse.newService.value).toBeNull();
+    expect('newService' in purse).toBe(false);
+    expect('claimAndVisitServices' in purse).toBe(false);
   });
 
   it("claim clears the week's gems", () => {

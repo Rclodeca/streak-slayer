@@ -172,7 +172,10 @@ export interface Character {
   // starts on Item slots. A save from before the shop's slots reads the old
   // `takenEventIds` instead (see migrateLevelEvents).
   slotUpgrades?: number;
-  serviceTurn?: ServiceTurn;
+  // Rerolls, Overdrives and enchants bought this run: each upgrade's next
+  // price is the next step on its ladder (see services.ts). A fresh character
+  // has none, so a prestige starts them over; a death keeps them.
+  upgradesBought?: Partial<Record<'reroll' | 'overdrive' | 'enchant', number>>;
   // The day the Gold Pouch was last bought (see vault.ts). A fresh character
   // has none, so a death resets it. (A save from before the daily stock took
   // the gem gear may still carry an unused `vault`.)
@@ -476,9 +479,3 @@ export interface QuestWeek {
   completed: number;
 }
 
-/** The service on offer for 3 days from `startDayKey`, and the rerolls bought in this turn (they set a reroll's price). */
-export interface ServiceTurn {
-  id: 'reroll' | 'overdrive' | 'enchant' | 'slot';
-  startDayKey: string;
-  rerolls?: number;
-}

@@ -137,13 +137,12 @@ describe('the gold price sheet', () => {
     expect(TALENT_COST(150, 20, 4).gold).toBe(145); // 144 → 145
   });
 
-  it('slots, services and the climbs follow the spec', () => {
-    // Each × RUN_PRICE_FACTOR (0.7), rounded to 5.
-    expect([0, 1, 2, 3].map((u) => slotPrice(u, 10, 2))).toEqual([195, 390, 590, 785]);
-    expect(slotPrice(4, 10, 2)).toBeNull();
-    expect([0, 1, 2].map((b) => servicePrice('enchant', b, 10, 2))).toEqual([295, 590, 1175]);
-    expect([0, 1].map((b) => servicePrice('reroll', b, 10, 2))).toEqual([195, 390]);
-    expect([0, 1].map((b) => servicePrice('overdrive', b, 10, 2))).toEqual([490, 980]);
+  it('slots and services follow their ladders, at every boss and prestige', () => {
+    expect([0, 1, 2, 3].map((u) => slotPrice(u))).toEqual([255, 535, 780, 1040]);
+    expect(slotPrice(4)).toBeNull();
+    expect([0, 1, 2].map((b) => servicePrice('enchant', b))).toEqual([1370, 2130, 3300]);
+    expect([0, 1].map((b) => servicePrice('reroll', b))).toEqual([145, 310]);
+    expect([0, 1].map((b) => servicePrice('overdrive', b))).toEqual([385, 770]);
   });
 
   it('the Pouch pays three kills at the current boss; the purse a fifth of one', () => {

@@ -177,71 +177,66 @@ describe('ShopSection', () => {
     describe('services', () => {
       const services = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.shop-ware-row.service');
       const rowFor = (wrapper: ReturnType<typeof mount>, name: string) => services(wrapper).find((row) => row.find('.shop-name').text() === name)!;
-      const card = (wrapper: ReturnType<typeof mount>) => wrapper.find('.service-turn');
-      const today = () => dailyPeriodKey(useDebugClockStore().now());
-      const onTurn = (id: 'slot' | 'overdrive' | 'reroll' | 'enchant', daysAgo = 0) => ({ serviceTurn: { id, startDayKey: addDaysToDayKey(today(), -daysAgo) } });
+      const cards = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.upgrade-card');
+      const card = (wrapper: ReturnType<typeof mount>, name: string) => cards(wrapper).find((c) => c.find('.shop-name').text() === name)!;
+      const worn = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 1).map((item) => item.id);
+      const wearing = { ownedItemIds: worn, equippedItemIds: worn };
       const open = async () => {
         const wrapper = mount(ShopSection, { attachTo: document.body });
         await wrapper.find('.side-services').trigger('click');
         return wrapper;
       };
 
-      it("a new run's first turn is Item slots on its card, the streak freeze and the Gold Pouch below", async () => {
+      it('all four upgrades are open at once, each with its own price, the streak freeze and the Gold Pouch below', async () => {
         useHabitStore().setHabits([createHabit('Read', 'daily', 'easy', false, createRng(3))]);
-        const characterStore = hero(100000);
+        hero(100000, wearing);
         const wrapper = await open();
-        expect(card(wrapper).find('.shop-name').text()).toBe('Item slots');
-        expect(card(wrapper).find('.shop-text').text()).toBe('Increase item slots by one.');
-        expect(card(wrapper).find('.service-change').text()).toBe('4 → 5 slots');
-        expect(card(wrapper).find('.ribbon').text()).toBe('3d left');
-        expect(card(wrapper).find('.service-scene').attributes('src')).toMatch(/sprites\/services\/slot-scene\.png$/);
-        expect(card(wrapper).find('.service-next').text()).toContain('Overdrive');
-        expect(characterStore.character.serviceTurn).toEqual({ id: 'slot', startDayKey: today() });
+        expect(cards(wrapper).map((c) => c.find('.shop-name').text())).toEqual(['Item slots', 'Overdrive', 'Reroll', 'Enchant']);
+        expect(cards(wrapper).map((c) => c.find('.shop-buy .price').attributes('aria-label'))).toEqual(['255 gold', '385 gold', '145 gold', '1370 gold']);
+        expect(cards(wrapper).every((c) => c.find('.shop-buy').attributes('disabled') === undefined)).toBe(true);
+        expect(card(wrapper, 'Item slots').find('.shop-text').text()).toBe('Increase item slots by one.');
+        expect(card(wrapper, 'Item slots').find('.service-change').text()).toBe('4 → 5 slots');
+        expect(card(wrapper, 'Reroll').find('.service-scene').attributes('src')).toMatch(/sprites\/services\/reroll-scene\.png$/);
+        expect(wrapper.find('.upgrade-card .ribbon').exists()).toBe(false);
+        expect(wrapper.find('.service-next').exists()).toBe(false);
+        expect(wrapper.text()).not.toMatch(/\dd left/);
         expect(services(wrapper).map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
         expect(rowFor(wrapper, 'Streak Freeze').find('.price').attributes('aria-label')).toMatch(/gems$/);
       });
 
-      it('after 3 days the next one takes the card', async () => {
-        useHabitStore().setHabits([createHabit('Read', 'daily', 'easy', false, createRng(3))]);
-        const characterStore = hero(100000, onTurn('slot', 3));
-        const wrapper = await open();
-        expect(card(wrapper).find('.shop-name').text()).toBe('Overdrive');
-        expect(card(wrapper).find('.ribbon').text()).toBe('3d left');
-        expect(characterStore.character.serviceTurn).toEqual({ id: 'overdrive', startDayKey: today() });
-      });
-
       it('reads what stands in the way', async () => {
         useHabitStore().setHabits([]);
-        hero(100000, onTurn('enchant'));
+        hero(100000);
         const wrapper = await open();
-        expect(card(wrapper).find('.shop-buy').text()).toBe('Nothing worn');
-        expect(card(wrapper).find('.shop-buy').attributes('disabled')).toBeDefined();
+        expect(card(wrapper, 'Enchant').find('.shop-buy').text()).toBe('Nothing worn');
+        expect(card(wrapper, 'Enchant').find('.shop-buy').attributes('disabled')).toBeDefined();
+        expect(card(wrapper, 'Reroll').find('.shop-buy').text()).toBe('No habits');
       });
 
       it('short on gold is disabled and slots at 8 read Full', async () => {
-        hero(0, onTurn('slot'));
+        hero(0);
         const wrapper = await open();
-        expect(card(wrapper).find('.shop-buy').attributes('disabled')).toBeDefined();
+        expect(card(wrapper, 'Item slots').find('.shop-buy').attributes('disabled')).toBeDefined();
         wrapper.unmount();
-        hero(100000, { slotUpgrades: 4, ...onTurn('slot') });
+        hero(100000, { slotUpgrades: 4 });
         const full = await open();
-        expect(card(full).find('.shop-buy').text()).toBe('Full');
-        expect(card(full).find('.service-change').exists()).toBe(false);
+        expect(card(full, 'Item slots').find('.shop-buy').text()).toBe('Full');
+        expect(card(full, 'Item slots').find('.service-change').exists()).toBe(false);
       });
 
       it('Item slots buys one slot in one tap', async () => {
         useHabitStore().setHabits([]);
-        const characterStore = hero(100000, onTurn('slot'));
+        const characterStore = hero(100000);
         const wrapper = await open();
-        await card(wrapper).find('.shop-buy').trigger('click');
+        await card(wrapper, 'Item slots').find('.shop-buy').trigger('click');
         expect(maxEquipSlots(characterStore.character)).toBe(5);
       });
 
       it('Reroll opens the picker instead of buying', async () => {
         useHabitStore().setHabits([createHabit('Read', 'daily', 'easy', false, createRng(3))]);
-        const characterStore = hero(100000, onTurn('reroll'));
+        const characterStore = hero(100000);
         const wrapper = await open();
-        await card(wrapper).find('.shop-buy').trigger('click');
+        await card(wrapper, 'Reroll').find('.shop-buy').trigger('click');
         await flushPromises();
         expect(characterStore.character.gold).toBe(100000);
         expect(document.querySelector('.reroll-row')).not.toBeNull();
