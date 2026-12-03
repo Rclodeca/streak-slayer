@@ -293,7 +293,7 @@ describe('balanced talents', () => {
 
 describe('Gold Pouch', () => {
   it('opens at most every `everyDays` days, day 1 included', () => {
-    PRICES.gems.pouch.everyDays = 2;
+    PRICES.gems.pouches.everyDays = 2;
     const econ = createEcon('heavy', {});
     econ.shortcutPot = 100;
     econ.goal = { kind: 'slot' };
@@ -302,7 +302,7 @@ describe('Gold Pouch', () => {
       spendGold(hero(0), habits, econ, 1, day, WEEK, createRng(3));
       return sum(econ.ledger, { currency: 'gems', key: 'pouch', toDay: day });
     });
-    const gems = PRICES.gems.pouch.gems;
+    const gems = PRICES.gems.pouches.large.gems;
     expect(pouches).toEqual([gems, gems, 2 * gems]);
   });
 });

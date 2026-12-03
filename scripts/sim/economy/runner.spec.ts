@@ -40,8 +40,8 @@ describe('the economy run', () => {
     expect(runOnce(base)).toEqual(runOnce(base));
   });
 
-  it('never spends gold or gems it doesn\'t have', () => {
-    const eco = runOnce({ ...base, days: 120 }).economy!;
+  it.each(['free', 'speed', 'heavy'] as const)('never spends gold or gems it doesn\'t have (%s)', (payer) => {
+    const eco = runOnce({ ...base, days: 120, economy: { payer } }).economy!;
     const ledger = fromJSON(eco.ledger);
     const climbOf = (day: number) => eco.climbStarts.filter((start) => start <= day).length;
     let gems = 0;
@@ -54,6 +54,21 @@ describe('the economy run', () => {
       gems = sum(ledger, { currency: 'gems', flow: 'earn', toDay: day }) - sum(ledger, { currency: 'gems', flow: 'spend', toDay: day });
       expect(gems).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it('pays the login bonus every 7 days logged in, and no perfect week', () => {
+    const ledger = fromJSON(runOnce(base).economy!.ledger); // 40 days
+    expect(sum(ledger, { currency: 'gems', key: 'login' })).toBe(5 * PRICES.gems.login.gems);
+    expect(sum(ledger, { currency: 'gems', key: 'perfect-week' })).toBe(0);
+  });
+
+  it('counts deaths and revives, and the gold a revive kept', () => {
+    const r = runOnce({ ...base, player: 'sloppy', days: 120, seed: 5003 });
+    const ledger = fromJSON(r.economy!.ledger);
+    expect(sum(ledger, { currency: 'count', key: 'deaths' })).toBe(r.deathDays.length);
+    const revives = sum(ledger, { currency: 'count', key: 'revives' });
+    expect(revives).toBe(sum(ledger, { currency: 'gems', key: 'revive' }) / PRICES.gems.revive);
+    if (revives) expect(sum(ledger, { currency: 'count', key: 'revive-gold' })).toBeGreaterThanOrEqual(0);
   });
 
   it('pays every level\'s gems, kill level-ups before a prestige included', () => {

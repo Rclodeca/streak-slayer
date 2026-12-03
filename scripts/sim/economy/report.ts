@@ -23,6 +23,8 @@ import type { PayerKind } from './prices';
 import type { TalentStyle } from './shopper';
 import { SHOPPING_LIST, affordDays, incomeCurve, listBudget, listDay, listPrice } from './shoppingList';
 
+/** The runs of the free player and the two payers, the tables that set them side by side. */
+type Payers = Record<'free' | 'light' | 'heavy', RunResult[]>;
 const MILESTONES = Object.keys(LABELS) as MilestoneId[];
 /** Climb names: the climb after rank V (no more prestige) is V+. */
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'V+'];
@@ -58,11 +60,11 @@ const dayCell = (hit: Hit | undefined) => (hit ? `d${hit.day}` : '—');
 export const TARGET_HEAD = ['Milestone', 'Free target', 'Payer target', 'Free', '', 'Light', '', 'Heavy', ''];
 
 /** Per milestone: the targets, then the free, light and heavy medians, each with its check. */
-export function targetTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+export function targetTable(byPayer: Payers): string[][] {
   return (Object.keys(TARGETS) as MilestoneId[]).map((id) => {
     const t = TARGETS[id]!;
     const [free, light, heavy] = (['free', 'light', 'heavy'] as const).map((p) => hitOf(byPayer[p], id));
-    const len = (p: PayerKind, hit: Hit | undefined) => (hit ? climbLength(byPayer[p], hit.climb) : 30);
+    const len = (p: keyof Payers, hit: Hit | undefined) => (hit ? climbLength(byPayer[p], hit.climb) : 30);
     return [
       LABELS[id], t.text[0], t.text[1],
       cell(free), checkTarget(t.free, free, len('free', free)),
@@ -82,7 +84,7 @@ const climbDay = (climb: number, day: number | undefined) => (day === undefined 
  * bought it (buys with a milestone only; '' for the rest); then the light and
  * heavy afford days in order, with their checks.
  */
-export function listTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+export function listTable(byPayer: Payers): string[][] {
   const curves = [1, 2].map((climb) => incomeCurve(byPayer.free, climb));
   const [free, light, heavy] = (['free', 'light', 'heavy'] as const).map((p) => affordDays(byPayer[p]));
   return SHOPPING_LIST.flatMap((entry, i) => {
@@ -187,7 +189,7 @@ const runsIn = (results: RunResult[], climb: number) => results.filter((r) => ec
 /** Each currency's keys by flow, in report order; keys not listed follow, by name. */
 const KEY_ORDER: Record<'gold' | 'gems', Record<Flow, string[]>> = {
   gold: { earn: ['kills', 'purse', 'sell', 'trials', 'start', 'pouch'], spend: ['talents', 'slots', 'shop', 'deal', 'catalog', 'upgrades', 'supplies', 'prestige'], lose: ['death', 'prestige'] },
-  gems: { earn: ['start', 'levels', 'trials', 'prestige', 'perfect-week', 'bought'], spend: ['revive', 'freeze', 'skin', 'dungeon', 'pouch', 'double-exp', 'restock'], lose: [] },
+  gems: { earn: ['start', 'levels', 'trials', 'prestige', 'login', 'bought'], spend: ['revive', 'freeze', 'skin', 'dungeon', 'pouch', 'exp', 'double-exp', 'restock'], lose: [] },
 };
 
 /**
@@ -258,7 +260,7 @@ export function gearTable(results: RunResult[]): string[][] {
 export const SOURCE_HEAD = ['Climb', ...['Free', 'Light', 'Heavy'].flatMap((payer) => [`${payer}: drops`, 'shop', 'deals', 'catalog'])];
 
 /** Per climb and payer: the share of the gear worn at the climb's end (the last climb at the run's end) that dropped, came from the weekly stock at full price, came from it as a deal and came from the catalog; the rest is starting gear. */
-export function sourceTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+export function sourceTable(byPayer: Payers): string[][] {
   const climbs = Math.max(0, ...Object.values(byPayer).flat().map((r) => eco(r).climbGear.length));
   return Array.from({ length: climbs }, (_, i) => [ROMAN[i], ...(['free', 'light', 'heavy'] as const).flatMap((payer) => {
     const items = byPayer[payer].flatMap((r) => eco(r).climbGear[i] ?? []).map((worn) => worn.split('|')[1]);
@@ -281,7 +283,7 @@ export function firstWornTable(results: RunResult[]): string[][] {
 export const CATALOG_HEAD = ['Payer', 'Found, end of I', 'II', 'III', 'IV', 'V', `All ${ITEM_CATALOG.filter((item) => item.rarity !== 'relic').length} non-relics`, `All ${ITEM_CATALOG.length}`, 'Relics by the end'];
 
 /** Per payer: the items found (the catalog's size) by each climb's end, mean over the runs that finished it; when a run first held every non-relic and every item (median, with the share of runs that got there); and the relics found by the run's end (mean). */
-export function catalogTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+export function catalogTable(byPayer: Payers): string[][] {
   return (['free', 'light', 'heavy'] as const).filter((payer) => byPayer[payer].length).map((payer) => {
     const runs = byPayer[payer];
     const sizes = [1, 2, 3, 4, 5].map((climb) => {

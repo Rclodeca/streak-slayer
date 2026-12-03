@@ -393,9 +393,9 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
     if (!econ.goal) break;
     const price = goalPrice(character, econ, econ.goal);
     const reserve = econ.talentStyle === 'eager' ? 0 : Math.min(gold(character), talentPot(econ, character));
-    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && (!econ.lastPouchDay || day - econ.lastPouchDay >= PRICES.gems.pouch.everyDays) && spendPot(econ, PRICES.gems.pouch.gems, 'pouch', day)) {
+    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && (!econ.lastPouchDay || day - econ.lastPouchDay >= PRICES.gems.pouches.everyDays) && spendPot(econ, PRICES.gems.pouches.large.gems, 'pouch', day)) {
       econ.lastPouchDay = day;
-      const pouch = Math.round(PRICES.gems.pouch.bossKills * bossGold(bossIndex));
+      const pouch = Math.round(PRICES.gems.pouches.large.bossKills * bossGold(bossIndex));
       log(econ.ledger, day, econ.climb, 'gold', 'earn', 'pouch', pouch);
       character = withGold(character, pouch);
     }

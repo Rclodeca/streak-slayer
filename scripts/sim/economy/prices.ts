@@ -1,8 +1,8 @@
 // The proposed price sheet the sim plays (the economy rework design, §5–§10):
 // fixed gold prices, gem prices, the free gem scale and the payers' bought
 // gems. Tuned in stage 0 (docs/superpowers/specs/2026-12-01-economy-numbers.md);
-// 20% sell, 40% balanced talents and a 2-kill, 25-gem pouch from 2026-12-02's
-// experiments. Every gold price but the talents' now comes from days of income
+// 20% sell and 40% balanced talents from 2026-12-02's experiments; stage 3's
+// starting gem prices (§10). Every gold price but the talents' now comes from days of income
 // (effort.ts, the user's goals of 2026-12-02; a 50-seed run's "To apply"
 // line), including the new prestige price. The gold prices the game charges, the
 // shop's shares and the weekly stock are the engine's (constants/economy.ts),
@@ -16,7 +16,6 @@ import {
   ITEM_PRICES,
   PRESTIGE_GOLD,
   RESTOCK_CAP,
-  RESTOCK_GEMS,
   SELL_SHARE,
   SLOT_PRICES,
   TALENT_GOLD,
@@ -27,12 +26,14 @@ import {
   roundPrice,
 } from '../../../src/game-engine/constants/economy';
 import { TALENT_DEFS, talentNodeHeight } from '../../../src/game-engine/constants/talentTree';
+import type { PouchSize } from '../../../src/game-engine/constants/economy';
 import type { TalentId } from '../../../src/game-engine/constants/talentTree';
 import type { ItemRarity } from '../../../src/game-engine/items';
 import { MAX_PRESTIGE } from '../../../src/game-engine/prestige';
 import { talentMaxRank } from '../../../src/game-engine/talents';
 
-export type PayerKind = 'free' | 'light' | 'heavy';
+/** Who plays: the free player, the speed spender (free, no looks, every gem on time savers), and two payers. */
+export type PayerKind = 'free' | 'speed' | 'light' | 'heavy';
 
 export type { StockBand } from '../../../src/game-engine/constants/economy';
 
@@ -79,21 +80,31 @@ export const PRICES = {
    * of income; the first kept at the user's 1,000 (the days give ~900).
    */
   prestige: [...PRESTIGE_GOLD] as number[],
+  /**
+   * Stage 3's starting gem prices (the rework design §10): each time saver
+   * priced against its own effect, the second chances cheap. Placeholders the
+   * sim sets: the final prices come from its results, not the other way round.
+   */
   gems: {
-    /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
-    pouch: { gems: 25, bossKills: 2, everyDays: 1 },
-    doubleExp: 25,
-    restock: RESTOCK_GEMS as number,
+    /** Gold Pouches: `gems` for `bossKills` boss kills of gold, each at most once every `everyDays` days. */
+    pouches: { small: { gems: 25, bossKills: 1 }, large: { gems: 45, bossKills: 2 }, everyDays: 1 } as Record<PouchSize, { gems: number; bossKills: number }> & { everyDays: number },
+    /** The EXP Potion (+25% EXP, 3 days) and Double EXP (+100%, 3 days); one boost at a time. */
+    expPotion: 15,
+    doubleExp: 40,
+    restock: 15,
     restockCap: RESTOCK_CAP as number,
-    revive: 15,
+    /** Flat, on every death. */
+    revive: 30,
     freezePerDay: 2,
-    heroSkin: 250,
-    dungeon: 170,
+    heroSkin: 280,
+    dungeon: 150,
+    /** The login bonus: `gems` for every `everyDays` days logged in (a missed day pauses the count). */
+    login: { gems: 2, everyDays: 7 },
   },
   /** Scales each free gem source, for setting the cut. */
-  freeGemScale: { start: 1, levels: 1, trials: 1, prestige: 1, perfectWeek: 1 },
-  /** Gems bought on day 1 and every 30 days after. */
-  boughtGems: { free: 0, light: 125, heavy: 500 } as Record<PayerKind, number>,
+  freeGemScale: { start: 1, levels: 1, trials: 1, prestige: 1, login: 1 },
+  /** Gems bought on day 1 and every 30 days after. The speed spender buys none, like the free player. */
+  boughtGems: { free: 0, speed: 0, light: 125, heavy: 500 } as Record<PayerKind, number>,
 };
 
 export type PriceSheet = typeof PRICES;

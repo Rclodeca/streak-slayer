@@ -15,7 +15,7 @@ import type { HeroClass } from '../../src/game-engine/character';
 import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead, reviveForGems } from '../../src/game-engine/combat';
 import { ITEM_CATALOG } from '../../src/game-engine/constants/itemCatalog';
 import { UNLOCK_LEVELS } from '../../src/game-engine/constants/unlocks';
-import { PERFECT_WEEK_GEMS, PRESTIGE_GEMS, bossGold, purseGold } from '../../src/game-engine/constants/economy';
+import { DEATH_SETBACK, PRESTIGE_GEMS, bossGold, purseGold } from '../../src/game-engine/constants/economy';
 import { characterGold } from '../../src/game-engine/gold';
 import { createHabit, healingAllowed, healingRequired } from '../../src/game-engine/habits';
 import { applyDailyRegen } from '../../src/game-engine/itemEffects';
@@ -152,7 +152,6 @@ export function runOnce(opts: RunOptions): RunResult {
   let pointsEarned = 0;
   /** The highest level each climb reached, kept apart from the point paying so the test can check it. */
   const climbPeaks = [character.level];
-  let weekSpoiled = false;
   const quests = [{ id: 'sim-quest' } as Quest];
   const trial = (event: TrialEvent) => {
     if (eco) character = applyTrialEvent(character, event, dayKey);
@@ -322,6 +321,8 @@ export function runOnce(opts: RunOptions): RunResult {
     if (eco && wantsRevive(eco)) {
       const revived = reviveForGems(character, Infinity);
       if (revived) {
+        log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'revives', 1);
+        log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'revive-gold', Math.round((characterGold(character) * DEATH_SETBACK.goldPct) / 100));
         character = revived.character;
         payRevive(eco, day + 1);
         fell = false;
@@ -331,7 +332,10 @@ export function runOnce(opts: RunOptions): RunResult {
     const goldBefore = characterGold(character);
     const death = resolvePlayerDeathIfDead(character, boss, rng);
     if (death.died) {
-      if (eco) log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'death', goldBefore - characterGold(death.character));
+      if (eco) {
+        log(eco.ledger, day + 1, eco.climb, 'gold', 'lose', 'death', goldBefore - characterGold(death.character));
+        log(eco.ledger, day + 1, eco.climb, 'count', 'earn', 'deaths', 1);
+      }
       character = opts.noRpg ? death.character : chooseGear(death.character, habits, opts.expRush);
       boss = death.boss;
       result.deathDays.push(day + 1);
@@ -418,6 +422,14 @@ export function runOnce(opts: RunOptions): RunResult {
     const date = dateFor(day);
     dayKey = dailyPeriodKey(date);
 
+    // The login bonus: the sim's player opens the app every day, so it pays every `everyDays`-th day.
+    const login = PRICES.gems.login;
+    if (eco && (day + 1) % login.everyDays === 0) {
+      const gems = Math.round(login.gems * scale.login);
+      eco.account = { ...eco.account, gems: eco.account.gems + gems };
+      log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'login', gems);
+    }
+
     // The turnover for yesterday: held bad habits pay first, then the misses land.
     if (day > 0) {
       const yesterday = dailyPeriodKey(dateFor(day - 1));
@@ -428,17 +440,7 @@ export function runOnce(opts: RunOptions): RunResult {
         strike(h.id);
       }
       const missed = due.filter((h) => !h.isBad && h.lastCompletedPeriodKey !== yesterday);
-      if (missed.length) weekSpoiled = true;
       for (const h of missed) penalty(h.id);
-      // The perfect week: a calendar week (Monday to Sunday) with every good habit done every day.
-      if (eco && day % 7 === 0) {
-        if (!weekSpoiled) {
-          const gems = Math.round(PERFECT_WEEK_GEMS * scale.perfectWeek);
-          eco.account = { ...eco.account, gems: eco.account.gems + gems };
-          log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'perfect-week', gems);
-        }
-        weekSpoiled = false;
-      }
       habits = habits.map((h) => (h.lastCheckedPeriodKey !== dayKey ? { ...h, lastCheckedPeriodKey: dayKey } : h));
       const doom = resolveDoom(character, boss, dayKey);
       character = doom.character;
