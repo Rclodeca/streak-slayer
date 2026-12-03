@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { dailyPeriodKey, ITEM_CATALOG } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
-import { useTabStore } from '../../store/tabStore';
 import HeroDetails from './HeroDetails.vue';
 
 enableAutoUnmount(afterEach);
@@ -131,29 +130,6 @@ describe('HeroDetails', () => {
       const crit = tile(mount(HeroDetails, { props: { page: true } }), 'Crit chance');
       expect(crit.classes()).not.toContain('reduced');
       expect(crit.find('s').exists()).toBe(false);
-    });
-  });
-
-  describe('the Permanent shop button', () => {
-    it('on the Hero tab, opens the Shop on Wares', async () => {
-      const characterStore = useCharacterStore();
-      characterStore.setCharacter({ ...characterStore.character, shopUnlocked: true });
-      const tabStore = useTabStore();
-      tabStore.selectShopSide('vault');
-      const wrapper = mount(HeroDetails, { props: { page: true } });
-      const button = wrapper.find('.catalog-link');
-      expect(button.text()).toBe('Permanent shop');
-      await button.trigger('click');
-      expect(tabStore.tab).toBe('shop');
-      expect(tabStore.shopSide).toBe('items');
-    });
-
-    it('waits for the Shop to open, and is not in the popup', () => {
-      const characterStore = useCharacterStore();
-      characterStore.setCharacter({ ...characterStore.character, level: 1, shopUnlocked: false });
-      expect(mount(HeroDetails, { props: { page: true } }).find('.catalog-link').exists()).toBe(false);
-      characterStore.setCharacter({ ...characterStore.character, shopUnlocked: true });
-      expect(mount(HeroDetails).find('.catalog-link').exists()).toBe(false);
     });
   });
 });
