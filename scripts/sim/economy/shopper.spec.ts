@@ -6,7 +6,7 @@ import { createRng } from '../../../src/game-engine/rng';
 import type { Character, Habit } from '../../../src/game-engine/types';
 import { log, sum } from './ledger';
 import { PRICES, sellPrice } from './prices';
-import { createEcon, drawStock, pickGoal, retarget, spendGems, spendGold, wantsRevive, wearAndSell, wornGear } from './shopper';
+import { createEcon, pickGoal, retarget, spendGems, spendGold, wantsRevive, wearAndSell, wornGear } from './shopper';
 
 // These tests read a fixed sheet (the stage 0 draft), so tuning the real one doesn't move them.
 const tuned = structuredClone(PRICES);
@@ -361,83 +361,6 @@ describe('wearAndSell', () => {
 });
 
 const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
-
-describe('drawStock', () => {
-  const ids = (level: number, seed: number, extra: Partial<Character> = {}, found?: Set<string>) => drawStock(hero(0, { level, ...extra }), createRng(seed), PRICES.stock, false, found).itemIds;
-  const stocks = (level: number, n: number, extra: Partial<Character> = {}) => Array.from({ length: n }, (_, seed) => ids(level, seed, extra));
-  const counts = (stock: string[]) => ['common', 'uncommon', 'rare', 'epic', 'relic'].map((rarity) => count(stock, rarity));
-  const of = (rarities: string[]) => new Set(ITEM_CATALOG.filter((item) => rarities.includes(item.rarity)).map((item) => item.id));
-
-  it('stocks 4 rares below level 5', () => {
-    for (const stock of stocks(4, 20)) expect(counts(stock)).toEqual([0, 0, 4, 0, 0]);
-  });
-
-  it('stocks 2 epics and 2 rares from level 5 to 29', () => {
-    for (const stock of [...stocks(5, 20), ...stocks(29, 20)]) expect(counts(stock)).toEqual([0, 0, 2, 2, 0]);
-  });
-
-  it('stocks 1–3 epics and the rest rares from level 30, a relic in about a third', () => {
-    const all = stocks(30, 90);
-    for (const stock of all) {
-      const [common, uncommon, rare, epic, relic] = counts(stock);
-      expect(stock).toHaveLength(4);
-      expect(common + uncommon).toBe(0);
-      expect(epic).toBeGreaterThanOrEqual(1);
-      expect(epic).toBeLessThanOrEqual(3);
-      expect(relic).toBeLessThanOrEqual(1);
-      expect(rare + relic).toBe(4 - epic);
-    }
-    expect(new Set(all.map((stock) => count(stock, 'epic')))).toEqual(new Set([1, 2, 3]));
-    const share = all.filter((stock) => count(stock, 'relic') > 0).length / all.length;
-    expect(share).toBeGreaterThan(0.2);
-    expect(share).toBeLessThan(0.5);
-  });
-
-  it('leaves out what the hero owns, and fills from the band\'s other rarity when one runs dry', () => {
-    const rareIds = [...of(['rare'])];
-    for (const stock of stocks(5, 10, { ownedItemIds: rareIds })) expect(counts(stock)).toEqual([0, 0, 0, 4, 0]);
-  });
-
-  it('leaves out every item found before with unfoundOnly, and only then', () => {
-    const found = new Set(ITEM_CATALOG.filter((item) => item.rarity === 'rare' || item.rarity === 'epic').slice(0, 20).map((item) => item.id));
-    const seen = (unfoundOnly: boolean) => Array.from({ length: 30 }, (_, seed) => drawStock(hero(0, { level: 30 }), createRng(seed), { ...PRICES.stock, unfoundOnly }, false, found).itemIds).flat();
-    expect(seen(true).some((id) => found.has(id))).toBe(false);
-    expect(seen(false).some((id) => found.has(id))).toBe(true);
-  });
-
-  it('makes up the slots no unfound item can fill with deals, after one relic', () => {
-    const lastEpic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!.id;
-    const found = new Set([...of(['rare', 'epic'])].filter((id) => id !== lastEpic));
-    for (let seed = 0; seed < 10; seed++) {
-      const stock = drawStock(hero(0, { level: 30 }), createRng(seed), PRICES.stock, false, found);
-      expect(stock.itemIds).toHaveLength(4);
-      const unfound = stock.itemIds.filter((id) => !stock.deals.includes(id));
-      expect(unfound).toHaveLength(2);
-      expect(unfound).toContain(lastEpic);
-      expect(count(stock.itemIds, 'relic')).toBe(1);
-      expect(stock.deals).toHaveLength(2);
-      expect(stock.deals.every((id) => found.has(id))).toBe(true);
-    }
-  });
-
-  it('sells only rare deals below level 5 once every rare is found', () => {
-    const stock = drawStock(hero(0, { level: 1 }), createRng(1), PRICES.stock, false, of(['rare']));
-    expect(counts(stock.itemIds)).toEqual([0, 0, 4, 0, 0]);
-    expect(stock.deals).toEqual(stock.itemIds);
-  });
-
-  it('always has a relic when forced, while one is unfound', () => {
-    for (let seed = 0; seed < 10; seed++) {
-      expect(count(drawStock(hero(0, { level: 30 }), createRng(seed), PRICES.stock, true).itemIds, 'relic')).toBe(1);
-    }
-  });
-
-  it('still stocks 4 items when forced and every relic is held', () => {
-    const stock = ids(30, 1, { ownedItemIds: [...of(['relic'])] });
-    expect(stock).toHaveLength(4);
-    expect(count(stock, 'relic')).toBe(0);
-  });
-});
 
 describe('relic guarantee', () => {
   const stock = PRICES.stock;

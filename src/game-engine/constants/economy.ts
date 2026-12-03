@@ -30,6 +30,68 @@ export function sellPrice(rarity: ItemRarity): number {
   return roundPrice(ITEM_PRICES[rarity] * SELL_SHARE);
 }
 
+/** The permanent shop sells at this share of the price, so a rebuy after prestige never costs more than the first buy. */
+export const CATALOG_SHARE = 0.6;
+
+/** A deal (an item found before, filling a weekly slot no unfound item can) sells at this share, half the permanent shop's. */
+export const DEAL_SHARE = 0.3;
+
+/** Every item of these rarities is in the permanent shop, found or not. */
+export const CATALOG_ALL: readonly ItemRarity[] = ['common', 'uncommon'];
+
+/** An item's price in the permanent shop. */
+export function catalogPrice(rarity: ItemRarity): number {
+  return roundPrice(ITEM_PRICES[rarity] * CATALOG_SHARE);
+}
+
+/** An item's price as a weekly deal. */
+export function dealPrice(rarity: ItemRarity): number {
+  return roundPrice(ITEM_PRICES[rarity] * DEAL_SHARE);
+}
+
+/** How many of a rarity a weekly stock has: a set number, or [fewest, most], picked evenly. */
+export type StockCount = number | [number, number];
+
+/** One step of the weekly stock, from a hero level up. */
+export interface StockBand {
+  fromLevel: number;
+  /** Each rarity's count; `rest` fills the stock to its size. */
+  counts: Partial<Record<Exclude<ItemRarity, 'relic'>, StockCount>>;
+  rest: Exclude<ItemRarity, 'relic'>;
+  /** The chance of one relic, in place of a `rest` item. */
+  relicChance: number;
+}
+
+/** The weekly stock's rules: its size, its bands, the relic guarantee, and whether it stocks only items never found. */
+export interface StockRules {
+  size: number;
+  bands: StockBand[];
+  /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
+  relicAfterDry: number;
+  /** Stock only items never found (none in the permanent shop), then deals; otherwise anything the hero isn't holding. */
+  unfoundOnly: boolean;
+}
+
+/**
+ * The weekly stock (§7 of the rework): 4 items by the hero's level when it's
+ * drawn. Level resets at every prestige, so each climb starts over at the
+ * first step; relics open at level 30.
+ */
+export const WEEKLY_STOCK: StockRules = {
+  size: 4,
+  bands: [
+    { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
+    { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
+    { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
+  ],
+  relicAfterDry: 2,
+  unfoundOnly: true,
+};
+
+/** A restock of the week's four: gems, and how many a day. */
+export const RESTOCK_GEMS = 10;
+export const RESTOCK_CAP = 1;
+
 /** The 5th, 6th, 7th and 8th item slots. */
 export const SLOT_PRICES = [255, 535, 780, 1040] as const;
 

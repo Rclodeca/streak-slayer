@@ -3,16 +3,22 @@
 import { describe, expect, it } from 'vitest';
 import { TALENT_DEFS } from './constants/talentTree';
 import {
+  CATALOG_ALL,
   FREE_GEM_SOURCES,
   GEM_WARE_PRICES,
   GOLD_POUCH,
   ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
+  RESTOCK_CAP,
+  RESTOCK_GEMS,
   REVIVE_GEMS,
   SKIN_PRICES,
   SLOT_PRICES,
   UPGRADE_PRICES,
+  WEEKLY_STOCK,
   bossGold,
+  catalogPrice,
+  dealPrice,
   ladderPrice,
   pouchGold,
   prestigeGold,
@@ -142,5 +148,29 @@ describe('the fixed gold prices', () => {
     expect(trialGold(0.5, 10)).toBe(roundPrice(0.5 * bossGold(10)));
     expect(trialGold(0.5, 10)).toBe(70);
     expect(trialGold(0, 10)).toBe(0);
+  });
+});
+
+describe('the weekly stock and the permanent shop', () => {
+  const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'relic'] as const;
+
+  it('sells the permanent shop at 60% and a deal at 30%', () => {
+    expect(RARITIES.map(catalogPrice)).toEqual([20, 140, 225, 740, 1265]);
+    expect(RARITIES.map(dealPrice)).toEqual([10, 70, 115, 370, 635]);
+    expect(CATALOG_ALL).toEqual(['common', 'uncommon']);
+  });
+
+  it('stocks 4 a week by level band, and restocks for 10 gems once a day', () => {
+    expect(WEEKLY_STOCK).toEqual({
+      size: 4,
+      bands: [
+        { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
+        { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
+        { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
+      ],
+      relicAfterDry: 2,
+      unfoundOnly: true,
+    });
+    expect([RESTOCK_GEMS, RESTOCK_CAP]).toEqual([10, 1]);
   });
 });

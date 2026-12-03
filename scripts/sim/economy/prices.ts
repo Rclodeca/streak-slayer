@@ -4,18 +4,25 @@
 // 20% sell, 40% balanced talents and a 2-kill, 25-gem pouch from 2026-12-02's
 // experiments. Every gold price but the talents' now comes from days of income
 // (effort.ts, the user's goals of 2026-12-02; a 50-seed run's "To apply"
-// line), including the new prestige price. The gold prices the game charges are
-// the engine's (constants/economy.ts), copied in here; a plain object so the
+// line), including the new prestige price. The gold prices the game charges, the
+// shop's shares and the weekly stock are the engine's (constants/economy.ts),
+// copied in here; a plain object so the
 // worker can patch it (--set PRICES.items.rare=700) before the runner loads.
 
 import {
+  CATALOG_ALL,
+  CATALOG_SHARE,
+  DEAL_SHARE,
   ITEM_PRICES,
   PRESTIGE_GOLD,
+  RESTOCK_CAP,
+  RESTOCK_GEMS,
   SELL_SHARE,
   SLOT_PRICES,
   TALENT_GOLD,
   TONIC_GOLD,
   UPGRADE_PRICES,
+  WEEKLY_STOCK,
   ladderPrice as engineLadderPrice,
   roundPrice,
 } from '../../../src/game-engine/constants/economy';
@@ -27,17 +34,7 @@ import { talentMaxRank } from '../../../src/game-engine/talents';
 
 export type PayerKind = 'free' | 'light' | 'heavy';
 
-/** How many of a rarity a weekly stock has: a set number, or [fewest, most], picked evenly. */
-export type StockCount = number | [number, number];
-
-export interface StockBand {
-  fromLevel: number;
-  /** Each rarity's count; `rest` fills the stock to its size. */
-  counts: Partial<Record<Exclude<ItemRarity, 'relic'>, StockCount>>;
-  rest: Exclude<ItemRarity, 'relic'>;
-  /** The chance of one relic, in place of a `rest` item. */
-  relicChance: number;
-}
+export type { StockBand } from '../../../src/game-engine/constants/economy';
 
 export const PRICES = {
   /** Price by rarity, as the weekly stock sells it: the catalog, a deal and a swap's sale each take a share of it. */
@@ -48,31 +45,21 @@ export const PRICES = {
    * never costs more than the first buy (the user's pick of 2026-12-02, after
    * 0.4).
    */
-  catalogShare: 0.6,
+  catalogShare: CATALOG_SHARE as number,
   /** Every item of these rarities is in the catalog, found or not (the user's pick of 2026-12-02). */
-  catalogAll: ['common', 'uncommon'] as ItemRarity[],
+  catalogAll: [...CATALOG_ALL] as ItemRarity[],
   /** A deal (an item found before, filling a weekly slot no unfound item can) sells at this share of the price, half the catalog's. */
-  dealShare: 0.3,
+  dealShare: DEAL_SHARE as number,
   /**
-   * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
-   * `size` items, by the hero's level when it's drawn. Level resets at every
+   * The weekly stock (the engine's WEEKLY_STOCK, copied so --set can patch
+   * it; the user's steps of 2026-12-02): `size` items, by the hero's level
+   * when it's drawn. Level resets at every
    * prestige, so each climb starts over at the first step; relics open in
    * climb II (level 30 of 45, about day 24; the user's pick of 2026-12-02,
    * after 40), so a payer's first relic can come in climb II and a free
    * player's in climb III.
    */
-  stock: {
-    size: 4,
-    bands: [
-      { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
-      { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
-      { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
-    ] as StockBand[],
-    /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
-    relicAfterDry: 2,
-    /** Stock only items never owned (none in the catalog), then deals; otherwise anything the hero isn't holding. The user's pick of 2026-12-02. */
-    unfoundOnly: true,
-  },
+  stock: structuredClone(WEEKLY_STOCK),
   /** A worn item replaced on a swap sells for this share of its price. */
   sellShare: SELL_SHARE as number,
   /** The 5th, 6th, 7th and 8th slots. */
@@ -96,8 +83,8 @@ export const PRICES = {
     /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
     pouch: { gems: 25, bossKills: 2, everyDays: 1 },
     doubleExp: 25,
-    restock: 10,
-    restockCap: 1,
+    restock: RESTOCK_GEMS as number,
+    restockCap: RESTOCK_CAP as number,
     revive: 15,
     freezePerDay: 2,
     heroSkin: 250,

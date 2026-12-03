@@ -6,7 +6,8 @@
 // The stock lives on Character.shop, so a death wipes it. Everything here is
 // pure; composables/useShop.ts runs it against the stores.
 
-import { GEM_POTION_PRICES, GEM_WARE_PRICES, POTION_STOCK_DAYS, SHOP_STOCK, restockFee, sellPrice, tonicPrice, warePrice } from './constants/economy';
+import { GEM_POTION_PRICES, GEM_WARE_PRICES, POTION_STOCK_DAYS, SHOP_STOCK, WEEKLY_STOCK, restockFee, sellPrice, tonicPrice, warePrice } from './constants/economy';
+import type { StockBand, StockRules } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { formatCompact } from './format';
 import { characterGold } from './gold';
@@ -16,6 +17,55 @@ import { activeCritBoost, activeExpBoost, activeHealBoost, applyCritBoostEffect,
 import { pickRandom, pickWeighted, type Rng } from './rng';
 import { daysBetweenDayKeys, windowStartKey } from './time';
 import type { Character, ShopStock, ShopWare } from './types';
+
+const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
+const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
+
+/** The weekly stock's band for a hero's level. */
+export function stockBand(level: number, stock: StockRules = WEEKLY_STOCK): StockBand {
+  return [...stock.bands].reverse().find((b) => level >= b.fromLevel) ?? stock.bands[0];
+}
+
+/**
+ * A week's stock, by the band for the hero's level (WEEKLY_STOCK): `size`
+ * slots, at the band's chance (or always, when `forceRelic`) one a relic, then
+ * each rarity's count, then the band's `rest`. Each slot takes an item of its
+ * rarity drawn evenly from what the hero doesn't own (with `unfoundOnly`,
+ * nothing in `found`, the permanent shop). A slot whose rarity has run dry
+ * takes one of the band's other rarities (`rest` first, a relic last and only
+ * where the band stocks them); a slot still empty takes a deal, an item found
+ * before, by the same order. Never more than one relic. The run sim draws
+ * with this too, so keep its rng calls as they are.
+ */
+export function drawStock(character: Character, rng: Rng, stock: StockRules = WEEKLY_STOCK, forceRelic = false, found: ReadonlySet<string> = new Set()): { itemIds: string[]; deals: string[] } {
+  const band = stockBand(character.level, stock);
+  const slots: ItemRarity[] = [];
+  if (band.relicChance > 0 && (forceRelic || rng() < band.relicChance)) slots.push('relic');
+  for (const rarity of RARITIES) {
+    const want = band.counts[rarity as keyof StockBand['counts']];
+    const n = want === undefined ? 0 : typeof want === 'number' ? want : want[0] + Math.floor(rng() * (want[1] - want[0] + 1));
+    for (let i = 0; i < n; i++) slots.push(rarity);
+  }
+  while (slots.length < stock.size) slots.push(band.rest);
+  const rarities: ItemRarity[] = [band.rest, ...RARITIES.filter((r) => r !== band.rest && r !== 'relic' && band.counts[r as keyof StockBand['counts']] !== undefined), ...(band.relicChance > 0 ? ['relic' as const] : [])];
+  const ids: string[] = [];
+  const deals: string[] = [];
+  const take = (rarity: ItemRarity, deal: boolean) => {
+    if (rarity === 'relic' && ids.some((id) => byId.get(id)!.rarity === 'relic')) return false;
+    const pool = (rarity === 'relic' ? availableRelics(character) : ITEM_CATALOG.filter((item) => item.rarity === rarity && !character.ownedItemIds.includes(item.id)))
+      .filter((item) => !ids.includes(item.id) && (deal ? found.has(item.id) : !(stock.unfoundOnly && found.has(item.id))));
+    if (!pool.length) return false;
+    const id = pool[Math.floor(rng() * pool.length)].id;
+    ids.push(id);
+    if (deal) deals.push(id);
+    return true;
+  };
+  let open = slots.slice(0, stock.size).filter((rarity) => !take(rarity, false));
+  open = open.filter((rarity) => !rarities.some((r) => r !== rarity && take(r, false)));
+  open = open.filter((rarity) => !take(rarity, true));
+  open.forEach((rarity) => rarities.some((r) => r !== rarity && take(r, true)));
+  return { itemIds: ids, deals };
+}
 
 /** Whether the hero still stands: a fallen hero buys nothing, even with the death screen waiting behind a popup. */
 export function standing(character: Character): boolean {
@@ -61,7 +111,7 @@ function drawOne(pool: ItemDef[], shares: Record<DropRarity, number>, floor: Ite
  * gems and lead the rows, at most SHOP_STOCK.gemCap of them; any more are
  * redrawn a tier lower. The rest are gold, best first.
  */
-function drawStock(character: Character, dayKey: string, restocks: number, rng: Rng): ShopStock {
+function drawDailyStock(character: Character, dayKey: string, restocks: number, rng: Rng): ShopStock {
   const shares = shopRarityShares(character.level);
   const pool = [...ITEM_CATALOG.filter((item) => item.rarity !== 'relic' && !character.ownedItemIds.includes(item.id)), ...availableRelics(character)];
   const take = (item: ItemDef | null | undefined) => {
@@ -105,7 +155,7 @@ export function stockShop(character: Character, dayKey: string, rng: Rng): Chara
   const shop = character.shop;
   if (shop?.dayKey === dayKey) return character;
   const potions = shop?.potionsKey ? { potionsKey: shop.potionsKey, potionsSold: shop.potionsSold ?? [] } : {};
-  return { ...character, shop: { ...drawStock(character, dayKey, 0, rng), ...potions } };
+  return { ...character, shop: { ...drawDailyStock(character, dayKey, 0, rng), ...potions } };
 }
 
 /** Pays restockFee, redraws today's stock and puts every potion back. Null with no stock or too little gold. */
@@ -116,7 +166,7 @@ export function restockShop(character: Character, rng: Rng): { character: Charac
   const gold = characterGold(character);
   if (gold < fee) return null;
   const paid = { ...character, gold: gold - fee };
-  return { character: { ...paid, shop: drawStock(paid, shop.dayKey, shop.restocks + 1, rng) }, fee };
+  return { character: { ...paid, shop: drawDailyStock(paid, shop.dayKey, shop.restocks + 1, rng) }, fee };
 }
 
 /** What a stocked ware's row shows: buyable, too dear (in gold, or in the account's `gems` for a gem ware), bought, or already owned another way. */

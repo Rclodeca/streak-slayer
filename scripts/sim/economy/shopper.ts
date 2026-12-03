@@ -12,7 +12,7 @@ import { STARTING_GEMS, bossGold } from '../../../src/game-engine/constants/econ
 import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
 import { TUNING } from '../../../src/game-engine/constants/tuning';
 import { characterGold } from '../../../src/game-engine/gold';
-import { availableRelics } from '../../../src/game-engine/items';
+import { drawStock as engineDrawStock, stockBand as engineStockBand } from '../../../src/game-engine/shop';
 import type { ItemRarity } from '../../../src/game-engine/items';
 import { activeExpBoost, applyExpBoost, clampHealthToMax } from '../../../src/game-engine/leveling';
 import { deeperRootsCount } from '../../../src/game-engine/prestige';
@@ -146,49 +146,14 @@ function pick<T>(options: [T, number][], rng: Rng): T | null {
 const gold = (character: Character) => characterGold(character);
 const withGold = (character: Character, amount: number): Character => ({ ...character, gold: gold(character) + amount });
 
-/** The stock band for a hero's level. */
+/** The stock band for a hero's level, on the sim's sheet (the engine's stockBand). */
 export function stockBand(level: number, stock: PriceSheet['stock'] = PRICES.stock): StockBand {
-  return [...stock.bands].reverse().find((b) => level >= b.fromLevel) ?? stock.bands[0];
+  return engineStockBand(level, stock);
 }
 
-/**
- * A week's stock, by the band for the hero's level (PRICES.stock): `size`
- * slots, at the band's chance (or always, when `forceRelic`) one a relic, then
- * each rarity's count, then the band's `rest`. Each slot takes an item of its
- * rarity drawn evenly from what the hero doesn't own (with `unfoundOnly`,
- * nothing in `found`, the catalog). A slot whose rarity has run dry takes one
- * of the band's other rarities (`rest` first, a relic last and only where the
- * band stocks them); a slot still empty takes a deal, an item found before, by
- * the same order. Never more than one relic.
- */
+/** A week's stock, on the sim's sheet: the engine's drawStock, which the game's shop draws with too. */
 export function drawStock(character: Character, rng: Rng, stock: PriceSheet['stock'] = PRICES.stock, forceRelic = false, found: ReadonlySet<string> = new Set()): Stock {
-  const band = stockBand(character.level, stock);
-  const slots: ItemRarity[] = [];
-  if (band.relicChance > 0 && (forceRelic || rng() < band.relicChance)) slots.push('relic');
-  for (const rarity of RARITIES) {
-    const want = band.counts[rarity as keyof StockBand['counts']];
-    const n = want === undefined ? 0 : typeof want === 'number' ? want : want[0] + Math.floor(rng() * (want[1] - want[0] + 1));
-    for (let i = 0; i < n; i++) slots.push(rarity);
-  }
-  while (slots.length < stock.size) slots.push(band.rest);
-  const rarities: ItemRarity[] = [band.rest, ...RARITIES.filter((r) => r !== band.rest && r !== 'relic' && band.counts[r as keyof StockBand['counts']] !== undefined), ...(band.relicChance > 0 ? ['relic' as const] : [])];
-  const ids: string[] = [];
-  const deals: string[] = [];
-  const take = (rarity: ItemRarity, deal: boolean) => {
-    if (rarity === 'relic' && ids.some((id) => byId.get(id)!.rarity === 'relic')) return false;
-    const pool = (rarity === 'relic' ? availableRelics(character) : ITEM_CATALOG.filter((item) => item.rarity === rarity && !character.ownedItemIds.includes(item.id)))
-      .filter((item) => !ids.includes(item.id) && (deal ? found.has(item.id) : !(stock.unfoundOnly && found.has(item.id))));
-    if (!pool.length) return false;
-    const id = pool[Math.floor(rng() * pool.length)].id;
-    ids.push(id);
-    if (deal) deals.push(id);
-    return true;
-  };
-  let open = slots.slice(0, stock.size).filter((rarity) => !take(rarity, false));
-  open = open.filter((rarity) => !rarities.some((r) => r !== rarity && take(r, false)));
-  open = open.filter((rarity) => !take(rarity, true));
-  open.forEach((rarity) => rarities.some((r) => r !== rarity && take(r, true)));
-  return { itemIds: ids, deals };
+  return engineDrawStock(character, rng, stock, forceRelic, found);
 }
 
 function wouldWear(character: Character, habits: Habit[], id: string): boolean {

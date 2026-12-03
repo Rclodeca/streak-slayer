@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GEM_WARE_PRICES, ITEM_PRICES, restockFee, tonicPrice } from './constants/economy';
+import { GEM_WARE_PRICES, ITEM_PRICES, WEEKLY_STOCK, restockFee, tonicPrice } from './constants/economy';
 import { resolvePlayerDeathIfDead } from './combat';
 import { activeExpBoost, applyExpBoost, effectiveStat } from './leveling';
 import { characterGold } from './gold';
 import { addDaysToDayKey } from './time';
 import { ITEM_CATALOG, dropRarityShares } from './items';
 import { createRng } from './rng';
-import { TONIC_DEFS, buyTonic, buyWare, headlineFloor, restockShop, sellItem, shopRarityShares, stockShop, tonicEffect, tonicState, wareState } from './shop';
+import { TONIC_DEFS, buyTonic, buyWare, drawStock, headlineFloor, restockShop, sellItem, shopRarityShares, stockShop, tonicEffect, tonicState, wareState } from './shop';
 import { TUNING } from './constants/tuning';
 import { formatCompact } from './format';
 import type { Character, ShopWare } from './types';
@@ -373,5 +373,85 @@ describe('sellItem', () => {
 
   it('an item not owned sells for nothing', () => {
     expect(sellItem(makeCharacter({ gold: 100 }), first('rare'))).toBeNull();
+  });
+});
+
+describe('drawStock', () => {
+  // The weekly stock's draw, which the run sim plays too (scripts/sim/economy/shopper.ts).
+  const hero = (extra: Partial<Character> = {}) => makeCharacter(extra);
+  const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
+  const ids = (level: number, seed: number, extra: Partial<Character> = {}, found?: Set<string>) => drawStock(hero({ level, ...extra }), createRng(seed), WEEKLY_STOCK, false, found).itemIds;
+  const stocks = (level: number, n: number, extra: Partial<Character> = {}) => Array.from({ length: n }, (_, seed) => ids(level, seed, extra));
+  const counts = (stock: string[]) => ['common', 'uncommon', 'rare', 'epic', 'relic'].map((rarity) => count(stock, rarity));
+  const of = (rarities: string[]) => new Set(ITEM_CATALOG.filter((item) => rarities.includes(item.rarity)).map((item) => item.id));
+
+  it('stocks 4 rares below level 5', () => {
+    for (const stock of stocks(4, 20)) expect(counts(stock)).toEqual([0, 0, 4, 0, 0]);
+  });
+
+  it('stocks 2 epics and 2 rares from level 5 to 29', () => {
+    for (const stock of [...stocks(5, 20), ...stocks(29, 20)]) expect(counts(stock)).toEqual([0, 0, 2, 2, 0]);
+  });
+
+  it('stocks 1–3 epics and the rest rares from level 30, a relic in about a third', () => {
+    const all = stocks(30, 90);
+    for (const stock of all) {
+      const [common, uncommon, rare, epic, relic] = counts(stock);
+      expect(stock).toHaveLength(4);
+      expect(common + uncommon).toBe(0);
+      expect(epic).toBeGreaterThanOrEqual(1);
+      expect(epic).toBeLessThanOrEqual(3);
+      expect(relic).toBeLessThanOrEqual(1);
+      expect(rare + relic).toBe(4 - epic);
+    }
+    expect(new Set(all.map((stock) => count(stock, 'epic')))).toEqual(new Set([1, 2, 3]));
+    const share = all.filter((stock) => count(stock, 'relic') > 0).length / all.length;
+    expect(share).toBeGreaterThan(0.2);
+    expect(share).toBeLessThan(0.5);
+  });
+
+  it('leaves out what the hero owns, and fills from the band\'s other rarity when one runs dry', () => {
+    const rareIds = [...of(['rare'])];
+    for (const stock of stocks(5, 10, { ownedItemIds: rareIds })) expect(counts(stock)).toEqual([0, 0, 0, 4, 0]);
+  });
+
+  it('leaves out every item found before with unfoundOnly, and only then', () => {
+    const found = new Set(ITEM_CATALOG.filter((item) => item.rarity === 'rare' || item.rarity === 'epic').slice(0, 20).map((item) => item.id));
+    const seen = (unfoundOnly: boolean) => Array.from({ length: 30 }, (_, seed) => drawStock(hero({ level: 30 }), createRng(seed), { ...WEEKLY_STOCK, unfoundOnly }, false, found).itemIds).flat();
+    expect(seen(true).some((id) => found.has(id))).toBe(false);
+    expect(seen(false).some((id) => found.has(id))).toBe(true);
+  });
+
+  it('makes up the slots no unfound item can fill with deals, after one relic', () => {
+    const lastEpic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!.id;
+    const found = new Set([...of(['rare', 'epic'])].filter((id) => id !== lastEpic));
+    for (let seed = 0; seed < 10; seed++) {
+      const stock = drawStock(hero({ level: 30 }), createRng(seed), WEEKLY_STOCK, false, found);
+      expect(stock.itemIds).toHaveLength(4);
+      const unfound = stock.itemIds.filter((id) => !stock.deals.includes(id));
+      expect(unfound).toHaveLength(2);
+      expect(unfound).toContain(lastEpic);
+      expect(count(stock.itemIds, 'relic')).toBe(1);
+      expect(stock.deals).toHaveLength(2);
+      expect(stock.deals.every((id) => found.has(id))).toBe(true);
+    }
+  });
+
+  it('sells only rare deals below level 5 once every rare is found', () => {
+    const stock = drawStock(hero({ level: 1 }), createRng(1), WEEKLY_STOCK, false, of(['rare']));
+    expect(counts(stock.itemIds)).toEqual([0, 0, 4, 0, 0]);
+    expect(stock.deals).toEqual(stock.itemIds);
+  });
+
+  it('always has a relic when forced, while one is unfound', () => {
+    for (let seed = 0; seed < 10; seed++) {
+      expect(count(drawStock(hero({ level: 30 }), createRng(seed), WEEKLY_STOCK, true).itemIds, 'relic')).toBe(1);
+    }
+  });
+
+  it('still stocks 4 items when forced and every relic is held', () => {
+    const stock = ids(30, 1, { ownedItemIds: [...of(['relic'])] });
+    expect(stock).toHaveLength(4);
+    expect(count(stock, 'relic')).toBe(0);
   });
 });
