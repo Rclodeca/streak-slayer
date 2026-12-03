@@ -195,9 +195,11 @@ Stage 3's gem design (the user, 2026-12-02). Every gem number today is a placeho
 |---|---|---|
 | Gold Pouch, small (1 kill of gold) | ~1 day of gold | 25 |
 | Gold Pouch, large (2 kills) | ~2 days of gold | 45 (a bulk deal, the user's pick) |
-| EXP Potion (+25% EXP, 3 days) | ¾ day of EXP | 15 |
-| Double EXP (+100% EXP, 3 days) | 3 days of EXP | test 35–40 against 60 |
+| EXP Potion (+25% EXP, 3 days) | ¾ day of EXP | 15 → **30** (the sim, 2026-12-03: at 15 climb I runs 0.87× as long) |
+| Double EXP (**+50%** EXP, 3 days; was +100%) | ~5 days of a climb, drunk at its start | **80** (the sim, 2026-12-03) |
 | Restock | the week's four now instead of waiting (no gold saved) | 15 |
+
+**Double EXP, the user's pick (2026-12-03, after the gem sim, `2026-12-03-gem-sim-report.md`):** weakened to +50%, no limit (kept simple). At +100% one boost saved ~9–10 days, and no price stopped a free player who saved for it; 200 was too high and competed with dungeons and skins. At +50% the price is 80: a speed spender who saves for it reaches rank V on about day 259 against the free player's 279, the same as one who spreads its gems over every saver (about day 257). At 60 the saver gets about 2 a climb (day 239).
 
 Pouches are poor value on purpose: gold is the resource that speeds everything else, so a pouch is a payer's convenience, not the best use of a free player's gems. The daily limits stay (pouches once a day each, EXP potions back every 3 days), so a big gem pile can't be spent all at once. A free player who skips looks and dungeons can spend theirs on savers; the speed spender (§9) checks it stays small.
 
@@ -213,6 +215,8 @@ Pouches are poor value on purpose: gold is the resource that speeds everything e
 | Plain arena or home look | 170 |
 | Premium arena or home look | ~220 |
 | Hero skin | ~280 |
+
+**No free dungeons** (the user, 2026-12-03): every dungeon is bought with gems; the free dungeons the engine unlocks at prestige ranks I and III go. With the talent tree off gems, dungeons are what a free player's gems are for: about **2 by rank V**, a little more or less is fine.
 
 Each dungeon has its own stage, and clearing it gives that arena skin free (the user's plan, for the dungeon design). So a dungeon beats buying an arena skin outright, which rewards play. A free player's 1 skin and 2 dungeons end up as 3 looks.
 
