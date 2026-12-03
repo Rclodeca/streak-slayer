@@ -110,9 +110,6 @@ export function ladderPrice(ladder: readonly number[], bought: number): number {
 /** A Health, Crit or Mending Potion. */
 export const TONIC_GOLD = 60;
 
-/** The first restock of the day; each one after doubles. A stopgap: stage 2 of the rework moves restock to gems. */
-export const RESTOCK_GOLD = 100;
-
 /** A talent rank's gold by its node's height (1 = the foot; the last band for anything higher), and a top node's (★). */
 export const TALENT_GOLD = { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 } as const;
 
@@ -137,16 +134,6 @@ export function trialGold(goldKills: number, bossIndex: number): number {
   return goldKills > 0 ? roundPrice(goldKills * bossGold(bossIndex)) : 0;
 }
 
-/** The price of an item of `rarity` in the shop. Locked into the stock when it's drawn. */
-export function warePrice(rarity: ItemRarity): number {
-  return ITEM_PRICES[rarity];
-}
-
-/** The fee for the next restock, after `restocksToday` already: doubling each time, back to the start with the next day's stock. */
-export function restockFee(restocksToday: number): number {
-  return RESTOCK_GOLD * 2 ** restocksToday;
-}
-
 /** A Health, Crit or Mending Potion's gold price. Cheap, to be bought again and again. */
 export function tonicPrice(): number {
   return TONIC_GOLD;
@@ -161,23 +148,6 @@ export function servicePrice(id: keyof typeof UPGRADE_PRICES, bought: number): n
 export function slotPrice(upgrades: number): number | null {
   return SLOT_PRICES[upgrades] ?? null;
 }
-
-/**
- * Each day's stock: `size` items, each rolled like a boss drop on the shop's
- * rarity table (see shopRarityShares in shop.ts), an epic turning relic
- * `relicShare` of the time. The best is the headline, never below
- * `headlineFloor` at a level; other items of its rarity cost gems, at most
- * `gemCap` of them.
- */
-export const SHOP_STOCK = {
-  size: 7,
-  relicShare: 0.1,
-  gemCap: 2,
-  headlineFloor: [
-    [1, 'uncommon'],
-    [14, 'rare'],
-  ] as [number, 'uncommon' | 'rare'][],
-};
 
 /** Gems paid once per account on first reaching each level: 4 to L20, 8 to L40, then 12 every 5 levels to L70. */
 export const LEVEL_GEM_MILESTONES: readonly { level: number; gems: number }[] = [
@@ -219,13 +189,10 @@ export const FREE_GEM_SOURCES = {
   prestige: PRESTIGE_GEMS * 5,
 };
 
-/** What a gem-priced shop item costs, by rarity. Flat, not by boss: gems don't grow with the run. */
-export const GEM_WARE_PRICES = { rare: 6, epic: 12, relic: 20 } as const;
-
 /** The EXP potions' gem prices: EXP is the speed knob, so gold can't buy it. The other potions cost gold (tonicPrice). */
 export const GEM_POTION_PRICES = { exp: 5, 'double-exp': 25 } as const;
 
-/** The shop's potions come back every this many days (and with a restock, and after a death): one of each. */
+/** The potions come back every this many days (and with a prestige's fresh hero): one of each. */
 export const POTION_STOCK_DAYS = 3;
 
 /** The Gold Pouch: `gems` for `bossKills` boss kills' worth of gold, once a day. A poor rate on purpose. */

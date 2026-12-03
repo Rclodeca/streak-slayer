@@ -82,7 +82,6 @@ describe('potions', () => {
 
   it('needs no shop stock: a new hero buys a Health Potion for 60 gold', () => {
     const c = { ...makeCharacter({ gold: 100 }), currentHealth: 1 };
-    expect(c.shop).toBeUndefined();
     const drunk = buyTonic(c, 'draught', DAY, 0)!.character;
     expect(drunk.gold).toBe(40);
     expect(drunk.potions).toEqual({ key: '2026-11-12', sold: ['draught'] });

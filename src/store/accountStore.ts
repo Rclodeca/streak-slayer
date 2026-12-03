@@ -2,8 +2,8 @@
 // outlives every run. Saved inside the main save (see plugins/saveState.ts).
 
 import { defineStore } from 'pinia';
-import { addGems, buySkin, claimPurse, createAccount, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
-import type { Account, Habit, MissSpan, SkinDef, SkinSlot, TaskGroup } from '../game-engine';
+import { addGems, buySkin, claimPurse, createAccount, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, restockWeek, stockWeek, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
+import type { Account, Character, Habit, MissSpan, Rng, SkinDef, SkinSlot, TaskGroup, WeeklyStock } from '../game-engine';
 
 export const useAccountStore = defineStore('account', {
   state: () => ({
@@ -26,6 +26,25 @@ export const useAccountStore = defineStore('account', {
     recordFound(itemIds: readonly string[]) {
       const account = recordFound(this.account, itemIds);
       if (account !== this.account) this.account = account;
+    },
+
+    /** Draws this week's four for `character` unless the account already holds the week of `dayKey` (see stockWeek). */
+    stockWeek(character: Character, dayKey: string, rng: Rng) {
+      const account = stockWeek(this.account, character, dayKey, rng);
+      if (account !== this.account) this.account = account;
+    },
+
+    /** Spends the restock's gems and redraws the week's four; false (nothing spent) unless the key reads buy (see restockWeek). */
+    restockWeek(character: Character, dayKey: string, rng: Rng): boolean {
+      const account = restockWeek(this.account, character, dayKey, rng);
+      if (!account) return false;
+      this.account = account;
+      return true;
+    },
+
+    /** Replaces the week's stock (a ware bought). */
+    setWeeklyStock(stock: WeeklyStock) {
+      this.account = { ...this.account, weeklyStock: stock };
     },
 
     /** Settles the perfect week on a rollover in `nowWeekKey` (see settlePerfectWeek); returns the gems paid. */

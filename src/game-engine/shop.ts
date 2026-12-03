@@ -1,20 +1,20 @@
-// The shop (docs/ideas/2026-11-13-shop-economy.md §4): a stock drawn once a
-// day, rolled like boss drops (its headline in gold, others of its rarity in
-// gems), restocked for a climbing gold fee. The potions are in supplies.ts.
-// The stock lives on Character.shop. Everything here is pure;
-// composables/useShop.ts runs it against the stores.
+// The shop's Wares side (the economy rework, stage 2; spec §7): this week's
+// four, items the account never found (deals when none fit), on the account
+// so a death or a prestige keeps them, redrawn for gems once a day; and the
+// permanent shop at 60%, every common and uncommon and every item found.
+// Selling a swapped-out item too. The potions are in supplies.ts. Everything
+// here is pure; composables/useShop.ts runs it against the stores.
 
 import { foundOf, spendGems } from './account';
 import type { Account } from './account';
-import { CATALOG_ALL, GEM_WARE_PRICES, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, SHOP_STOCK, WEEKLY_STOCK, catalogPrice, dealPrice, restockFee, sellPrice, warePrice } from './constants/economy';
+import { CATALOG_ALL, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, WEEKLY_STOCK, catalogPrice, dealPrice, sellPrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
-import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
-import { DROP_RARITIES, ITEM_CATALOG, availableRelics, blendByLevel, normalizeShares, recordRelicEarned } from './items';
-import type { DropRarity, ItemDef, ItemRarity } from './items';
-import { pickRandom, pickWeighted, type Rng } from './rng';
+import { ITEM_CATALOG, availableRelics, recordRelicEarned } from './items';
+import type { ItemDef, ItemRarity } from './items';
+import type { Rng } from './rng';
 import { daysBetweenDayKeys, weekStartOf } from './time';
-import type { Character, ShopStock, ShopWare, WeeklyStock, WeeklyWare } from './types';
+import type { Character, WeeklyStock, WeeklyWare } from './types';
 
 const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
 const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
@@ -71,129 +71,6 @@ export function standing(character: Character): boolean {
 }
 
 const RANK: Record<ItemRarity, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, relic: 4 };
-const TIER_BELOW: Partial<Record<ItemRarity, ItemRarity>> = { uncommon: 'common', rare: 'uncommon', epic: 'rare', relic: 'epic' };
-
-/** The shop's rarity shares at `level`, as fractions summing to 1: the drop table, kinder below level 14 (SHOP_EARLY_RARITY_SHARES). */
-export function shopRarityShares(level: number): Record<DropRarity, number> {
-  const early = TUNING.SHOP_EARLY_RARITY_SHARES;
-  const late = TUNING.DROP_RARITY_SHARES_BY_LEVEL.filter(([rowLevel]) => rowLevel > early[early.length - 1][0]);
-  return normalizeShares(blendByLevel([...early, ...late], level));
-}
-
-/** The lowest rarity the headline can be at `level` (SHOP_STOCK.headlineFloor). */
-export function headlineFloor(level: number): ItemRarity {
-  return SHOP_STOCK.headlineFloor.filter(([rowLevel]) => rowLevel <= level).at(-1)?.[1] ?? 'common';
-}
-
-/**
- * One item for the stock from `pool` (what's left to draw): a rarity, at least
- * `floor`, on `shares` among those with something left, then any item of it.
- * An epic turns relic SHOP_STOCK.relicShare of the time while a relic is
- * left (always, once no epic is). Null when nothing is left at `floor` or up.
- */
-function drawOne(pool: ItemDef[], shares: Record<DropRarity, number>, floor: ItemRarity, rng: Rng): ItemDef | null {
-  const of = (rarity: ItemRarity) => pool.filter((item) => item.rarity === rarity);
-  const left = DROP_RARITIES.filter((rarity) => RANK[rarity] >= RANK[floor] && shares[rarity] > 0 && of(rarity).length + (rarity === 'epic' ? of('relic').length : 0) > 0);
-  if (left.length === 0) return null;
-  let rarity: ItemRarity = pickWeighted<DropRarity>(Object.fromEntries(left.map((r) => [r, shares[r]])), rng);
-  if (rarity === 'epic' && of('relic').length > 0 && (of('epic').length === 0 || rng() < SHOP_STOCK.relicShare)) rarity = 'relic';
-  return pickRandom(of(rarity), rng);
-}
-
-/**
- * A fresh stock: SHOP_STOCK.size items, each rolled like a boss drop on
- * shopRarityShares, from what the character doesn't own (and, for relics,
- * hasn't earned). The best is the headline,
- * in gold; below the level's headlineFloor it's redrawn from the floor up.
- * When the headline is rare or better, the other items of its rarity cost
- * gems and lead the rows, at most SHOP_STOCK.gemCap of them; any more are
- * redrawn a tier lower. The rest are gold, best first.
- */
-function drawDailyStock(character: Character, dayKey: string, restocks: number, rng: Rng): ShopStock {
-  const shares = shopRarityShares(character.level);
-  const pool = [...ITEM_CATALOG.filter((item) => item.rarity !== 'relic' && !character.ownedItemIds.includes(item.id)), ...availableRelics(character)];
-  const take = (item: ItemDef | null | undefined) => {
-    if (item) pool.splice(pool.indexOf(item), 1);
-    return item ?? null;
-  };
-
-  const drawn: ItemDef[] = [];
-  for (let i = 0; i < SHOP_STOCK.size; i++) {
-    const item = take(drawOne(pool, shares, 'common', rng));
-    if (item) drawn.push(item);
-  }
-  const byRank = (a: ItemDef, b: ItemDef) => RANK[b.rarity] - RANK[a.rarity];
-  drawn.sort(byRank);
-  const floor = headlineFloor(character.level);
-  if (drawn.length > 0 && RANK[drawn[0].rarity] < RANK[floor]) drawn[0] = take(drawOne(pool, shares, floor, rng)) ?? drawn[0];
-
-  const [headline, ...rest] = drawn;
-  if (!headline) return { dayKey, featured: null, wares: [], restocks };
-  const gemRarity = RANK[headline.rarity] >= RANK.rare ? headline.rarity : null;
-  const same = rest.filter((item) => item.rarity === gemRarity);
-  const gems = same.slice(0, SHOP_STOCK.gemCap);
-  const lower = same.slice(SHOP_STOCK.gemCap).flatMap((item) => {
-    const tier = TIER_BELOW[item.rarity];
-    return take(tier && pickSome(pool.filter((candidate) => candidate.rarity === tier), rng)) ?? [];
-  });
-  const gold = [...rest.filter((item) => item.rarity !== gemRarity), ...lower].sort(byRank);
-
-  const goldWare = (item: ItemDef): ShopWare => ({ itemId: item.id, price: warePrice(item.rarity) });
-  const gemWare = (item: ItemDef): ShopWare => ({ itemId: item.id, price: GEM_WARE_PRICES[item.rarity as keyof typeof GEM_WARE_PRICES], currency: 'gems' });
-  return { dayKey, featured: goldWare(headline), wares: [...gems.map(gemWare), ...gold.map(goldWare)], restocks };
-}
-
-/** A random item from `items`, or undefined when there's none. */
-function pickSome(items: ItemDef[], rng: Rng): ItemDef | undefined {
-  return items.length > 0 ? pickRandom(items, rng) : undefined;
-}
-
-/** Today's stock: the same character when it already has one for `dayKey`, else a new draw. The potions bought keep their window. */
-export function stockShop(character: Character, dayKey: string, rng: Rng): Character {
-  const shop = character.shop;
-  if (shop?.dayKey === dayKey) return character;
-  return { ...character, shop: drawDailyStock(character, dayKey, 0, rng) };
-}
-
-/** Pays restockFee, redraws today's stock and puts every potion back. Null with no stock or too little gold. */
-export function restockShop(character: Character, rng: Rng): { character: Character; fee: number } | null {
-  const shop = character.shop;
-  if (!shop || !standing(character)) return null;
-  const fee = restockFee(shop.restocks);
-  const gold = characterGold(character);
-  if (gold < fee) return null;
-  const paid = { ...character, gold: gold - fee };
-  return { character: { ...paid, shop: drawDailyStock(paid, shop.dayKey, shop.restocks + 1, rng) }, fee };
-}
-
-/** What a stocked ware's row shows: buyable, too dear (in gold, or in the account's `gems` for a gem ware), bought, or already owned another way. */
-export function wareState(character: Character, ware: ShopWare, gems: number): 'buy' | 'short' | 'sold' | 'owned' {
-  if (ware.sold) return 'sold';
-  if (character.ownedItemIds.includes(ware.itemId)) return 'owned';
-  const purse = ware.currency === 'gems' ? gems : characterGold(character);
-  return purse >= ware.price ? 'buy' : 'short';
-}
-
-/**
- * Buys a stocked item: takes its gold price (a gem ware's the caller spends,
- * as `gemsSpent`), marks it sold and adds it to the owned items (a relic is
- * recorded earned). Null if it isn't in stock or can't be bought (see wareState).
- */
-export function buyWare(character: Character, itemId: string, gems: number): { character: Character; item: ItemDef; gemsSpent: number } | null {
-  const shop = character.shop;
-  const ware = shop && [shop.featured, ...shop.wares].find((w) => w?.itemId === itemId);
-  const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
-  if (!shop || !ware || !item || !standing(character) || wareState(character, ware, gems) !== 'buy') return null;
-  const sell = (w: ShopWare | null) => (w?.itemId === itemId ? { ...w, sold: true } : w);
-  const inGems = ware.currency === 'gems';
-  const bought: Character = {
-    ...character,
-    gold: characterGold(character) - (inGems ? 0 : ware.price),
-    ownedItemIds: [...character.ownedItemIds, itemId],
-    shop: { ...shop, featured: sell(shop.featured), wares: shop.wares.map((w) => sell(w)!) },
-  };
-  return { character: recordRelicEarned(bought, itemId), item, gemsSpent: inGems ? ware.price : 0 };
-}
 
 /**
  * Sells an owned item on a swap: it leaves the hero (and returns to the drop

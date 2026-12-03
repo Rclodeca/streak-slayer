@@ -397,12 +397,6 @@ export const TUNING = {
     [29, { common: 10, uncommon: 44, rare: 39, epic: 7 }],
     [44, { common: 0, uncommon: 40, rare: 49, epic: 11 }],
   ] as [number, { common: number; uncommon: number; rare: number; epic: number }][],
-  // The shop rolls its items on the drop table, kinder early: these rows
-  // stand in below level 14, where the drop table's own rows take over.
-  SHOP_EARLY_RARITY_SHARES: [
-    [1, { common: 62, uncommon: 30, rare: 7, epic: 1 }],
-    [5, { common: 48, uncommon: 36, rare: 14, epic: 2 }],
-  ] as [number, { common: number; uncommon: number; rare: number; epic: number }][],
   // Physical/magic starting-stat split: createCharacter picks one of these
   // [physical share, magic share] pairs uniformly at random from the ones that
   // read as the picked hero (see heroClassFor), so a warrior or a cleric leans

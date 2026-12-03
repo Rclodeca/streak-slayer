@@ -1,27 +1,33 @@
-// The shop run against the stores (rules in game-engine/shop.ts): draws
-// today's stock, buys wares (with the character's gold, or the account's gems
-// for a gem ware) and potions, and restocks.
+// The shop run against the stores (rules in game-engine/shop.ts and
+// supplies.ts): draws this week's four onto the account, buys from them or
+// from the permanent shop with the character's gold, restocks the four for
+// gems, and buys potions.
 // An item is offered in the drop popup first and paid for there: on Buy with
 // a slot open, or on Replace with every slot full (there's no inventory).
-// Turning it down costs nothing and leaves it in stock. Buying an epic isn't
-// a find, so it doesn't report the Epic find trial. A potion bought says
-// what it did in a toast at the foot of the screen, not a popup.
+// Turning it down costs nothing and leaves it in stock (and unfound). Buying
+// an epic isn't a find, so it doesn't report the Epic find trial. A potion
+// bought says what it did in a toast at the foot of the screen, not a popup.
 
 import { computed } from 'vue';
 import {
+  buyCatalog,
   buyTonic as buyTonicRule,
-  buyWare,
+  buyWeekly,
+  catalogPrice,
+  catalogState,
   createRng,
   dailyPeriodKey,
   ITEM_CATALOG,
-  restockFee,
-  restockShop,
-  stockShop,
+  restockState,
+  RESTOCK_GEMS,
   TONIC_DEFS,
   tonicState,
-  wareState,
+  weekDaysLeft,
+  weeklyPrice,
+  weeklyState,
+  weekStartOf,
 } from '../game-engine';
-import type { ShopStock, TonicId } from '../game-engine';
+import type { TonicId, WeeklyStock } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
@@ -49,11 +55,6 @@ const TONIC_TONES: Record<TonicId, string> = {
   'double-exp': 'var(--icon-exp)',
 };
 
-// A second Restock within this long of the last is a double tap, not a choice:
-// nothing else stops it, since a restock is never sold out.
-const RESTOCK_GUARD_MS = 500;
-let lastRestockAt = -Infinity;
-
 export function useShop() {
   const characterStore = useCharacterStore();
   const accountStore = useAccountStore();
@@ -68,43 +69,57 @@ export function useShop() {
     return dailyPeriodKey(debugClockStore.now());
   }
   const todayKey = computed(today);
-  const stock = computed<ShopStock | null>(() => characterStore.character.shop ?? null);
-  const restockPrice = computed(() => restockFee(stock.value?.restocks ?? 0));
+  /** This week's four, or null until they're drawn for the week. */
+  const week = computed<WeeklyStock | null>(() => {
+    const stock = accountStore.account.weeklyStock;
+    return stock && stock.weekKey === weekStartOf(todayKey.value) ? stock : null;
+  });
+  const daysLeft = computed(() => weekDaysLeft(todayKey.value));
+  const restockRow = computed(() => restockState(accountStore.account, todayKey.value));
 
-  /** Draws today's stock if the character has none for today (first open, a new day, a new run). */
+  /** Draws this week's four if the account has none for this week (first look, a new Monday). */
   function ensureStock(): void {
-    const stocked = stockShop(characterStore.character, today(), rng);
-    if (stocked !== characterStore.character) characterStore.setCharacter(stocked);
+    accountStore.stockWeek(characterStore.character, today(), rng);
   }
 
-  /** Offers a stocked item in the drop popup, where it's paid for. False (nothing offered) if it can't be bought. */
+  /** Offers one of the week's four in the drop popup, where it's paid for. False (nothing offered) if it can't be bought. */
   function buy(itemId: string): boolean {
-    const ware = [stock.value?.featured, ...(stock.value?.wares ?? [])].find((w) => w?.itemId === itemId);
+    const ware = week.value?.wares.find((w) => w.itemId === itemId);
     const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
-    if (!ware || !item || wareState(characterStore.character, ware, accountStore.account.gems) !== 'buy') return false;
-    return offerItem(item, { price: ware.price, currency: ware.currency ?? 'gold', pay: () => pay(itemId, ware.price) });
+    if (!ware || !item || weeklyState(accountStore.account, characterStore.character, ware) !== 'buy') return false;
+    return offerItem(item, { price: weeklyPrice(accountStore.account, ware), currency: 'gold', pay: () => payWeekly(itemId) });
   }
 
-  /** Takes the price (gold, or the account's gems for a gem ware) and hands the item over. False (nothing spent) if it can no longer be bought. */
-  function pay(itemId: string, price: number): boolean {
-    const result = buyWare(characterStore.character, itemId, accountStore.account.gems);
-    if (!result || (result.gemsSpent > 0 && !accountStore.spendGems(result.gemsSpent))) return false;
+  /** Takes a weekly ware's price and hands the item over. False (nothing spent) if it can no longer be bought. */
+  function payWeekly(itemId: string): boolean {
+    const result = buyWeekly(accountStore.account, characterStore.character, itemId);
+    if (!result) return false;
+    accountStore.setWeeklyStock(result.account.weeklyStock!);
     characterStore.setCharacter(result.character);
-    activityLogStore.addEntry(
-      result.gemsSpent > 0 ? { kind: 'vault-bought', name: result.item.name, gems: result.gemsSpent } : { kind: 'shop-bought', name: result.item.name, gold: price },
-    );
+    activityLogStore.addEntry({ kind: 'shop-bought', name: result.item.name, gold: result.price });
     return true;
   }
 
-  /** Pays the restock fee and redraws the stock. False if there's no stock or too little gold. */
-  function restock(): boolean {
-    const since = Date.now() - lastRestockAt;
-    if (since >= 0 && since < RESTOCK_GUARD_MS) return false;
-    const result = restockShop(characterStore.character, rng);
+  /** Offers an item from the permanent shop in the drop popup. False (nothing offered) unless its row reads `buy`. */
+  function buyFromCatalog(itemId: string): boolean {
+    const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
+    if (!item || catalogState(accountStore.account, characterStore.character, itemId) !== 'buy') return false;
+    return offerItem(item, { price: catalogPrice(item.rarity), currency: 'gold', pay: () => payCatalog(itemId) });
+  }
+
+  /** Takes a permanent shop price and hands the item over. False (nothing spent) if it can no longer be bought. */
+  function payCatalog(itemId: string): boolean {
+    const result = buyCatalog(accountStore.account, characterStore.character, itemId);
     if (!result) return false;
-    lastRestockAt = Date.now();
     characterStore.setCharacter(result.character);
-    activityLogStore.addEntry({ kind: 'shop-restocked', gold: result.fee });
+    activityLogStore.addEntry({ kind: 'shop-bought', name: result.item.name, gold: result.price });
+    return true;
+  }
+
+  /** Spends the restock's gems and redraws the week's four. False (nothing spent) once used today, too few gems, or a fallen hero. */
+  function restock(): boolean {
+    if (!accountStore.restockWeek(characterStore.character, today(), rng)) return false;
+    activityLogStore.addEntry({ kind: 'shop-restocked', gems: RESTOCK_GEMS });
     return true;
   }
 
@@ -127,5 +142,5 @@ export function useShop() {
     return true;
   }
 
-  return { stock, todayKey, ensureStock, buy, restock, restockPrice, buyTonic, tonic };
+  return { week, daysLeft, todayKey, ensureStock, buy, buyFromCatalog, restock, restockRow, buyTonic, tonic };
 }

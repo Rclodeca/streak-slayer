@@ -179,7 +179,7 @@ Tests sit next to each file as `*.spec.ts`. Run one with `npx vitest run <path>`
 
 ### Task 7: The Wares side, and the daily stock goes
 
-**Mock pick:** _(fill in from Task 1 before starting)_
+**Mock pick (the user, 2026-12-02):** B's velvet 2×2 for this week's four, C's icon grid (tap an icon to see its row and buy) for the permanent shop. `docs/mockups/shop-wares.html`.
 
 **Files:**
 - Create: `src/components/shop/ShopWares.vue`, `src/components/shop/ShopWares.spec.ts`

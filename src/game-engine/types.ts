@@ -167,9 +167,6 @@ export interface Character {
   // Gold to spend (see constants/economy.ts). Undefined = 0. A fresh character
   // (createCharacter: the first launch and every prestige) starts with STARTING_GOLD.
   gold?: number;
-  // Today's shop stock (see shop.ts). A fresh character never has one, so a
-  // death wipes it and the new run gets a new stock.
-  shop?: ShopStock;
   // The potions bought out of the POTION_STOCK_DAYS-day window that starts on
   // `key` (see supplies.ts). Kept through a death; a prestige's fresh hero has
   // none, so every potion is back.
@@ -256,21 +253,6 @@ export interface WeeklyStock {
 
 /** A potion on the Supplies side (see supplies.ts). */
 export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';
-
-export interface ShopWare {
-  itemId: string;
-  price: number;
-  currency?: 'gems';
-  sold?: boolean;
-}
-
-/** A day's shop stock: the headline on velvet (the best of the draw), the rows (gem ones first), and the restocks bought today. */
-export interface ShopStock {
-  dayKey: string;
-  featured: ShopWare | null;
-  wares: ShopWare[];
-  restocks: number;
-}
 
 /** A habit or quest added for a trial; it counts at the next day rollover if it still exists. */
 export interface PendingAddition {

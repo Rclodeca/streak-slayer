@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { SKIN_CATALOG, addDaysToDayKey, applyCritBoostEffect, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCH, ITEM_CATALOG, maxEquipSlots, pouchGold } from '../../game-engine';
+import { SKIN_CATALOG, addDaysToDayKey, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCH, ITEM_CATALOG, ITEM_PRICES, maxEquipSlots, pouchGold, weekDaysLeft } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -38,12 +38,6 @@ describe('ShopSection', () => {
   describe('on a phone', () => {
     beforeEach(stubPhone);
 
-    const goldRows = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.shop-ware-row.item').filter((row) => row.find('.price').attributes('aria-label')?.endsWith('gold'));
-    const itemRow = (wrapper: ReturnType<typeof mount>, itemId: string) => {
-      const name = ITEM_CATALOG.find((item) => item.id === itemId)!.name;
-      return wrapper.findAll('.shop-ware-row.item').find((row) => row.find('.shop-name').text() === name)!;
-    };
-
     it('dots the sides with something new, and clears each one once it is shown', async () => {
       hero(1000);
       const wrapper = mount(ShopSection);
@@ -64,57 +58,36 @@ describe('ShopSection', () => {
       expect(dotted()).toEqual([]);
     });
 
-    it('opens on Items: the featured piece, then wares, potions and the restock', () => {
+    it("opens on Items: this week's four, the restock, then the catalog", () => {
       hero(1000);
       const wrapper = mount(ShopSection);
-      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Items', 'Upgrades', 'Looks']);
+      expect(wrapper.findAll('.shop-week-tile')).toHaveLength(4);
       const html = wrapper.html();
-      expect(wrapper.find('.shop-featured').exists()).toBe(true);
-      const order = ['shop-featured', 'Wares', 'Potions', 'shop-restock'].map((mark) => html.indexOf(mark));
+      const order = ['shop-week', 'shop-restock', 'id="catalog"'].map((mark) => html.indexOf(mark));
       expect(order.every((at) => at >= 0)).toBe(true);
       expect([...order].sort((a, b) => a - b)).toEqual(order);
     });
 
-    /** Today's stock set by hand: a rare headline in gold, another rare in gems, and a common in gold. */
-    function gemDay(characterStore: ReturnType<typeof hero>) {
-      const [headline, gem] = ITEM_CATALOG.filter((item) => item.rarity === 'rare');
-      const common = ITEM_CATALOG.find((item) => item.rarity === 'common')!;
-      const dayKey = dailyPeriodKey(useDebugClockStore().now());
-      characterStore.setCharacter({
-        ...characterStore.character,
-        shop: { dayKey, restocks: 0, featured: { itemId: headline.id, price: 500 }, wares: [{ itemId: gem.id, price: 5, currency: 'gems' }, { itemId: common.id, price: 80 }] },
-      });
-      return { headline, gem, common };
-    }
-
-    it('the headline is in gold, and a gem ware sits right under it', () => {
-      const characterStore = hero(1000);
-      const { gem, common } = gemDay(characterStore);
-      const wrapper = mount(ShopSection);
-      expect(wrapper.find('.shop-featured .price').attributes('aria-label')).toBe('500 gold');
-      expect(itemRow(wrapper, gem.id).find('.price').attributes('aria-label')).toBe('5 gems');
-      expect(itemRow(wrapper, common.id).find('.price').attributes('aria-label')).toBe('80 gold');
-      expect(wrapper.findAll('.shop-ware-row.item')[0].find('.shop-name').text()).toBe(gem.name);
-    });
+    const weekTile = (wrapper: ReturnType<typeof mount>, i: number) => wrapper.findAll('.shop-week-tile')[i];
 
     it('tapping Buy buys the ware and marks it Out of stock', async () => {
       const characterStore = hero(100000);
       const wrapper = mount(ShopSection);
-      const ware = characterStore.character.shop!.wares.find((w) => w.currency !== 'gems')!;
-      await itemRow(wrapper, ware.itemId).find('.shop-buy').trigger('click');
+      const ware = useAccountStore().account.weeklyStock!.wares[0];
+      const price = ITEM_PRICES[ITEM_CATALOG.find((item) => item.id === ware.itemId)!.rarity];
+      await weekTile(wrapper, 0).find('.shop-buy').trigger('click');
       expect(characterStore.character.gold).toBe(100000);
       useItemDropQueue().accept();
       await flushPromises();
-      expect(characterStore.character.gold).toBe(100000 - ware.price);
-      expect(itemRow(wrapper, ware.itemId).find('.shop-buy').text()).toBe('Out of stock');
+      expect(characterStore.character.gold).toBe(100000 - price);
+      expect(weekTile(wrapper, 0).find('.shop-buy').text()).toBe('Out of stock');
     });
 
     it('too little gold disables Buy', () => {
       hero(0);
-      useAccountStore().account.gems = 0;
       const wrapper = mount(ShopSection);
-      const buttons = wrapper.findAll('.shop-buy');
-      expect(buttons.length).toBeGreaterThan(0);
+      const buttons = wrapper.findAll('.shop-week-tile .shop-buy');
+      expect(buttons).toHaveLength(4);
       for (const button of buttons) expect(button.attributes('disabled')).toBeDefined();
     });
 
@@ -123,55 +96,9 @@ describe('ShopSection', () => {
       const characterStore = hero(100000, { ownedItemIds: gear, equippedItemIds: gear });
       expect(gear.length).toBe(maxEquipSlots(characterStore.character));
       const wrapper = mount(ShopSection);
-      expect(wrapper.text()).not.toContain('Swaps one out');
-      expect(wrapper.text()).not.toContain('Gone when you fall');
-      await goldRows(wrapper)[0].find('.shop-buy').trigger('click');
+      await weekTile(wrapper, 0).find('.shop-buy').trigger('click');
       expect(useItemDropQueue().offer.value).not.toBeNull();
       expect(characterStore.character.gold).toBe(100000);
-    });
-
-    it('the EXP potions are priced in gems', () => {
-      hero(100000);
-      const wrapper = mount(ShopSection);
-      const priceOf = (name: string) => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes(name))!.find('.price').attributes('aria-label');
-      expect(priceOf('EXP Potion')).toBe('5 gems');
-      expect(priceOf('Double EXP')).toBe('25 gems');
-    });
-
-    it('an active boost shows days left', () => {
-      const today = dailyPeriodKey(useDebugClockStore().now());
-      const characterStore = hero(100000);
-      characterStore.setCharacter(applyCritBoostEffect(characterStore.character, today));
-      const wrapper = mount(ShopSection);
-      const hawk = wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes('Crit Potion'))!;
-      expect(hawk.find('.shop-buy').text()).toBe('3d left');
-      expect(hawk.find('.shop-buy').attributes('disabled')).toBeDefined();
-    });
-
-    it('a bought potion reads Out of stock, and the restock key at the foot puts it back', async () => {
-      const characterStore = hero(100000, { currentHealth: 1 });
-      const wrapper = mount(ShopSection);
-      const potion = () => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes('Health Potion'))!;
-      await potion().find('.shop-buy').trigger('click');
-      expect(potion().find('.shop-buy').text()).toBe('Out of stock');
-      expect(wrapper.find('.shop-restock .shop-note').text()).toBe('New stock every day.');
-      const gold = characterStore.character.gold!;
-      await wrapper.find('.shop-restock-key').trigger('click');
-      expect(characterStore.character.gold).toBeLessThan(gold);
-      expect(potion().find('.shop-buy').attributes('disabled')).toBeUndefined();
-    });
-
-    it('a gem ware bought with gems is marked Out of stock', async () => {
-      const characterStore = hero(0);
-      const { gem } = gemDay(characterStore);
-      useAccountStore().account.gems = 999;
-      const wrapper = mount(ShopSection);
-      await itemRow(wrapper, gem.id).find('.shop-buy').trigger('click');
-      useItemDropQueue().accept();
-      await flushPromises();
-      expect(useAccountStore().account.gems).toBe(999 - 5);
-      expect(characterStore.character.gold).toBe(0);
-      expect(itemRow(wrapper, gem.id).find('.shop-buy').text()).toBe('Out of stock');
     });
 
     describe('services', () => {
@@ -351,26 +278,30 @@ describe('ShopSection', () => {
       });
     });
 
-    it('a day change redraws the stock', async () => {
-      const characterStore = hero(1000);
+    it('a new week redraws the stock, and a new day does not', async () => {
+      hero(1000);
       mount(ShopSection);
       const clock = useDebugClockStore();
-      const today = dailyPeriodKey(clock.now());
-      expect(characterStore.character.shop?.dayKey).toBe(today);
+      const week = () => useAccountStore().account.weeklyStock!;
+      const first = week();
+      const daysLeft = weekDaysLeft(dailyPeriodKey(clock.now()));
+      for (let day = 1; day < daysLeft; day++) clock.skipToNextDay();
+      await flushPromises();
+      expect(week()).toBe(first);
       clock.skipToNextDay();
       await flushPromises();
-      expect(characterStore.character.shop?.dayKey).toBe(addDaysToDayKey(today, 1));
+      expect(week().weekKey).toBe(addDaysToDayKey(first.weekKey, 7));
     });
   });
 
   it('desktop shows an Open shop button that opens the modal', async () => {
     hero(1000);
     const wrapper = mount(ShopSection, { attachTo: document.body });
-    expect(wrapper.find('.shop-featured').exists()).toBe(false);
+    expect(wrapper.find('.shop-week').exists()).toBe(false);
     await wrapper.find('.open-shop').trigger('click');
     await flushPromises();
     expect(document.querySelector('.shop-scene')).not.toBeNull();
-    expect(document.querySelector('.shop-featured')).not.toBeNull();
+    expect(document.querySelector('.shop-week')).not.toBeNull();
   });
 
   it('on desktop, buying an item closes the shop so its popup is on top', async () => {
@@ -378,7 +309,7 @@ describe('ShopSection', () => {
     const wrapper = mount(ShopSection, { attachTo: document.body });
     await wrapper.find('.open-shop').trigger('click');
     await flushPromises();
-    document.querySelector<HTMLButtonElement>('.shop-featured .shop-buy')!.click();
+    document.querySelector<HTMLButtonElement>('.shop-week-tile .shop-buy')!.click();
     await flushPromises();
     expect(useItemDropQueue().current.value).not.toBeNull();
     expect(document.querySelector('.shop-scene')).toBeNull();

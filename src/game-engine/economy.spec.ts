@@ -5,7 +5,6 @@ import { TALENT_DEFS } from './constants/talentTree';
 import {
   CATALOG_ALL,
   FREE_GEM_SOURCES,
-  GEM_WARE_PRICES,
   GOLD_POUCH,
   ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
@@ -23,7 +22,6 @@ import {
   pouchGold,
   prestigeGold,
   purseGold,
-  restockFee,
   roundPrice,
   sellPrice,
   servicePrice,
@@ -31,7 +29,6 @@ import {
   talentRankGold,
   tonicPrice,
   trialGold,
-  warePrice,
 } from './constants/economy';
 import { talentMaxRank } from './talents';
 import { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL, TRIAL_SETS } from './constants/trials';
@@ -61,7 +58,6 @@ describe('the gem price sheet', () => {
   it('prices the gem sinks', () => {
     expect(REVIVE_GEMS).toBe(15);
     expect(SKIN_PRICES).toEqual({ hero: 120, home: 90, arena: 90, premium: 150 });
-    expect(GEM_WARE_PRICES).toEqual({ rare: 6, epic: 12, relic: 20 });
     expect(GOLD_POUCH.gems).toBe(15);
   });
 
@@ -86,14 +82,7 @@ describe('the gem price sheet', () => {
 describe('economy gold sheet', () => {
   it('bossGold rises with the boss', () => expect(bossGold(10)).toBeGreaterThan(bossGold(1)));
 
-  it('ware prices climb with rarity and ignore the boss', () => {
-    expect(warePrice('common')).toBeLessThan(warePrice('rare'));
-    expect(warePrice('rare')).toBeLessThan(warePrice('relic'));
-    expect(warePrice('rare')).toBe(ITEM_PRICES.rare);
-  });
-
-  it('a restock is 100 gold, doubling; a potion 60', () => {
-    expect([0, 1, 2].map(restockFee)).toEqual([100, 200, 400]);
+  it('a potion is 60 gold', () => {
     expect(tonicPrice()).toBe(60);
   });
 

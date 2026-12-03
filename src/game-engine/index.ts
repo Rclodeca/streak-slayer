@@ -10,11 +10,9 @@ export type {
   Breakpoint,
   Character,
   DamageType,
-  ShopStock,
   TonicId,
   WeeklyStock,
   WeeklyWare,
-  ShopWare,
   Difficulty,
   Habit,
   Period,
@@ -217,10 +215,10 @@ export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';
 export { migrateShopGates, SHOP_GATES, shopGateOpen, shopGatePending, unlockShopGates } from './shopUnlocks';
 export type { ShopGate } from './shopUnlocks';
-export { CATALOG_ALL, DEATH_SETBACK, FREEZE, GOLD_POUCH, PERFECT_WEEK_GEMS, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseGold, restockFee, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold, warePrice } from './constants/economy';
+export { CATALOG_ALL, DEATH_SETBACK, FREEZE, GOLD_POUCH, ITEM_PRICES, PERFECT_WEEK_GEMS, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseGold, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold } from './constants/economy';
 export type { StockBand, StockCount, StockRules } from './constants/economy';
 
-export { buyCatalog, buyWare, buyWeekly, catalogEntries, catalogState, drawStock, headlineFloor, restockShop, restockState, restockWeek, sellItem, shopRarityShares, stockBand, stockShop, stockWeek, wareState, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
+export { buyCatalog, buyWeekly, catalogEntries, catalogState, drawStock, restockState, restockWeek, sellItem, stockBand, stockWeek, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
 export { TONIC_DEFS, buyTonic, potionWindowKey, tonicEffect, tonicState } from './supplies';
 export { buyPouch, pouchState } from './vault';
 export {

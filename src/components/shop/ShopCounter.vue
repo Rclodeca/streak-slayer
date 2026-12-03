@@ -6,7 +6,7 @@ import { useCharacterStore } from '../../store/characterStore';
 import { useShopNews } from '../../composables/useShopNews';
 import { useTabStore } from '../../store/tabStore';
 import type { ShopSide } from '../../store/tabStore';
-import ShopItems from './ShopItems.vue';
+import ShopWares from './ShopWares.vue';
 import ShopServices from './ShopServices.vue';
 import ShopVault from './ShopVault.vue';
 
@@ -68,7 +68,7 @@ watch(
         <span v-if="shopNews.isNew(side.id)" class="side-new" role="img" aria-label="New" />
       </button>
     </div>
-    <ShopItems v-if="tabStore.shopSide === 'items'" />
+    <ShopWares v-if="tabStore.shopSide === 'items'" />
     <ShopServices v-else-if="tabStore.shopSide === 'services'" />
     <ShopVault v-else />
   </div>
