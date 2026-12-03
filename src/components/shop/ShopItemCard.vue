@@ -28,50 +28,55 @@ const note = computed(() => {
 <template>
   <Modal :model-value="item !== null" sheet fit max-width="460px" @update:model-value="emit('close')">
     <div v-if="item" class="shop-card" :class="`rarity-${item.rarity}`">
-      <div class="card-head">
-        <span class="shop-socket card-socket"><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
-        <span class="card-title">
-          <strong class="shop-name">{{ item.name }}</strong>
-          <span class="card-rarity">{{ item.rarity }}</span>
-        </span>
-      </div>
-      <ShopItemLines :item="item" />
-      <div class="offer-acts">
-        <button type="button" class="drop-button offer-cancel" @click="emit('close')">Close</button>
-        <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' || state === 'sold' ? LABELS[state] : undefined" @buy="emit('buy')" />
-      </div>
+      <span class="shop-socket card-socket"><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
+      <strong class="shop-name">{{ item.name }}</strong>
+      <span class="card-rarity">{{ item.rarity }}</span>
+      <div class="card-lines"><ShopItemLines :item="item" /></div>
       <p v-if="note" class="card-note">{{ note }}</p>
+      <div class="offer-acts">
+        <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' || state === 'sold' ? LABELS[state] : undefined" @buy="emit('buy')" />
+        <button type="button" class="drop-button offer-cancel" @click="emit('close')">Cancel</button>
+      </div>
     </div>
   </Modal>
 </template>
 
 <style scoped>
-/* Base layout only, as ItemDropPopup's offer; the Pixel-cut look is in themes/ashen.scss. */
-.card-head {
+/* Base layout only, as ItemDropPopup's offer; the Pixel-cut look is in themes/ashen.scss.
+   The art at 3 device px per art pixel on a 1x screen, as the drop popup's. */
+.shop-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 4px;
+  text-align: center;
 }
 
 .card-socket {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 8px;
 }
 
 .card-art {
-  width: 48px;
-  height: 48px;
+  width: 96px;
+  height: 96px;
+  max-width: none;
   image-rendering: pixelated;
 }
 
-.card-title {
-  min-width: 0;
+.card-lines {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.card-lines :deep(.shop-bonuses) {
+  justify-content: center;
 }
 
 .drop-button {
@@ -83,19 +88,19 @@ const note = computed(() => {
 }
 
 .offer-acts {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-top: 1rem;
 }
 
 .offer-acts > * {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 .card-note {
-  margin: 8px 0 0;
-  text-align: center;
+  margin: 6px 0 0;
 }
 </style>
