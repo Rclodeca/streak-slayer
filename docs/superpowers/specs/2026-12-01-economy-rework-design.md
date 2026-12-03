@@ -163,31 +163,60 @@ The shop should beat drops: a boss drops 1–3 items, so the first rare drop com
 
 | Milestone | Free player | Payer |
 |---|---|---|
-| Shop items and slots | the shopping list above (time to afford) | about half the days |
+| Shop items and slots | the shopping list above (time to afford) | about two thirds of the days (1.5× the free player's gold, §10; was "about half") |
 | First top talent node | late climb II | late climb I |
 | Tree full | eager: ~rank V (~day 250); balanced: the climb after rank V | ~rank IV |
 | First relic (shop or catalog) | climb III (was climb II; moved 2026-12-02, open) | climb II (was late climb I) |
-| First hero skin (gems) | ~day 60 | day 1 |
-| First gem dungeon | ~day 120 | ~day 30 |
+| First gem dungeon | ~day 35–50 (early climb II, after the first prestige's gems) | day 1 |
+| First bought skin | ~climb IV (~day 140) | day 1 |
+| Second gem dungeon | late climb V | ~day 30 |
 
-**Second chances:** on top of the table, a free player can afford about **one revive and one week of streak freezes per climb** (~30 gems a climb at today's prices) without giving up the skin or dungeon target. This sets how deep the free gem cut goes. (The user left the number to me.)
+Dungeon first, skin later (the user, 2026-12-02; was skin ~day 60, dungeon ~day 120): dungeons are play and cost less than skins (§10), so a free player reaches one first. Over five climbs a free player affords **1 bought skin and 2 dungeons**, about 550–600 gems, and leaves a little for a class change and an occasional time saver.
+
+**Second chances:** on top of the table, a free player can afford about **one revive and one week of streak freezes per climb** (~45 gems a climb: a 30-gem revive and 14 of freezes) without giving up the skin or dungeon targets. (The user left the number to me.)
+
+**Speed spender** (a fourth profile, the user's ask, 2026-12-02): a free player who skips looks and dungeons and puts every gem into time savers. Checks: climb I gold at most ~15% over the plain free player's, and climbs at most ~10% shorter. If either is over, it comes back to the user before any saver's price or limit changes.
 
 "Payer" targets are for the heavy payer unless stated; the light payer should land between the two columns. Note EXP potions speed levels, so they also speed tree points.
 
 ## 10. Gems
 
-**Sources:** trials (sets of milestones, as built), level milestones, prestige, starting gems, free-dungeon first clears, the perfect-week drip (kept: it rewards real habits and can't be farmed), gem packs. **The free supply is cut** to match the new sinks; amounts come from §9's tables.
+Stage 3's gem design (the user, 2026-12-02). Every gem number today is a placeholder: the sim sets the prices from the targets (§9), and the numbers below are starting points.
 
-**Sinks:**
-- Time: Gold Pouch, EXP Potion, Double EXP, restocks.
-- Second chances: revives (one per boss, as today), streak freezes.
-- Looks: skins.
-- Dungeons: gem unlock only, permanent once bought (price from the target).
-- New: change class mid-run.
+**Sources:**
+- Kept: starting gems (30), level milestones (120, once per account), trials (275, once), prestige (80 each), gem packs.
+- **New: login bonus.** 2 gems for every 7 days logged in, about 104 a year. The days needn't be in a row: a missed day pauses the count, it doesn't reset it (the user, 2026-12-03, after the review; a missed habit already costs through the boss, and this isn't a habit streak). Opening the app counts; no habit check needed.
+- **Gone: the perfect week** (replaced by the login bonus) and **dungeon first-clear gems** (paying gems to enter and earning them back is circular).
+- Free income falls every climb (about 145 spendable in climb I to about 60 in climb V), since only prestige keeps paying.
 
-**The Gold Pouch is the payer's main shortcut** (gems → gold → shop, catalog, upgrades). That's the speed-up the user asked for, not the "direct power" the anti-goals rule out: the player still spends gold at the same fixed prices. It keeps paying a set number of boss kills of gold, so one pouch is always about the same number of days saved. (My call.)
+**Time savers: each priced against its own effect** (after the 2026-12-03 review; first drafted as one rate of 20 gems per day saved). A day of EXP and a day of gold do different things: gold speeds buys, EXP shortens climbs and moves prestige. So each saver is tested on its own measures (§9's speed spender, and the payer checks below). One boss kill of gold ≈ one day of income (0.8 kills a day plus the 0.2-kill purse).
 
-Stage 0 found it too strong: a heavy payer's pouches out-earned all their other gold (7,500 against about 5,800 in climb I, 56% of their gold). Next to try: 2 boss kills for 15 gems. Target: no more than about 35–40% of a heavy payer's gold from pouches. At 2 kills that's still about 46%, so the once-a-day limit may need tightening too.
+| Saver | Saves | Starting price |
+|---|---|---|
+| Gold Pouch, small (1 kill of gold) | ~1 day of gold | 25 |
+| Gold Pouch, large (2 kills) | ~2 days of gold | 45 (a bulk deal, the user's pick) |
+| EXP Potion (+25% EXP, 3 days) | ¾ day of EXP | 15 |
+| Double EXP (+100% EXP, 3 days) | 3 days of EXP | test 35–40 against 60 |
+| Restock | the week's four now instead of waiting (no gold saved) | 15 |
+
+Pouches are poor value on purpose: gold is the resource that speeds everything else, so a pouch is a payer's convenience, not the best use of a free player's gems. The daily limits stay (pouches once a day each, EXP potions back every 3 days), so a big gem pile can't be spent all at once. A free player who skips looks and dungeons can spend theirs on savers; the speed spender (§9) checks it stays small.
+
+**Second chances:** revive 30 gems, flat, allowed on every death (once per boss, as today); streak freezes 2 a day. A revive saves about 2–3 days of death setback; the sim shows whether 30 is too cheap. No rising price or extra limits until it does.
+
+**Class change mid-run:** about 30 gems.
+
+**Looks and dungeons:** skins cost more than dungeons (the user, 2026-12-02). Dungeons are play and hold their own relic, so they're the cheaper gem buy; skins are what payers collect, and about 28 looks make the long payer sink. Not every player can afford everything: saving toward one is the point.
+
+| Buy | Starting price |
+|---|---|
+| Dungeon (gem unlock, permanent once bought) | 150 |
+| Plain arena or home look | 170 |
+| Premium arena or home look | ~220 |
+| Hero skin | ~280 |
+
+Each dungeon has its own stage, and clearing it gives that arena skin free (the user's plan, for the dungeon design). So a dungeon beats buying an arena skin outright, which rewards play. A free player's 1 skin and 2 dungeons end up as 3 looks.
+
+**The Gold Pouch is the payer's main shortcut** (gems → gold → shop, catalog, upgrades). That's the speed-up the user asked for, not the "direct power" the anti-goals rule out: the player still spends gold at the same fixed prices. It keeps paying a set number of boss kills of gold, so one pouch is always about the same number of days saved. **Target: a heavy payer earns about 1.5× the free player's gold over a climb** (a third of it from pouches), measured over the whole climb, not month by month. **Warning: 1.67× (40% from pouches)**, which comes back to the user. The user's pick, 2026-12-03, after the review (was a 40% cap; the old 25-gem, 2-kill placeholder gave 46% in climb II).
 
 **Real money at launch:** gem packs only. Pack sizes and gems per dollar are deferred until the system works (the user's call).
 
@@ -199,12 +228,14 @@ Stage 0 found it too strong: a heavy payer's pouches out-earned all their other 
 
 Choices within the design, all the user's: catalog cheaper than the shop, at 60% of its price, with weekly deals at 30% (vs shop cheaper, vs 40%; changed 2026-12-02); one Wares screen, weekly on top and the permanent shop below (vs a separate catalog); tree gold by node height (vs by ranks owned); items gold only (gem shelf later); weekly shop (vs daily, every 3 days); Upgrades always open (vs rotation); all three heroes free (vs Ranger locked); dungeons gems only (vs real money, vs either).
 
+Stage 3's gem choices (2026-12-02): looks and dungeons priced from the free player's gem income at their target day, time savers each priced against its own effect (vs one gems-per-day-saved rate, dropped after the 2026-12-03 review since EXP and gold days do different things); dungeons cheaper than skins, so dungeon first (vs skin first); the login bonus pauses on a missed day (vs resetting; the user switched after the review); the pouch keeps two sizes with a bulk deal on the large (vs one size); heavy payer at 1.5× the free player's gold with 1.67× as a warning (vs a 40% cap).
+
 ## 12. Build stages
 
 0. **Sim ledger and numbers.** Extend `scripts/sim/` to track gold and gems earned and spent per day and per climb, with a free and payer spending rule. Derive every price from §9, print the target table (target day vs simmed day). The user reviews the tables before stage 1.
 1. **Gold.** Fixed prices, prestige factor gone, talent points + gold by node height, Upgrades always open (rotation gone), sell on swap.
 2. **Shop.** One Wares screen: 4 weekly items (unfound rares and up, deals at 30% when they run short) over the permanent shop at 60% (every common and uncommon, every item found; account-level), gem restock, Supplies and Looks tabs, Freeze and Gold Pouch moved.
-3. **Gems.** New gem prices and the cut free supply, Vault gem items gone, class change mid-run. Dungeon gem prices and gem packs are recorded here and built with dungeons and the store work.
+3. **Gems.** First the sim: the login bonus in, the perfect week and dungeon first-clear gems out, every gem sink at its starting price (§10), the speed spender added, the skin and dungeon targets (§9), Double EXP at 35–40 and at 60, and one gem ledger by climb (each source earned, spent and carried over, so the free supply sums are printed, not worked out by hand); the report also separates gold from play and from pouches, climb length and prestige day, and deaths, revives and setbacks avoided; then set each gem price from the results. Then the game: the new prices, the login bonus replacing the perfect week, the small and large pouch prices, class change mid-run. The Vault's gem items and gem talent ranks are already gone. Dungeon prices, the dungeon arena-skin reward and gem packs are recorded here and built with dungeons and the store work.
 
 ## 13. Current saves (the user's call)
 
@@ -230,3 +261,11 @@ Choices within the design, all the user's: catalog cheaper than the shop, at 60%
 - Potions keep their 3-day window. A death keeps the ones bought (the hero carries over); a prestige's fresh hero gets them all back.
 - A drop turned down still counts as found (as the sim counts); a shop offer turned down does not (it was never held).
 - The Wares dot comes back each new week, not each day.
+
+**Stage 3's calls (2026-12-02, mine, from the builder check):**
+- The sim decides every gem price (the user: today's numbers are placeholders). §10's prices are only where the sim starts; the game then takes the sim's prices, skins included. Skins already owned stay owned.
+- The 1.5× gold target binds the payer's speed, not a days target: at it a payer reaches shop items in about two thirds of the free player's days.
+- The speed spender's checks are a warning, not pass/fail (as with time to purchase): the report shows them, and a fail comes back to the user before any saver's price or limit changes.
+- The free sim player spends gems in this order: a revive and a week of freezes each climb, then the first dungeon, then a hero skin (the dearest look, so the targets hold for any look), then the second dungeon, then time savers.
+- Logged in = the app opened that day (the daily purse's first open). The sim's players open the app every day they play. A perfect week under way when the update lands is dropped; the login count starts at 0.
+- `FREE_DUNGEONS`, `FREE_DUNGEON_BOSS_GEMS` and `dungeonFirstClears` go; in the sim a dungeon is a gem sink only.
