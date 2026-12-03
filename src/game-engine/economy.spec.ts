@@ -23,11 +23,13 @@ import {
   pouchGold,
   prestigeGold,
   purseGold,
+  restockFee,
   roundPrice,
   sellPrice,
   servicePrice,
   slotPrice,
   talentRankGold,
+  tonicPrice,
   trialGold,
   warePrice,
 } from './constants/economy';
@@ -98,18 +100,15 @@ describe('the gem price sheet', () => {
 describe('economy gold sheet', () => {
   it('bossGold rises with the boss', () => expect(bossGold(10)).toBeGreaterThan(bossGold(1)));
 
-  it('ware prices climb with rarity and the boss', () => {
-    expect(warePrice('common', 1, 2)).toBeLessThan(warePrice('rare', 1, 2));
-    expect(warePrice('rare', 1, 2)).toBeLessThan(warePrice('relic', 1, 2));
-    expect(warePrice('rare', 10, 2)).toBeGreaterThan(warePrice('rare', 1, 2));
+  it('ware prices climb with rarity and ignore the boss', () => {
+    expect(warePrice('common')).toBeLessThan(warePrice('rare'));
+    expect(warePrice('rare')).toBeLessThan(warePrice('relic'));
+    expect(warePrice('rare')).toBe(ITEM_PRICES.rare);
   });
 
-  it("an epic costs about three bosses' worth (4 × the run price factor)", () => {
-    for (const i of [1, 10, 30]) {
-      const bosses = warePrice('epic', i, 2) / bossGold(i);
-      expect(bosses).toBeGreaterThanOrEqual(2.5);
-      expect(bosses).toBeLessThanOrEqual(3.5);
-    }
+  it('a restock is 100 gold, doubling; a potion 60', () => {
+    expect([0, 1, 2].map(restockFee)).toEqual([100, 200, 400]);
+    expect(tonicPrice()).toBe(60);
   });
 
   it('roundPrice rounds to 5', () => {

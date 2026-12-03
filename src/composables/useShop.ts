@@ -24,7 +24,6 @@ import {
 import type { ShopStock, TonicId } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
-import { useBossStore } from '../store/bossStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useDebugClockStore } from '../store/debugClockStore';
 import { useItemDropQueue } from './useItemDropQueue';
@@ -58,7 +57,6 @@ let lastRestockAt = -Infinity;
 export function useShop() {
   const characterStore = useCharacterStore();
   const accountStore = useAccountStore();
-  const bossStore = useBossStore();
   const debugClockStore = useDebugClockStore();
   const activityLogStore = useActivityLogStore();
   const { offerItem } = useItemDropQueue();
@@ -71,11 +69,11 @@ export function useShop() {
   }
   const todayKey = computed(today);
   const stock = computed<ShopStock | null>(() => characterStore.character.shop ?? null);
-  const restockPrice = computed(() => restockFee(stock.value?.restocks ?? 0, bossStore.boss.index, characterStore.character.prestige ?? 0));
+  const restockPrice = computed(() => restockFee(stock.value?.restocks ?? 0));
 
   /** Draws today's stock if the character has none for today (first open, a new day, a new run). */
   function ensureStock(): void {
-    const stocked = stockShop(characterStore.character, bossStore.boss.index, today(), rng);
+    const stocked = stockShop(characterStore.character, today(), rng);
     if (stocked !== characterStore.character) characterStore.setCharacter(stocked);
   }
 
@@ -102,7 +100,7 @@ export function useShop() {
   function restock(): boolean {
     const since = Date.now() - lastRestockAt;
     if (since >= 0 && since < RESTOCK_GUARD_MS) return false;
-    const result = restockShop(characterStore.character, bossStore.boss.index, rng);
+    const result = restockShop(characterStore.character, rng);
     if (!result) return false;
     lastRestockAt = Date.now();
     characterStore.setCharacter(result.character);
@@ -112,13 +110,13 @@ export function useShop() {
 
   /** A tonic's row: price, currency, status and days left today. */
   function tonic(id: TonicId) {
-    return tonicState(characterStore.character, id, bossStore.boss.index, today(), accountStore.account.gems);
+    return tonicState(characterStore.character, id, today(), accountStore.account.gems);
   }
 
   /** Buys a tonic and uses it at once, paying gold or (an EXP potion) the account's gems. False (nothing spent) unless its row reads `buy`. */
   function buyTonic(id: TonicId): boolean {
     const { price } = tonic(id);
-    const result = buyTonicRule(characterStore.character, id, bossStore.boss.index, today(), accountStore.account.gems);
+    const result = buyTonicRule(characterStore.character, id, today(), accountStore.account.gems);
     if (!result || (result.gemsSpent > 0 && !accountStore.spendGems(result.gemsSpent))) return false;
     characterStore.setCharacter(result.character);
     const def = TONIC_DEFS.find((entry) => entry.id === id);

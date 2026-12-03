@@ -102,19 +102,19 @@ export const RUN_PRICE_FACTOR = 0.7;
 /** What a stocked item costs, as boss kills' worth of gold at the current boss (before RUN_PRICE_FACTOR): an epic or relic is a few bosses' worth. */
 export const SHOP_PRICE_FACTOR: Record<ItemRarity, number> = { common: 1, uncommon: 1.5, rare: 2.5, epic: 4, relic: 6 };
 
-/** The price of an item of `rarity` stocked while boss `bossIndex` is up. Locked into the stock when it's drawn. */
-export function warePrice(rarity: ItemRarity, bossIndex: number, prestige: number): number {
-  return goldPrice(SHOP_PRICE_FACTOR[rarity] * RUN_PRICE_FACTOR, bossIndex, prestige);
+/** The price of an item of `rarity` in the shop. Locked into the stock when it's drawn. */
+export function warePrice(rarity: ItemRarity): number {
+  return ITEM_PRICES[rarity];
 }
 
-/** The fee for the next restock, after `restocksToday` already: half a boss's gold, doubling each time, back to the start with the next day's stock. */
-export function restockFee(restocksToday: number, bossIndex: number, prestige: number): number {
-  return goldPrice(0.5 * 2 ** restocksToday * RUN_PRICE_FACTOR, bossIndex, prestige);
+/** The fee for the next restock, after `restocksToday` already: doubling each time, back to the start with the next day's stock. */
+export function restockFee(restocksToday: number): number {
+  return RESTOCK_GOLD * 2 ** restocksToday;
 }
 
-/** A tonic's price while boss `bossIndex` is up: one boss kill's gold (before RUN_PRICE_FACTOR). Cheap, to be bought again and again. */
-export function tonicPrice(bossIndex: number, prestige: number): number {
-  return goldPrice(RUN_PRICE_FACTOR, bossIndex, prestige);
+/** A Health, Crit or Mending Potion's gold price. Cheap, to be bought again and again. */
+export function tonicPrice(): number {
+  return TONIC_GOLD;
 }
 
 /** The gold services' base price (as boss kills' worth of gold) and how much it climbs for each one held: skills with Overdrive, enchanted worn items, rerolls bought this turn. Steep, so the last climbs always have somewhere to put their gold. */

@@ -61,7 +61,7 @@ function drawOne(pool: ItemDef[], shares: Record<DropRarity, number>, floor: Ite
  * gems and lead the rows, at most SHOP_STOCK.gemCap of them; any more are
  * redrawn a tier lower. The rest are gold, best first.
  */
-function drawStock(character: Character, bossIndex: number, dayKey: string, restocks: number, rng: Rng): ShopStock {
+function drawStock(character: Character, dayKey: string, restocks: number, rng: Rng): ShopStock {
   const shares = shopRarityShares(character.level);
   const pool = [...ITEM_CATALOG.filter((item) => item.rarity !== 'relic' && !character.ownedItemIds.includes(item.id)), ...availableRelics(character)];
   const take = (item: ItemDef | null | undefined) => {
@@ -90,7 +90,7 @@ function drawStock(character: Character, bossIndex: number, dayKey: string, rest
   });
   const gold = [...rest.filter((item) => item.rarity !== gemRarity), ...lower].sort(byRank);
 
-  const goldWare = (item: ItemDef): ShopWare => ({ itemId: item.id, price: warePrice(item.rarity, bossIndex, character.prestige ?? 0) });
+  const goldWare = (item: ItemDef): ShopWare => ({ itemId: item.id, price: warePrice(item.rarity) });
   const gemWare = (item: ItemDef): ShopWare => ({ itemId: item.id, price: GEM_WARE_PRICES[item.rarity as keyof typeof GEM_WARE_PRICES], currency: 'gems' });
   return { dayKey, featured: goldWare(headline), wares: [...gems.map(gemWare), ...gold.map(goldWare)], restocks };
 }
@@ -101,22 +101,22 @@ function pickSome(items: ItemDef[], rng: Rng): ItemDef | undefined {
 }
 
 /** Today's stock: the same character when it already has one for `dayKey`, else a new draw. The potions bought keep their window. */
-export function stockShop(character: Character, bossIndex: number, dayKey: string, rng: Rng): Character {
+export function stockShop(character: Character, dayKey: string, rng: Rng): Character {
   const shop = character.shop;
   if (shop?.dayKey === dayKey) return character;
   const potions = shop?.potionsKey ? { potionsKey: shop.potionsKey, potionsSold: shop.potionsSold ?? [] } : {};
-  return { ...character, shop: { ...drawStock(character, bossIndex, dayKey, 0, rng), ...potions } };
+  return { ...character, shop: { ...drawStock(character, dayKey, 0, rng), ...potions } };
 }
 
 /** Pays restockFee, redraws today's stock and puts every potion back. Null with no stock or too little gold. */
-export function restockShop(character: Character, bossIndex: number, rng: Rng): { character: Character; fee: number } | null {
+export function restockShop(character: Character, rng: Rng): { character: Character; fee: number } | null {
   const shop = character.shop;
   if (!shop || !standing(character)) return null;
-  const fee = restockFee(shop.restocks, bossIndex, character.prestige ?? 0);
+  const fee = restockFee(shop.restocks);
   const gold = characterGold(character);
   if (gold < fee) return null;
   const paid = { ...character, gold: gold - fee };
-  return { character: { ...paid, shop: drawStock(paid, bossIndex, shop.dayKey, shop.restocks + 1, rng) }, fee };
+  return { character: { ...paid, shop: drawStock(paid, shop.dayKey, shop.restocks + 1, rng) }, fee };
 }
 
 /** What a stocked ware's row shows: buyable, too dear (in gold, or in the account's `gems` for a gem ware), bought, or already owned another way. */
@@ -206,12 +206,11 @@ function potionsSold(shop: ShopStock | undefined, dayKey: string): string[] {
 export function tonicState(
   character: Character,
   id: TonicId,
-  bossIndex: number,
   dayKey: string,
   gems: number,
 ): { price: number; currency: 'gold' | 'gems'; status: 'buy' | 'short' | 'out' | 'active' | 'full'; daysLeft: number } {
   const inGems = isGemPotion(id);
-  const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice(bossIndex, character.prestige ?? 0);
+  const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice();
   const currency = inGems ? 'gems' : 'gold';
   const afford = (inGems ? gems : characterGold(character)) >= price ? 'buy' : 'short';
   if (potionsSold(character.shop, dayKey).includes(id)) return { price, currency, status: 'out', daysLeft: 0 };
@@ -232,12 +231,11 @@ export function tonicState(
 export function buyTonic(
   character: Character,
   id: TonicId,
-  bossIndex: number,
   dayKey: string,
   gems: number,
 ): { character: Character; healed?: number; gemsSpent: number } | null {
   const shop = character.shop;
-  const { price, currency, status } = tonicState(character, id, bossIndex, dayKey, gems);
+  const { price, currency, status } = tonicState(character, id, dayKey, gems);
   if (!shop || status !== 'buy' || !standing(character)) return null;
   const sold: ShopStock = { ...shop, potionsKey: potionWindowKey(dayKey), potionsSold: [...potionsSold(shop, dayKey), id] };
   const gemsSpent = currency === 'gems' ? price : 0;
