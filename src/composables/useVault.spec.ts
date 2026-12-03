@@ -2,7 +2,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { GOLD_POUCH, addDaysToDayKey, createRng, dailyPeriodKey, formatDayKey, pouchGold } from '../game-engine';
+import { GOLD_POUCHES, addDaysToDayKey, createRng, dailyPeriodKey, formatDayKey, pouchGold } from '../game-engine';
 import { useHabitStore } from '../store/habitStore';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -30,17 +30,18 @@ describe('useVault', () => {
     return { characterStore, vault };
   }
 
-  it('the pouch turns gems into gold once a day', () => {
-    const { characterStore, vault } = stocked(20);
-    const gold = pouchGold(useBossStore().boss.index);
-    expect(vault.pouch.value).toMatchObject({ status: 'buy', gold });
-    expect(vault.buyPouch()).toBe(true);
-    expect(vault.buyPouch()).toBe(false);
+  it('each pouch turns gems into gold once a day, the other still open', () => {
+    const { characterStore, vault } = stocked(50);
+    const gold = pouchGold('large', useBossStore().boss.index);
+    expect(vault.pouches.value.large).toMatchObject({ status: 'buy', gold });
+    expect(vault.buyPouch('large')).toBe(true);
+    expect(vault.buyPouch('large')).toBe(false);
     expect(characterStore.character.gold).toBe(gold);
-    expect(useAccountStore().account.gems).toBe(20 - GOLD_POUCH.gems);
-    expect(vault.pouch.value.status).toBe('cooldown');
-    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Gold Pouch', gems: GOLD_POUCH.gems, gold });
-    expect(useToast().current.value).toMatchObject({ art: 'services/pouch', title: 'Gold Pouch', text: `+${gold.toLocaleString('en-US')} gold` });
+    expect(useAccountStore().account.gems).toBe(50 - GOLD_POUCHES.large.gems);
+    expect(vault.pouches.value.large.status).toBe('cooldown');
+    expect(vault.pouches.value.small.status).toBe('buy');
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Large Gold Pouch', gems: GOLD_POUCHES.large.gems, gold });
+    expect(useToast().current.value).toMatchObject({ art: 'supplies/pouch-large', title: 'Large Gold Pouch', text: `+${gold.toLocaleString('en-US')} gold` });
   });
 
   it('buyFreeze freezes one skill for gems and logs it', () => {

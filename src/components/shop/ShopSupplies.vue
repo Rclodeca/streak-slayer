@@ -4,7 +4,7 @@ import { FlaskConical } from 'lucide-vue-next';
 import { FREEZE, TONIC_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, tonicEffect } from '../../game-engine';
 import type { TonicId } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
-import { useVault } from '../../composables/useVault';
+import { POUCH_NAMES, useVault } from '../../composables/useVault';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
@@ -14,8 +14,8 @@ import ShopWareRow from './ShopWareRow.vue';
 
 // The Supplies side (docs/mockups/shop-wares.html): one Supplies list, the
 // potions (one of each every 3 days and used at once; the EXP ones for gems,
-// the rest for gold), then the streak freeze and the Gold Pouch for gems, each
-// with its round seal (docs/mockups/services-art.html, B). Opens with the Shop itself.
+// the rest for gold), then the streak freeze and the small and large Gold
+// Pouches for gems, all in the potions' frame. Opens with the Shop itself.
 const accountStore = useAccountStore();
 const characterStore = useCharacterStore();
 const habitStore = useHabitStore();
@@ -62,10 +62,12 @@ const frozenAhead = computed(() => {
 });
 const freezeShort = computed(() => accountStore.account.gems < FREEZE.gemsPerDay);
 
-const pouch = computed(() => {
-  const state = vault.pouch.value;
-  return { ...state, text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Tomorrow' : undefined };
-});
+const pouches = computed(() =>
+  (['small', 'large'] as const).map((size) => {
+    const state = vault.pouches.value[size];
+    return { ...state, size, name: POUCH_NAMES[size], text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Tomorrow' : undefined };
+  }),
+);
 </script>
 
 <template>
@@ -99,19 +101,20 @@ const pouch = computed(() => {
         @buy="freezeOpen = true"
       />
       <ShopWareRow
-        kind="service"
-        name="Gold Pouch"
-        art="services/pouch"
+        v-for="pouch in pouches"
+        :key="pouch.size"
+        kind="tonic"
+        :name="pouch.name"
+        :art="`supplies/pouch-${pouch.size}`"
         :text="pouch.text"
         :price="pouch.gems"
         :buyable="pouch.status === 'buy'"
         :short="pouch.status === 'short'"
         :label="pouch.label"
         currency="gems"
-        @buy="vault.buyPouch()"
+        @buy="vault.buyPouch(pouch.size)"
       />
     </div>
-    <p class="shop-note">Potions: one of each every 3 days.</p>
     <FreezePicker v-if="freezeOpen" v-model="freezeOpen" />
   </div>
 </template>
@@ -130,10 +133,5 @@ const pouch = computed(() => {
 
 .shop-rows {
   gap: 6px;
-}
-
-.shop-note {
-  margin: 0;
-  text-align: center;
 }
 </style>

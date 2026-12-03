@@ -196,12 +196,22 @@ export const GEM_POTION_PRICES = { exp: 5, 'double-exp': 25 } as const;
 /** The potions come back every this many days (and with a prestige's fresh hero): one of each. */
 export const POTION_STOCK_DAYS = 3;
 
-/** The Gold Pouch: `gems` for `bossKills` boss kills' worth of gold, once a day. A poor rate on purpose. */
-export const GOLD_POUCH = { gems: 15, bossKills: 3 };
+/** The Gold Pouches' sizes. */
+export type PouchSize = 'small' | 'large';
 
-/** The gold the Gold Pouch pays while boss `bossIndex` is up: `GOLD_POUCH.bossKills` of its gold, the same at every prestige. */
-export function pouchGold(bossIndex: number): number {
-  return roundPrice(GOLD_POUCH.bossKills * bossGold(bossIndex));
+/**
+ * The Gold Pouches: `gems` for `bossKills` boss kills' worth of gold, each
+ * once a day. A poor rate on purpose; the large one a little less poor. The
+ * large one is the economy sim's 2-kill, 25-gem pouch.
+ */
+export const GOLD_POUCHES: Record<PouchSize, { gems: number; bossKills: number }> = {
+  small: { gems: 15, bossKills: 1 },
+  large: { gems: 25, bossKills: 2 },
+};
+
+/** The gold a `size` Gold Pouch pays while boss `bossIndex` is up: its `bossKills` of that boss's gold, the same at every prestige. */
+export function pouchGold(size: PouchSize, bossIndex: number): number {
+  return roundPrice(GOLD_POUCHES[size].bossKills * bossGold(bossIndex));
 }
 
 /** The daily purse: boss kills' worth of gold for the first open of each day. Small: about a fifth of a climb's gold. */

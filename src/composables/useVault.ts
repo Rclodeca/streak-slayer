@@ -1,9 +1,10 @@
 // The gem services run against the stores (rules in game-engine/vault.ts and
-// freeze.ts): the Gold Pouch and a skill's streak freeze, bought with the
+// freeze.ts): the Gold Pouches, small and large, and a skill's streak freeze, bought with the
 // account's gems. Each buy says what it did in a toast: the gold the pouch
 // paid, or which skill rests and when.
 
 import { computed } from 'vue';
+import type { PouchSize } from '../game-engine';
 import { addDaysToDayKey, buyFreeze as buyFreezeRule, buyPouch as buyPouchRule, dailyPeriodKey, formatDayKey, pouchState } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -12,6 +13,9 @@ import { useCharacterStore } from '../store/characterStore';
 import { useDebugClockStore } from '../store/debugClockStore';
 import { useHabitStore } from '../store/habitStore';
 import { useToast } from './useToast';
+
+/** Each Gold Pouch's name, on its row, in the log and in its toast. */
+export const POUCH_NAMES: Record<PouchSize, string> = { small: 'Small Gold Pouch', large: 'Large Gold Pouch' };
 
 export function useVault() {
   const characterStore = useCharacterStore();
@@ -28,15 +32,17 @@ export function useVault() {
     return dailyPeriodKey(debugClockStore.now());
   }
   const todayKey = computed(today);
-  const pouch = computed(() => pouchState(characterStore.character, accountStore.account.gems, bossStore.boss.index, todayKey.value));
+  const pouchRow = (size: PouchSize) => pouchState(characterStore.character, size, accountStore.account.gems, bossStore.boss.index, todayKey.value);
+  const pouches = computed(() => ({ small: pouchRow('small'), large: pouchRow('large') }));
 
-  /** Buys the Gold Pouch. False (nothing spent) unless its row reads `buy`. */
-  function buyPouch(): boolean {
-    const result = buyPouchRule(characterStore.character, accountStore.account.gems, bossStore.boss.index, today());
+  /** Buys a `size` Gold Pouch. False (nothing spent) unless its row reads `buy`. */
+  function buyPouch(size: PouchSize): boolean {
+    const result = buyPouchRule(characterStore.character, size, accountStore.account.gems, bossStore.boss.index, today());
     if (!result || !accountStore.spendGems(result.gemsSpent)) return false;
     characterStore.setCharacter(result.character);
-    activityLogStore.addEntry({ kind: 'vault-bought', name: 'Gold Pouch', gems: result.gemsSpent, gold: result.gold });
-    toast.show({ art: 'services/pouch', title: 'Gold Pouch', text: `+${result.gold.toLocaleString('en-US')} gold`, tone: 'var(--icon-coin)' });
+    const name = POUCH_NAMES[size];
+    activityLogStore.addEntry({ kind: 'vault-bought', name, gems: result.gemsSpent, gold: result.gold });
+    toast.show({ art: `supplies/pouch-${size}`, title: name, text: `+${result.gold.toLocaleString('en-US')} gold`, tone: 'var(--icon-coin)' });
     return true;
   }
 
@@ -53,5 +59,5 @@ export function useVault() {
     return true;
   }
 
-  return { todayKey, pouch, buyPouch, buyFreeze };
+  return { todayKey, pouches, buyPouch, buyFreeze };
 }

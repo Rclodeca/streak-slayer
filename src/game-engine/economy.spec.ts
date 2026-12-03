@@ -5,7 +5,7 @@ import { TALENT_DEFS } from './constants/talentTree';
 import {
   CATALOG_ALL,
   FREE_GEM_SOURCES,
-  GOLD_POUCH,
+  GOLD_POUCHES,
   ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
   RESTOCK_CAP,
@@ -58,7 +58,7 @@ describe('the gem price sheet', () => {
   it('prices the gem sinks', () => {
     expect(REVIVE_GEMS).toBe(15);
     expect(SKIN_PRICES).toEqual({ hero: 120, home: 90, arena: 90, premium: 150 });
-    expect(GOLD_POUCH.gems).toBe(15);
+    expect(GOLD_POUCHES).toEqual({ small: { gems: 15, bossKills: 1 }, large: { gems: 25, bossKills: 2 } });
   });
 
   it('the trial sets pay 275 gems and 4 boss kills of gold', () => {
@@ -99,8 +99,9 @@ describe('economy gold sheet', () => {
     expect([0, 1].map((b) => servicePrice('overdrive', b))).toEqual([385, 770]);
   });
 
-  it('the Pouch pays three kills at the current boss; the purse a fifth of one', () => {
-    expect(pouchGold(10)).toBe(420);
+  it('the Pouches pay one and two kills at the current boss; the purse a fifth of one', () => {
+    expect(pouchGold('small', 10)).toBe(140);
+    expect(pouchGold('large', 10)).toBe(280);
     expect(purseGold(10)).toBe(30); // 0.2 × 140 = 28 → 30
   });
 });

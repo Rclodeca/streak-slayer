@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { SKIN_CATALOG, addDaysToDayKey, applyCritBoostEffect, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCH, ITEM_CATALOG, ITEM_PRICES, maxEquipSlots, pouchGold, weekDaysLeft } from '../../game-engine';
+import { SKIN_CATALOG, addDaysToDayKey, applyCritBoostEffect, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCHES, ITEM_CATALOG, ITEM_PRICES, maxEquipSlots, pouchGold, weekDaysLeft } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -76,7 +76,7 @@ describe('ShopSection', () => {
       expect(wrapper.find('.side-services').attributes('disabled')).toBeDefined();
       expect(wrapper.find('.side-supplies').attributes('disabled')).toBeUndefined();
       await wrapper.find('.side-supplies').trigger('click');
-      expect(wrapper.findAll('.shop-ware-row').map((row) => row.find('.shop-name').text()).slice(-2)).toEqual(['Streak Freeze', 'Gold Pouch']);
+      expect(wrapper.findAll('.shop-ware-row').map((row) => row.find('.shop-name').text()).slice(-3)).toEqual(['Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
     });
 
     describe('supplies', () => {
@@ -87,12 +87,12 @@ describe('ShopSection', () => {
       };
       const potion = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes(name))!;
 
-      it('lists the five potions, then the streak freeze and the Gold Pouch for gems, in one list', async () => {
+      it('lists the five potions, then the streak freeze and the two Gold Pouches for gems, in one list', async () => {
         hero(100000);
         const wrapper = await open();
         const rows = wrapper.findAll('.shop-ware-row');
-        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP', 'Streak Freeze', 'Gold Pouch']);
-        expect(rows.slice(-2).every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
+        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP', 'Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
+        expect(rows.slice(-3).every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
       });
 
       it('the EXP potions are priced in gems', async () => {
@@ -119,14 +119,17 @@ describe('ShopSection', () => {
         expect(potion(wrapper, 'Health Potion').find('.shop-buy').text()).toBe('Out of stock');
       });
 
-      it("the Gold Pouch adds gold and takes the pouch's gems", async () => {
+      it("each Gold Pouch adds its gold and takes its gems, once a day", async () => {
         const characterStore = hero(100);
-        useAccountStore().account.gems = GOLD_POUCH.gems + 2;
+        useAccountStore().account.gems = GOLD_POUCHES.small.gems + GOLD_POUCHES.large.gems + 2;
         const wrapper = await open();
-        const pouch = wrapper.findAll('.shop-ware-row.service').find((row) => row.find('.shop-name').text() === 'Gold Pouch')!;
-        await pouch.find('.shop-buy').trigger('click');
-        expect(characterStore.character.gold).toBe(100 + pouchGold(useBossStore().boss.index));
+        const row = (name: string) => wrapper.findAll('.shop-ware-row').find((r) => r.find('.shop-name').text() === name)!;
+        await row('Small Gold Pouch').find('.shop-buy').trigger('click');
+        await row('Large Gold Pouch').find('.shop-buy').trigger('click');
+        const index = useBossStore().boss.index;
+        expect(characterStore.character.gold).toBe(100 + pouchGold('small', index) + pouchGold('large', index));
         expect(useAccountStore().account.gems).toBe(2);
+        expect(row('Small Gold Pouch').find('.shop-buy').text()).toContain('Tomorrow');
       });
     });
 

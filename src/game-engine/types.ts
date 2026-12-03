@@ -181,10 +181,11 @@ export interface Character {
   // price is the next step on its ladder (see services.ts). A fresh character
   // has none, so a prestige starts them over; a death keeps them.
   upgradesBought?: Partial<Record<'reroll' | 'overdrive' | 'enchant', number>>;
-  // The day the Gold Pouch was last bought (see vault.ts). A fresh character
-  // has none, so a death resets it. (A save from before the daily stock took
-  // the gem gear may still carry an unused `vault`.)
-  pouchDayKey?: string;
+  // The day each Gold Pouch was last bought (see vault.ts). A fresh character
+  // has none, so a prestige resets them. (A save from before the two sizes
+  // may still carry an unused `pouchDayKey`, and one from before the daily
+  // stock took the gem gear an unused `vault`.)
+  pouchDayKeys?: Partial<Record<'small' | 'large', string>>;
   // The trial sets (see trials.ts): one entry per set, with its count and the
   // rungs paid. Kept through death (resolvePlayerDeathIfDead carries them) and
   // prestige, so each rung is reached and paid once per account. Undefined
