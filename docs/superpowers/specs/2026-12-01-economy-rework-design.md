@@ -276,7 +276,8 @@ Stage 3's gem choices (2026-12-02): looks and dungeons priced from the free play
 
 **Stage 3's game (built 2026-12-03, `docs/superpowers/plans/2026-12-03-economy-stage3-gems-game.md`):**
 - Prices as the sim set them: Gold Pouch 25 / 45, EXP Potion 30, Double EXP 80 at +50%, restock 15, revive 30, dungeon 200 (`DUNGEON_GEMS`, a number only until dungeons are built). The sim's `PRICES.gems` now reads them from the engine; the hero skin's 280 is still the sim's own.
-- The login bonus counts purse claims (`Account.loginDays`): every 7th pays 2 gems with the claim, shown in the purse as `+2  7 days` and logged. A purse never claimed doesn't count that day. The perfect week, and the miss tracking only it used, are gone.
+- The login bonus counts purse claims (`Account.loginDays`): every 7th pays 2 gems with the claim, logged as `7 days +2 gems`. A purse never claimed doesn't count that day. The perfect week, and the miss tracking only it used, are gone.
+- The purse comes in sets of seven (the user, 2026-12-03, mock `docs/mockups/purse-week-boxes.html`): each set is priced on its day 1 from the boss then, 85% of a fifth of a kill on day 1 up to 115% on day 7 (`PURSE_RAMP`, averaging the same 0.2 kills, in whole gold so the early days still rise), and locked (`Account.purseWeek`) so the numbers shown never change. The popup shows the seven as boxes four over three: claimed days checked off in red, today lifted, day 7 its gems only (it pays its gold too, in the big number). A death keeps the set; a prestige reprices the days still ahead from boss 1. The sim plays the same sets.
 - A Double EXP bought at +100% before the update runs out at +100%, still read as Double EXP.
 - No free dungeons: prestige ranks I and III give their bonuses and gems and no special (the user's pick); the ladder, the prestige popup and the level-up card show no special for them.
 - Still open: skin prices (the sheet's 280 hero skin), class change mid-run, gem packs.

@@ -209,12 +209,16 @@ export function pouchGold(size: PouchSize, bossIndex: number): number {
   return roundPrice(GOLD_POUCHES[size].bossKills * bossGold(bossIndex));
 }
 
-/** The daily purse: boss kills' worth of gold for the first open of each day. Small: about a fifth of a climb's gold. */
+/** The daily purse: boss kills' worth of gold for the first open of each day, on average. Small: about a fifth of a climb's gold. */
 export const DAILY_PURSE_BOSS_KILLS = 0.2;
 
-/** The gold the daily purse pays while boss `bossIndex` is up. */
-export function purseGold(bossIndex: number): number {
-  return roundPrice(DAILY_PURSE_BOSS_KILLS * bossGold(bossIndex));
+/** A set of seven purses, as percent of DAILY_PURSE_BOSS_KILLS: rising day by day, averaging 100 so the economy sees the same purse. */
+export const PURSE_RAMP = [85, 90, 95, 100, 105, 110, 115] as const;
+
+/** The gold of a set of seven purses priced while boss `bossIndex` is up, in whole gold (rounded to 5 the early ones wouldn't rise). */
+export function purseSet(bossIndex: number): number[] {
+  // Divided by 500 (100 / the 0.2 share) so a half rounds up exactly.
+  return PURSE_RAMP.map((pct) => Math.max(1, Math.round((pct * bossGold(bossIndex)) / (100 / DAILY_PURSE_BOSS_KILLS))));
 }
 
 /**

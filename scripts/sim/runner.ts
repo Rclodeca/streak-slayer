@@ -15,7 +15,7 @@ import type { HeroClass } from '../../src/game-engine/character';
 import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead, reviveForGems } from '../../src/game-engine/combat';
 import { ITEM_CATALOG } from '../../src/game-engine/constants/itemCatalog';
 import { UNLOCK_LEVELS } from '../../src/game-engine/constants/unlocks';
-import { DEATH_SETBACK, PRESTIGE_GEMS, bossGold, purseGold } from '../../src/game-engine/constants/economy';
+import { DEATH_SETBACK, LOGIN_BONUS, PRESTIGE_GEMS, bossGold, purseSet } from '../../src/game-engine/constants/economy';
 import { characterGold } from '../../src/game-engine/gold';
 import { createHabit, healingAllowed, healingRequired } from '../../src/game-engine/habits';
 import { applyDailyRegen } from '../../src/game-engine/itemEffects';
@@ -184,6 +184,8 @@ export function runOnce(opts: RunOptions): RunResult {
   let rank = 0;
   let runKillsStart = 0;
   let runPurse = 0;
+  // The set of seven purses being paid out, priced on its day 1 (the game's purseWeekOf).
+  let purseWeek: number[] = [];
   let runPotionsStart = 0;
   let runKillGold = 0;
 
@@ -378,6 +380,9 @@ export function runOnce(opts: RunOptions): RunResult {
       prestigeOpened = undefined;
       eco.saving = false;
     }
+    // The purse days still ahead are repriced from boss 1 (prestigeAccount).
+    const purseDay = day % LOGIN_BONUS.everyDays;
+    if (purseWeek.length > 0 && purseDay > 0) purseWeek = [...purseWeek.slice(0, purseDay), ...purseSet(1).slice(purseDay)];
     result.prestigeDays.push(day + 1);
     result.runTalents.push(Object.values(character.talents ?? {}).reduce((a, b) => a + b, 0));
     result.runKills.push(result.killDays.length - runKillsStart);
@@ -460,10 +465,13 @@ export function runOnce(opts: RunOptions): RunResult {
       maybePrestige();
     }
 
-    runPurse += purseGold(boss.index);
+    // The purse: the sim's player claims it every day, so day d is day d % 7 of a set.
+    if (day % LOGIN_BONUS.everyDays === 0 || purseWeek.length === 0) purseWeek = purseSet(boss.index);
+    const purse = purseWeek[day % LOGIN_BONUS.everyDays];
+    runPurse += purse;
     if (eco) {
-      character = { ...character, gold: characterGold(character) + purseGold(boss.index) };
-      log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'purse', purseGold(boss.index));
+      character = { ...character, gold: characterGold(character) + purse };
+      log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'purse', purse);
     }
     if (opts.expRush && !activeExpBoost(character, dayKey)) character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
     // Gems in the morning, before the day's play, so an EXP boost bought today plays all its days.

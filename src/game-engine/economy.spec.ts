@@ -23,7 +23,7 @@ import {
   ladderPrice,
   pouchGold,
   prestigeGold,
-  purseGold,
+  purseSet,
   roundPrice,
   sellPrice,
   servicePrice,
@@ -104,10 +104,16 @@ describe('economy gold sheet', () => {
     expect([0, 1].map((b) => servicePrice('overdrive', b))).toEqual([385, 770]);
   });
 
-  it('the Pouches pay one and two kills at the current boss; the purse a fifth of one', () => {
+  it('the Pouches pay one and two kills at the current boss', () => {
     expect(pouchGold('small', 10)).toBe(140);
     expect(pouchGold('large', 10)).toBe(280);
-    expect(purseGold(10)).toBe(30); // 0.2 × 140 = 28 → 30
+  });
+
+  it('a set of seven purses rises from 85% to 115% of a fifth of a kill, in whole gold, averaging the fifth', () => {
+    expect(purseSet(20)).toEqual([41, 43, 46, 48, 50, 53, 55]); // a fifth of 240 is 48
+    expect(purseSet(1)).toEqual([9, 9, 10, 10, 11, 11, 12]);
+    const sum = purseSet(50).reduce((a, b) => a + b, 0);
+    expect(Math.abs(sum - 7 * 0.2 * 540)).toBeLessThanOrEqual(2);
   });
 });
 

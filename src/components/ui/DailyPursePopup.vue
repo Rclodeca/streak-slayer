@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Coins } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { Check, Coins } from 'lucide-vue-next';
 import { useCenteredArt } from '../../composables/useCenteredArt';
 import { useDailyPurse } from '../../composables/useDailyPurse';
 import { useModalPriority } from '../../composables/useModalPriority';
+import { LOGIN_BONUS } from '../../game-engine';
 import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
 
-// The daily purse (docs/mockups/daily-login.html, option A): the shopkeeper's
-// room across the top, the day's gold in a sunk well, and Claim. On every
-// 7th login day the login bonus's gems sit in a smaller well under the gold,
-// paid with the claim. Shows before the Daily update (useModalPriority).
-const { gold, loginGems, claim } = useDailyPurse();
+// The daily purse (docs/mockups/daily-login.html, option A, with the day boxes
+// of purse-week-boxes.html): the shopkeeper's room across the top, the day's
+// gold in a sunk well (the 7th's gems beside it), the set of seven as boxes
+// four over three, and Claim. Claimed days are checked off in red, today is
+// lifted, day 7 shows only its gems (it pays its gold too). Shows before the
+// Daily update (useModalPriority).
+const { gold, week, dayIndex, loginGems, claim } = useDailyPurse();
+const days = computed(() =>
+  week.value.map((amount, i) => ({
+    day: i + 1,
+    amount,
+    gem: i === week.value.length - 1,
+    state: i < dayIndex.value ? 'got' : i === dayIndex.value ? 'today' : 'next',
+  })),
+);
 const { purseVisible } = useModalPriority();
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -30,17 +41,26 @@ const offset = useCenteredArt(strip, ART_W);
         <h3 class="purse-title">A new day</h3>
       </div>
 
-      <p class="purse-gold" :aria-label="`${gold} gold`">
-        <Coins :size="30" aria-hidden="true" />
-        <b>+{{ gold.toLocaleString('en-US') }}</b>
-      </p>
-      <p class="purse-line">The merchant leaves a purse at your door.</p>
-
-      <p v-if="loginGems" class="purse-login" :aria-label="`${loginGems} gems, 7 days`">
-        <StatIcon name="gems" :size="18" /><b>+{{ loginGems }}</b>7 days
+      <p class="purse-gold" :aria-label="loginGems ? `${gold} gold and ${loginGems} gems` : `${gold} gold`">
+        <span class="pair"><Coins :size="30" aria-hidden="true" /><b>+{{ gold.toLocaleString('en-US') }}</b></span>
+        <template v-if="loginGems">
+          <span class="sep" aria-hidden="true" />
+          <span class="pair gems"><StatIcon name="gems" :size="26" /><b>+{{ loginGems }}</b></span>
+        </template>
       </p>
 
-      <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" />Claim</button>
+      <ol class="purse-days" aria-label="Seven days">
+        <li v-for="d in days" :key="d.day" class="purse-day" :class="[d.state, { gem: d.gem }]" :aria-label="`Day ${d.day}${d.state === 'got' ? ', claimed' : ''}`">
+          <small>Day {{ d.day }}</small>
+          <span class="ic"><StatIcon v-if="d.gem" name="gems" :size="20" /><Coins v-else :size="20" aria-hidden="true" /></span>
+          <span class="amt">+{{ d.gem ? LOGIN_BONUS.gems : d.amount }}</span>
+          <Check v-if="d.state === 'got'" class="mark" :size="30" :stroke-width="3" aria-hidden="true" />
+        </li>
+      </ol>
+
+      <p class="purse-line">{{ loginGems ? 'A gem glints among the coins.' : 'The merchant leaves a purse at your door.' }}</p>
+
+      <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" /><StatIcon v-if="loginGems" name="gems" :size="18" />Claim</button>
     </div>
   </Modal>
 </template>
@@ -105,6 +125,12 @@ const offset = useCenteredArt(strip, ART_W);
   box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo);
 }
 
+.purse-gold .pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .purse-gold b {
   font-family: var(--heading);
   font-size: 2.4rem;
@@ -113,35 +139,115 @@ const offset = useCenteredArt(strip, ART_W);
   font-variant-numeric: tabular-nums;
 }
 
-.purse-line {
-  margin: 8px 0 0;
-  font-size: 0.875rem;
-  text-align: center;
-  color: var(--text);
+.purse-gold .sep {
+  width: 3px;
+  height: 30px;
+  margin: 0 4px;
+  background: var(--card-hi);
 }
 
-/* The login bonus: a smaller well under the gold. */
-.purse-login {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.purse-gold .gems b {
+  font-size: 1.9rem;
+  color: var(--icon-gem);
+}
+
+/* The set of seven: four over three on an 8-column grid, each box two wide, the
+   second row half a box in so it sits centred. */
+.purse-days {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
   gap: 6px;
-  margin: 12px 0 0;
-  padding: 8px 0;
-  font-size: 0.875rem;
-  color: var(--text);
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.purse-day {
+  position: relative;
+  grid-column: span 2;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px 7px;
+  color: var(--icon-coin);
   background: var(--code-bg);
   clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
   box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo);
 }
 
-.purse-login b {
-  margin-right: 4px;
+.purse-day:nth-child(5) {
+  grid-column: 2 / span 2;
+}
+
+.purse-day small {
   font-family: var(--heading);
-  font-size: 1.2rem;
-  line-height: 1;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.purse-day .ic {
+  display: grid;
+  place-items: center;
+  height: 22px;
+}
+
+.purse-day .amt {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.purse-day.gem {
   color: var(--icon-gem);
-  text-shadow: 0 1px 0 #000;
+}
+
+/* Today, lifted; the 7th glows when it pays. */
+.purse-day.today {
+  background: var(--card);
+  box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo);
+}
+
+.purse-day.today small {
+  color: var(--brass);
+  opacity: 1;
+}
+
+.purse-day.gem.today {
+  background: #173944;
+  box-shadow: inset 2px 2px 0 #3c8796, inset -2px -2px 0 #0b1d24;
+  animation: purse-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes purse-glow {
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purse-day.gem.today {
+    animation: none;
+  }
+}
+
+/* Claimed: a red check stamped over the reward, which shows through dimly. */
+.purse-day.got .ic,
+.purse-day.got .amt {
+  opacity: 0.35;
+}
+
+.purse-day .mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -12px 0 0 -15px;
+  color: #d0503f;
+  filter: drop-shadow(0 1px 0 #000);
 }
 
 .claim {

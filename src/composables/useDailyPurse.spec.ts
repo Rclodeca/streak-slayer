@@ -2,7 +2,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createHabit, createRng, dailyPeriodKey, purseGold } from '../game-engine';
+import { createHabit, createRng, dailyPeriodKey, purseSet } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
@@ -33,7 +33,7 @@ describe('useDailyPurse', () => {
     vi.useRealTimers();
   });
 
-  it('pays half a boss kill of gold into the run, once a day', () => {
+  it("pays today's purse from the set of seven into the run, once a day", () => {
     const characterStore = useCharacterStore();
     characterStore.setCharacter({ ...characterStore.character, gold: 10 });
     const purse = useDailyPurse();
@@ -41,7 +41,7 @@ describe('useDailyPurse', () => {
     expect(purse.due.value).toBe(true);
     purse.claim();
     expect(purse.due.value).toBe(false);
-    expect(characterStore.character.gold).toBe(10 + purseGold(useBossStore().boss.index));
+    expect(characterStore.character.gold).toBe(10 + purseSet(useBossStore().boss.index)[0]);
     expect(useAccountStore().account.purseDayKey).toBe(TODAY);
 
     purse.notice(TODAY);
@@ -96,6 +96,30 @@ describe('useDailyPurse', () => {
     expect(accountStore.account).toMatchObject({ gems: 12, loginDays: 7 });
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'gems', amount: 2, reason: 'login' });
     expect(purse.loginGems.value).toBe(0);
+  });
+
+  it("keeps the set's numbers when the boss moves on mid-set", () => {
+    const accountStore = useAccountStore();
+    const bossStore = useBossStore();
+    accountStore.$patch({ account: { ...accountStore.account, loginDays: 2, purseWeek: purseSet(20) } });
+    bossStore.setBoss({ ...bossStore.boss, index: 30 });
+    const purse = useDailyPurse();
+    purse.notice(TODAY);
+    expect(purse.week.value).toEqual(purseSet(20));
+    expect(purse.dayIndex.value).toBe(2);
+    expect(purse.gold.value).toBe(purseSet(20)[2]);
+  });
+
+  it('day 7 pays its gold and the gems', () => {
+    const accountStore = useAccountStore();
+    const characterStore = useCharacterStore();
+    characterStore.setCharacter({ ...characterStore.character, gold: 0 });
+    accountStore.$patch({ account: { ...accountStore.account, gems: 0, loginDays: 6, purseWeek: purseSet(20) } });
+    const purse = useDailyPurse();
+    purse.notice(TODAY);
+    purse.claim();
+    expect(characterStore.character.gold).toBe(purseSet(20)[6]);
+    expect(accountStore.account.gems).toBe(2);
   });
 
   it('shows no gem line on other days', () => {

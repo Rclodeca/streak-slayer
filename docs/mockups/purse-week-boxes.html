@@ -60,8 +60,6 @@ svg { flex: none; }
 .box .ic svg { width: 17px; height: 17px; }
 .box .amt { font: 800 12px 'Alegreya Sans'; color: var(--coin); font-variant-numeric: tabular-nums; }
 .box.gem .ic, .box.gem .amt { color: var(--gem); }
-.box .also { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-size: 10px; color: var(--coin); }
-.box .also svg { width: 10px; height: 10px; }
 .box.today { background: var(--card); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
 .box.today small { color: var(--brass); }
 .box.gem.today { background: #173944; box-shadow: inset 2px 2px 0 #3c8796, inset -2px -2px 0 #0b1d24; animation: glow 1.6s ease-in-out infinite; }
@@ -118,7 +116,7 @@ svg { flex: none; }
 
   <ul class="legend">
     <li>Days are days claimed, not calendar days: a missed day just doesn't move the boxes on. After day 7, day 1 starts again with every box empty.</li>
-    <li>Day 7 pays its gold too; the Claim button pays both.</li>
+    <li>Day 7 pays its gold too (shown in the big number, not the box); the Claim button pays both.</li>
     <li>The numbers never change mid-set. A death keeps them; a prestige reprices the days still ahead from boss 1.</li>
   </ul>
 </div>
@@ -147,7 +145,7 @@ function boxes(today, mark) {
     const day = i + 1;
     const gem = day === 7;
     const state = day < today ? 'got' : day === today ? 'today' : 'next';
-    const amt = gem ? `+2<span class="also">${ic('coins')}+${WEEK[6]}</span>` : `+${WEEK[i]}`;
+    const amt = gem ? '+2' : `+${WEEK[i]}`;
     return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(gem ? 'gem' : 'coins')}</span><span class="amt">${amt}</span>${ic(mark, 'mark')}</div>`;
   }).join('');
 }

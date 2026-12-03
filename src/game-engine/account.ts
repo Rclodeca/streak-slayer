@@ -2,7 +2,7 @@
 // reached. Death resets the Character but never this. Pure rules only; the
 // store layer (store/accountStore.ts) saves it.
 
-import { LEVEL_GEM_MILESTONES, LOGIN_BONUS, STARTING_GEMS } from './constants/economy';
+import { LEVEL_GEM_MILESTONES, LOGIN_BONUS, purseSet, STARTING_GEMS } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
 import { expCurveLevel } from './leveling';
 import type { SkinSlot } from './skins';
@@ -25,6 +25,9 @@ export interface Account {
   // Days the daily purse was claimed, in a row or not; every
   // LOGIN_BONUS.everyDays-th pays LOGIN_BONUS.gems (see claimPurse). Missing = 0.
   loginDays?: number;
+  // The gold of the current set of seven purses, priced on its day 1 from the
+  // boss then and locked until the seven are done (see purseWeekOf).
+  purseWeek?: number[];
   // Whether STARTING_GEMS has been paid. A new account starts with it paid;
   // missing on saves from before it, which payStartingGems pays once.
   startingGemsPaid?: boolean;
@@ -116,13 +119,24 @@ export function loginBonusDue(account: Account): boolean {
   return ((account.loginDays ?? 0) + 1) % LOGIN_BONUS.everyDays === 0;
 }
 
+/** Which of the seven the next purse claimed is, 0 for day 1. */
+export function purseDay(account: Account): number {
+  return (account.loginDays ?? 0) % LOGIN_BONUS.everyDays;
+}
+
+/** The set of seven the next purse is paid from: the locked one, or on a day 1 (or an old save with none) a new one priced at boss `bossIndex`. */
+export function purseWeekOf(account: Account, bossIndex: number): number[] {
+  return purseDay(account) === 0 || !account.purseWeek ? purseSet(bossIndex) : account.purseWeek;
+}
+
 /**
- * The account with the daily purse claimed on `dayKey`, the day counted and
- * the login bonus paid if due; null if it already was claimed. The caller
- * pays the gold (purseGold).
+ * The account with the daily purse claimed on `dayKey` while boss
+ * `bossIndex` is up: the day counted, its set of seven locked, the login bonus
+ * paid if due. Null if it already was claimed. The caller pays the gold
+ * (purseWeekOf at purseDay, read before the claim).
  */
-export function claimPurse(account: Account, dayKey: string): Account | null {
+export function claimPurse(account: Account, dayKey: string, bossIndex: number): Account | null {
   if (!purseDue(account, dayKey)) return null;
   const gems = account.gems + (loginBonusDue(account) ? LOGIN_BONUS.gems : 0);
-  return { ...account, gems, purseDayKey: dayKey, loginDays: (account.loginDays ?? 0) + 1 };
+  return { ...account, gems, purseDayKey: dayKey, loginDays: (account.loginDays ?? 0) + 1, purseWeek: purseWeekOf(account, bossIndex) };
 }

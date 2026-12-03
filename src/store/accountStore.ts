@@ -74,9 +74,9 @@ export const useAccountStore = defineStore('account', {
       return result.skin;
     },
 
-    /** Marks the daily purse claimed on `dayKey`, counting the login day (see claimPurse); false (nothing marked) if it already was. */
-    claimPurse(dayKey: string): boolean {
-      const claimed = claimPurse(this.account, dayKey);
+    /** Marks the daily purse claimed on `dayKey` while boss `bossIndex` is up, counting the login day (see claimPurse); false (nothing marked) if it already was. */
+    claimPurse(dayKey: string, bossIndex: number): boolean {
+      const claimed = claimPurse(this.account, dayKey, bossIndex);
       if (!claimed) return false;
       this.account = claimed;
       return true;

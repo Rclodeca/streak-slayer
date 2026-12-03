@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAccount } from './account';
 import { bossNumber, generateBoss } from './boss';
 import { createCharacter, heroClassFor } from './character';
-import { PRESTIGE_GEMS, STARTING_GOLD } from './constants/economy';
+import { PRESTIGE_GEMS, purseSet, STARTING_GOLD } from './constants/economy';
 import { characterGold } from './gold';
 import { maxEquipSlots } from './items';
 import { prestigeAccount, prestigeRun } from './prestigeRun';
@@ -105,6 +105,13 @@ describe('prestigeAccount', () => {
   it('rank I and III pay their gems and nothing else: no free dungeon', () => {
     expect(prestigeAccount({ gems: 5, highestLevel: 31 })).toEqual({ gems: 5 + PRESTIGE_GEMS, highestLevel: 31, prestige: 1 });
     expect(prestigeAccount({ gems: 0, highestLevel: 61, prestige: 2 })).toEqual({ gems: PRESTIGE_GEMS, highestLevel: 61, prestige: 3 });
+  });
+
+  it('reprices the purse days still ahead from boss 1, keeping the days done', () => {
+    const mid = { ...createAccount(), highestLevel: 31, loginDays: 3, purseWeek: purseSet(40) };
+    const after = prestigeAccount(mid);
+    expect(after.loginDays).toBe(3);
+    expect(after.purseWeek).toEqual([...purseSet(40).slice(0, 3), ...purseSet(1).slice(3)]);
   });
 
   it('gives every Mythic skin at V', () => {

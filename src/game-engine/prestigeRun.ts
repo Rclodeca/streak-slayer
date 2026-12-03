@@ -3,10 +3,11 @@
 // items, slots and the boss back to 1. Talents, skill ranks, streaks, trials
 // and every unlocked feature stay, and the account pays the rank's gems and special.
 
+import { purseDay } from './account';
 import type { Account } from './account';
 import { bossAttackAnchorHealth, generateBoss } from './boss';
 import { createCharacter, heroClassFor } from './character';
-import { PRESTIGE_GEMS } from './constants/economy';
+import { PRESTIGE_GEMS, purseSet } from './constants/economy';
 import { rerollAllDamageTypes, resetLevelRewards } from './habits';
 import { effectiveStat } from './leveling';
 import { canPrestige, MAX_PRESTIGE, PRESTIGE_RANKS, prestigeRank } from './prestige';
@@ -53,13 +54,17 @@ export function prestigeRun(
 /**
  * The account after a prestige: one rank up and PRESTIGE_GEMS paid, plus the
  * new rank's special, if any (every Mythic skin at V; Deeper roots needs
- * nothing stored). The same object at MAX_PRESTIGE.
+ * nothing stored). The purse days still ahead in the set of seven are
+ * repriced from boss 1, so a fresh hero isn't paid a late boss's purse. The
+ * same object at MAX_PRESTIGE.
  */
 export function prestigeAccount(account: Account): Account {
   const rank = prestigeRank(account);
   if (rank >= MAX_PRESTIGE) return account;
   const special = PRESTIGE_RANKS[rank].special;
   const next: Account = { ...account, prestige: rank + 1, gems: account.gems + PRESTIGE_GEMS };
+  const day = purseDay(account);
+  if (account.purseWeek && day > 0) next.purseWeek = [...account.purseWeek.slice(0, day), ...purseSet(1).slice(day)];
   if (special === 'mythic-skin') {
     const owned = account.ownedSkinIds ?? [];
     next.ownedSkinIds = [...owned, ...MYTHIC_SKIN_IDS.filter((id) => !owned.includes(id))];

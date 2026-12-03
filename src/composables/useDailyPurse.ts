@@ -7,11 +7,13 @@
 // Noticing and paying are split the same way as the recap: the rollover only
 // notes the day; `claim()` pays the gold and marks the account. A purse shown
 // but never claimed (the app closed first) is noticed again next launch.
+// The gold comes from a set of seven priced on its day 1 and locked (see
+// purseWeekOf), so the seven numbers the popup shows never change.
 // The claim counts the login day; the login bonus, when it's due, rides along
 // as a line and is paid with the claim.
 
 import { computed, ref } from 'vue';
-import { characterGold, LOGIN_BONUS, loginBonusDue, purseDue, purseGold } from '../game-engine';
+import { characterGold, LOGIN_BONUS, loginBonusDue, purseDay, purseDue, purseWeekOf } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
@@ -27,7 +29,10 @@ export function useDailyPurse() {
   const habitStore = useHabitStore();
 
   const due = computed(() => dayKey.value !== null);
-  const gold = computed(() => purseGold(bossStore.boss.index));
+  /** The set of seven the next claim pays from, which of them it is (0 for day 1), and its gold. */
+  const week = computed(() => purseWeekOf(accountStore.account, bossStore.boss.index));
+  const dayIndex = computed(() => purseDay(accountStore.account));
+  const gold = computed(() => week.value[dayIndex.value]);
   /** The login bonus this claim pays: LOGIN_BONUS.gems on every LOGIN_BONUS.everyDays-th day, else 0. */
   const loginGems = computed(() => (due.value && loginBonusDue(accountStore.account) ? LOGIN_BONUS.gems : 0));
 
@@ -39,7 +44,7 @@ export function useDailyPurse() {
   function notice(todayKey: string): void {
     if (!purseDue(accountStore.account, todayKey)) return;
     if (accountStore.account.purseDayKey === undefined && habitStore.habits.length === 0) {
-      accountStore.claimPurse(todayKey);
+      accountStore.claimPurse(todayKey, bossStore.boss.index);
       return;
     }
     dayKey.value = todayKey;
@@ -49,12 +54,13 @@ export function useDailyPurse() {
   function claim(): void {
     const day = dayKey.value;
     const gems = loginGems.value;
+    const paid = gold.value;
     dayKey.value = null;
-    if (day === null || !accountStore.claimPurse(day)) return;
+    if (day === null || !accountStore.claimPurse(day, bossStore.boss.index)) return;
     if (gems > 0) useActivityLogStore().addEntry({ kind: 'gems', amount: gems, reason: 'login' });
     const character = characterStore.character;
-    characterStore.setCharacter({ ...character, gold: characterGold(character) + gold.value });
+    characterStore.setCharacter({ ...character, gold: characterGold(character) + paid });
   }
 
-  return { due, gold, loginGems, notice, claim };
+  return { due, gold, week, dayIndex, loginGems, notice, claim };
 }

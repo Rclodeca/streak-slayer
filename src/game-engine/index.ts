@@ -188,7 +188,7 @@ export { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL } from './constants/trials';
 export { characterGold } from './gold';
 
 export type { Account } from './account';
-export { addGems, applyExpCurveToAccount, claimPurse, createAccount, discardUnknownAccountItems, foundOf, loginBonusDue, payStartingGems, purseDue, recordFound, recordLevel, spendGems } from './account';
+export { addGems, applyExpCurveToAccount, claimPurse, createAccount, discardUnknownAccountItems, foundOf, loginBonusDue, payStartingGems, purseDay, purseDue, purseWeekOf, recordFound, recordLevel, spendGems } from './account';
 export { renameTaskGroup, TASK_GROUP_DEFAULT_NAMES, TASK_GROUP_NAME_MAX, TASK_GROUPS, taskGroupName } from './taskGroups';
 export type { PrestigeMark, PrestigeRankDef, PrestigeSpecial } from './prestige';
 export {
@@ -213,7 +213,7 @@ export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';
 export { migrateShopGates, SHOP_GATES, shopGateOpen, shopGatePending, unlockShopGates } from './shopUnlocks';
 export type { ShopGate } from './shopUnlocks';
-export { CATALOG_ALL, DEATH_SETBACK, DUNGEON_GEMS, FREEZE, GOLD_POUCHES, ITEM_PRICES, LOGIN_BONUS, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseGold, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold } from './constants/economy';
+export { CATALOG_ALL, DEATH_SETBACK, DUNGEON_GEMS, FREEZE, GOLD_POUCHES, ITEM_PRICES, LOGIN_BONUS, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseSet, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold } from './constants/economy';
 export type { PouchSize, StockBand, StockCount, StockRules } from './constants/economy';
 
 export { buyCatalog, buyWeekly, catalogEntries, catalogState, drawStock, restockState, restockWeek, sellItem, stockBand, stockWeek, weekDaysLeft, weeklyPrice, weeklyState } from './shop';

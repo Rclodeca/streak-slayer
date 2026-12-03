@@ -18,6 +18,7 @@ import {
   GEM_POTION_PRICES,
   GOLD_POUCHES,
   ITEM_PRICES,
+  LOGIN_BONUS,
   PRESTIGE_GOLD,
   RESTOCK_CAP,
   RESTOCK_GEMS,
@@ -106,7 +107,7 @@ export const PRICES = {
     /** A free player's gems buy about 2 by rank V at 200 (the gem sim, 2026-12-03; 150 gave about 3). */
     dungeon: DUNGEON_GEMS as number,
     /** The login bonus: `gems` for every `everyDays` days logged in (a missed day pauses the count). */
-    login: { gems: 2, everyDays: 7 },
+    login: { ...LOGIN_BONUS } as { gems: number; everyDays: number },
   },
   /** Scales each free gem source, for setting the cut. */
   freeGemScale: { start: 1, levels: 1, trials: 1, prestige: 1, login: 1 },
