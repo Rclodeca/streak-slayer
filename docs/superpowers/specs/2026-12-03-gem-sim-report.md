@@ -217,7 +217,7 @@ From the sim (20 seeds; EXP Potion 30 in every run):
 | Hero skin | 280 |
 | Login bonus | 2 per 7 days |
 
-The engine's Double EXP strength is still +100% until the game changes. Until then, sim runs need `--set DOUBLE_EXP_BONUS=0.5`.
+The game took Double EXP at +50% on 2026-12-03; sim runs no longer need `--set DOUBLE_EXP_BONUS=0.5`.
 
 **With every pick (baseline run):**
 
