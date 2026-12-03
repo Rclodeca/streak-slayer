@@ -41,25 +41,24 @@ describe('useShop', () => {
     expect(useAccountStore().account).toBe(account);
   });
 
-  it('buying a weekly ware offers it, and pays only when it is accepted', () => {
+  it('buying a weekly ware with a slot open pays and wears it at once', () => {
     const { characterStore, shop } = stocked(100000);
     const ware = shop.week.value!.wares[0];
     expect(shop.buy(ware.itemId)).toBe(true);
-    const queue = useItemDropQueue();
-    expect(queue.current.value?.id).toBe(ware.itemId);
-    expect(queue.offer.value).toMatchObject({ price: priceOf(ware.itemId), currency: 'gold' });
-    expect(characterStore.character.gold).toBe(100000);
-    queue.accept();
+    expect(useItemDropQueue().current.value).toBeNull();
     expect(characterStore.character.gold).toBe(100000 - priceOf(ware.itemId));
     expect(characterStore.character.equippedItemIds).toContain(ware.itemId);
     expect(shop.week.value!.wares[0].sold).toBe(true);
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-bought', gold: priceOf(ware.itemId) });
   });
 
-  it('turning an offer down costs nothing, leaves it in stock and unfound', () => {
+  it('with every slot full, turning the offer down costs nothing, leaves it in stock and unfound', () => {
     const { characterStore, shop } = stocked(100000);
+    const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment' && !shop.week.value!.wares.some((w) => w.itemId === item.id)).slice(0, 4).map((item) => item.id);
+    characterStore.setCharacter({ ...characterStore.character, ownedItemIds: gear, equippedItemIds: gear });
     const ware = shop.week.value!.wares[0];
     shop.buy(ware.itemId);
+    expect(useItemDropQueue().offer.value).toMatchObject({ price: priceOf(ware.itemId), currency: 'gold' });
     useItemDropQueue().dismiss();
     expect(characterStore.character.gold).toBe(100000);
     expect(characterStore.character.ownedItemIds).not.toContain(ware.itemId);
@@ -82,12 +81,11 @@ describe('useShop', () => {
     expect(characterStore.character.equippedItemIds).not.toContain(gear[0]);
   });
 
-  it('a quick double tap offers once', () => {
+  it('a quick double tap buys once', () => {
     const { characterStore, shop } = stocked(100000);
     const ware = shop.week.value!.wares[0];
     expect(shop.buy(ware.itemId)).toBe(true);
     expect(shop.buy(ware.itemId)).toBe(false);
-    useItemDropQueue().accept();
     expect(characterStore.character.gold).toBe(100000 - priceOf(ware.itemId));
     expect(useActivityLogStore().entries.filter((e) => e.kind === 'shop-bought')).toHaveLength(1);
   });

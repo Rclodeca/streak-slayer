@@ -1,39 +1,32 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { catalogPrice, catalogState, characterGold } from '../../game-engine';
+import { characterGold } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
-import { useShop } from '../../composables/useShop';
-import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
 import ShopItemLines from './ShopItemLines.vue';
 
-// A permanent shop item opened from its tile (docs/mockups/shop-permanent.html,
-// C): a bottom sheet, the art beside its name, what it does, then Close and Buy. Buy wears it at once with a slot open, or
-// closes this for the drop popup's Replace with every slot full.
-const props = defineProps<{ item: ItemDef | null }>();
-const emit = defineEmits<{ close: [] }>();
+// A shop item opened from its tile, weekly or permanent
+// (docs/mockups/shop-permanent.html, C): a bottom sheet as tall as it needs,
+// the art beside its name, what it does, then Close and Buy. The Wares side
+// says what Buy does (useShop: worn at once with a slot open, else the drop
+// popup's Replace) and closes it.
+const props = defineProps<{ item: ItemDef | null; price: number; state: 'buy' | 'short' | 'owned' | 'sold' }>();
+const emit = defineEmits<{ buy: []; close: [] }>();
 const characterStore = useCharacterStore();
-const accountStore = useAccountStore();
-const shop = useShop();
 const baseUrl = import.meta.env.BASE_URL;
 
-const state = computed(() => (props.item ? catalogState(accountStore.account, characterStore.character, props.item.id) : 'unfound'));
-const price = computed(() => (props.item ? catalogPrice(props.item.rarity) : 0));
+const LABELS = { owned: 'Owned', sold: 'Out of stock' } as const;
 const note = computed(() => {
-  if (state.value === 'owned') return 'You wear this.';
-  if (state.value === 'short') return `${(price.value - characterGold(characterStore.character)).toLocaleString('en-US')} gold short.`;
+  if (props.state === 'owned') return 'You wear this.';
+  if (props.state === 'short') return `${(props.price - characterGold(characterStore.character)).toLocaleString('en-US')} gold short.`;
   return undefined;
 });
-
-function buy() {
-  if (props.item && shop.buyFromCatalog(props.item.id)) emit('close');
-}
 </script>
 
 <template>
-  <Modal :model-value="item !== null" sheet max-width="460px" @update:model-value="emit('close')">
+  <Modal :model-value="item !== null" sheet fit max-width="460px" @update:model-value="emit('close')">
     <div v-if="item" class="shop-card" :class="`rarity-${item.rarity}`">
       <div class="card-head">
         <span class="shop-socket card-socket"><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
@@ -45,7 +38,7 @@ function buy() {
       <ShopItemLines :item="item" />
       <div class="offer-acts">
         <button type="button" class="drop-button offer-cancel" @click="emit('close')">Close</button>
-        <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' ? 'Owned' : undefined" @buy="buy" />
+        <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' || state === 'sold' ? LABELS[state] : undefined" @buy="emit('buy')" />
       </div>
       <p v-if="note" class="card-note">{{ note }}</p>
     </div>

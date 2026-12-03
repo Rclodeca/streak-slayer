@@ -12,7 +12,8 @@ import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 // sheet that rises to just under the top of the screen, leaving a strip of
 // the app above it (the Trials, docs/mockups/trial-sets-2.html). `over`: above
 // the full-screen scenes too (the death screen's Get gems opens the Challenges).
-const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; over?: boolean }>(), {
+// `fit`: a sheet only as tall as what it holds, up to the usual height (a shop item).
+const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; fit?: boolean; over?: boolean }>(), {
   dismissible: true,
   maxWidth: '420px',
 });
@@ -90,7 +91,7 @@ watch(
       <div v-if="modelValue" class="modal-backdrop" :class="{ sheet, over }" @click="close">
         <div
           class="modal-content"
-          :class="{ 'has-footer': $slots.footer, sheet, tall: sheet && tall, dragging }"
+          :class="{ 'has-footer': $slots.footer, sheet, tall: sheet && tall, fit: sheet && fit, dragging }"
           :style="sheet ? { '--drag': `${drag}px` } : { maxWidth }"
           @click.stop
         >
@@ -204,6 +205,12 @@ watch(
 .modal-content.sheet.tall {
   height: calc(100vh - 52px);
   height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+}
+
+.modal-content.sheet.fit {
+  height: auto;
+  max-height: 64vh;
+  max-height: 64dvh;
 }
 
 .modal-content.sheet.dragging {

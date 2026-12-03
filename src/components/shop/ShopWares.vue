@@ -15,8 +15,8 @@ import ShopItemCard from './ShopItemCard.vue';
 // four on a 2×2 of velvet tiles, items never found at full price and deals
 // (found before) at 30%, with the gem restock under them; then the permanent
 // shop (#catalog) as one icon grid, best rarity first, every common and every
-// item found, each priced at 60% on a strip under its art. Tapping an icon
-// opens its card (ShopItemCard) to buy. The four are drawn on the first look
+// item found, each priced at 60% on a strip under its art. Tapping an item,
+// weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
 // each week and kept through a death or a prestige.
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
@@ -42,6 +42,7 @@ function tileOf(ware: WeeklyWare) {
   const state = weeklyState(accountStore.account, characterStore.character, ware);
   return {
     item,
+    state,
     price: weeklyPrice(accountStore.account, ware),
     deal: (state === 'buy' || state === 'short') && (!!ware.deal || foundOf(accountStore.account).includes(ware.itemId)),
     buyable: state === 'buy',
@@ -59,23 +60,34 @@ const icons = computed(() =>
     .filter((entry) => entry.found)
     .map(({ item }) => {
       const state = catalogState(accountStore.account, characterStore.character, item.id);
-      return { item, price: catalogPrice(item.rarity), owned: state === 'owned', short: state === 'short' };
+      return { item, state, price: catalogPrice(item.rarity), owned: state === 'owned', short: state === 'short' };
     }),
 );
 
-const picked = ref<ItemDef | null>(null);
+/** The tapped item, weekly or permanent, open on its card. */
+const picked = ref<{ from: 'weekly' | 'catalog'; id: string } | null>(null);
+const card = computed(() => {
+  const at = picked.value;
+  const found = at && (at.from === 'weekly' ? tiles.value : icons.value).find((entry) => entry.item.id === at.id);
+  return found ? { item: found.item, price: found.price, state: found.state === 'unfound' ? 'sold' : found.state } : null;
+});
+
+function buyPicked() {
+  const at = picked.value;
+  if (at && (at.from === 'weekly' ? shop.buy(at.id) : shop.buyFromCatalog(at.id))) picked.value = null;
+}
 </script>
 
 <template>
   <div class="shop-wares">
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-week">
-      <article v-for="tile in tiles" :key="tile.item.id" class="shop-week-tile" :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label }]">
+      <article v-for="tile in tiles" :key="tile.item.id" class="shop-week-tile" :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label }]" @click="picked = { from: 'weekly', id: tile.item.id }">
         <span v-if="tile.deal" class="deal-tag">30%</span>
         <img class="week-art" :src="art(tile.item)" alt="" />
         <strong class="shop-name">{{ tile.item.name }}</strong>
         <span class="week-rarity">{{ RARITY_NAMES[tile.item.rarity] }}</span>
-        <ShopBuyButton :price="tile.price" :buyable="tile.buyable" :short="tile.short" :label="tile.label" @buy="shop.buy(tile.item.id)" />
+        <ShopBuyButton :price="tile.price" :buyable="tile.buyable" :short="tile.short" :label="tile.label" />
       </article>
     </div>
     <div class="shop-restock">
@@ -105,14 +117,14 @@ const picked = ref<ItemDef | null>(null);
         :class="[`rarity-${icon.item.rarity}`, { owned: icon.owned, short: icon.short }]"
         :data-item="icon.item.id"
         :aria-label="icon.item.name"
-        @click="picked = icon.item"
+        @click="picked = { from: 'catalog', id: icon.item.id }"
       >
         <span class="catalog-art-well"><img class="catalog-art" :src="art(icon.item)" alt="" /></span>
         <span v-if="icon.owned" class="catalog-price owned">Owned</span>
         <span v-else class="catalog-price" :aria-label="`${icon.price} gold`"><StatIcon name="gold" :size="11" />{{ icon.price.toLocaleString('en-US') }}</span>
       </button>
     </div>
-    <ShopItemCard :item="picked" @close="picked = null" />
+    <ShopItemCard :item="card?.item ?? null" :price="card?.price ?? 0" :state="card?.state ?? 'sold'" @buy="buyPicked" @close="picked = null" />
   </div>
 </template>
 
@@ -132,6 +144,7 @@ const picked = ref<ItemDef | null>(null);
 
 .shop-week-tile {
   position: relative;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;

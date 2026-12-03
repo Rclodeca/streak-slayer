@@ -143,16 +143,19 @@ describe('ShopSection', () => {
     });
 
     const weekTile = (wrapper: ReturnType<typeof mount>, i: number) => wrapper.findAll('.shop-week-tile')[i];
+    /** Taps a weekly tile, then Buy on its card. */
+    const buyWeek = async (wrapper: ReturnType<typeof mount>, i: number) => {
+      await weekTile(wrapper, i).trigger('click');
+      document.body.querySelector<HTMLButtonElement>('.shop-card .shop-buy')!.click();
+      await flushPromises();
+    };
 
-    it('tapping Buy buys the ware and marks it Out of stock', async () => {
+    it('Buy on a weekly card buys the ware and marks it Out of stock', async () => {
       const characterStore = hero(100000);
-      const wrapper = mount(ShopSection);
+      const wrapper = mount(ShopSection, { attachTo: document.body });
       const ware = useAccountStore().account.weeklyStock!.wares[0];
       const price = ITEM_PRICES[ITEM_CATALOG.find((item) => item.id === ware.itemId)!.rarity];
-      await weekTile(wrapper, 0).find('.shop-buy').trigger('click');
-      expect(characterStore.character.gold).toBe(100000);
-      useItemDropQueue().accept();
-      await flushPromises();
+      await buyWeek(wrapper, 0);
       expect(characterStore.character.gold).toBe(100000 - price);
       expect(weekTile(wrapper, 0).find('.shop-buy').text()).toBe('Out of stock');
     });
@@ -169,8 +172,8 @@ describe('ShopSection', () => {
       const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 4).map((item) => item.id);
       const characterStore = hero(100000, { ownedItemIds: gear, equippedItemIds: gear });
       expect(gear.length).toBe(maxEquipSlots(characterStore.character));
-      const wrapper = mount(ShopSection);
-      await weekTile(wrapper, 0).find('.shop-buy').trigger('click');
+      const wrapper = mount(ShopSection, { attachTo: document.body });
+      await buyWeek(wrapper, 0);
       expect(useItemDropQueue().offer.value).not.toBeNull();
       expect(characterStore.character.gold).toBe(100000);
     });
@@ -366,12 +369,15 @@ describe('ShopSection', () => {
     expect(document.querySelector('.shop-week')).not.toBeNull();
   });
 
-  it('on desktop, buying an item closes the shop so its popup is on top', async () => {
-    hero(100000);
+  it('on desktop, buying an item with every slot full closes the shop so its popup is on top', async () => {
+    const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 4).map((item) => item.id);
+    hero(100000, { ownedItemIds: gear, equippedItemIds: gear });
     const wrapper = mount(ShopSection, { attachTo: document.body });
     await wrapper.find('.open-shop').trigger('click');
     await flushPromises();
-    document.querySelector<HTMLButtonElement>('.shop-week-tile .shop-buy')!.click();
+    document.querySelector<HTMLElement>('.shop-week-tile')!.click();
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('.shop-card .shop-buy')!.click();
     await flushPromises();
     expect(useItemDropQueue().current.value).not.toBeNull();
     expect(document.querySelector('.shop-scene')).toBeNull();

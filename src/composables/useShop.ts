@@ -2,10 +2,9 @@
 // supplies.ts): draws this week's four onto the account, buys from them or
 // from the permanent shop with the character's gold, restocks the four for
 // gems, and buys potions.
-// A weekly item is offered in the drop popup first and paid for there: on Buy
-// with a slot open, or on Replace with every slot full (there's no inventory).
-// A permanent shop item is bought from its card (ShopItemCard): with a slot
-// open at once, else in the drop popup on Replace.
+// An item, weekly or permanent, is bought from its card (ShopItemCard): with
+// a slot open at once, else offered in the drop popup and paid for there on
+// Replace (there's no inventory).
 // Turning it down costs nothing and leaves it in stock (and unfound). Buying
 // an epic isn't a find, so it doesn't report the Epic find trial. A potion
 // bought says what it did in a toast at the foot of the screen, not a popup.
@@ -30,7 +29,7 @@ import {
   weeklyState,
   weekStartOf,
 } from '../game-engine';
-import type { TonicId, WeeklyStock } from '../game-engine';
+import type { ItemDef, TonicId, WeeklyStock } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
@@ -85,12 +84,23 @@ export function useShop() {
     accountStore.stockWeek(characterStore.character, today(), rng);
   }
 
-  /** Offers one of the week's four in the drop popup, where it's paid for. False (nothing offered) if it can't be bought. */
+  /** With a slot open, pays and wears `item` at once; with every slot full, offers it in the drop popup to pick what it replaces. */
+  function payOrOffer(item: ItemDef, price: number, pay: () => boolean): boolean {
+    const { character } = characterStore;
+    if (character.equippedItemIds.length < maxEquipSlots(character)) {
+      if (!pay()) return false;
+      characterStore.equipItem(item.id);
+      return true;
+    }
+    return offerItem(item, { price, currency: 'gold', pay });
+  }
+
+  /** Buys one of the week's four, as payOrOffer. False (nothing spent or offered) if it can't be bought. */
   function buy(itemId: string): boolean {
     const ware = week.value?.wares.find((w) => w.itemId === itemId);
     const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
     if (!ware || !item || weeklyState(accountStore.account, characterStore.character, ware) !== 'buy') return false;
-    return offerItem(item, { price: weeklyPrice(accountStore.account, ware), currency: 'gold', pay: () => payWeekly(itemId) });
+    return payOrOffer(item, weeklyPrice(accountStore.account, ware), () => payWeekly(itemId));
   }
 
   /** Takes a weekly ware's price and hands the item over. False (nothing spent) if it can no longer be bought. */
@@ -103,17 +113,11 @@ export function useShop() {
     return true;
   }
 
-  /** Buys an item from the permanent shop: with a slot open, paid and worn at once; with every slot full, offered in the drop popup to pick what it replaces. False (nothing spent or offered) unless its row reads `buy`. */
+  /** Buys an item from the permanent shop, as payOrOffer. False (nothing spent or offered) unless its row reads `buy`. */
   function buyFromCatalog(itemId: string): boolean {
     const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
     if (!item || catalogState(accountStore.account, characterStore.character, itemId) !== 'buy') return false;
-    const { character } = characterStore;
-    if (character.equippedItemIds.length < maxEquipSlots(character)) {
-      if (!payCatalog(itemId)) return false;
-      characterStore.equipItem(itemId);
-      return true;
-    }
-    return offerItem(item, { price: catalogPrice(item.rarity), currency: 'gold', pay: () => payCatalog(itemId) });
+    return payOrOffer(item, catalogPrice(item.rarity), () => payCatalog(itemId));
   }
 
   /** Takes a permanent shop price and hands the item over. False (nothing spent) if it can no longer be bought. */

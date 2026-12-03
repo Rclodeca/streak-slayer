@@ -56,10 +56,15 @@ describe('ShopWares', () => {
     expect(wrapper.findAll('.shop-week-tile')[2].find('.deal-tag').exists()).toBe(false);
   });
 
-  it('buys a weekly ware through the drop popup', async () => {
-    const wrapper = mount(ShopWares);
-    await wrapper.findAll('.shop-week-tile')[0].find('.shop-buy').trigger('click');
-    expect(useItemDropQueue().current.value?.id).toBe(epicA.id);
+  it('opens a tapped weekly ware on its card, and Buy wears it with a slot open', async () => {
+    const wrapper = mount(ShopWares, { attachTo: document.body });
+    await wrapper.findAll('.shop-week-tile')[0].trigger('click');
+    const buy = document.body.querySelector<HTMLButtonElement>('.shop-card .shop-buy')!;
+    expect(buy.textContent).toContain('1,235');
+    buy.click();
+    await wrapper.vm.$nextTick();
+    expect(useCharacterStore().character.equippedItemIds).toContain(epicA.id);
+    expect(wrapper.findAll('.shop-week-tile')[0].find('.shop-buy').text()).toBe('Out of stock');
   });
 
   it('lists the permanent shop in one grid, best first, priced: a found epic at 740, no unfound rare, the worn item Owned', () => {
