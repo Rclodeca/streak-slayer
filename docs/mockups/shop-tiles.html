@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Shop tiles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The shop's item tiles (weekly four and the permanent shop), four ways with the rarity border and the price strip. Pixel-cut on Moonlit. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1760px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 720px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 340px; font-size: 14px; text-align: center; }
+img { image-rendering: pixelated; }
+button { font: inherit; }
+
+.phone {
+  --bg: #12121e; --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --ink: #f4f4fa; --text: #d3d4e4; --dim: #686877; --brass: #d2bb85;
+  --common: #9d9382; --uncommon: #6cc47f; --rare: #5f95e6; --epic: #b57be8; --relic: #f58a35;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  width: 360px; padding: 14px 12px 20px; border-radius: 30px; border: 1px solid #000; background: var(--bg);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.head { display: flex; align-items: center; gap: 8px; font: 600 11px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; text-transform: uppercase; }
+.head span { margin-left: auto; font: 700 12px 'Alegreya Sans'; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.common { --r: var(--common); --t: 10%; } .uncommon { --r: var(--uncommon); --t: 24%; } .rare { --r: var(--rare); --t: 38%; } .epic { --r: var(--epic); --t: 52%; } .relic { --r: var(--relic); --t: 68%; }
+
+.tile { position: relative; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; color: inherit; background: none; }
+.tile .well { aspect-ratio: 1; display: grid; place-items: center; }
+.tile img { width: 43px; height: 43px; }
+.tile .p { min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/1 'Alegreya', serif; color: var(--ink); }
+.tile .p svg { width: 11px; height: 11px; }
+.tile .p.spent { font: 800 .55rem 'Alegreya Sans'; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.tile.short .p:not(.spent) { color: #b65a50; }
+.tile.owned img { opacity: .5; }
+.tile.out { filter: saturate(.3); opacity: .6; }
+.deal { position: absolute; top: 3px; right: 3px; z-index: 1; padding: 1px 5px; clip-path: var(--px2); font: 800 .62rem 'Alegreya Sans'; color: #ff9a7a; background: #3a1712; }
+
+/* A · now: rarity rim and bevel, brass strip */
+.a .tile { clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.a .tile .p { margin: 0 2px 2px; clip-path: var(--px2); background: #2a2416; box-shadow: inset 0 2px 0 #4a3f25; }
+.a .tile .p.spent { background: none; box-shadow: none; }
+
+/* B · thin rim, stone strip */
+.b .tile { clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--r) calc(var(--t) * .7), #0a0a14) 0, #07070e 80%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r) 70%, #000); }
+.b .tile .p { margin: 0 1px 1px; clip-path: var(--px2); background: var(--card); box-shadow: inset 0 2px 0 var(--card-hi); }
+.b .tile .p.spent { background: none; box-shadow: none; }
+
+/* C · stone tile, rarity in the glow and one line */
+.c .tile { clip-path: var(--px3); background: var(--card); box-shadow: inset 0 2px 0 var(--card-hi), inset 0 -3px 0 var(--card-lo); }
+.c .tile .well { margin: 3px 3px 0; clip-path: var(--px2);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--r) calc(var(--t) + 14%), #0a0a14) 0, #0b0b16 70%);
+  box-shadow: inset 0 -2px 0 var(--r); }
+.c .tile .p { padding-bottom: 3px; }
+
+/* D · socket only, price under it */
+.d .grid { row-gap: 4px; }
+.d .tile .well { clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000); }
+.d .tile .p { min-height: 22px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Shop tiles</h1>
+  <p class="lede">The weekly four and the permanent shop, same items in each. A is how it is now. A level-12 hero with 400 gold.</p>
+  <div class="wrap" id="wrap"></div>
+</div>
+<script>
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#8a7445" stroke-width="1.5"/></svg>';
+const GOLD = 400;
+const WEEK = [
+  { id: 'ember-heart', r: 'relic', price: 2110 },
+  { id: 'godslayer-greatblade', r: 'epic', price: 1235 },
+  { id: 'stormcaller-staff', r: 'rare', price: 375 },
+  { id: 'archmages-rod', r: 'uncommon', price: 70, deal: 1, sold: 1 },
+];
+const SHOP = [
+  { id: 'dawnguard-helm', r: 'epic', price: 740, owned: 1 },
+  { id: 'executioners-axe', r: 'rare', price: 225 },
+  { id: 'void-crystal', r: 'rare', price: 225 },
+  { id: 'warlords-greatsword', r: 'uncommon', price: 140 },
+  { id: 'vampiric-fang', r: 'uncommon', price: 140 },
+  { id: 'iron-buckler', r: 'uncommon', price: 140, owned: 1 },
+  { id: 'rusty-blade', r: 'common', price: 20 },
+  { id: 'steel-sword', r: 'common', price: 20, owned: 1 },
+  { id: 'apprentice-wand', r: 'common', price: 20 },
+  { id: 'arcane-staff', r: 'common', price: 20 },
+  { id: 'padded-vest', r: 'common', price: 20 },
+  { id: 'lucky-coin', r: 'common', price: 20 },
+];
+const tile = (i) => {
+  const label = i.sold ? 'Sold' : i.owned ? 'Owned' : '';
+  const short = !label && i.price > GOLD;
+  return `<button class="tile ${i.r} ${i.sold ? 'out' : ''} ${i.owned ? 'owned' : ''} ${short ? 'short' : ''}">${i.deal && !i.sold ? '<span class="deal">30%</span>' : ''}<span class="well"><img src="../../public/sprites/items/${i.id}.png" alt=""></span>${label ? `<span class="p spent">${label}</span>` : `<span class="p">${coin}${i.price.toLocaleString('en-US')}</span>`}</button>`;
+};
+const phone = (cls) => `<div class="phone ${cls}"><div class="head">Weekly shop<span>5d left</span></div><div class="grid">${WEEK.map(tile).join('')}</div>
+  <div class="head">Permanent shop<span>60%</span></div><div class="grid">${SHOP.map(tile).join('')}</div></div>`;
+const OPTS = [
+  ['A · Now', 'Rarity rim with a rarity-tinted bevel, price on a brass strip.', 'a'],
+  ['B · Thin rim, stone strip', 'A 1px rarity line, no bevel; the price sits on the same stone as the app\'s cards.', 'b'],
+  ['C · Stone tile, rarity glow', 'Each tile is a stone card like the rest of the app; the rarity is the glow behind the art and one line under it.', 'c'],
+  ['D · Socket, price under', 'The socket alone, rarity rim kept but no bevel; the price is plain text under it, no strip.', 'd'],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([h, p, c]) => `<div class="opt"><h2>${h}</h2><p>${p}</p>${phone(c)}</div>`).join('');
+</script>
+</body>
+</html>
