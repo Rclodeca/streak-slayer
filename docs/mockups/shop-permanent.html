@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Permanent shop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+
+/* Economy stage 2: the Wares side (this week's four over the permanent shop) in three layouts, and the Supplies side. Pixel-cut on Moonlit. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1760px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 720px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 380px; font-size: 14px; text-align: center; }
+button { font: inherit; }
+svg { flex: none; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --gem: #7fd6e8;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --lip: #05060a; --well: #0a0c12; --well-hi: #1a1f2b; --well-lo: #040508;
+  --common: #9d9382; --uncommon: #6cc47f; --rare: #5f95e6; --epic: #b57be8; --relic: #f58a35;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  position: relative; width: 390px; height: 780px; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  border: 1px solid #000; border-radius: 34px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5);
+}
+.scene { flex: none; height: 150px; position: relative; background: #0c0f17 url(../../public/sprites/home/shop.png) center / cover no-repeat; image-rendering: pixelated; border-bottom: 3px solid var(--lip); }
+.scene q { position: absolute; left: 12px; bottom: 10px; quotes: none; padding: 6px 10px; background: rgba(7,8,12,.82); clip-path: var(--px2); font: 600 13px 'Alegreya', serif; font-style: italic; color: var(--ink); }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+
+/* the four-way switch */
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); padding: 3px; flex: none; }
+.seg button { border: 0; background: transparent; color: var(--dim); min-height: 44px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; clip-path: var(--px2); font: 600 9.5px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; padding: 4px 2px; }
+.seg button svg { width: 15px; height: 15px; }
+.seg button.on { background: #202a40; color: var(--ink); box-shadow: inset 0 2px 0 var(--hi); }
+
+/* section heads */
+.head { flex: none; display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 600 11px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; text-transform: uppercase; }
+.head svg { width: 15px; height: 15px; color: var(--brass); }
+.head .ribbon { margin-left: auto; padding: 3px 8px; background: #2a2416; color: var(--brass); clip-path: var(--px2); font: 800 11px 'Alegreya Sans'; letter-spacing: .04em; text-transform: none; }
+.sub { flex: none; display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font: 600 10px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--r); }
+.sub::after { content: ''; flex: 1; height: 2px; background: color-mix(in srgb, var(--r) 30%, transparent); }
+.sub small { font: 700 11px 'Alegreya Sans'; letter-spacing: 0; text-transform: none; color: var(--dim); order: 2; }
+
+/* a row: socket, name, price key */
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row { --r: var(--common); --t: 10%; position: relative; flex: none; min-height: 58px; clip-path: var(--px2); display: flex; align-items: center; padding: 6px 8px 6px 6px; gap: 10px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--r) calc(var(--t) * .5), var(--lo)) 0, var(--card) 70%);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--r) var(--t), var(--hi)), inset -2px -2px 0 var(--lo); }
+.common { --r: var(--common); --t: 10%; } .uncommon { --r: var(--uncommon); --t: 24%; } .rare { --r: var(--rare); --t: 38%; } .epic { --r: var(--epic); --t: 52%; } .relic { --r: var(--relic); --t: 68%; }
+.sock { flex: none; width: 44px; height: 44px; display: grid; place-items: center; clip-path: var(--px2);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000); }
+.sock img { width: 32px; height: 32px; }
+.dark .sock img, .tile.dark img { filter: brightness(0); opacity: .55; }
+.dark .sock { background: #07070e; box-shadow: inset 0 0 0 2px #1a1d26; }
+.txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.txt b { font: 600 15px 'Alegreya', serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txt span { font-size: 12.5px; color: var(--r); }
+.txt em { font-style: normal; font-size: 12.5px; color: var(--text); }
+.dark .txt b { color: var(--dim); }
+.dark .txt span { color: #4a4f5a; }
+.price { flex: none; min-width: 78px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; cursor: pointer; clip-path: var(--px2); padding: 0 10px;
+  background: #2a2416; color: var(--brass); font: 800 14px 'Alegreya Sans'; box-shadow: inset 0 2px 0 #4a3f25, inset 0 -2px 0 #120f08; }
+.price svg { width: 14px; height: 14px; }
+.price.gems { background: #12282d; color: var(--gem); box-shadow: inset 0 2px 0 #24505a, inset 0 -2px 0 #061113; }
+.price.short { opacity: .45; }
+.price .was { font-weight: 600; font-size: 11.5px; color: #8f8b80; text-decoration: line-through; }
+.tag { flex: none; padding: 2px 7px; clip-path: var(--px2); font: 800 11px 'Alegreya Sans'; letter-spacing: .03em; }
+.tag.deal { background: #3a1712; color: #ff9a7a; }
+.state { flex: none; min-width: 78px; text-align: center; font: 700 11px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.row.out { filter: saturate(.3); opacity: .65; }
+.more { flex: none; text-align: center; font-size: 12.5px; color: var(--dim); padding: 2px 0; }
+
+/* the restock key */
+.restock { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 0 6px; }
+.restock p { margin: 0; font-size: 13px; color: var(--dim); }
+.key { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; cursor: pointer; clip-path: var(--px2);
+  background: var(--card); color: var(--ink); font: 600 11px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.key svg { width: 14px; height: 14px; }
+.key .g { display: inline-flex; align-items: center; gap: 3px; color: var(--gem); font: 800 13px 'Alegreya Sans'; letter-spacing: 0; }
+
+
+/* the permanent shop grid */
+.grid4c { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.grid5c { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.grid2c { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tile { --r: var(--common); --t: 10%; position: relative; border: 0; padding: 0; cursor: pointer; clip-path: var(--px2); display: flex; flex-direction: column; align-items: stretch; color: inherit;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000); }
+.tile .art { aspect-ratio: 1; display: grid; place-items: center; }
+.tile img { width: 40px; height: 40px; }
+/* A: a price strip under the art */
+.tile .strip { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #2a2416; color: var(--brass); font: 800 12.5px 'Alegreya Sans'; box-shadow: inset 0 2px 0 #4a3f25; margin: 0 2px 2px; clip-path: var(--px2); }
+.tile .strip svg { width: 11px; height: 11px; }
+.tile .strip.owned { background: transparent; box-shadow: none; color: var(--dim); font: 700 9.5px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.tile.short .strip:not(.owned) { opacity: .45; }
+.tile.owned img { opacity: .5; }
+/* B: a price in the corner */
+.tile.b { aspect-ratio: 1; display: grid; place-items: center; }
+.tile.b .corner { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 1px 0; background: rgba(7,8,12,.78); color: var(--brass); font: 800 10.5px 'Alegreya Sans'; }
+.tile.b .corner svg { width: 9px; height: 9px; }
+.tile.b .corner.owned { color: var(--dim); font: 700 8px 'Cinzel', serif; letter-spacing: .08em; text-transform: uppercase; }
+.tile.b.short .corner:not(.owned) { color: #8f8b80; }
+/* C: small cards with the name */
+.card { --r: var(--common); --t: 10%; border: 0; cursor: pointer; clip-path: var(--px2); display: flex; align-items: center; gap: 8px; padding: 5px 7px 5px 5px; text-align: left; color: inherit; min-height: 54px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--r) calc(var(--t) * .5), var(--lo)) 0, var(--card) 70%);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--r) var(--t), var(--hi)), inset -2px -2px 0 var(--lo); }
+.card .sock { width: 40px; height: 40px; }
+.card .sock img { width: 32px; height: 32px; }
+.card .t { min-width: 0; display: flex; flex-direction: column; }
+.card b { font: 600 13px/1.15 'Alegreya', serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card .p { display: inline-flex; align-items: center; gap: 3px; color: var(--brass); font: 800 12.5px 'Alegreya Sans'; }
+.card .p svg { width: 11px; height: 11px; }
+.card .p.owned { color: var(--dim); font: 700 9.5px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.card.short .p:not(.owned) { opacity: .5; }
+
+/* overlays */
+.dim { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.62); display: none; }
+.dim.on { display: flex; }
+.dim.center { align-items: center; justify-content: center; padding: 16px; }
+.dim.bottom { align-items: flex-end; }
+.pop { width: 100%; clip-path: var(--px2); background: var(--card); box-shadow: inset 0 2px 0 var(--hi), inset 0 -3px 0 var(--lo), inset 0 0 0 2px #000; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.pop.sheet { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% 100%, 0 100%); padding-bottom: 26px; }
+.pop .grab { width: 40px; height: 4px; background: var(--hi); align-self: center; margin-top: -4px; }
+.pop .ttl { font: 600 12px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: #8f8b80; text-align: center; }
+.hero { --r: var(--rare); --t: 38%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; clip-path: var(--px2);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--r) calc(var(--t) * .8), #120c18) 0, #0a0810 70%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) var(--t), #000); }
+.hero img { width: 80px; height: 80px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.5)); }
+.hero b { font: 700 18px 'Alegreya', serif; color: var(--ink); }
+.hero .r { font-size: 12.5px; color: var(--r); margin-top: -4px; }
+.side { display: flex; gap: 12px; align-items: center; }
+.side .sock { width: 64px; height: 64px; }
+.side .sock img { width: 48px; height: 48px; }
+.side .t { display: flex; flex-direction: column; }
+.side b { font: 700 17px 'Alegreya', serif; color: var(--ink); }
+.side .r { font-size: 12.5px; color: var(--r); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.side + .chips { justify-content: flex-start; }
+.chip { padding: 3px 8px; clip-path: var(--px2); background: var(--well); font-size: 12.5px; color: var(--text); }
+.chip b { color: var(--ink); font-weight: 800; }
+.chip.bad b { color: #ff8a7a; }
+.eff { margin: 0; font-size: 13px; color: var(--ink); text-align: center; font-style: italic; }
+.side ~ .eff { text-align: left; }
+.acts { display: flex; gap: 8px; }
+.acts .price { flex: 1; min-height: 44px; font-size: 15px; }
+.acts .price .v { font: 700 11px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; margin-right: 4px; color: var(--ink); }
+.ghost { flex: none; min-height: 44px; padding: 0 16px; border: 0; cursor: pointer; clip-path: var(--px2); background: var(--well); color: var(--text); font: 600 11px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); }
+.wear { margin: 0; font-size: 12px; color: var(--dim); text-align: center; }
+.replace { display: flex; flex-direction: column; gap: 4px; }
+.replace .lbl { font: 600 10px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: #8f8b80; }
+.replace .row { min-height: 48px; }
+.replace .row .sock { width: 36px; height: 36px; } .replace .row .sock img { width: 28px; height: 28px; }
+.replace .row .key2 { flex: none; min-height: 36px; padding: 0 10px; border: 0; clip-path: var(--px2); background: #2a2416; color: var(--brass); font: 600 10px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 2px 0 #4a3f25; }
+.gold { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--brass); font: 800 12px 'Alegreya Sans'; letter-spacing: 0; text-transform: none; }
+.gold svg { width: 12px; height: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Permanent shop</h1>
+  <p class="lede">Every item you can buy shows its price; owned ones say Owned. Tap any item to open it. A level-12 hero with 400 gold and 8 slots full, so Replace is shown. Tap the tiles to switch items.</p>
+  <div class="wrap" id="wrap"></div>
+</div>
+<script>
+const ICONS = {
+  sword: '<path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/>',
+  coins: '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  flask: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v-5"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+};
+const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d2bb85"/><circle cx="8" cy="8" r="4" fill="none" stroke="#8a7445" stroke-width="1.5"/></svg>';
+const gem = ic('gem');
+const art = (id) => `../../public/sprites/items/${id}.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+const RARITY = { relic: 'Relic', epic: 'Epic', rare: 'Rare', uncommon: 'Uncommon', common: 'Common' };
+const PRICE = { relic: 1265, epic: 740, rare: 225, uncommon: 140, common: 20 };
+const GOLD = 400;
+const ITEMS = [
+  { id: 'ember-heart', name: 'Ember Heart', r: 'relic', chips: [['+30%', 'magic damage'], ['+12%', 'crit chance']], eff: 'Crits burn the boss for 3 days.' },
+  { id: 'godslayer-greatblade', name: 'Godslayer Greatblade', r: 'epic', chips: [['+42%', 'physical damage'], ['+20%', 'health'], ['+2%', 'lifesteal']], eff: '+30% damage to bosses above 75% HP.' },
+  { id: 'dawnguard-helm', name: 'Dawnguard Helm', r: 'epic', owned: true, chips: [['+25%', 'health'], ['+200', 'armor']] },
+  { id: 'executioners-axe', name: "Executioner's Axe", r: 'rare', owned: true, chips: [['+26%', 'physical damage'], ['+150', 'armor']] },
+  { id: 'stormcaller-staff', name: 'Stormcaller Staff', r: 'rare', chips: [['+30%', 'magic damage'], ['+10%', 'crit chance']] },
+  { id: 'void-crystal', name: 'Void Orb', r: 'rare', chips: [['+42%', 'magic damage'], ['−10%', 'health', 1]] },
+  { id: 'warlords-greatsword', name: "Warlord's Broadsword", r: 'uncommon', chips: [['+10%', 'physical damage'], ['+5%', 'health']] },
+  { id: 'archmages-rod', name: "Archmage's Rod", r: 'uncommon', chips: [['+13%', 'magic damage'], ['+5%', 'healing']] },
+  { id: 'vampiric-fang', name: 'Vampiric Fang', r: 'uncommon', chips: [['+6%', 'physical damage'], ['+3%', 'lifesteal']] },
+  { id: 'rusty-blade', name: 'Rusty Hatchet', r: 'common', chips: [['+3%', 'physical damage']] },
+  { id: 'steel-sword', name: 'Steel Sword', r: 'common', owned: true, chips: [['+5%', 'physical damage']] },
+  { id: 'apprentice-wand', name: "Apprentice's Hat", r: 'common', chips: [['+4%', 'magic damage']] },
+  { id: 'arcane-staff', name: 'Opal Staff', r: 'common', chips: [['+6%', 'magic damage']] },
+  { id: 'padded-vest', name: 'Leather Vest', r: 'common', chips: [['+5%', 'health']] },
+  { id: 'lucky-coin', name: 'Lucky Coffer', r: 'common', chips: [['+5%', 'gold']] },
+];
+const WORN = ITEMS.filter((i) => i.owned);
+const art = (id) => `../../public/sprites/items/${id}.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+const short = (i) => !i.owned && PRICE[i.r] > GOLD;
+const priceOrOwned = (i, cls) => i.owned ? `<span class="${cls} owned">Owned</span>` : `<span class="${cls}">${coin}${fmt(PRICE[i.r])}</span>`;
+const head = `<div class="head">${ic('book')}Permanent shop<span class="ribbon">60%</span></div>`;
+const weekStub = `<div class="head">${ic('calendar')}Weekly shop<span class="ribbon">5d left</span></div><p class="note">(the weekly four sit here, unchanged)</p>`;
+
+const gridA = () => `<div class="grid4c">${ITEMS.map((i, n) => `<button class="tile ${i.r} ${i.owned ? 'owned' : ''} ${short(i) ? 'short' : ''}" data-n="${n}"><span class="art"><img src="${art(i.id)}" alt="${i.name}"></span>${priceOrOwned(i, 'strip')}</button>`).join('')}</div>`;
+const gridB = () => `<div class="grid5c">${ITEMS.map((i, n) => `<button class="tile b ${i.r} ${short(i) ? 'short' : ''}" data-n="${n}"><img src="${art(i.id)}" alt="${i.name}">${priceOrOwned(i, 'corner')}</button>`).join('')}</div>`;
+const gridC = () => `<div class="grid2c">${ITEMS.map((i, n) => `<button class="card ${i.r} ${short(i) ? 'short' : ''}" data-n="${n}"><span class="sock"><img src="${art(i.id)}" alt=""></span><span class="t"><b>${i.name}</b>${priceOrOwned(i, 'p')}</span></button>`).join('')}</div>`;
+
+const chips = (i) => `<div class="chips">${i.chips.map(([v, l, bad]) => `<span class="chip ${bad ? 'bad' : ''}"><b>${v}</b> ${l}</span>`).join('')}</div>`;
+const buyKey = (i) => i.owned ? `<button class="price" style="opacity:.45;flex:1">Owned</button>` : `<button class="price ${short(i) ? 'short' : ''}"><span class="v">Buy</span>${coin}${fmt(PRICE[i.r])}</button>`;
+const heroBlock = (i) => `<div class="hero ${i.r}"><img src="${art(i.id)}" alt=""><b>${i.name}</b><span class="r">${RARITY[i.r]}</span>${chips(i)}${i.eff ? `<p class="eff">${i.eff}</p>` : ''}</div>`;
+
+// A: a centered item card, Buy then (slots full) the Replace step
+const popA = (i) => `<div class="pop"><div class="ttl">Permanent shop</div>${heroBlock(i)}
+  <div class="acts"><button class="ghost" data-close>Close</button>${buyKey(i)}</div>
+  ${i.owned ? '<p class="wear">You wear this.</p>' : short(i) ? `<p class="wear">${fmt(PRICE[i.r] - GOLD)} gold short.</p>` : '<p class="wear">All 8 slots full: Buy asks what to replace.</p>'}</div>`;
+// B: the Purchase Item popup the drops already use, Replace list right in it
+const popB = (i) => `<div class="pop"><div class="ttl">Purchase item<span class="gold">${coin}${fmt(PRICE[i.r])}</span></div>${heroBlock(i)}
+  ${i.owned ? '<div class="acts"><button class="ghost" data-close style="flex:1">Close</button></div>' : `<div class="replace"><span class="lbl">Replace</span>${WORN.map((w) => `<div class="row ${w.r}"><div class="sock"><img src="${art(w.id)}" alt=""></div><div class="txt"><b>${w.name}</b><span>Sells for ${fmt(Math.round(PRICE[w.r] / 3))}</span></div><button class="key2" ${short(i) ? 'style="opacity:.45"' : ''}>Replace</button></div>`).join('')}</div>
+  <div class="acts"><button class="ghost" data-close style="flex:1">Cancel</button></div>`}</div>`;
+// C: a bottom sheet, art beside the name, thumb-height buttons
+const popC = (i) => `<div class="pop sheet"><span class="grab"></span>
+  <div class="side ${i.r}"><span class="sock"><img src="${art(i.id)}" alt=""></span><span class="t"><b>${i.name}</b><span class="r">${RARITY[i.r]}</span></span></div>
+  ${chips(i)}${i.eff ? `<p class="eff">${i.eff}</p>` : ''}
+  <div class="acts"><button class="ghost" data-close>Close</button>${buyKey(i)}</div></div>`;
+
+const scene = `<div class="scene"><q>Take your time.</q></div>`;
+const seg = `<div class="seg">${[['Wares', 'sword', 1], ['Upgrades', 'coins'], ['Supplies', 'flask'], ['Looks', 'shirt']].map(([l, icon, on]) => `<button class="${on ? 'on' : ''}">${ic(icon)}${l}</button>`).join('')}</div>`;
+const phone = (id, grid, pos) => `<div class="phone" id="${id}">${scene}<div class="body">${seg}${weekStub}${head}${grid}</div><div class="dim ${pos} on"></div></div>`;
+
+const OPTS = [
+  ['a', 'A · Price strip + item card', 'Four across, a gold price strip under each icon. Tap opens a centered card: big art, stats, Buy. With every slot full, Buy goes on to the Replace step (the drop popup).', gridA(), 'center', popA, 1],
+  ['b', 'B · Price corner + Purchase popup', 'Five across as now, the price on a dark band at the foot of each socket. Tap opens the Purchase Item popup drops already use, with Replace right in it: one tap fewer, no new popup to build.', gridB(), 'center', popB, 4],
+  ['c', 'C · Name cards + bottom sheet', 'Two across, art, name and price on each card, so you can read the shop without tapping. Tap slides up a sheet from the bottom, buttons at thumb height.', gridC(), 'bottom', popC, 5],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([id, h, p, grid, pos]) => `<div class="opt"><h2>${h}</h2><p>${p}</p>${phone(id, grid, pos)}</div>`).join('');
+OPTS.forEach(([id, , , , , pop, start]) => {
+  const ph = document.getElementById(id);
+  const dim = ph.querySelector('.dim');
+  const open = (n) => { dim.innerHTML = pop(ITEMS[n]); dim.classList.add('on'); dim.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => dim.classList.remove('on')); };
+  dim.onclick = (e) => { if (e.target === dim) dim.classList.remove('on'); };
+  ph.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => open(Number(b.dataset.n)));
+  open(start);
+});
+</script>
+</body>
+</html>
