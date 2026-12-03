@@ -12,7 +12,8 @@
   "H": "assets/pixellab/2026-11-12-items-mage-hats-pool",
   "A": "assets/pixellab/2026-11-12-items-epic-armor-pool",
   "F": "assets/pixellab/2026-11-12-items-armor-hats-pool",
-  "Q": "assets/pixellab/2026-11-14-items-potions-pool"
+  "Q": "assets/pixellab/2026-11-14-items-potions-pool",
+  "U": "assets/pixellab/2026-12-02-supplies-freeze-pouch"
  },
  "fixes": {
   "F6": {
@@ -28,6 +29,11 @@
   "crit": { "tile": "Q37", "name": "Crit Potion", "icon": "potions/crit" },
   "heal": { "tile": "Q17", "name": "Mending Potion", "icon": "potions/mending" },
   "exp": { "tile": "T7", "name": "EXP Potion", "icon": "potions/exp" }
+ },
+ "supplies": {
+  "freeze": { "tile": "U5", "name": "Streak Freeze", "icon": "supplies/freeze" },
+  "pouch-small": { "tile": "U17", "name": "Small Gold Pouch", "icon": "supplies/pouch-small" },
+  "pouch-large": { "tile": "U22", "name": "Large Gold Pouch", "icon": "supplies/pouch-large" }
  },
  "items": {
   "rusty-blade": {

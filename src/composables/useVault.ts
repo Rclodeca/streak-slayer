@@ -49,7 +49,7 @@ export function useVault() {
     activityLogStore.addEntry({ kind: 'freeze-bought', habitName: habit.name, fromDayKey, count, period: habit.period, gems: result.gemsSpent });
     const lastKey = addDaysToDayKey(fromDayKey, (habit.period === 'weekly' ? 7 : 1) * count - 1);
     const span = lastKey === fromDayKey ? formatDayKey(fromDayKey) : `${formatDayKey(fromDayKey)} – ${formatDayKey(lastKey)}`;
-    toast.show({ art: 'services/freeze', title: 'Streak Freeze', text: `${habit.name} · ${span}`, tone: 'var(--icon-arcane)' });
+    toast.show({ art: 'supplies/freeze', title: 'Streak Freeze', text: `${habit.name} · ${span}`, tone: 'var(--icon-arcane)' });
     return true;
   }
 

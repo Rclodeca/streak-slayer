@@ -87,9 +87,9 @@ const pouch = computed(() => {
         @buy="buyPotion(potion.id)"
       />
       <ShopWareRow
-        kind="service"
+        kind="tonic"
         name="Streak Freeze"
-        art="services/freeze"
+        art="supplies/freeze"
         text="One habit rests on the days you pick. Its streak holds, but doesn't grow."
         :price="FREEZE.gemsPerDay"
         :buyable="!freezeShort"

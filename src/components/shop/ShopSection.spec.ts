@@ -76,7 +76,7 @@ describe('ShopSection', () => {
       expect(wrapper.find('.side-services').attributes('disabled')).toBeDefined();
       expect(wrapper.find('.side-supplies').attributes('disabled')).toBeUndefined();
       await wrapper.find('.side-supplies').trigger('click');
-      expect(wrapper.findAll('.shop-ware-row.service').map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
+      expect(wrapper.findAll('.shop-ware-row').map((row) => row.find('.shop-name').text()).slice(-2)).toEqual(['Streak Freeze', 'Gold Pouch']);
     });
 
     describe('supplies', () => {
@@ -87,14 +87,12 @@ describe('ShopSection', () => {
       };
       const potion = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes(name))!;
 
-      it('lists the five potions, then the streak freeze and the Gold Pouch for gems', async () => {
+      it('lists the five potions, then the streak freeze and the Gold Pouch for gems, in one list', async () => {
         hero(100000);
         const wrapper = await open();
-        expect(wrapper.findAll('.shop-ware-row.tonic').map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP']);
-        expect(wrapper.findAll('.shop-ware-row.service').map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
-        expect(wrapper.findAll('.shop-ware-row.service').every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
-        const html = wrapper.html();
-        expect(html.indexOf('Double EXP')).toBeLessThan(html.indexOf('Streak Freeze'));
+        const rows = wrapper.findAll('.shop-ware-row');
+        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP', 'Streak Freeze', 'Gold Pouch']);
+        expect(rows.slice(-2).every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
       });
 
       it('the EXP potions are priced in gems', async () => {

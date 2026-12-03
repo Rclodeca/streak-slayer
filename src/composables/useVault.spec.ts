@@ -58,7 +58,7 @@ describe('useVault', () => {
     expect(useAccountStore().account.gems).toBe(6);
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'freeze-bought', habitName: 'Read', fromDayKey: tomorrow, count: 2, period: 'daily', gems: 4 });
     expect(useToast().current.value).toMatchObject({
-      art: 'services/freeze',
+      art: 'supplies/freeze',
       title: 'Streak Freeze',
       text: `Read · ${formatDayKey(tomorrow)} – ${formatDayKey(addDaysToDayKey(tomorrow, 1))}`,
     });

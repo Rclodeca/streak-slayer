@@ -40,8 +40,9 @@ function centred(tile) {
   return { tile: { ...tile, px }, dx, dy }
 }
 
-// The shop's potions (picks.json "potions", keyed by TonicId) are built the same way as the items.
-const entries = [...Object.entries(picks.items), ...Object.entries(picks.potions || {})]
+// The shop's potions (picks.json "potions", keyed by TonicId) and the rest of its supplies (the streak freeze and
+// the Gold Pouches) are built the same way as the items.
+const entries = [...Object.entries(picks.items), ...Object.entries(picks.potions || {}), ...Object.entries(picks.supplies || {})]
 const problems = []
 const edgeTouching = []
 
