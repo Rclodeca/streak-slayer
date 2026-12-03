@@ -4,6 +4,8 @@
 // orange (V). The title marks the tier, the numeral the exact rank.
 
 import type { Account } from './account';
+import { prestigeGold } from './constants/economy';
+import { characterGold } from './gold';
 import type { BoostableStat, ItemRarity } from './items';
 import type { Character } from './types';
 
@@ -72,6 +74,16 @@ export function deeperRootsCount(rank: number): number {
 export function canPrestige(character: Character, rank: number): boolean {
   const next = nextPrestigeRank(rank);
   return next !== null && !character.heroPending && Math.round(character.currentHealth) > 0 && character.level >= next.bar;
+}
+
+/**
+ * Whether the hero has the gold to take the next rank, with `rank` held
+ * (prestigeGold). A gate, not a charge: the old run's gold is wiped anyway.
+ * Checked by the Prestige button and useCombatActions, not by prestigeRun (the
+ * run sim gates on its own price sheet).
+ */
+export function canAffordPrestige(character: Character, rank: number): boolean {
+  return characterGold(character) >= prestigeGold(rank);
 }
 
 /** Whether going from `fromLevel` to `toLevel` crosses the next rank's bar. */

@@ -422,6 +422,17 @@ describe('TalentSection — the prestige ladder', () => {
     expect(wrapper.find('.prestige-go').exists()).toBe(true);
   });
 
+  it('at the bar but short of gold, shows the price and what is still needed, not the button', async () => {
+    climber(30, 0);
+    useCharacterStore().setCharacter({ ...useCharacterStore().character, gold: 750 });
+    const wrapper = mountSection();
+    await ladder(wrapper);
+    expect(wrapper.find('.prestige-go').exists()).toBe(false);
+    expect(wrapper.find('.prestige-ladder').classes()).not.toContain('ready');
+    expect(wrapper.find('.ladder-short').text()).toContain('1,000');
+    expect(wrapper.find('.ladder-short').text()).toContain('250 more');
+  });
+
   it('hides the next rank once Mythic', async () => {
     climber(58, 5);
     const wrapper = mountSection();

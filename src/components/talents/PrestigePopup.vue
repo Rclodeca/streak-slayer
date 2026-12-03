@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Crown } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { bossNumber, heroClassFor, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, prestigeMark, prestigeRank, SKIN_CATALOG } from '../../game-engine';
+import { bossNumber, canAffordPrestige, heroClassFor, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, prestigeGold, prestigeMark, prestigeRank, SKIN_CATALOG } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { useSkins } from '../../composables/useSkins';
 import { useAccountStore } from '../../store/accountStore';
@@ -16,8 +16,9 @@ import { PRESTIGE_SPECIAL_LOOK } from './prestigeDisplay';
 // The prestige popup (docs/mockups/prestige-popup.html, A · The statue): the
 // retiring hero in grey stone on a pedestal, stamped Retired, with a plaque of who
 // they were; the new rank's plate landing in its rays; the rank's gains and
-// special; and the choice. Prestige runs useCombatActions().prestige, which ends
-// on the new-hero screen. A second tap does nothing.
+// special; the gold it takes; and the choice, greyed with the gold short.
+// Prestige runs useCombatActions().prestige, which ends on the new-hero screen.
+// A second tap does nothing.
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
@@ -28,6 +29,8 @@ const characterStore = useCharacterStore();
 const skins = useSkins();
 
 const next = computed(() => nextPrestigeRank(prestigeRank(accountStore.account)));
+const price = computed(() => prestigeGold(prestigeRank(accountStore.account)));
+const affordable = computed(() => canAffordPrestige(characterStore.character, prestigeRank(accountStore.account)));
 const mark = computed(() => (next.value ? prestigeMark(next.value.rank) : null));
 const look = computed(() => (next.value ? PRESTIGE_SPECIAL_LOOK[next.value.rank] : null));
 const heroClass = computed(() => heroClassFor(characterStore.character));
@@ -50,7 +53,7 @@ function close() {
 }
 
 function confirm() {
-  if (taken.value) return;
+  if (taken.value || !affordable.value) return;
   taken.value = true;
   prestige();
   close();
@@ -95,9 +98,10 @@ function confirm() {
         </div>
       </div>
       <p class="prestige-warn">{{ name }} begins again at <b>level 1</b>.</p>
+      <p class="prestige-price" :class="{ short: !affordable }" :aria-label="`${price} gold`"><StatIcon name="gold" :size="16" />{{ price.toLocaleString('en-US') }}</p>
       <div class="prestige-choice">
         <button type="button" class="prestige-cancel" @click="close">Cancel</button>
-        <button type="button" class="prestige-confirm" :disabled="taken" @click="confirm"><Crown :size="18" aria-hidden="true" />Prestige</button>
+        <button type="button" class="prestige-confirm" :disabled="taken || !affordable" @click="confirm"><Crown :size="18" aria-hidden="true" />Prestige</button>
       </div>
     </div>
   </Modal>
@@ -248,6 +252,14 @@ function confirm() {
 .prestige-warn {
   margin: 12px 0 0;
   text-align: center;
+}
+
+.prestige-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0 0;
 }
 
 .prestige-choice {

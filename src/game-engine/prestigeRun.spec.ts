@@ -70,6 +70,10 @@ describe('prestigeRun', () => {
     expect(result.habits.every((h) => !h.isSpecial && !h.isUlt)).toBe(true);
   });
 
+  it('takes the rank with no gold at all (the sim gates on its own price)', () => {
+    expect(prestigeRun(veteran({ gold: 0 }), generateBoss(14, createRng(1)), [], 0, createRng(2))).not.toBeNull();
+  });
+
   it('keeps the talent points and ranks', () => {
     const { character } = prestigeRun(veteran({ talents: { might: 3 }, talentPoints: 7 }), generateBoss(14, createRng(1)), [], 0, createRng(2))!;
     expect(character.talentPoints).toBe(7);

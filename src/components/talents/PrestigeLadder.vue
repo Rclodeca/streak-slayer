@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Crown, Lock } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { canPrestige, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, PRESTIGE_RANKS, prestigeMark, prestigeRank } from '../../game-engine';
+import { canAffordPrestige, canPrestige, characterGold, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, PRESTIGE_RANKS, prestigeGold, prestigeMark, prestigeRank } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import PrestigeNumeral from '../ui/PrestigeNumeral.vue';
@@ -15,7 +15,8 @@ import { climbPercent, ladderSealed, ladderState, PRESTIGE_SPECIAL_LOOK } from '
 // from I at the foot to V at the top, each with its bar on the left and its special
 // on the right, the trunk lit up to the last rank earned. Under it, the next
 // rank's gains and either the climb to its bar or, at the bar, the Prestige button,
-// which opens the prestige popup to confirm. Before the first prestige, under its
+// which opens the prestige popup to confirm; at the bar but short of the gold it
+// takes, its price and how much more is needed. Before the first prestige, under its
 // bar, a veil covers it all.
 const confirming = ref(false);
 
@@ -25,7 +26,10 @@ const rank = computed(() => prestigeRank(accountStore.account));
 const level = computed(() => characterStore.character.level);
 const next = computed(() => nextPrestigeRank(rank.value));
 const sealed = computed(() => ladderSealed(rank.value, level.value));
-const ready = computed(() => canPrestige(characterStore.character, rank.value));
+const atBar = computed(() => canPrestige(characterStore.character, rank.value));
+const ready = computed(() => atBar.value && canAffordPrestige(characterStore.character, rank.value));
+const price = computed(() => prestigeGold(rank.value));
+const more = computed(() => Math.max(0, price.value - characterGold(characterStore.character)));
 /** The colour of the rank being climbed to, or relic once Mythic. */
 const tier = computed(() => prestigeMark(next.value?.rank ?? PRESTIGE_RANKS.length)!.rarity);
 
@@ -79,6 +83,10 @@ const EMBERS = Array.from({ length: 10 }, (_, i) => ({ left: `${8 + ((i * 37) % 
       </div>
       <div class="ladder-act">
         <button v-if="ready" type="button" class="prestige-go" @click="confirming = true"><Crown :size="20" aria-hidden="true" />Prestige</button>
+        <p v-else-if="atBar" class="ladder-short">
+          <span class="price" :aria-label="`${price} gold`"><StatIcon name="gold" :size="15" />{{ price.toLocaleString('en-US') }}</span>
+          <span class="ladder-more">{{ more.toLocaleString('en-US') }} more</span>
+        </p>
         <div v-else class="ladder-prog" role="progressbar" :aria-valuenow="level" :aria-valuemax="next.bar">
           <i :style="{ width: `calc(${progress}% - 6px)` }" />
           <span>Level {{ level }} / {{ next.bar }}</span>
@@ -242,6 +250,21 @@ const EMBERS = Array.from({ length: 10 }, (_, i) => ({ left: `${8 + ((i * 37) % 
 .ladder-prog {
   position: relative;
   height: 22px;
+}
+
+.ladder-short {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.ladder-short .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .ladder-prog i {

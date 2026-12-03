@@ -22,8 +22,8 @@ describe('PrestigePopup', () => {
   const q = (selector: string) => document.body.querySelector<HTMLElement>(selector);
   const text = () => q('.prestige-popup')!.textContent!.replace(/\s+/g, ' ');
 
-  function hero(level: number, rank: number) {
-    useCharacterStore().setCharacter({ ...createCharacter(createRng(1), 'warrior'), heroPending: false, name: 'Aldric', level });
+  function hero(level: number, rank: number, gold = 5000) {
+    useCharacterStore().setCharacter({ ...createCharacter(createRng(1), 'warrior'), heroPending: false, name: 'Aldric', level, gold });
     useAccountStore().initFromSave({ startingGemsPaid: true, gems: 0, highestLevel: level }, level);
     useAccountStore().setPrestige(rank);
     useBossStore().setBoss({ ...useBossStore().boss, index: 30, shownIndex: 38 });
@@ -36,6 +36,21 @@ describe('PrestigePopup', () => {
     const t = text();
     for (const part of ['Aldric', 'Warrior · Lv 31 · Boss 38', 'Retired', 'Prestige I', 'Veteran', '+20%', '+10%', '+5%', String(PRESTIGE_GEMS), 'Free dungeon', 'Aldric begins again at level 1.']) expect(t).toContain(part);
     expect(q('.prestige-warn b')!.textContent).toBe('level 1');
+  });
+
+  it('shows the gold it takes', () => {
+    hero(31, 0);
+    open();
+    expect(q('.prestige-price')!.textContent).toContain('1,000');
+  });
+
+  it('greys Prestige out with the gold short, and takes nothing', () => {
+    hero(31, 0, 999);
+    open();
+    const go = q('.prestige-confirm') as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    go.click();
+    expect(useAccountStore().account.prestige).toBe(0);
   });
 
   it('Cancel closes it and changes nothing', async () => {

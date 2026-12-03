@@ -3,6 +3,7 @@ import { createAccount } from './account';
 import { createCharacter } from './character';
 import { itemBonusPercent } from './items';
 import {
+  canAffordPrestige,
   canPrestige,
   deeperRootsCount,
   MAX_PRESTIGE,
@@ -75,6 +76,14 @@ describe('prestige ranks', () => {
     expect(canPrestige(at(90), 5)).toBe(false);
     expect(canPrestige(at(30, { currentHealth: 0 }), 0)).toBe(false);
     expect(canPrestige(at(30, { heroPending: true }), 0)).toBe(false);
+  });
+  it('costs gold to take: 1,000 for I, 3,060 for V; open at the bar whatever the gold', () => {
+    const at = (gold: number) => ({ ...createCharacter(createRng(1)), heroPending: false, level: 30, gold });
+    expect(canAffordPrestige(at(999), 0)).toBe(false);
+    expect(canAffordPrestige(at(1000), 0)).toBe(true);
+    expect(canAffordPrestige(at(3059), 4)).toBe(false);
+    expect(canAffordPrestige(at(3060), 4)).toBe(true);
+    expect(canPrestige(at(0), 0)).toBe(true);
   });
   it('says when a level-up crosses the next bar', () => {
     expect(prestigeOpensBetween(29, 30, 0)).toBe(true);

@@ -713,7 +713,7 @@ describe('useCombatActions', () => {
     const { prestige } = useCombatActions();
     const { retired, clearRetired } = useRetiredHero();
     clearRetired();
-    characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 30, deaths: 2 };
+    characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 30, deaths: 2, gold: 1000 };
     bossStore.setBoss({ ...bossStore.boss, index: 14, shownIndex: 20 });
     const bossBefore = bossStore.boss;
     const gemsBefore = accountStore.account.gems;
@@ -741,15 +741,34 @@ describe('useCombatActions', () => {
     const characterStore = useCharacterStore();
     const accountStore = useAccountStore();
     const { prestige } = useCombatActions();
-    characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 30 };
+    characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 30, gold: 1000 };
     expect(prestige()).toBe(true);
     const after = { character: characterStore.character, account: accountStore.account };
     expect(prestige()).toBe(false);
     expect(characterStore.character).toBe(after.character);
     expect(accountStore.account).toBe(after.account);
 
-    characterStore.character = { ...characterStore.character, heroPending: false, name: 'Brand', level: 39 };
+    characterStore.character = { ...characterStore.character, heroPending: false, name: 'Brand', level: 39, gold: 10_000 };
     expect(prestige()).toBe(false);
+    useRetiredHero().clearRetired();
+  });
+
+  it('prestige with the gold a coin short does nothing', () => {
+    const characterStore = useCharacterStore();
+    const accountStore = useAccountStore();
+    const bossStore = useBossStore();
+    const habitStore = useHabitStore();
+    const { prestige } = useCombatActions();
+    characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 30, gold: 999 };
+    const before = { character: characterStore.character, account: accountStore.account, boss: bossStore.boss, habits: habitStore.habits };
+    expect(prestige()).toBe(false);
+    expect(characterStore.character).toBe(before.character);
+    expect(accountStore.account).toBe(before.account);
+    expect(accountStore.account.prestige ?? 0).toBe(0);
+    expect(bossStore.boss).toBe(before.boss);
+    expect(habitStore.habits).toBe(before.habits);
+    characterStore.character = { ...characterStore.character, gold: 1000 };
+    expect(prestige()).toBe(true);
     useRetiredHero().clearRetired();
   });
 
@@ -820,7 +839,7 @@ describe('useCombatActions', () => {
     const questStore = useQuestStore();
     const { prestige } = useCombatActions();
     const climb = () => {
-      characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 90 };
+      characterStore.character = { ...characterStore.character, name: 'Aria', heroPending: false, level: 90, gold: 5000 };
       expect(prestige()).toBe(true);
     };
 
@@ -841,7 +860,7 @@ describe('useCombatActions', () => {
     const { prestige } = useCombatActions();
 
     const habit = habitStore.addHabit('Exercise', 'daily', 'hard', false, createRng());
-    characterStore.character = { ...characterStore.character, level: 31, name: 'Aldric', heroPending: false };
+    characterStore.character = { ...characterStore.character, level: 31, name: 'Aldric', heroPending: false, gold: 1000 };
     bossStore.setBoss({ ...bossStore.boss, index: 3, personality: 'brute4x' });
     const characterAtEnd = characterStore.character;
     const habitAtEnd = habitStore.habits.find((h) => h.id === habit.id)!;

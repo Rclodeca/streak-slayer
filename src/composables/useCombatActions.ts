@@ -31,6 +31,7 @@ import {
   addExpAndResolveLevelUps,
   bossArt,
   bossNumber,
+  canAffordPrestige,
   characterGold,
   checkPaysExp,
   checksOn,
@@ -707,6 +708,7 @@ export function useCombatActions() {
   function prestige(): boolean {
     const rank = prestigeRank(accountStore.account);
     const character = characterStore.character;
+    if (!canAffordPrestige(character, rank)) return false;
     const result = prestigeRun(character, bossStore.boss, habitStore.habits, rank, rng);
     if (!result) return false;
     highScoreStore.recordRunEnd({ ...snapshotRun(character, bossStore.boss, habitStore.habits), prestige: rank + 1 });

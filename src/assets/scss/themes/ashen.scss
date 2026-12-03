@@ -5282,6 +5282,25 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--text-h);
   }
 
+  // The gold a prestige takes: in red while short, as a shop price is.
+  .prestige-price,
+  .ladder-short .price {
+    @include true-sans(0.95rem, 800);
+    color: var(--text-h);
+  }
+
+  .prestige-price.short,
+  .ladder-short .price {
+    color: #b65a50;
+  }
+
+  .ladder-more {
+    @include plain-label(0.7rem, 700);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--spent-text);
+  }
+
   .prestige-cancel {
     @include plain-label($label-lg, 700);
     color: var(--text-h);
