@@ -1,24 +1,18 @@
+// The price sheet, pinned: fixed gold prices (the economy rework, stage 1),
+// the free gem sources and the gem sinks.
 import { describe, expect, it } from 'vitest';
 import { TALENT_DEFS } from './constants/talentTree';
 import {
-  DAILY_PURSE_BOSS_KILLS,
   FREE_GEM_SOURCES,
   GEM_WARE_PRICES,
   GOLD_POUCH,
   ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
   REVIVE_GEMS,
-  SERVICE_PRICES,
-  SHOP_PRICE_FACTOR,
   SKIN_PRICES,
   SLOT_PRICES,
-  SLOT_PRICE_FACTORS,
-  TALENT_COST,
-  TALENT_RANK_BOSS_KILLS,
   UPGRADE_PRICES,
   bossGold,
-  goldPrice,
-  goldPriceFactor,
   ladderPrice,
   pouchGold,
   prestigeGold,
@@ -36,25 +30,11 @@ import {
 import { talentMaxRank } from './talents';
 import { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL, TRIAL_SETS } from './constants/trials';
 
-const sumGems = (from: number, to: number) => {
-  let total = 0;
-  for (let n = from; n <= to; n++) total += TALENT_COST(n, 1, 0).gems;
-  return total;
-};
 // Every main and offshoot takes one more rank per Deeper roots (two of them); tops don't.
 const totalRanks = TALENT_DEFS.reduce((s, d) => s + d.maxRank + (d.kind === 'top' ? 0 : 2), 0);
 
 describe('the gem price sheet', () => {
   it('the tree runs to 163 ranks', () => expect(totalRanks).toBe(163));
-
-  it('the tree costs the spec gem bands', () => {
-    expect([3, 4, 20, 21, 40, 41, 60, 61, 163].map((n) => TALENT_COST(n, 1, 0).gems)).toEqual([0, 2, 2, 3, 3, 4, 4, 5, 5]);
-  });
-
-  it('the whole tree is 689 gems, the base tree 359', () => {
-    expect(sumGems(1, totalRanks)).toBe(689);
-    expect(sumGems(1, 97)).toBe(359);
-  });
 
   it('level milestones run to 70 and pay 120', () => {
     expect(LEVEL_GEM_MILESTONES.map((m) => m.level)).toEqual([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70]);
@@ -65,11 +45,11 @@ describe('the gem price sheet', () => {
     expect(FREE_GEM_SOURCES).toEqual({ start: 30, levels: 120, trials: 275, dungeonFirstClears: 100, prestige: 400 });
   });
 
-  it('one-time gems cover the tree, a hero skin and two revives, with 86 to spare', () => {
+  it('one-time gems cover a hero skin and two revives, with 775 to spare (talents take no gems)', () => {
     const oneTime = Object.values(FREE_GEM_SOURCES).reduce((a, b) => a + b, 0);
-    const need = sumGems(1, totalRanks) + SKIN_PRICES.hero + 2 * REVIVE_GEMS;
-    expect(need).toBe(839);
-    expect(oneTime - need).toBe(86);
+    const need = SKIN_PRICES.hero + 2 * REVIVE_GEMS;
+    expect(need).toBe(150);
+    expect(oneTime - need).toBe(775);
   });
 
   it('prices the gem sinks', () => {
@@ -114,27 +94,6 @@ describe('economy gold sheet', () => {
   it('roundPrice rounds to 5', () => {
     expect(roundPrice(52)).toBe(50);
     expect(roundPrice(1)).toBe(5);
-  });
-});
-
-describe('the gold price sheet', () => {
-  it('prices rise 0.1 per prestige rank from 0.8, clamped to the ladder', () => {
-    expect([0, 1, 2, 3, 4, 5].map(goldPriceFactor)).toEqual([0.8, 0.9, 1, 1.1, 1.2, 1.3]);
-    expect(goldPriceFactor(-1)).toBe(0.8);
-    expect(goldPriceFactor(2.7)).toBe(1);
-    expect(goldPriceFactor(9)).toBe(1.3);
-  });
-
-  it('a price is boss kills at the current boss, times the factor, rounded to 5', () => {
-    expect(goldPrice(1, 10, 2)).toBe(140); // 140 × 1.0
-    expect(goldPrice(1, 10, 0)).toBe(110); // 112 → 110
-    expect(goldPrice(0.5, 1, 0)).toBe(20);
-  });
-
-  it('a talent rank is half a kill, whatever ranks came before', () => {
-    expect(TALENT_COST(1, 20, 2).gold).toBe(120);
-    expect(TALENT_COST(150, 20, 2).gold).toBe(120);
-    expect(TALENT_COST(150, 20, 4).gold).toBe(145); // 144 → 145
   });
 
   it('slots and services follow their ladders, at every boss and prestige', () => {
@@ -184,37 +143,4 @@ describe('the fixed gold prices', () => {
     expect(trialGold(0.5, 10)).toBe(70);
     expect(trialGold(0, 10)).toBe(0);
   });
-});
-
-describe('the gold budget', () => {
-  // The gold spec §6 climbs: a good player, one talent rank per level gained, no deaths. Climb I adds the trial gold (trial sets spec §2).
-  const CLIMBS = [
-    { prestige: 0, days: 45, bosses: 34, ranks: 29 },
-    { prestige: 1, days: 55, bosses: 44, ranks: 39 },
-    { prestige: 2, days: 65, bosses: 52, ranks: 49 },
-    { prestige: 3, days: 75, bosses: 62, ranks: 46 },
-    { prestige: 4, days: 85, bosses: 72, ranks: 0 },
-  ];
-  type Climb = (typeof CLIMBS)[number];
-  const sum = (xs: readonly number[]) => xs.reduce((s, x) => s + x, 0);
-  const svc = (id: keyof typeof SERVICE_PRICES, n: number) => SERVICE_PRICES[id].base * SERVICE_PRICES[id].climb ** n;
-  // All in boss kills, unrounded.
-  const core = (c: Climb) =>
-    sum(SLOT_PRICE_FACTORS) +
-    TALENT_RANK_BOSS_KILLS * c.ranks +
-    Math.floor(c.days / 3) * 0.4 + // Health Potions: 0.4 per 3-day window, one kill each
-    2 * SERVICE_PRICES.reroll.base + // two rerolls on different turns
-    svc('enchant', 0);
-  // §6's full extras list, in order: 2nd enchant, Overdrive, a 3rd reroll, rare, rare, epic, rare, 3rd enchant, 2nd Overdrive, epic.
-  const { rare, epic } = SHOP_PRICE_FACTOR;
-  const extras = sum([svc('enchant', 1), svc('overdrive', 0), SERVICE_PRICES.reroll.base, rare, rare, epic, rare, svc('enchant', 2), svc('overdrive', 1), epic]);
-  // Trial gold sits on the easiest rungs, all reached in climb I, and is already priced with the factor.
-  const trialGold = (c: Climb) => (c.prestige === 0 ? TRIAL_GOLD_KILLS_TOTAL : 0);
-  const earned = (c: Climb) => (c.bosses + DAILY_PURSE_BOSS_KILLS * c.days) / goldPriceFactor(c.prestige) + trialGold(c);
-
-  it('the full extras list is 50.5 kills', () => expect(extras).toBe(50.5));
-
-  it.each(CLIMBS)('climb at prestige $prestige covers its core build', (c) => expect(earned(c)).toBeGreaterThanOrEqual(core(c)));
-
-  it.each(CLIMBS)('climb at prestige $prestige leaves a choice: not every extra', (c) => expect(earned(c)).toBeLessThan(core(c) + extras));
 });

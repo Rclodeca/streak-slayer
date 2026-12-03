@@ -75,33 +75,6 @@ export function trialGold(goldKills: number, bossIndex: number): number {
   return goldKills > 0 ? roundPrice(goldKills * bossGold(bossIndex)) : 0;
 }
 
-/** Every gold price rises after each prestige: `base` before any, `perRank` more for each rank. Boss gold never drops. */
-export const GOLD_PRICE_FACTOR = { base: 0.8, perRank: 0.1 } as const;
-
-/** The gold price factor at prestige rank `prestige` (0–5, floored and clamped as prestigeRank is): ×0.8 to ×1.3. */
-export function goldPriceFactor(prestige: number): number {
-  const rank = Math.max(0, Math.min(5, Math.floor(prestige)));
-  return Math.round((GOLD_PRICE_FACTOR.base + GOLD_PRICE_FACTOR.perRank * rank) * 100) / 100;
-}
-
-/** A gold price: `bossKills` of the current boss's gold, times the prestige factor, rounded. Every gold price goes through here. */
-export function goldPrice(bossKills: number, bossIndex: number, prestige: number): number {
-  return roundPrice(bossKills * bossGold(bossIndex) * goldPriceFactor(prestige));
-}
-
-/**
- * Every price a run pays and then loses at prestige (shop items, restocks,
- * potions, services, slots) is scaled by this. The 2026-11-18 EXP curve
- * ends a run about 30% sooner, with about 30% less gold, so these came down
- * to match: a run still affords what it did. Talent ranks, kept through
- * prestige, aren't scaled; gold per day is about what it was, so the tree
- * fills at the same pace.
- */
-export const RUN_PRICE_FACTOR = 0.7;
-
-/** What a stocked item costs, as boss kills' worth of gold at the current boss (before RUN_PRICE_FACTOR): an epic or relic is a few bosses' worth. */
-export const SHOP_PRICE_FACTOR: Record<ItemRarity, number> = { common: 1, uncommon: 1.5, rare: 2.5, epic: 4, relic: 6 };
-
 /** The price of an item of `rarity` in the shop. Locked into the stock when it's drawn. */
 export function warePrice(rarity: ItemRarity): number {
   return ITEM_PRICES[rarity];
@@ -116,16 +89,6 @@ export function restockFee(restocksToday: number): number {
 export function tonicPrice(): number {
   return TONIC_GOLD;
 }
-
-/** The old services' base price, as boss kills' worth of gold, climbing ×`climb` per buy. Read only by the old gold-budget test; goes with it. */
-export const SERVICE_PRICES = {
-  reroll: { base: 2, climb: 2 },
-  overdrive: { base: 5, climb: 2 },
-  enchant: { base: 3, climb: 2 },
-} as const;
-
-/** The old slot prices as boss kills' worth of gold. Read only by the old gold-budget test; goes with it. */
-export const SLOT_PRICE_FACTORS = [2, 4, 6, 8] as const;
 
 /** The price of a reroll, Overdrive or enchant with `bought` of it bought this run (see UPGRADE_PRICES). */
 export function servicePrice(id: keyof typeof UPGRADE_PRICES, bought: number): number {
@@ -154,16 +117,6 @@ export const SHOP_STOCK = {
   ] as [number, 'uncommon' | 'rare'][],
 };
 
-/** Boss kills' worth of gold for every talent rank, whatever came before: gems carry the tree's climb across the account. */
-export const TALENT_RANK_BOSS_KILLS = 0.5;
-
-/** Cost of the `n`th talent rank bought overall (1-based), boss `bossIndex` up. Gold is half a kill; gems kick in from rank 4 and climb in bands to 5 from rank 61 (689 for all 163). */
-export function TALENT_COST(n: number, bossIndex: number, prestige: number): { gold: number; gems: number } {
-  const gold = goldPrice(TALENT_RANK_BOSS_KILLS, bossIndex, prestige);
-  const gems = n <= 3 ? 0 : n <= 20 ? 2 : n <= 40 ? 3 : n <= 60 ? 4 : 5;
-  return { gold, gems };
-}
-
 /** Gems paid once per account on first reaching each level: 4 to L20, 8 to L40, then 12 every 5 levels to L70. */
 export const LEVEL_GEM_MILESTONES: readonly { level: number; gems: number }[] = [
   { level: 5, gems: 4 },
@@ -182,7 +135,7 @@ export const LEVEL_GEM_MILESTONES: readonly { level: number; gems: number }[] = 
   { level: 70, gems: 12 },
 ];
 
-/** Gems a new account starts with, so the first revive and gem-priced talent ranks are in reach from day one. */
+/** Gems a new account starts with, so the first revive is in reach from day one. */
 export const STARTING_GEMS = 30;
 
 /** Gold every new hero starts with: the first launch and every prestige (createCharacter). */
