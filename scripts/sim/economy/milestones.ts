@@ -23,7 +23,7 @@ export type MilestoneId =
   | 'catalog-full';
 
 /** Where a worn item came from: a boss drop, the weekly shop, the catalog, or anything else (a trial, say). */
-export type GearSource = 'drop' | 'shop' | 'catalog' | 'other';
+export type GearSource = 'drop' | 'shop' | 'deal' | 'catalog' | 'other';
 
 /** When a milestone landed: the account's day, the climb (1 = before the first prestige) and the day within that climb, all 1-based; for a worn milestone, where the item came from. */
 export interface Hit {

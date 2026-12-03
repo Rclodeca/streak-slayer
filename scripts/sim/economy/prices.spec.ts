@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRICES, catalogPrice, ladderPrice, nodeHeight, prestigePrice, sellPrice, shopPrice, talentGold, treeGold } from './prices';
+import { PRICES, catalogPrice, dealPrice, ladderPrice, nodeHeight, prestigePrice, sellPrice, shopPrice, talentGold, treeGold } from './prices';
 
 describe('prices', () => {
   it('counts main nodes from the foot, offshoots at their parent, the top above', () => {
@@ -16,9 +16,10 @@ describe('prices', () => {
     expect(talentGold('executioner')).toBe(1500);
   });
 
-  it('sells in the shop at the price, the catalog at 40% and buys back on a swap at 30%', () => {
+  it('sells in the shop at the price, the catalog at 60%, a deal at 30% and buys back on a swap at 30%', () => {
     expect(shopPrice('epic')).toBe(1235);
-    expect(catalogPrice('epic')).toBe(495);
+    expect(catalogPrice('epic')).toBe(740);
+    expect(dealPrice('epic')).toBe(370);
     expect(sellPrice('rare')).toBe(115);
   });
 

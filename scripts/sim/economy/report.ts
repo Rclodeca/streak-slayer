@@ -186,7 +186,7 @@ const runsIn = (results: RunResult[], climb: number) => results.filter((r) => ec
 
 /** Each currency's keys by flow, in report order; keys not listed follow, by name. */
 const KEY_ORDER: Record<'gold' | 'gems', Record<Flow, string[]>> = {
-  gold: { earn: ['kills', 'purse', 'sell', 'trials', 'start', 'pouch'], spend: ['talents', 'slots', 'shop', 'catalog', 'upgrades', 'supplies', 'prestige'], lose: ['death', 'prestige'] },
+  gold: { earn: ['kills', 'purse', 'sell', 'trials', 'start', 'pouch'], spend: ['talents', 'slots', 'shop', 'deal', 'catalog', 'upgrades', 'supplies', 'prestige'], lose: ['death', 'prestige'] },
   gems: { earn: ['start', 'levels', 'trials', 'prestige', 'perfect-week', 'bought'], spend: ['revive', 'freeze', 'skin', 'dungeon', 'pouch', 'double-exp', 'restock'], lose: [] },
 };
 
@@ -250,23 +250,23 @@ export function gearTable(results: RunResult[]): string[][] {
       ROMAN[i], mean(gears.map((g) => g.length)).toFixed(1),
       ...['uncommon', 'rare', 'epic', 'relic'].map((rarity) => mean(gears.map((g) => of(g, rarity))).toFixed(1)),
       pct(mean(gears.map((g) => (of(g, 'epic') >= 2 ? 1 : 0)))), pct(mean(gears.map((g) => (of(g, 'rare') >= 3 && of(g, 'rare') <= 5 ? 1 : 0)))),
-      share(['drop']), share(['shop', 'catalog']),
+      share(['drop']), share(['shop', 'deal', 'catalog']),
     ];
   });
 }
 
-export const SOURCE_HEAD = ['Climb', ...['Free', 'Light', 'Heavy'].flatMap((payer) => [`${payer}: drops`, 'shop', 'catalog'])];
+export const SOURCE_HEAD = ['Climb', ...['Free', 'Light', 'Heavy'].flatMap((payer) => [`${payer}: drops`, 'shop', 'deals', 'catalog'])];
 
-/** Per climb and payer: the share of the gear worn at the climb's end (the last climb at the run's end) that dropped, came from the weekly stock and came from the catalog; the rest is starting gear. */
+/** Per climb and payer: the share of the gear worn at the climb's end (the last climb at the run's end) that dropped, came from the weekly stock at full price, came from it as a deal and came from the catalog; the rest is starting gear. */
 export function sourceTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
   const climbs = Math.max(0, ...Object.values(byPayer).flat().map((r) => eco(r).climbGear.length));
   return Array.from({ length: climbs }, (_, i) => [ROMAN[i], ...(['free', 'light', 'heavy'] as const).flatMap((payer) => {
     const items = byPayer[payer].flatMap((r) => eco(r).climbGear[i] ?? []).map((worn) => worn.split('|')[1]);
-    return (['drop', 'shop', 'catalog'] as const).map((from) => (items.length ? pct(items.filter((f) => f === from).length / items.length) : '—'));
+    return (['drop', 'shop', 'deal', 'catalog'] as const).map((from) => (items.length ? pct(items.filter((f) => f === from).length / items.length) : '—'));
   })]);
 }
 
-export const WORN_HEAD = ['Rarity', 'First worn', 'From drop', 'Shop', 'Catalog', 'First bought'];
+export const WORN_HEAD = ['Rarity', 'First worn', 'From drop', 'Shop', 'Deal', 'Catalog', 'First bought'];
 
 /** Per rarity (rare, epic, relic, each "or better"): the median first worn day, where that item came from (share of the runs that wore one), and the median first bought day. */
 export function firstWornTable(results: RunResult[]): string[][] {
@@ -274,7 +274,7 @@ export function firstWornTable(results: RunResult[]): string[][] {
   return pairs.map(([name, worn, bought]) => {
     const hits = results.map((r) => eco(r).hits[worn]).filter((h): h is Hit => h !== undefined);
     const from = (source: GearSource) => (hits.length ? pct(hits.filter((h) => h.from === source).length / hits.length) : '—');
-    return [name, cell(hitOf(results, worn)), from('drop'), from('shop'), from('catalog'), cell(hitOf(results, bought))];
+    return [name, cell(hitOf(results, worn)), from('drop'), from('shop'), from('deal'), from('catalog'), cell(hitOf(results, bought))];
   });
 }
 
@@ -413,15 +413,16 @@ export function pouchTable(light: RunResult[], heavy: RunResult[]): string[][] {
 
 export const CLIMB_HEAD = ['Climb', 'Days', 'Kills a day', 'Gold a kill', 'Kills d1–3', '5th slot', 'Buys a week', 'Shop share'];
 
-/** Per finished climb: its length, kills a day, gold a kill, kills on days 1–3, the climb day of its first slot buy, buys a week, and the shop's share of item buys. */
+/** Per finished climb: its length, kills a day, gold a kill, kills on days 1–3, the climb day of its first slot buy, buys a week, and the weekly stock's share of item buys (deals in). */
 export function climbTable(results: RunResult[]): string[][] {
   return finishedClimbs(results).map(({ climb, done, start, length }) => {
     const count = (r: RunResult, key: string, toDay?: number) => sum(ledgerOf(r), { currency: 'count', key, climb, toDay });
     const kills = (r: RunResult) => count(r, 'kills');
     const slotDays = done.map((r) => firstDay(ledgerOf(r), { currency: 'count', key: 'slots', climb })).map((d, i) => (d === undefined ? undefined : d - start(done[i]) + 1));
     const slotGot = slotDays.filter((d): d is number => d !== undefined);
-    const buys = (r: RunResult) => ['shop', 'catalog', 'slots', 'upgrades'].reduce((a, k) => a + count(r, k), 0);
-    const withItems = done.filter((r) => count(r, 'shop') + count(r, 'catalog') > 0);
+    const buys = (r: RunResult) => ['shop', 'deal', 'catalog', 'slots', 'upgrades'].reduce((a, k) => a + count(r, k), 0);
+    const weekly = (r: RunResult) => count(r, 'shop') + count(r, 'deal');
+    const withItems = done.filter((r) => weekly(r) + count(r, 'catalog') > 0);
     return [
       ROMAN[climb - 1],
       String(median(done.map(length))),
@@ -430,7 +431,7 @@ export function climbTable(results: RunResult[]): string[][] {
       String(median(done.map((r) => count(r, 'kills', start(r) + 2)))),
       slotGot.length * 2 >= done.length && slotGot.length ? String(median(slotGot)) : '—',
       median(done.map((r) => buys(r) / (length(r) / 7))).toFixed(1),
-      withItems.length ? pct(median(withItems.map((r) => count(r, 'shop') / (count(r, 'shop') + count(r, 'catalog'))))) : '—',
+      withItems.length ? pct(median(withItems.map((r) => weekly(r) / (weekly(r) + count(r, 'catalog'))))) : '—',
     ];
   });
 }

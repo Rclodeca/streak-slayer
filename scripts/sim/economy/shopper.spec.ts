@@ -38,7 +38,7 @@ describe('spendGold', () => {
   it('buys the 5th slot when the goal is a slot', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     const after = spendGold(hero(300), habits, econ, 1, 1, WEEK, createRng(3));
     expect(after.slotUpgrades).toBe(1);
     expect(after.gold).toBe(0);
@@ -48,7 +48,7 @@ describe('spendGold', () => {
   it('notes the 7th slot', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(PRICES.slots[2], { slotUpgrades: 2 }), habits, econ, 1, 4, WEEK, createRng(3));
     expect(econ.hits['slot-7']).toEqual({ day: 4, climb: 1, climbDay: 4 });
     expect(sum(econ.ledger, { currency: 'count', key: 'slots' })).toBe(1);
@@ -56,7 +56,7 @@ describe('spendGold', () => {
 
   it('buys a wearable rare from the stock at the shop price', () => {
     const econ = createEcon('free', {});
-    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id], deals: [] };
     econ.goal = { kind: 'item', itemId: rares[0].id, from: 'stock' };
     const after = spendGold(hero(360), habits, econ, 1, 2, WEEK, createRng(3));
     expect(after.equippedItemIds).toContain(rares[0].id);
@@ -71,7 +71,7 @@ describe('spendGold', () => {
 
   it('notes a bought rare as worn from the shop', () => {
     const econ = createEcon('free', {});
-    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id], deals: [] };
     econ.goal = { kind: 'item', itemId: rares[0].id, from: 'stock' };
     spendGold(hero(360), habits, econ, 1, 2, WEEK, createRng(3));
     expect(econ.hits['worn-rare']).toEqual({ day: 2, climb: 1, climbDay: 2, from: 'shop' });
@@ -82,7 +82,7 @@ describe('spendGold', () => {
   it('buys nothing while saving for the prestige price', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     econ.saving = true;
     const after = spendGold(hero(5000), habits, econ, 1, 1, WEEK, createRng(3));
     expect(after.gold).toBe(5000);
@@ -92,7 +92,7 @@ describe('spendGold', () => {
   it('counts each upgrade bought by kind', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'overdrive' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(1000), habits, econ, 1, 1, WEEK, createRng(3));
     expect(sum(econ.ledger, { currency: 'count', key: 'overdrive' })).toBe(1);
     expect(sum(econ.ledger, { currency: 'count', key: 'upgrades' })).toBe(1);
@@ -101,7 +101,7 @@ describe('spendGold', () => {
   it('buys an enchant without waiting for slots', () => {
     const econ = createEcon('free', {});
     econ.goal = { kind: 'enchant' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(400), habits, econ, 1, 1, WEEK, createRng(3));
     expect(econ.upgrades.enchant).toBe(1);
     expect(sum(econ.ledger, { currency: 'gold', key: 'upgrades' })).toBe(400);
@@ -111,7 +111,7 @@ describe('spendGold', () => {
     const econ = createEcon('free', { talentStyle: 'eager' });
     econ.points = 2;
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     const after = spendGold(hero(200), habits, econ, 1, 1, WEEK, createRng(3));
     expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(100);
     expect(econ.points).toBe(0);
@@ -124,7 +124,7 @@ describe('spendGold', () => {
     econ.points = 5;
     econ.goal = { kind: 'reroll' };
     econ.upgrades.reroll = 2; // the next reroll costs 800, out of reach
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(1000), habits, econ, 1, 1, WEEK, createRng(3));
     expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(100);
     expect(econ.points).toBe(3);
@@ -134,7 +134,7 @@ describe('spendGold', () => {
     const econ = createEcon('free', { talentStyle: 'eager' });
     econ.goal = { kind: 'reroll' };
     econ.upgrades.reroll = 2;
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(500), habits, econ, 1, 1, WEEK, createRng(3));
     expect(sum(econ.ledger, { currency: 'gold', key: 'talents' })).toBe(0);
     econ.points = 1;
@@ -184,16 +184,24 @@ describe('retarget', () => {
   it('keeps saving for the same rarity when the saved-for item leaves at the turnover', () => {
     const econ = createEcon('free', {});
     const wearable = epics.filter((item) => wearAndSell(hero(0, { ownedItemIds: [item.id] }), habits, createEcon('free', {}), 1).equippedItemIds.includes(item.id));
-    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, wearable[1].id] };
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, wearable[1].id], deals: [] };
     expect(retarget(hero(0), habits, econ, { kind: 'item', itemId: wearable[0].id, from: 'stock' })).toEqual({ kind: 'item', itemId: wearable[1].id, from: 'stock' });
+  });
+
+  it('goes on to a deal of the same rarity when the new stock sells it as one', () => {
+    const econ = createEcon('free', {});
+    const wearable = epics.filter((item) => wearAndSell(hero(0, { ownedItemIds: [item.id] }), habits, createEcon('free', {}), 1).equippedItemIds.includes(item.id));
+    econ.catalog.add(wearable[1].id);
+    econ.stock = { weekKey: WEEK, itemIds: [wearable[1].id], deals: [wearable[1].id] };
+    expect(retarget(hero(0), habits, econ, { kind: 'item', itemId: wearable[0].id, from: 'stock' })).toEqual({ kind: 'item', itemId: wearable[1].id, from: 'deal' });
   });
 
   it('leaves the goal as it was when the item is still there, or none of its rarity is', () => {
     const econ = createEcon('free', {});
-    econ.stock = { weekKey: WEEK, itemIds: [epics[0].id] };
+    econ.stock = { weekKey: WEEK, itemIds: [epics[0].id], deals: [] };
     const goal = { kind: 'item' as const, itemId: epics[0].id, from: 'stock' as const };
     expect(retarget(hero(0), habits, econ, goal)).toBe(goal);
-    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id] };
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id], deals: [] };
     expect(retarget(hero(0), habits, econ, goal)).toBe(goal);
     expect(retarget(hero(0), habits, econ, { kind: 'slot' })).toEqual({ kind: 'slot' });
   });
@@ -204,7 +212,7 @@ describe('item goals', () => {
   const pickItem = (gold: number, income: number) => {
     const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
     log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', income * 3);
-    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, epic.id] };
+    econ.stock = { weekKey: WEEK, itemIds: [rares[0].id, epic.id], deals: [] };
     return pickGoal(hero(gold), habits, econ, createRng(4), 3);
   };
 
@@ -221,12 +229,37 @@ describe('item goals', () => {
     const goal = () => {
       const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
       econ.catalog.add(epic.id);
-      econ.stock = { weekKey: WEEK, itemIds: [epic.id] };
+      econ.stock = { weekKey: WEEK, itemIds: [epic.id], deals: [] };
       return pickGoal(hero(5000), habits, econ, createRng(4), 3);
     };
     expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'catalog' });
     PRICES.catalogShare = 1;
     expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
+  });
+
+  it('buys a deal before the catalog, at the deal price', () => {
+    const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
+    econ.catalog.add(epic.id);
+    econ.stock = { weekKey: WEEK, itemIds: [epic.id], deals: [epic.id] };
+    expect(pickGoal(hero(5000), habits, econ, createRng(4), 3)).toEqual({ kind: 'item', itemId: epic.id, from: 'deal' });
+    econ.goal = { kind: 'item', itemId: epic.id, from: 'deal' };
+    spendGold(hero(450), habits, econ, 1, 3, WEEK, createRng(4));
+    expect(sum(econ.ledger, { currency: 'gold', key: 'deal' })).toBe(450);
+    expect(econ.sources.get(epic.id)).toBe('deal');
+    expect(econ.stock).toMatchObject({ itemIds: [], deals: [] });
+  });
+
+  it('sells every item of catalogAll\'s rarities, found or not', () => {
+    const goal = () => {
+      const econ = createEcon('free', { goalWeights: { slot: 0, item: 1, upgrade: 0 } });
+      econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
+      return pickGoal(hero(5000), habits, econ, createRng(4), 3);
+    };
+    const got = goal();
+    expect(got).toMatchObject({ kind: 'item', from: 'catalog' });
+    expect(['common', 'uncommon']).toContain(ITEM_CATALOG.find((item) => got?.kind === 'item' && item.id === got.itemId)?.rarity);
+    PRICES.catalogAll = [];
+    expect(goal()).toBeNull();
   });
 });
 
@@ -238,7 +271,7 @@ describe('balanced talents', () => {
     econ.points = 20;
     econ.goal = { kind: 'reroll' };
     econ.upgrades.reroll = 2;
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     spendGold(hero(900), habits, econ, 1, 1, WEEK, createRng(3));
     return sum(econ.ledger, { currency: 'gold', key: 'talents' });
   };
@@ -264,7 +297,7 @@ describe('Gold Pouch', () => {
     const econ = createEcon('heavy', {});
     econ.shortcutPot = 100;
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     const pouches = [1, 2, 3].map((day) => {
       spendGold(hero(0), habits, econ, 1, day, WEEK, createRng(3));
       return sum(econ.ledger, { currency: 'gems', key: 'pouch', toDay: day });
@@ -280,7 +313,7 @@ describe('the talent reserve', () => {
     log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 900);
     econ.points = points;
     econ.goal = { kind: 'slot' };
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     return spendGold(hero(300, extra), habits, econ, 1, 1, WEEK, createRng(3));
   };
 
@@ -298,7 +331,7 @@ describe('pickGoal', () => {
     const econ = createEcon('free', { goalWeights: { slot: 0, item: 0, upgrade: 1 } });
     econ.upgrades.overdrive = 2; // 4000 next
     econ.upgrades.reroll = 2; // 800 next
-    econ.stock = { weekKey: WEEK, itemIds: [] };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     log(econ.ledger, 1, 1, 'gold', 'earn', 'kills', 700); // 100 held + 700 this week: the enchant (400) and reroll (800), not the Overdrive
     const picks = new Set(Array.from({ length: 40 }, (_, i) => pickGoal(hero(100), habits, econ, createRng(i), 7)!.kind));
     expect(picks).toEqual(new Set(['enchant', 'reroll']));
@@ -306,7 +339,7 @@ describe('pickGoal', () => {
 
   it('picks by weight and only open goals', () => {
     const slotOnly = createEcon('free', { goalWeights: { slot: 1, item: 0, upgrade: 0 } });
-    slotOnly.stock = { weekKey: WEEK, itemIds: [] };
+    slotOnly.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     expect(pickGoal(hero(0), habits, slotOnly, createRng(4), 1)).toEqual({ kind: 'slot' });
     expect(pickGoal(hero(0, { slotUpgrades: 4 }), habits, slotOnly, createRng(4), 1)).toBeNull();
   });
@@ -330,61 +363,79 @@ describe('wearAndSell', () => {
 const count = (ids: string[], rarity: string) => ids.filter((id) => ITEM_CATALOG.find((item) => item.id === id)?.rarity === rarity).length;
 
 describe('drawStock', () => {
-  const stocks = (level: number, n: number, extra: Partial<Character> = {}) => Array.from({ length: n }, (_, seed) => drawStock(hero(0, { level, ...extra }), createRng(seed)));
-  const counts = (ids: string[]) => ['common', 'uncommon', 'rare', 'epic', 'relic'].map((rarity) => count(ids, rarity));
+  const ids = (level: number, seed: number, extra: Partial<Character> = {}, found?: Set<string>) => drawStock(hero(0, { level, ...extra }), createRng(seed), PRICES.stock, false, found).itemIds;
+  const stocks = (level: number, n: number, extra: Partial<Character> = {}) => Array.from({ length: n }, (_, seed) => ids(level, seed, extra));
+  const counts = (stock: string[]) => ['common', 'uncommon', 'rare', 'epic', 'relic'].map((rarity) => count(stock, rarity));
+  const of = (rarities: string[]) => new Set(ITEM_CATALOG.filter((item) => rarities.includes(item.rarity)).map((item) => item.id));
 
-  it('stocks 1 rare, 3 uncommons and the rest commons below level 10', () => {
-    for (const ids of stocks(9, 20)) expect(counts(ids)).toEqual([6, 3, 1, 0, 0]);
+  it('stocks 4 rares below level 5', () => {
+    for (const stock of stocks(4, 20)) expect(counts(stock)).toEqual([0, 0, 4, 0, 0]);
   });
 
-  it('stocks 2 epics, 3 rares and the rest uncommons from level 10', () => {
-    for (const ids of stocks(10, 20)) expect(counts(ids)).toEqual([0, 5, 3, 2, 0]);
+  it('stocks 2 epics and 2 rares from level 5 to 29', () => {
+    for (const stock of [...stocks(5, 20), ...stocks(29, 20)]) expect(counts(stock)).toEqual([0, 0, 2, 2, 0]);
   });
 
-  it('stocks 1–3 epics, 1–2 uncommons and the rest rares from level 40, a relic in about a third', () => {
-    const all = stocks(40, 90);
-    for (const ids of all) {
-      const [common, uncommon, rare, epic, relic] = counts(ids);
-      expect(ids).toHaveLength(10);
-      expect(common).toBe(0);
-      expect(uncommon).toBeGreaterThanOrEqual(1);
-      expect(uncommon).toBeLessThanOrEqual(2);
+  it('stocks 1–3 epics and the rest rares from level 30, a relic in about a third', () => {
+    const all = stocks(30, 90);
+    for (const stock of all) {
+      const [common, uncommon, rare, epic, relic] = counts(stock);
+      expect(stock).toHaveLength(4);
+      expect(common + uncommon).toBe(0);
       expect(epic).toBeGreaterThanOrEqual(1);
       expect(epic).toBeLessThanOrEqual(3);
-      expect(rare + relic).toBe(10 - uncommon - epic);
+      expect(relic).toBeLessThanOrEqual(1);
+      expect(rare + relic).toBe(4 - epic);
     }
-    expect(new Set(all.map((ids) => count(ids, 'epic')))).toEqual(new Set([1, 2, 3]));
-    const share = all.filter((ids) => count(ids, 'relic') > 0).length / all.length;
+    expect(new Set(all.map((stock) => count(stock, 'epic')))).toEqual(new Set([1, 2, 3]));
+    const share = all.filter((stock) => count(stock, 'relic') > 0).length / all.length;
     expect(share).toBeGreaterThan(0.2);
     expect(share).toBeLessThan(0.5);
   });
 
-  it('leaves out what the hero owns, and fills from another rarity when one runs dry', () => {
-    const commons = ITEM_CATALOG.filter((item) => item.rarity === 'common').map((item) => item.id);
-    for (const ids of stocks(9, 10, { ownedItemIds: commons })) {
-      expect(ids).toHaveLength(10);
-      expect(ids.some((id) => commons.includes(id))).toBe(false);
-    }
+  it('leaves out what the hero owns, and fills from the band\'s other rarity when one runs dry', () => {
+    const rareIds = [...of(['rare'])];
+    for (const stock of stocks(5, 10, { ownedItemIds: rareIds })) expect(counts(stock)).toEqual([0, 0, 0, 4, 0]);
   });
 
   it('leaves out every item found before with unfoundOnly, and only then', () => {
-    const found = new Set(ITEM_CATALOG.filter((item) => item.rarity !== 'common').slice(0, 40).map((item) => item.id));
-    const seen = (unfoundOnly: boolean) => Array.from({ length: 30 }, (_, seed) => drawStock(hero(0, { level: 40 }), createRng(seed), { ...PRICES.stock, unfoundOnly }, false, found)).flat();
+    const found = new Set(ITEM_CATALOG.filter((item) => item.rarity === 'rare' || item.rarity === 'epic').slice(0, 20).map((item) => item.id));
+    const seen = (unfoundOnly: boolean) => Array.from({ length: 30 }, (_, seed) => drawStock(hero(0, { level: 30 }), createRng(seed), { ...PRICES.stock, unfoundOnly }, false, found).itemIds).flat();
     expect(seen(true).some((id) => found.has(id))).toBe(false);
     expect(seen(false).some((id) => found.has(id))).toBe(true);
   });
 
-  it('always has a relic when forced, while one is unfound', () => {
+  it('makes up the slots no unfound item can fill with deals, after one relic', () => {
+    const lastEpic = ITEM_CATALOG.find((item) => item.rarity === 'epic')!.id;
+    const found = new Set([...of(['rare', 'epic'])].filter((id) => id !== lastEpic));
     for (let seed = 0; seed < 10; seed++) {
-      expect(count(drawStock(hero(0, { level: 40 }), createRng(seed), PRICES.stock, true), 'relic')).toBe(1);
+      const stock = drawStock(hero(0, { level: 30 }), createRng(seed), PRICES.stock, false, found);
+      expect(stock.itemIds).toHaveLength(4);
+      const unfound = stock.itemIds.filter((id) => !stock.deals.includes(id));
+      expect(unfound).toHaveLength(2);
+      expect(unfound).toContain(lastEpic);
+      expect(count(stock.itemIds, 'relic')).toBe(1);
+      expect(stock.deals).toHaveLength(2);
+      expect(stock.deals.every((id) => found.has(id))).toBe(true);
     }
   });
 
-  it('still stocks 10 items when forced and every relic is found', () => {
-    const relics = ITEM_CATALOG.filter((item) => item.rarity === 'relic').map((item) => item.id);
-    const ids = drawStock(hero(0, { level: 40, ownedItemIds: relics }), createRng(1), PRICES.stock, true);
-    expect(ids).toHaveLength(10);
-    expect(count(ids, 'relic')).toBe(0);
+  it('sells only rare deals below level 5 once every rare is found', () => {
+    const stock = drawStock(hero(0, { level: 1 }), createRng(1), PRICES.stock, false, of(['rare']));
+    expect(counts(stock.itemIds)).toEqual([0, 0, 4, 0, 0]);
+    expect(stock.deals).toEqual(stock.itemIds);
+  });
+
+  it('always has a relic when forced, while one is unfound', () => {
+    for (let seed = 0; seed < 10; seed++) {
+      expect(count(drawStock(hero(0, { level: 30 }), createRng(seed), PRICES.stock, true).itemIds, 'relic')).toBe(1);
+    }
+  });
+
+  it('still stocks 4 items when forced and every relic is held', () => {
+    const stock = ids(30, 1, { ownedItemIds: [...of(['relic'])] });
+    expect(stock).toHaveLength(4);
+    expect(count(stock, 'relic')).toBe(0);
   });
 });
 
@@ -400,7 +451,7 @@ describe('relic guarantee', () => {
 
   it('puts a relic in the third stock after two dry ones', () => {
     const econ = createEcon('free', {});
-    const h = hero(0, { level: 40 });
+    const h = hero(0, { level: 30 });
     for (const week of ['2026-W02', '2026-W03']) spendGold(h, habits, econ, 3, 1, week, createRng(4));
     expect(econ.dryStocks).toBe(2);
     spendGold(h, habits, econ, 3, 1, '2026-W04', createRng(4));

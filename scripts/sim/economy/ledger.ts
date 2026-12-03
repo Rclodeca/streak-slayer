@@ -10,7 +10,7 @@ export type Currency = 'gold' | 'gems' | 'count';
 export type Flow = 'earn' | 'spend' | 'lose';
 
 export type GoldEarnKey = 'kills' | 'purse' | 'trials' | 'start' | 'sell' | 'pouch';
-export type GoldSpendKey = 'shop' | 'catalog' | 'slots' | 'talents' | 'upgrades' | 'supplies' | 'prestige';
+export type GoldSpendKey = 'shop' | 'deal' | 'catalog' | 'slots' | 'talents' | 'upgrades' | 'supplies' | 'prestige';
 export type GoldLoseKey = 'death' | 'prestige';
 export type GemEarnKey = 'start' | 'levels' | 'trials' | 'prestige' | 'perfect-week' | 'bought';
 export type GemSpendKey = 'revive' | 'freeze' | 'skin' | 'dungeon' | 'pouch' | 'double-exp' | 'restock';

@@ -29,31 +29,37 @@ export interface StockBand {
 }
 
 export const PRICES = {
-  /** Price by rarity, as the weekly stock sells it: the catalog and a swap's sale each take a share of it. */
+  /** Price by rarity, as the weekly stock sells it: the catalog, a deal and a swap's sale each take a share of it. */
   items: { common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 } as Record<ItemRarity, number>,
   /**
-   * The catalog (a repurchase) sells at this share of the price, so a rebuy
-   * after prestige never costs more than the first buy (the user's pick of
-   * 2026-12-02; 0.6 simmed the same).
+   * The catalog (the permanent shop: every item found, and every item of
+   * `catalogAll`) sells at this share of the price, so a rebuy after prestige
+   * never costs more than the first buy (the user's pick of 2026-12-02, after
+   * 0.4).
    */
-  catalogShare: 0.4,
+  catalogShare: 0.6,
+  /** Every item of these rarities is in the catalog, found or not (the user's pick of 2026-12-02). */
+  catalogAll: ['common', 'uncommon'] as ItemRarity[],
+  /** A deal (an item found before, filling a weekly slot no unfound item can) sells at this share of the price, half the catalog's. */
+  dealShare: 0.3,
   /**
    * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
    * `size` items, by the hero's level when it's drawn. Level resets at every
-   * prestige, so each climb starts over at the first step; the last step opens
-   * late in climb II (level 40 of 45), so a payer's first relic can still come
-   * in climb II and a free player's in climb III.
+   * prestige, so each climb starts over at the first step; relics open in
+   * climb II (level 30 of 45, about day 24; the user's pick of 2026-12-02,
+   * after 40), so a payer's first relic can come in climb II and a free
+   * player's in climb III.
    */
   stock: {
-    size: 10,
+    size: 4,
     bands: [
-      { fromLevel: 1, counts: { rare: 1, uncommon: 3 }, rest: 'common', relicChance: 0 },
-      { fromLevel: 10, counts: { epic: 2, rare: 3 }, rest: 'uncommon', relicChance: 0 },
-      { fromLevel: 40, counts: { epic: [1, 3], uncommon: [1, 2] }, rest: 'rare', relicChance: 1 / 3 },
+      { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
+      { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
+      { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
     ] as StockBand[],
     /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
     relicAfterDry: 2,
-    /** Stock only items never owned (none in the catalog); otherwise anything the hero isn't holding. The user's pick of 2026-12-02. */
+    /** Stock only items never owned (none in the catalog), then deals; otherwise anything the hero isn't holding. The user's pick of 2026-12-02. */
     unfoundOnly: true,
   },
   /** A worn item replaced on a swap sells for this share of its price. */
@@ -118,6 +124,10 @@ export function treeGold(sheet: PriceSheet = PRICES): number {
 
 export function catalogPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
   return roundPrice(sheet.items[rarity] * sheet.catalogShare);
+}
+
+export function dealPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
+  return roundPrice(sheet.items[rarity] * sheet.dealShare);
 }
 
 export function shopPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {

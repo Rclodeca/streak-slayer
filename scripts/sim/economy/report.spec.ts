@@ -142,12 +142,12 @@ describe('gear and drops', () => {
     expect(gearTable(runs)[0]).toEqual(['I', '5.0', '1.5', '2.0', '1.5', '0.0', '50%', '50%', '60%', '30%']);
   });
 
-  it('splits each payer\'s worn gear into drops, the weekly stock and the catalog, climb by climb', () => {
+  it('splits each payer\'s worn gear into drops, the weekly stock, its deals and the catalog, climb by climb', () => {
     const free = [run({}, undefined, [1, 31], { climbGear: [['epic|drop', 'rare|drop', 'rare|shop', 'uncommon|other'], ['epic|catalog', 'epic|drop']] })];
     const heavy = [run({}, undefined, [1, 31], { climbGear: [['epic|shop', 'rare|drop']] })];
     expect(sourceTable({ free, light: [], heavy })).toEqual([
-      ['I', '50%', '25%', '0%', '—', '—', '—', '50%', '50%', '0%'],
-      ['II', '50%', '0%', '50%', '—', '—', '—', '—', '—', '—'],
+      ['I', '50%', '25%', '0%', '0%', '—', '—', '—', '—', '50%', '50%', '0%', '0%'],
+      ['II', '50%', '0%', '0%', '50%', '—', '—', '—', '—', '—', '—', '—', '—'],
     ]);
   });
 
@@ -157,7 +157,7 @@ describe('gear and drops', () => {
       run({ 'worn-epic': { ...at(20), from: 'shop' }, 'first-epic': at(20) }),
     ];
     const epic = firstWornTable(runs).find((r) => r[0] === 'Epic+')!;
-    expect(epic).toEqual(['Epic+', 'd20 (I·20)', '50%', '50%', '0%', 'd30 (I·30)']);
+    expect(epic).toEqual(['Epic+', 'd20 (I·20)', '50%', '50%', '0%', '0%', 'd30 (I·30)']);
   });
 
   it('reads drops per climb and the share worn at once', () => {
@@ -247,8 +247,9 @@ describe('climb tables', () => {
       log(l, 4, 1, 'count', 'spend', 'slots', 1);
       log(l, 5, 1, 'count', 'spend', 'shop', 4);
       log(l, 6, 1, 'count', 'spend', 'catalog', 1);
+      log(l, 7, 1, 'count', 'spend', 'deal', 1);
     })];
-    expect(climbTable(runs)[0]).toEqual(['I', '30', '1.1', '100', '6', '4', '1.4', '80%']);
+    expect(climbTable(runs)[0]).toEqual(['I', '30', '1.1', '100', '6', '4', '1.6', '83%']);
   });
 
   it('reads gold held at two-thirds of the climb, the prestige price and the gold wiped', () => {
