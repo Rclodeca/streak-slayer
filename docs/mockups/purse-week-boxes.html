@@ -60,6 +60,8 @@ svg { flex: none; }
 .box .ic svg { width: 17px; height: 17px; }
 .box .amt { font: 800 12px 'Alegreya Sans'; color: var(--coin); font-variant-numeric: tabular-nums; }
 .box.gem .ic, .box.gem .amt { color: var(--gem); }
+.box .also { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-size: 10px; color: var(--coin); }
+.box .also svg { width: 10px; height: 10px; }
 .box.today { background: var(--card); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
 .box.today small { color: var(--brass); }
 .box.gem.today { background: #173944; box-shadow: inset 2px 2px 0 #3c8796, inset -2px -2px 0 #0b1d24; animation: glow 1.6s ease-in-out infinite; }
@@ -106,7 +108,7 @@ svg { flex: none; }
 <body>
 <div class="page">
   <h1>PURSE DAYS</h1>
-  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days checked off in red. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Each set of seven is priced on its day 1 from the boss then (here boss 20): 85% of the purse on day 1 rising to 115% on day 7, locked until the seven are done. Day 7 pays its gold and 2 gems. Claimed days checked off in red. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
 
   <section class="opt">
     <h2>Checked off</h2>
@@ -116,8 +118,8 @@ svg { flex: none; }
 
   <ul class="legend">
     <li>Days are days claimed, not calendar days: a missed day just doesn't move the boxes on. After day 7, day 1 starts again with every box empty.</li>
-    <li>Day 7 still pays the day's gold too; the Claim button pays both.</li>
-    <li>The gold amount follows the boss, so a box shows today's purse, not a fixed number (claimed days show what they paid).</li>
+    <li>Day 7 pays its gold too; the Claim button pays both.</li>
+    <li>The numbers never change mid-set. A death keeps them; a prestige reprices the days still ahead from boss 1.</li>
   </ul>
 </div>
 
@@ -130,10 +132,11 @@ const ICONS = {
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
-const GOLD = 45;
+// Boss 20: a fifth of its 240-gold kill, 85% on day 1 up to 115% on day 7, locked on day 1.
+const WEEK = [41, 43, 46, 48, 50, 53, 55];
 const strip = () => `<div class="strip"><h3 class="title">A new day</h3></div>`;
-const goldSum = () => `<p class="sum">${ic('coins')}<b>+${GOLD}</b></p>`;
-const bothSum = () => `<p class="sum"><span class="pair">${ic('coins')}<b>+${GOLD}</b></span><span class="sep"></span><span class="pair gem">${ic('gem')}<b>+2</b></span></p>`;
+const goldSum = (day) => `<p class="sum">${ic('coins')}<b>+${WEEK[day - 1]}</b></p>`;
+const bothSum = () => `<p class="sum"><span class="pair">${ic('coins')}<b>+${WEEK[6]}</b></span><span class="sep"></span><span class="pair gem">${ic('gem')}<b>+2</b></span></p>`;
 const line = (day) => `<p class="line">${day === 7 ? 'A gem glints among the coins.' : 'The merchant leaves a purse at your door.'}</p>`;
 const claim = (day) => `<div class="claim-wrap"><button class="claim">${ic('coins')}${day === 7 ? ic('gem', 'gem-ic') : ''}Claim</button></div>`;
 const popup = (body) => `<div class="screen"><div class="modal">${body}</div></div>`;
@@ -144,12 +147,13 @@ function boxes(today, mark) {
     const day = i + 1;
     const gem = day === 7;
     const state = day < today ? 'got' : day === today ? 'today' : 'next';
-    return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(gem ? 'gem' : 'coins')}</span><span class="amt">+${gem ? 2 : GOLD}</span>${ic(mark, 'mark')}</div>`;
+    const amt = gem ? `+2<span class="also">${ic('coins')}+${WEEK[6]}</span>` : `+${WEEK[i]}`;
+    return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(gem ? 'gem' : 'coins')}</span><span class="amt">${amt}</span>${ic(mark, 'mark')}</div>`;
   }).join('');
 }
 
 const MARKS = { c: 'check' };
-const render = (opt, day) => `<div class="${opt}">` + popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="week">${boxes(day, MARKS[opt])}</div>` + line(day) + claim(day)) + '</div>';
+const render = (opt, day) => `<div class="${opt}">` + popup(strip() + (day === 7 ? bothSum() : goldSum(day)) + `<div class="week">${boxes(day, MARKS[opt])}</div>` + line(day) + claim(day)) + '</div>';
 
 for (const row of document.querySelectorAll('.row')) {
   const opt = row.dataset.opt;
