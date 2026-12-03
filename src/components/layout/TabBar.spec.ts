@@ -64,21 +64,20 @@ describe('TabBar', () => {
     expect(talents.find('.tab-count').exists()).toBe(false);
   });
 
-  it('puts a pip on Talents while the next rank is affordable on an open node, with no number', async () => {
+  it('puts a pip on Talents while a point and the gold cover an open node, with no number', async () => {
     const characterStore = useCharacterStore();
-    characterStore.setCharacter({ ...characterStore.character, level: 5, gold: 19 });
+    characterStore.setCharacter({ ...characterStore.character, level: 5, gold: 24, talentPoints: 1 });
     const wrapper = mount(TabBar);
     expect(tab(wrapper, 'talents').classes()).not.toContain('sealed');
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
 
-    characterStore.setCharacter({ ...characterStore.character, gold: 20 }); // half a kill at boss 1, ×0.8
+    characterStore.setCharacter({ ...characterStore.character, gold: 25 }); // Might, at the foot
     await wrapper.vm.$nextTick();
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
     expect(tab(wrapper, 'talents').find('.tab-count').exists()).toBe(false);
 
-    // The 4th rank needs a gem the account doesn't have.
-    useAccountStore().account.gems = 0;
-    characterStore.setCharacter({ ...characterStore.character, gold: 5000, talents: { might: 3 } });
+    // Gold to spare but no point.
+    characterStore.setCharacter({ ...characterStore.character, gold: 5000, talentPoints: 0 });
     await wrapper.vm.$nextTick();
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
   });
