@@ -255,6 +255,17 @@ export function gearTable(results: RunResult[]): string[][] {
   });
 }
 
+export const SOURCE_HEAD = ['Climb', ...['Free', 'Light', 'Heavy'].flatMap((payer) => [`${payer}: drops`, 'shop', 'catalog'])];
+
+/** Per climb and payer: the share of the gear worn at the climb's end (the last climb at the run's end) that dropped, came from the weekly stock and came from the catalog; the rest is starting gear. */
+export function sourceTable(byPayer: Record<PayerKind, RunResult[]>): string[][] {
+  const climbs = Math.max(0, ...Object.values(byPayer).flat().map((r) => eco(r).climbGear.length));
+  return Array.from({ length: climbs }, (_, i) => [ROMAN[i], ...(['free', 'light', 'heavy'] as const).flatMap((payer) => {
+    const items = byPayer[payer].flatMap((r) => eco(r).climbGear[i] ?? []).map((worn) => worn.split('|')[1]);
+    return (['drop', 'shop', 'catalog'] as const).map((from) => (items.length ? pct(items.filter((f) => f === from).length / items.length) : '—'));
+  })]);
+}
+
 export const WORN_HEAD = ['Rarity', 'First worn', 'From drop', 'Shop', 'Catalog', 'First bought'];
 
 /** Per rarity (rare, epic, relic, each "or better"): the median first worn day, where that item came from (share of the runs that wore one), and the median first bought day. */
@@ -482,6 +493,7 @@ export function printEconomy(runs: Runs, players: string[]): void {
   }
   printRows(`== Targets (${main}, balanced talents)`, TARGET_HEAD, targetTable(byPayer));
   printRows(`== Catalog (${main}, balanced talents; items found)`, CATALOG_HEAD, catalogTable(byPayer));
+  printRows(`== Where the gear worn at each climb's end came from (${main}, balanced talents)`, SOURCE_HEAD, sourceTable(byPayer));
   if (free.length) printRows(`== Unspent gold (${main}, free)`, UNSPENT_HEAD, unspentTable(free));
   if (byPayer.light.length || byPayer.heavy.length) printRows(`== Gold Pouch share of the climb's gold (cap ${pct(POUCH_CAP)} heavy)`, POUCH_HEAD, pouchTable(byPayer.light, byPayer.heavy));
   for (const payer of ['light', 'heavy'] as const) {

@@ -4,7 +4,7 @@ import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
 import { PRICES, prestigePrice, treeGold } from './prices';
-import { budgetTable, byClimbTable, climbTable, curveTable, dropTable, firstWornTable, gearTable, goalsTable, incomeTable, ladderDaysTable, listTable, medianHit, pouchTable, priceDaysTable, speedUp, styleLengths, targetTable, unspentTable } from './report';
+import { budgetTable, byClimbTable, climbTable, curveTable, dropTable, firstWornTable, gearTable, goalsTable, incomeTable, ladderDaysTable, listTable, medianHit, pouchTable, priceDaysTable, sourceTable, speedUp, styleLengths, targetTable, unspentTable } from './report';
 import { SHOPPING_LIST, listPrice } from './shoppingList';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
@@ -140,6 +140,15 @@ describe('gear and drops', () => {
       run({}, undefined, [1, 31], { climbGear: [['epic|drop', 'rare|shop', 'uncommon|drop', 'uncommon|other']] }),
     ];
     expect(gearTable(runs)[0]).toEqual(['I', '5.0', '1.5', '2.0', '1.5', '0.0', '50%', '50%', '60%', '30%']);
+  });
+
+  it('splits each payer\'s worn gear into drops, the weekly stock and the catalog, climb by climb', () => {
+    const free = [run({}, undefined, [1, 31], { climbGear: [['epic|drop', 'rare|drop', 'rare|shop', 'uncommon|other'], ['epic|catalog', 'epic|drop']] })];
+    const heavy = [run({}, undefined, [1, 31], { climbGear: [['epic|shop', 'rare|drop']] })];
+    expect(sourceTable({ free, light: [], heavy })).toEqual([
+      ['I', '50%', '25%', '0%', '—', '—', '—', '50%', '50%', '0%'],
+      ['II', '50%', '0%', '50%', '—', '—', '—', '—', '—', '—'],
+    ]);
   });
 
   it('reads the first worn rarity, where it came from, beside the first bought', () => {
