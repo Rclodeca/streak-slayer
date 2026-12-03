@@ -34,7 +34,15 @@ button { font: inherit; }
 
 .tile { position: relative; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; color: inherit; background: none; }
 .tile .well { aspect-ratio: 1; display: grid; place-items: center; }
-.tile img { width: 43px; height: 43px; }
+.tile .well { position: relative; }
+/* As the Hero tab's rack: a dark rarity rim round the silhouette, a soft rarity glow, and sparks on epics and relics. */
+.tile img { width: 43px; height: 43px; --rim: color-mix(in srgb, var(--r) 55%, #000);
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; color: #fff; z-index: 1; opacity: 0;
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  animation: spark 2.4s ease-in-out infinite; }
+.spark.own { color: var(--r); }
+@keyframes spark { 0%, 100% { opacity: 0; transform: scale(.4); } 45%, 60% { opacity: .95; transform: scale(1); } }
 .tile .p { min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/1 'Alegreya', serif; color: var(--ink); }
 .tile .p svg { width: 11px; height: 11px; }
 .tile .p.spent { font: 800 .55rem 'Alegreya Sans'; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
@@ -95,7 +103,7 @@ button { font: inherit; }
 <body>
 <div class="page">
   <h1>Shop tiles</h1>
-  <p class="lede">The weekly four and the permanent shop, same items in each. A is how it is now. A level-12 hero with 400 gold.</p>
+  <p class="lede">The weekly four and the permanent shop, same items in each. A is how it is now. A level-12 hero with 400 gold. Every option now has the Hero tab's rarity outline, glow and sparks on the art.</p>
   <div class="wrap" id="wrap"></div>
 </div>
 <script>
@@ -121,10 +129,13 @@ const SHOP = [
   { id: 'padded-vest', r: 'common', price: 20 },
   { id: 'lucky-coin', r: 'common', price: 20 },
 ];
+const SPOTS = [[12, 14], [87, 12], [88, 79], [13, 82], [50, 8]];
+const sparks = (r, seed) => SPOTS.slice(0, { epic: 3, relic: 5 }[r] ?? 0).map(([x, y], n) => `<i class="spark ${n % 2 ? 'own' : ''}" style="left:${x}%;top:${y}%;animation-duration:${2.4 + (n % 3) * .55}s;animation-delay:${-(n * .97 + seed * .63)}s"></i>`).join('');
+let seed = 0;
 const tile = (i) => {
   const label = i.sold ? 'Sold' : i.owned ? 'Owned' : '';
   const short = !label && i.price > GOLD;
-  return `<button class="tile ${i.r} ${i.sold ? 'out' : ''} ${i.owned ? 'owned' : ''} ${short ? 'short' : ''}">${i.deal && !i.sold ? '<span class="deal">30%</span>' : ''}<span class="well"><img src="../../public/sprites/items/${i.id}.png" alt=""></span>${label ? `<span class="p spent">${label}</span>` : `<span class="p">${coin}${i.price.toLocaleString('en-US')}</span>`}</button>`;
+  return `<button class="tile ${i.r} ${i.sold ? 'out' : ''} ${i.owned ? 'owned' : ''} ${short ? 'short' : ''}">${i.deal && !i.sold ? '<span class="deal">30%</span>' : ''}<span class="well">${sparks(i.r, seed++)}<img src="../../public/sprites/items/${i.id}.png" alt=""></span>${label ? `<span class="p spent">${label}</span>` : `<span class="p">${coin}${i.price.toLocaleString('en-US')}</span>`}</button>`;
 };
 const phone = (cls) => `<div class="phone ${cls}"><div class="head">Weekly shop<span>5d left</span></div><div class="grid">${WEEK.map(tile).join('')}</div>
   <div class="head">Permanent shop<span>60%</span></div><div class="grid">${SHOP.map(tile).join('')}</div></div>`;
