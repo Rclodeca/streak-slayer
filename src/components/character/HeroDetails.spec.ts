@@ -134,7 +134,7 @@ describe('HeroDetails', () => {
     });
   });
 
-  describe('the Catalog button', () => {
+  describe('the Permanent shop button', () => {
     it('on the Hero tab, opens the Shop on Wares', async () => {
       const characterStore = useCharacterStore();
       characterStore.setCharacter({ ...characterStore.character, shopUnlocked: true });
@@ -142,7 +142,7 @@ describe('HeroDetails', () => {
       tabStore.selectShopSide('vault');
       const wrapper = mount(HeroDetails, { props: { page: true } });
       const button = wrapper.find('.catalog-link');
-      expect(button.text()).toBe('Catalog');
+      expect(button.text()).toBe('Permanent shop');
       await button.trigger('click');
       expect(tabStore.tab).toBe('shop');
       expect(tabStore.shopSide).toBe('items');

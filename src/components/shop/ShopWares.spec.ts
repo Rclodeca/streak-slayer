@@ -38,7 +38,7 @@ describe('ShopWares', () => {
     while (current.value) dismiss();
   });
 
-  it("shows this week's four on velvet, the days left, a deal's tag and a sold one", () => {
+  it("shows the weekly shop's four on velvet, the days left, a deal's tag and a sold one", () => {
     const wrapper = mount(ShopWares);
     const tiles = wrapper.findAll('.shop-week-tile');
     expect(tiles.map((tile) => tile.find('.shop-name').text())).toEqual([epicA.name, epicB.name, rareA.name, rareB.name]);
@@ -50,18 +50,25 @@ describe('ShopWares', () => {
     expect(tiles[2].find('.shop-buy').text()).toBe('Out of stock');
   });
 
+  it('drops the deal tag once a ware is bought, though it is found now', () => {
+    useAccountStore().recordFound([rareA.id]);
+    const wrapper = mount(ShopWares);
+    expect(wrapper.findAll('.shop-week-tile')[2].find('.deal-tag').exists()).toBe(false);
+  });
+
   it('buys a weekly ware through the drop popup', async () => {
     const wrapper = mount(ShopWares);
     await wrapper.findAll('.shop-week-tile')[0].find('.shop-buy').trigger('click');
     expect(useItemDropQueue().current.value?.id).toBe(epicA.id);
   });
 
-  it('lists the permanent shop by rarity: a found epic to tap and buy, an unfound rare as a dark shape, the worn item Owned', async () => {
+  it('lists the permanent shop in one grid, best first: a found epic to tap and buy, no unfound rare, the worn item Owned', async () => {
     const wrapper = mount(ShopWares);
-    expect(wrapper.find('#catalog').exists()).toBe(true);
+    expect(wrapper.find('#catalog').text()).toContain('Permanent shop');
     const tile = (id: string) => wrapper.find(`.catalog-tile[data-item="${id}"]`);
-    expect(tile(rareC.id).classes()).toContain('unfound');
-    expect(tile(rareC.id).element.tagName).not.toBe('BUTTON');
+    expect(tile(rareC.id).exists()).toBe(false);
+    const rarities = wrapper.findAll('.catalog-tile').map((t) => ITEM_CATALOG.find((item) => item.id === t.attributes('data-item'))!.rarity);
+    expect([...new Set(rarities)]).toEqual(['epic', 'uncommon', 'common']);
     expect(tile(worn.id).text()).toBe('Owned');
     expect(wrapper.find('.catalog-peek').exists()).toBe(false);
     await tile(epicC.id).trigger('click');
@@ -70,12 +77,6 @@ describe('ShopWares', () => {
     expect(peek.find('.price').attributes('aria-label')).toBe('740 gold');
     await peek.find('.shop-buy').trigger('click');
     expect(useItemDropQueue().offer.value).toMatchObject({ price: 740 });
-  });
-
-  it('counts each rarity found', () => {
-    const wrapper = mount(ShopWares);
-    const head = wrapper.findAll('.catalog-rarity').find((h) => h.text().startsWith('Epics'))!;
-    expect(head.text()).toContain(`2 of ${of('epic').length} found`);
   });
 
   it('greys the restock key once it has been used today', async () => {

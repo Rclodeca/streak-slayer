@@ -11,13 +11,13 @@ import StatIcon from '../ui/StatIcon.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
 import ShopWareRow from './ShopWareRow.vue';
 
-// The Wares side (docs/mockups/shop-wares.html, B over C): this week's four
-// on a 2×2 of velvet tiles, items never found at full price and deals (found
-// before) at 30%, with the gem restock under them; then the permanent shop
-// (#catalog) as an icon grid by rarity, best first, every common and uncommon
-// and every item found, the rest dark shapes. Tapping an icon shows its row
-// under its grid, to buy at 60%. The four are drawn on the first look each
-// week and kept through a death or a prestige.
+// The Wares side (docs/mockups/shop-wares.html, B over C): the weekly shop's
+// four on a 2×2 of velvet tiles, items never found at full price and deals
+// (found before) at 30%, with the gem restock under them; then the permanent
+// shop (#catalog) as one icon grid, best rarity first, every common and every
+// item found. Tapping an icon shows its row under the grid, to buy at 60%. The
+// four are drawn on the first look each week and kept through a death or a
+// prestige.
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
@@ -43,7 +43,7 @@ function tileOf(ware: WeeklyWare) {
   return {
     item,
     price: weeklyPrice(accountStore.account, ware),
-    deal: !!ware.deal || foundOf(accountStore.account).includes(ware.itemId),
+    deal: (state === 'buy' || state === 'short') && (!!ware.deal || foundOf(accountStore.account).includes(ware.itemId)),
     buyable: state === 'buy',
     short: state === 'short',
     label: state === 'sold' || state === 'owned' ? LABELS[state] : undefined,
@@ -53,14 +53,12 @@ const tiles = computed(() => (shop.week.value?.wares ?? []).map(tileOf));
 
 const restockLabel = computed(() => (shop.restockRow.value.status === 'used' ? 'Restocked today' : undefined));
 
-/** The permanent shop by rarity: each icon, found or a dark shape, and whether the hero holds it. */
-const groups = computed(() => {
-  const entries = catalogEntries(accountStore.account);
-  return (['relic', 'epic', 'rare', 'uncommon', 'common'] as const).map((rarity) => {
-    const icons = entries.filter((entry) => entry.item.rarity === rarity).map(({ item, found }) => ({ item, found, owned: characterStore.character.ownedItemIds.includes(item.id) }));
-    return { rarity, title: `${RARITY_NAMES[rarity]}s`, found: icons.filter((icon) => icon.found).length, icons };
-  });
-});
+/** The permanent shop, best rarity first: each item for sale, and whether the hero holds it. */
+const icons = computed(() =>
+  catalogEntries(accountStore.account)
+    .filter((entry) => entry.found)
+    .map(({ item }) => ({ item, owned: characterStore.character.ownedItemIds.includes(item.id) })),
+);
 
 const picked = ref<string | null>(null);
 /** The tapped icon's row: its price and button. */
@@ -78,7 +76,7 @@ function pick(itemId: string) {
 
 <template>
   <div class="shop-wares">
-    <SectionTitle class="week-head" title="This week" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
+    <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-week">
       <article v-for="tile in tiles" :key="tile.item.id" class="shop-week-tile" :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label }]">
         <span v-if="tile.deal" class="deal-tag">30%</span>
@@ -105,59 +103,44 @@ function pick(itemId: string) {
       </button>
     </div>
 
-    <SectionTitle id="catalog" title="Catalog" aside="60%"><BookOpen :size="20" class="section-icon" /></SectionTitle>
-    <section v-for="group in groups" :key="group.rarity" class="catalog-group" :class="`rarity-${group.rarity}`">
-      <h3 class="catalog-rarity">{{ group.title }}<small>{{ group.found }} of {{ group.icons.length }} found</small></h3>
-      <div class="catalog-grid">
-        <template v-for="icon in group.icons" :key="icon.item.id">
-          <button
-            v-if="icon.found"
-            type="button"
-            class="catalog-tile"
-            :class="[`rarity-${icon.item.rarity}`, { picked: picked === icon.item.id }]"
-            :data-item="icon.item.id"
-            :aria-label="icon.item.name"
-            :aria-pressed="picked === icon.item.id"
-            @click="pick(icon.item.id)"
-          >
-            <img class="catalog-art" :src="art(icon.item)" alt="" />
-            <span v-if="icon.owned" class="catalog-owned">Owned</span>
-          </button>
-          <span v-else class="catalog-tile unfound" :data-item="icon.item.id" role="img" aria-label="Not yet found">
-            <img class="catalog-art" :src="art(icon.item)" alt="" />
-          </span>
-        </template>
-      </div>
-      <ShopWareRow
-        v-if="peek && peek.item.rarity === group.rarity"
-        class="catalog-peek"
-        kind="item"
-        :name="peek.item.name"
-        :item="peek.item"
-        :price="peek.price"
-        :buyable="peek.buyable"
-        :short="peek.short"
-        :label="peek.label"
-        @buy="shop.buyFromCatalog(peek.item.id)"
-      />
-    </section>
+    <SectionTitle id="catalog" title="Permanent shop" aside="60%"><BookOpen :size="20" class="section-icon" /></SectionTitle>
+    <div class="catalog-grid">
+      <button
+        v-for="icon in icons"
+        :key="icon.item.id"
+        type="button"
+        class="catalog-tile"
+        :class="[`rarity-${icon.item.rarity}`, { picked: picked === icon.item.id }]"
+        :data-item="icon.item.id"
+        :aria-label="icon.item.name"
+        :aria-pressed="picked === icon.item.id"
+        @click="pick(icon.item.id)"
+      >
+        <img class="catalog-art" :src="art(icon.item)" alt="" />
+        <span v-if="icon.owned" class="catalog-owned">Owned</span>
+      </button>
+    </div>
+    <ShopWareRow
+      v-if="peek"
+      class="catalog-peek"
+      kind="item"
+      :name="peek.item.name"
+      :item="peek.item"
+      :price="peek.price"
+      :buyable="peek.buyable"
+      :short="peek.short"
+      :label="peek.label"
+      @buy="shop.buyFromCatalog(peek.item.id)"
+    />
   </div>
 </template>
 
 <style scoped>
 /* Base layout only; the Pixel-cut look is in themes/ashen.scss. */
-.shop-wares,
-.catalog-group {
+.shop-wares {
   display: flex;
   flex-direction: column;
-}
-
-.shop-wares {
   gap: 12px;
-}
-
-.catalog-group {
-  gap: 8px;
 }
 
 .shop-week {
@@ -224,17 +207,6 @@ function pick(itemId: string) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.catalog-rarity {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0 0;
-}
-
-.catalog-rarity small {
-  margin-left: auto;
 }
 
 .catalog-grid {

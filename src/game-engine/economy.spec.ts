@@ -146,15 +146,15 @@ describe('the weekly stock and the permanent shop', () => {
   it('sells the permanent shop at 60% and a deal at 30%', () => {
     expect(RARITIES.map(catalogPrice)).toEqual([20, 140, 225, 740, 1265]);
     expect(RARITIES.map(dealPrice)).toEqual([10, 70, 115, 370, 635]);
-    expect(CATALOG_ALL).toEqual(['common', 'uncommon']);
+    expect(CATALOG_ALL).toEqual(['common']);
   });
 
   it('stocks 4 a week by level band, and restocks for 10 gems once a day', () => {
     expect(WEEKLY_STOCK).toEqual({
       size: 4,
       bands: [
-        { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
-        { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
+        { fromLevel: 1, counts: { uncommon: 2 }, rest: 'rare', relicChance: 0 },
+        { fromLevel: 5, counts: { uncommon: [0, 1], epic: 2 }, rest: 'rare', relicChance: 0 },
         { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
       ],
       relicAfterDry: 2,

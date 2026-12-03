@@ -46,7 +46,7 @@ const characterStore = useCharacterStore();
 const tabStore = useTabStore();
 const shopOpen = computed(() => shopGateOpen(characterStore.character, 'shop'));
 
-/** The Catalog button under the gear: the Shop on Wares, scrolled to the permanent shop. */
+/** The Permanent shop button under the gear: the Shop on Wares, scrolled to the permanent shop. */
 async function openCatalog() {
   tabStore.selectShopSide('items');
   tabStore.select('shop');
@@ -135,7 +135,7 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
       </ul>
       </div>
       <button v-if="page && shopOpen" type="button" class="primary-button catalog-link" @click="openCatalog">
-        <BookOpen :size="18" aria-hidden="true" />Catalog<ChevronRight :size="18" aria-hidden="true" />
+        <BookOpen :size="18" aria-hidden="true" />Permanent shop<ChevronRight :size="18" aria-hidden="true" />
       </button>
     </section>
 

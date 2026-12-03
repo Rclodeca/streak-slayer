@@ -37,7 +37,7 @@ export const CATALOG_SHARE = 0.6;
 export const DEAL_SHARE = 0.3;
 
 /** Every item of these rarities is in the permanent shop, found or not. */
-export const CATALOG_ALL: readonly ItemRarity[] = ['common', 'uncommon'];
+export const CATALOG_ALL: readonly ItemRarity[] = ['common'];
 
 /** An item's price in the permanent shop. */
 export function catalogPrice(rarity: ItemRarity): number {
@@ -74,14 +74,15 @@ export interface StockRules {
 
 /**
  * The weekly stock (§7 of the rework): 4 items by the hero's level when it's
- * drawn. Level resets at every prestige, so each climb starts over at the
- * first step; relics open at level 30.
+ * drawn. Uncommons sell here until found, then in the permanent shop; drops
+ * find most of them early. Level resets at every prestige, so each climb
+ * starts over at the first step; relics open at level 30.
  */
 export const WEEKLY_STOCK: StockRules = {
   size: 4,
   bands: [
-    { fromLevel: 1, counts: {}, rest: 'rare', relicChance: 0 },
-    { fromLevel: 5, counts: { epic: 2 }, rest: 'rare', relicChance: 0 },
+    { fromLevel: 1, counts: { uncommon: 2 }, rest: 'rare', relicChance: 0 },
+    { fromLevel: 5, counts: { uncommon: [0, 1], epic: 2 }, rest: 'rare', relicChance: 0 },
     { fromLevel: 30, counts: { epic: [1, 3] }, rest: 'rare', relicChance: 1 / 3 },
   ],
   relicAfterDry: 2,

@@ -1,7 +1,7 @@
 // The shop's Wares side (the economy rework, stage 2; spec §7): this week's
 // four, items the account never found (deals when none fit), on the account
 // so a death or a prestige keeps them, redrawn for gems once a day; and the
-// permanent shop at 60%, every common and uncommon and every item found.
+// permanent shop at 60%, every common and every item found.
 // Selling a swapped-out item too. The potions are in supplies.ts. Everything
 // here is pure; composables/useShop.ts runs it against the stores.
 
@@ -162,7 +162,7 @@ export function restockWeek(account: Account, character: Character, dayKey: stri
   return { ...paid, weeklyStock: stock };
 }
 
-/** Whether the permanent shop sells `item`: every common and uncommon, and every item the account found. */
+/** Whether the permanent shop sells `item`: every common, and every item the account found. */
 function inCatalog(account: Account, item: ItemDef): boolean {
   return CATALOG_ALL.includes(item.rarity) || foundOf(account).includes(item.id);
 }

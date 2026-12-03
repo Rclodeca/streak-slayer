@@ -61,12 +61,18 @@ describe('drawStock', () => {
   const counts = (stock: string[]) => ['common', 'uncommon', 'rare', 'epic', 'relic'].map((rarity) => count(stock, rarity));
   const of = (rarities: string[]) => new Set(ITEM_CATALOG.filter((item) => rarities.includes(item.rarity)).map((item) => item.id));
 
-  it('stocks 4 rares below level 5', () => {
-    for (const stock of stocks(4, 20)) expect(counts(stock)).toEqual([0, 0, 4, 0, 0]);
+  it('stocks 2 uncommons and 2 rares below level 5', () => {
+    for (const stock of stocks(4, 20)) expect(counts(stock)).toEqual([0, 2, 2, 0, 0]);
   });
 
-  it('stocks 2 epics and 2 rares from level 5 to 29', () => {
-    for (const stock of [...stocks(5, 20), ...stocks(29, 20)]) expect(counts(stock)).toEqual([0, 0, 2, 2, 0]);
+  it('stocks 2 epics, up to 1 uncommon and the rest rares from level 5 to 29', () => {
+    const all = [...stocks(5, 20), ...stocks(29, 20)];
+    for (const stock of all) expect([[0, 0, 2, 2, 0], [0, 1, 1, 2, 0]]).toContainEqual(counts(stock));
+    expect(new Set(all.map((stock) => count(stock, 'uncommon')))).toEqual(new Set([0, 1]));
+  });
+
+  it('stocks rares in place of uncommons once every uncommon is found', () => {
+    for (let seed = 0; seed < 10; seed++) expect(counts(ids(1, seed, {}, of(['uncommon'])))).toEqual([0, 0, 4, 0, 0]);
   });
 
   it('stocks 1–3 epics and the rest rares from level 30, a relic in about a third', () => {
@@ -87,8 +93,8 @@ describe('drawStock', () => {
   });
 
   it('leaves out what the hero owns, and fills from the band\'s other rarity when one runs dry', () => {
-    const rareIds = [...of(['rare'])];
-    for (const stock of stocks(5, 10, { ownedItemIds: rareIds })) expect(counts(stock)).toEqual([0, 0, 0, 4, 0]);
+    const owned = [...of(['uncommon', 'rare'])];
+    for (const stock of stocks(5, 10, { ownedItemIds: owned })) expect(counts(stock)).toEqual([0, 0, 0, 4, 0]);
   });
 
   it('leaves out every item found before with unfoundOnly, and only then', () => {
@@ -113,9 +119,9 @@ describe('drawStock', () => {
     }
   });
 
-  it('sells only rare deals below level 5 once every rare is found', () => {
-    const stock = drawStock(hero({ level: 1 }), createRng(1), WEEKLY_STOCK, false, of(['rare']));
-    expect(counts(stock.itemIds)).toEqual([0, 0, 4, 0, 0]);
+  it('sells only deals below level 5 once every uncommon and rare is found', () => {
+    const stock = drawStock(hero({ level: 1 }), createRng(1), WEEKLY_STOCK, false, of(['uncommon', 'rare']));
+    expect(counts(stock.itemIds)).toEqual([0, 2, 2, 0, 0]);
     expect(stock.deals).toEqual(stock.itemIds);
   });
 
@@ -150,9 +156,9 @@ describe('the weekly stock', () => {
     expect(stockWeek(account, makeCharacter({ level: 12 }), '2026-12-07', createRng(9)).weeklyStock!.weekKey).toBe('2026-12-07');
   });
 
-  it('stocks four rares at level 3, and two epics and two rares at level 12, none found or held', () => {
-    expect(ids(stocked(3)).map(rarityOfId)).toEqual(['rare', 'rare', 'rare', 'rare']);
-    const found = recordFound(createAccount(), of(['rare']).slice(0, 10));
+  it('stocks two uncommons and two rares at level 3, and two epics and two rares at level 12, none found or held', () => {
+    expect(ids(stocked(3)).map(rarityOfId).sort()).toEqual(['rare', 'rare', 'uncommon', 'uncommon']);
+    const found = recordFound(createAccount(), [...of(['uncommon']), ...of(['rare']).slice(0, 10)]);
     const held = of(['epic']).slice(0, 4);
     const week = ids(stocked(12, 2, found, { ownedItemIds: held, equippedItemIds: held }));
     expect(week.map(rarityOfId).sort()).toEqual(['epic', 'epic', 'rare', 'rare']);
@@ -170,8 +176,8 @@ describe('the weekly stock', () => {
     expect(stocked(12, 1, dry).weeklyStock!.dryStocks).toBe(0);
   });
 
-  it('sells found items as deals when every rare and epic is found', () => {
-    const week = stocked(12, 3, recordFound(createAccount(), of(['rare', 'epic']))).weeklyStock!;
+  it('sells found items as deals when every uncommon, rare and epic is found', () => {
+    const week = stocked(12, 3, recordFound(createAccount(), of(['uncommon', 'rare', 'epic']))).weeklyStock!;
     expect(week.wares).toHaveLength(4);
     expect(week.wares.every((ware) => ware.deal)).toBe(true);
   });
@@ -256,12 +262,12 @@ describe('the permanent shop', () => {
   const of = (rarity: string) => ITEM_CATALOG.filter((item) => item.rarity === rarity).map((item) => item.id);
   const RANKED = ['relic', 'epic', 'rare', 'uncommon', 'common'];
 
-  it('lists every item, relics first down to commons, with every common and uncommon found', () => {
+  it('lists every item, relics first down to commons, with every common found', () => {
     const entries = catalogEntries(createAccount());
     expect(entries).toHaveLength(94);
     const ranks = entries.map((entry) => RANKED.indexOf(entry.item.rarity));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    expect(entries.filter((entry) => entry.found).map((entry) => entry.item.id).sort()).toEqual([...of('common'), ...of('uncommon')].sort());
+    expect(entries.filter((entry) => entry.found).map((entry) => entry.item.id).sort()).toEqual([...of('common')].sort());
     expect(entries.filter((entry) => entry.item.rarity === 'epic').map((entry) => entry.item.id)).toEqual(of('epic'));
   });
 

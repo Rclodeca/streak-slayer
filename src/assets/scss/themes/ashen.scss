@@ -4321,31 +4321,31 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // the gear rows, each item in a socket lit by its rarity; potions and
   // services in a plain socket. The buy button is stone, its price in gold
   // (greyed red when too dear); a spent one (Out of stock, 2d left) reads dim.
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .catalog-group).rarity-common {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-common {
     --rarity: var(--rarity-common);
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .catalog-group).rarity-uncommon {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-uncommon {
     --rarity: var(--rarity-uncommon);
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .catalog-group).rarity-rare {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-rare {
     --rarity: var(--rarity-rare);
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .catalog-group).rarity-epic {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-epic {
     --rarity: var(--rarity-epic);
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .catalog-group).rarity-relic {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-relic {
     --rarity: var(--rarity-relic);
     --tier: 68%;
     --tier-soft: 38%;
@@ -4551,32 +4551,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     }
   }
 
-  // The permanent shop (docs/mockups/shop-wares.html, C): an icon grid by
-  // rarity, each found item in a socket of its rarity, the rest dark shapes.
-  .catalog-rarity {
-    @include plain-label(0.65rem, 700);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--rarity);
-  }
-
-  .catalog-rarity::after {
-    content: '';
-    order: 1;
-    flex: 1;
-    height: 2px;
-    background: color-mix(in srgb, var(--rarity) 30%, transparent);
-  }
-
-  .catalog-rarity small {
-    order: 2;
-    margin-left: 0;
-    @include true-sans(0.72rem, 700);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--spent-text);
-  }
-
+  // The permanent shop (docs/mockups/shop-wares.html, C): one icon grid,
+  // each item in a socket of its rarity.
   .catalog-tile {
     cursor: pointer;
     @include tier-socket;
@@ -4585,17 +4561,6 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   .catalog-tile.picked {
     outline: 2px solid var(--card-ink);
     outline-offset: -2px;
-  }
-
-  .catalog-tile.unfound {
-    cursor: default;
-    background: #07070e;
-    box-shadow: inset 0 0 0 2px #1a1d26;
-  }
-
-  .catalog-tile.unfound .catalog-art {
-    filter: brightness(0);
-    opacity: 0.55;
   }
 
   .catalog-tile .catalog-owned {
