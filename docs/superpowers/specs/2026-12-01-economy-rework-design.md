@@ -39,7 +39,7 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 **Sources**
 - Boss kills: `bossGold(bossIndex)` keeps rising with boss strength (today 40 + 10 per boss). Kept as is; retuned only if the sim shows a climb pacing badly against the targets.
 - Daily purse, the gold trials (First steps, early Bosses slain), starting gold.
-- **New: selling on a swap.** When a new item replaces one, the old one sells for ~10% of its catalog price instead of vanishing.
+- **New: selling on a swap.** When a new item replaces one, the old one sells for ~10% of its full price instead of vanishing.
 
 **Sinks (all fixed prices, set from §9)**
 - Shop wares and catalog buys (§7).
@@ -62,7 +62,7 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 ## 7. Items: drops, shop, catalog
 
-**Prices:** one fixed gold price per rarity (catalog price). Placeholder shape: uncommon 150, rare 600, epic 2,500, relic 8,000; the real numbers come from §9.
+**Prices:** one fixed gold price per rarity (the full price; the weekly stock and the catalog each sell at a share of it). Placeholder shape: uncommon 150, rare 600, epic 2,500, relic 8,000; the real numbers come from §9.
 
 **Drops:** unchanged (level-based rarity odds, 1–3 per kill as today).
 
@@ -74,14 +74,16 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
   - Level 40+: 1–3 epics, 1–2 uncommons, the rest rares, and a relic in about a third of weeks.
   The stock only ever turns over weekly; nothing changes it mid-week except a gem restock. Every climb starts at level 1, so each climb starts over at the first step. A regular free player reaches level 10 around climb day 8 (3–5 in later climbs) and level 40 around day 39 of 47 in climb II, 31 of 57 in climb III. In the sim (100 seeds) that late relic step pushes the payers' first relic from day 98 to 181 (heavy) and 187 to 242 (light); starting it at level 30 (climb II day ~24) is the proposed fix (open).
 - **Relic guarantee:** once relics can stock, after two weekly stocks in a row with no relic the next one has one, so saving for a first relic never waits on luck. Once a relic is found, the catalog always has it.
-- Sells at ~60% of catalog price.
-- Leans toward items the player hasn't found yet (the shop's job is discovery and deals).
+- Sells at 70% of the full price.
+- Stocks only items the account has never owned, none already in the catalog: the shop's job is discovery (the user's pick, 2026-12-02).
 - Gold only. The Vault's gem-priced items go away.
 - Restock: rerolls the whole week's stock, costs gems, with a low daily cap (builder proposes the cap with the numbers; the user's original idea was 5 a day with maybe the first for gold, which suited a daily shop).
 
 **Catalog:**
 - Every item the account has ever owned (drop, shop, dungeon) is unlocked for repurchase. Kept through prestige; account-level.
-- Full catalog price. Undiscovered items show as dark silhouettes, sorted by rarity, so gaps are visible.
+- Sells at 28% of the full price, 40% of the weekly stock's, so a rebuy after prestige never costs more than the first buy (the user's pick, 2026-12-02; 60% simmed the same). Over time the catalog takes over rebuys and the weekly stock matters less.
+- In the sim (50 seeds) every non-relic is found by about day 290, just after rank V; about 8 of the 17 relics by day 1,000.
+- Undiscovered items show as dark silhouettes, sorted by rarity, so gaps are visible.
 - Relics are in once found. Relics don't drop from bosses; the weekly stock keeps rolling unfound relics as today (`SHOP_STOCK.relicShare`), so "first relic" is reachable before dungeons exist. Each dungeon's themed relic is found only in that dungeon. (My call.)
 - Opens from a button on the Hero tab and one in Wares.
 
@@ -91,7 +93,7 @@ The cause is in the code: every gold price is "N boss kills of gold at the curre
 
 ```
 Shop tab
- ├ Wares     weekly 7 · "5d left" · [Catalog]       (gold)
+ ├ Wares     weekly 10 · "5d left" · [Catalog]      (gold)
  ├ Upgrades  slots · enchant · Overdrive · reroll   (gold, always open)
  ├ Supplies  Health, crit, heal (gold) · EXP, Double EXP,
  │           Freeze, Gold Pouch (gems)
@@ -190,13 +192,13 @@ Stage 0 found it too strong: a heavy payer's pouches out-earned all their other 
 - B. A design per topic: smaller pieces, but gem numbers need gold and tree numbers, so earlier designs would be reopened.
 - C. Numbers first: sim the economy before describing it; tuning something not yet defined.
 
-Choices within the design, all the user's: shop cheaper than catalog (vs same price, vs catalog cheaper); tree gold by node height (vs by ranks owned); items gold only (gem shelf later); weekly shop (vs daily, every 3 days); Upgrades always open (vs rotation); all three heroes free (vs Ranger locked); dungeons gems only (vs real money, vs either).
+Choices within the design, all the user's: catalog cheaper than the shop, at 40% of its price (vs shop cheaper, vs 60%; changed 2026-12-02); tree gold by node height (vs by ranks owned); items gold only (gem shelf later); weekly shop (vs daily, every 3 days); Upgrades always open (vs rotation); all three heroes free (vs Ranger locked); dungeons gems only (vs real money, vs either).
 
 ## 12. Build stages
 
 0. **Sim ledger and numbers.** Extend `scripts/sim/` to track gold and gems earned and spent per day and per climb, with a free and payer spending rule. Derive every price from §9, print the target table (target day vs simmed day). The user reviews the tables before stage 1.
 1. **Gold.** Fixed prices, prestige factor gone, talent points + gold by node height, Upgrades always open (rotation gone), sell on swap.
-2. **Shop.** Weekly Wares at ~60%, discovery lean, gem restock, catalog (account-level), Supplies and Looks tabs, Freeze and Gold Pouch moved.
+2. **Shop.** Weekly Wares at 70% (unfound items only), gem restock, catalog at 28% (account-level), Supplies and Looks tabs, Freeze and Gold Pouch moved.
 3. **Gems.** New gem prices and the cut free supply, Vault gem items gone, class change mid-run. Dungeon gem prices and gem packs are recorded here and built with dungeons and the store work.
 
 ## 13. Current saves (the user's call)
@@ -208,7 +210,7 @@ Choices within the design, all the user's: shop cheaper than catalog (vs same pr
 
 ## 14. Left to the builder
 
-- Catalog discovery lean: how strongly the weekly stock favors unfound items, and how it stays build-relevant.
+- How the weekly stock stays build-relevant once it stocks only unfound items.
 - Sell-on-swap rate (~10%) and whether it shows on the swap popup.
 - Restock cap and price.
 - Class change mid-run: what happens to gear that doesn't fit the new class, and the price.

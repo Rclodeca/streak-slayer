@@ -225,9 +225,9 @@ describe('item goals', () => {
       econ.stock = { weekKey: WEEK, itemIds: [epic.id] };
       return pickGoal(hero(5000), habits, econ, createRng(4), 3);
     };
-    expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
-    PRICES.catalogShare = 0.28;
     expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'catalog' });
+    PRICES.catalogShare = 1;
+    expect(goal()).toEqual({ kind: 'item', itemId: epic.id, from: 'stock' });
   });
 });
 

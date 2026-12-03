@@ -33,8 +33,12 @@ export const PRICES = {
   items: { common: 40, uncommon: 335, rare: 535, epic: 1765, relic: 3015 } as Record<ItemRarity, number>,
   /** The weekly stock sells at this share of the full price. */
   shopShare: 0.7,
-  /** The catalog (a repurchase) sells at this share of the full price: 0.28 is 40% of the shop's price. */
-  catalogShare: 1,
+  /**
+   * The catalog (a repurchase) sells at this share of the full price: 0.28 is
+   * 40% of the shop's price, so a rebuy after prestige never costs more than
+   * the first buy (the user's pick of 2026-12-02; 0.42 simmed the same).
+   */
+  catalogShare: 0.28,
   /**
    * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
    * `size` items, by the hero's level when it's drawn. Level resets at every
@@ -51,8 +55,8 @@ export const PRICES = {
     ] as StockBand[],
     /** After this many weekly stocks in a row with no relic (in a band that can stock one), the next has one. */
     relicAfterDry: 2,
-    /** Stock only items never owned (none in the catalog); otherwise anything the hero isn't holding. */
-    unfoundOnly: false,
+    /** Stock only items never owned (none in the catalog); otherwise anything the hero isn't holding. The user's pick of 2026-12-02. */
+    unfoundOnly: true,
   },
   /** A worn item replaced on a swap sells for this share of its full price. */
   sellShare: 0.2,

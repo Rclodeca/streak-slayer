@@ -16,8 +16,8 @@ describe('prices', () => {
     expect(talentGold('executioner')).toBe(1500);
   });
 
-  it('sells in the shop at 70% and buys back on a swap at 20%', () => {
-    expect(catalogPrice('epic')).toBe(1765);
+  it('sells in the shop at 70%, the catalog at 28% and buys back on a swap at 20%', () => {
+    expect(catalogPrice('epic')).toBe(495);
     expect(shopPrice('epic')).toBe(1235);
     expect(sellPrice('rare')).toBe(105);
   });
