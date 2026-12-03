@@ -29,16 +29,14 @@ export interface StockBand {
 }
 
 export const PRICES = {
-  /** Full price by rarity: the weekly stock, the catalog and a swap's sale each take a share of it. */
-  items: { common: 40, uncommon: 335, rare: 535, epic: 1765, relic: 3015 } as Record<ItemRarity, number>,
-  /** The weekly stock sells at this share of the full price. */
-  shopShare: 0.7,
+  /** Price by rarity, as the weekly stock sells it: the catalog and a swap's sale each take a share of it. */
+  items: { common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 } as Record<ItemRarity, number>,
   /**
-   * The catalog (a repurchase) sells at this share of the full price: 0.28 is
-   * 40% of the shop's price, so a rebuy after prestige never costs more than
-   * the first buy (the user's pick of 2026-12-02; 0.42 simmed the same).
+   * The catalog (a repurchase) sells at this share of the price, so a rebuy
+   * after prestige never costs more than the first buy (the user's pick of
+   * 2026-12-02; 0.6 simmed the same).
    */
-  catalogShare: 0.28,
+  catalogShare: 0.4,
   /**
    * The weekly stock (a stage 2 proposal; the user's steps of 2026-12-02):
    * `size` items, by the hero's level when it's drawn. Level resets at every
@@ -58,8 +56,8 @@ export const PRICES = {
     /** Stock only items never owned (none in the catalog); otherwise anything the hero isn't holding. The user's pick of 2026-12-02. */
     unfoundOnly: true,
   },
-  /** A worn item replaced on a swap sells for this share of its full price. */
-  sellShare: 0.2,
+  /** A worn item replaced on a swap sells for this share of its price. */
+  sellShare: 0.3,
   /** The 5th, 6th, 7th and 8th slots. */
   slots: [255, 535, 780, 1040],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
@@ -123,7 +121,7 @@ export function catalogPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): nu
 }
 
 export function shopPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {
-  return roundPrice(sheet.items[rarity] * sheet.shopShare);
+  return sheet.items[rarity];
 }
 
 export function sellPrice(rarity: ItemRarity, sheet: PriceSheet = PRICES): number {

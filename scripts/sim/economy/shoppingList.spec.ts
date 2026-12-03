@@ -29,7 +29,7 @@ describe('the shopping list', () => {
   });
 
   it('prices each kind of buy from the sheet', () => {
-    const sheet = { ...PRICES, shopShare: 0.5, items: { ...PRICES.items, rare: 800 }, slots: [100, 200, 300, 400], supplies: { health: 50 }, prestige: [1000, 1500], upgrades: { ...PRICES.upgrades, reroll: [100, 200] } };
+    const sheet = { ...PRICES, items: { ...PRICES.items, rare: 400 }, slots: [100, 200, 300, 400], supplies: { health: 50 }, prestige: [1000, 1500], upgrades: { ...PRICES.upgrades, reroll: [100, 200] } };
     expect(listPrice({ climb: 1, buy: { kind: 'item', rarity: 'rare' } }, sheet)).toBe(400);
     expect(listPrice({ climb: 1, buy: { kind: 'slot', slot: 7 } }, sheet)).toBe(300);
     expect(listPrice({ climb: 1, buy: { kind: 'upgrade', upgrade: 'reroll', step: 3 } }, sheet)).toBe(200);

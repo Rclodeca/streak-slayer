@@ -7,7 +7,6 @@ import { PRICES } from './prices';
 import type { Curve } from './shoppingList';
 
 const line = (perDay: number, days: number): Curve => [undefined, ...Array.from({ length: days }, (_, i) => perDay * (i + 1))];
-const SHEET = { ...PRICES, shopShare: 0.5 };
 
 describe('goldPerDay', () => {
   it('reads the rise over the week around the day', () => {
@@ -51,19 +50,19 @@ describe('priceFromDays', () => {
     expect(relic.price).toBeUndefined();
   });
 
-  it('writes catalog prices, slots, ladders and the potion as --set lines', () => {
+  it('writes item prices, slots, ladders and the potion as --set lines', () => {
     const targets: PriceTarget[] = [
       { label: 'Rare', priced: { kind: 'item', rarity: 'rare' }, at: { climb: 1, day: 6, days: 2 } },
       { label: '6th slot', priced: { kind: 'slot', slot: 6 }, at: { climb: 1, day: 12, days: 3 } },
       { label: 'Potion', priced: { kind: 'potion' }, at: { climb: 1, day: 15, days: 0.25 } },
       { label: 'Prestige', priced: { kind: 'ladder', ladder: 'prestige', steps: 2 }, at: { climb: 1, day: 'end', days: 4 }, last: { climb: 2, day: 'end', days: 4 } },
     ];
-    const sets = daysSets(priceFromDays(perDayFromCurves(curves), targets), SHEET);
+    const sets = daysSets(priceFromDays(perDayFromCurves(curves), targets), PRICES);
     expect(sets).toEqual([
-      'PRICES.items.rare=800',
+      'PRICES.items.rare=400',
       'PRICES.supplies.health=50',
       'PRICES.prestige=[800,1200]',
-      `PRICES.slots=[${SHEET.slots[0]},600,${SHEET.slots[2]},${SHEET.slots[3]}]`,
+      `PRICES.slots=[${PRICES.slots[0]},600,${PRICES.slots[2]},${PRICES.slots[3]}]`,
     ]);
   });
 });
@@ -94,8 +93,8 @@ describe('perDayFromRuns', () => {
 
 describe('sheetPrices', () => {
   it('reads the shop price, a ladder\'s steps and the prestige steps from the sheet', () => {
-    const sheet = { ...SHEET, upgrades: { ...SHEET.upgrades, overdrive: [400, 800] }, prestige: [1000] };
-    expect(sheetPrices({ kind: 'item', rarity: 'epic' }, sheet)).toEqual([Math.round(sheet.items.epic * 0.5 / 5) * 5]);
+    const sheet = { ...PRICES, upgrades: { ...PRICES.upgrades, overdrive: [400, 800] }, prestige: [1000] };
+    expect(sheetPrices({ kind: 'item', rarity: 'epic' }, sheet)).toEqual([sheet.items.epic]);
     expect(sheetPrices({ kind: 'ladder', ladder: 'overdrive', steps: 3 }, sheet)).toEqual([400, 800, 800]);
     expect(sheetPrices({ kind: 'ladder', ladder: 'prestige', steps: 2 }, sheet)).toEqual([1000, 1000]);
   });

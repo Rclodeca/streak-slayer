@@ -16,15 +16,15 @@ describe('prices', () => {
     expect(talentGold('executioner')).toBe(1500);
   });
 
-  it('sells in the shop at 70%, the catalog at 28% and buys back on a swap at 20%', () => {
-    expect(catalogPrice('epic')).toBe(495);
+  it('sells in the shop at the price, the catalog at 40% and buys back on a swap at 30%', () => {
     expect(shopPrice('epic')).toBe(1235);
-    expect(sellPrice('rare')).toBe(105);
+    expect(catalogPrice('epic')).toBe(495);
+    expect(sellPrice('rare')).toBe(115);
   });
 
-  it('prices the catalog at its share of the full price', () => {
-    expect(catalogPrice('epic', { ...PRICES, catalogShare: 0.28 })).toBe(495);
-    expect(catalogPrice('relic', { ...PRICES, catalogShare: 0.42 })).toBe(1265);
+  it('prices the catalog at its share of the price', () => {
+    expect(catalogPrice('epic', { ...PRICES, catalogShare: 0.4 })).toBe(495);
+    expect(catalogPrice('relic', { ...PRICES, catalogShare: 0.6 })).toBe(1265);
   });
 
   it('prices each prestige by rank taken, the last repeating', () => {

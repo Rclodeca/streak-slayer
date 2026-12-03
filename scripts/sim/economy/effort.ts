@@ -152,7 +152,7 @@ export function sheetPrices(priced: Priced, sheet: PriceSheet = PRICES): number[
   }
 }
 
-/** The `--set` lines that write the derived prices into the sheet: catalog prices (shop price ÷ shop share), slots (the sheet's for any left unpriced), ladders, the potion. */
+/** The `--set` lines that write the derived prices into the sheet: item prices, slots (the sheet's for any left unpriced), ladders, the potion. */
 export function daysSets(prices: TargetPrice[], sheet: PriceSheet = PRICES): string[] {
   const sets: string[] = [];
   const slots = [...sheet.slots];
@@ -160,7 +160,7 @@ export function daysSets(prices: TargetPrice[], sheet: PriceSheet = PRICES): str
   for (const { target, price, ladder } of prices) {
     const { priced } = target;
     if (price === undefined) continue;
-    if (priced.kind === 'item') sets.push(`PRICES.items.${priced.rarity}=${roundPrice(price / sheet.shopShare)}`);
+    if (priced.kind === 'item') sets.push(`PRICES.items.${priced.rarity}=${roundPrice(price)}`);
     else if (priced.kind === 'slot') {
       slots[priced.slot - 5] = price;
       slotPriced = true;

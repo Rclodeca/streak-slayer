@@ -65,7 +65,7 @@ describe('incomeTable', () => {
 describe('the shopping list', () => {
   const saved = structuredClone(PRICES);
   beforeEach(() => {
-    Object.assign(PRICES, { shopShare: 0.5, items: { ...PRICES.items, uncommon: 200, rare: 400, epic: 1800, relic: 6000 }, slots: [200, 400, 600, 2500] });
+    Object.assign(PRICES, { items: { ...PRICES.items, uncommon: 100, rare: 200, epic: 900, relic: 3000 }, slots: [200, 400, 600, 2500] });
   });
   afterEach(() => {
     Object.assign(PRICES, structuredClone(saved));
@@ -121,7 +121,7 @@ describe('days of income', () => {
     const epic = rows.find((r) => r[0] === 'Epic (shop)')!;
     expect(epic.slice(1, 5)).toEqual(['I·15', '6.25', '100', '625']);
     expect(rows.find((r) => r[0] === 'Enchant 8th')![3]).toBe('500');
-    expect(sets.find((s) => s.startsWith('PRICES.items.epic'))).toBe(`PRICES.items.epic=${Math.round(625 / PRICES.shopShare / 5) * 5}`);
+    expect(sets.find((s) => s.startsWith('PRICES.items.epic'))).toBe('PRICES.items.epic=625');
   });
 
   it('reads every price in days of each climb\'s gold a day', () => {

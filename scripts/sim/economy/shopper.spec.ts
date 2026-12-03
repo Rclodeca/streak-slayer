@@ -12,8 +12,7 @@ import { createEcon, drawStock, pickGoal, retarget, spendGems, spendGold, wantsR
 const tuned = structuredClone(PRICES);
 beforeEach(() => {
   Object.assign(PRICES, structuredClone(tuned), {
-    items: { common: 50, uncommon: 150, rare: 600, epic: 2500, relic: 8000 },
-    shopShare: 0.6,
+    items: { common: 30, uncommon: 90, rare: 360, epic: 1500, relic: 4800 },
     stock: tuned.stock,
     slots: [300, 800, 2000, 4500],
     upgrades: { enchant: [400, 800, 1600, 3200], overdrive: [1000, 2000, 4000], reroll: [200, 400, 800] },
