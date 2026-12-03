@@ -23,7 +23,7 @@ export function roundPrice(gold: number): number {
 export const ITEM_PRICES: Record<ItemRarity, number> = { common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 };
 
 /** A worn item replaced on a swap sells for this share of its price. */
-export const SELL_SHARE = 0.3;
+export const SELL_SHARE = 0.2;
 
 /** What an item of `rarity` sells for on a swap (an enchant adds nothing). */
 export function sellPrice(rarity: ItemRarity): number {

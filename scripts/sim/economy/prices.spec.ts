@@ -16,11 +16,11 @@ describe('prices', () => {
     expect(talentGold('executioner')).toBe(1500);
   });
 
-  it('sells in the shop at the price, the catalog at 60%, a deal at 30% and buys back on a swap at 30%', () => {
+  it('sells in the shop at the price, the catalog at 60%, a deal at 30% and buys back on a swap at 20%', () => {
     expect(shopPrice('epic')).toBe(1235);
     expect(catalogPrice('epic')).toBe(740);
     expect(dealPrice('epic')).toBe(370);
-    expect(sellPrice('rare')).toBe(115);
+    expect(sellPrice('rare')).toBe(75);
   });
 
   it('prices the catalog at its share of the price', () => {

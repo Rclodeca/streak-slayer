@@ -111,9 +111,9 @@ describe('economy gold sheet', () => {
 });
 
 describe('the fixed gold prices', () => {
-  it('items cost the same at every boss and prestige; a sale takes 0.3', () => {
+  it('items cost the same at every boss and prestige; a sale takes 0.2', () => {
     expect(ITEM_PRICES).toEqual({ common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 });
-    expect((['common', 'uncommon', 'rare', 'epic', 'relic'] as const).map(sellPrice)).toEqual([10, 70, 115, 370, 635]);
+    expect((['common', 'uncommon', 'rare', 'epic', 'relic'] as const).map(sellPrice)).toEqual([5, 45, 75, 245, 420]);
   });
 
   it('slots cost 255 to 1,040', () => expect(SLOT_PRICES).toEqual([255, 535, 780, 1040]));

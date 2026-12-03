@@ -348,11 +348,11 @@ describe('tonicEffect', () => {
 describe('sellItem', () => {
   const first = (rarity: string) => ITEM_CATALOG.find((item) => item.rarity === rarity)!.id;
 
-  it('a sold rare pays 115 and leaves the hero', () => {
+  it('a sold rare pays 75 and leaves the hero', () => {
     const id = first('rare');
     const result = sellItem(makeCharacter({ gold: 100, ownedItemIds: [id], equippedItemIds: [id] }), id)!;
-    expect(result.gold).toBe(115);
-    expect(result.character.gold).toBe(215);
+    expect(result.gold).toBe(75);
+    expect(result.character.gold).toBe(175);
     expect(result.character.ownedItemIds).not.toContain(id);
     expect(result.character.equippedItemIds).not.toContain(id);
   });
@@ -360,14 +360,14 @@ describe('sellItem', () => {
   it('an enchanted epic sells at its rarity’s price, not double', () => {
     const id = first('epic');
     const result = sellItem(makeCharacter({ ownedItemIds: [id], equippedItemIds: [id], doubledItemIds: [id] }), id)!;
-    expect(result.gold).toBe(370);
+    expect(result.gold).toBe(245);
     expect(result.character.doubledItemIds).not.toContain(id);
   });
 
-  it('a relic sells for 635 and stays earned', () => {
+  it('a relic sells for 420 and stays earned', () => {
     const id = first('relic');
     const result = sellItem(makeCharacter({ ownedItemIds: [id], equippedItemIds: [id], earnedRelicIds: [id] }), id)!;
-    expect(result.gold).toBe(635);
+    expect(result.gold).toBe(420);
     expect(result.character.earnedRelicIds).toEqual([id]);
   });
 
