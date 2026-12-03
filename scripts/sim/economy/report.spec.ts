@@ -290,6 +290,13 @@ describe('climb tables', () => {
     expect(deathTable(runs)[0]).toEqual(['I', '2.0', '1.0', '1.0', '40']);
   });
 
+  it('carries out of a climb what the runs that finished it carry into the next', () => {
+    const done = run({}, (l) => log(l, 1, 1, 'gems', 'earn', 'start', 100), [1, 31]);
+    const cut = run({}, (l) => log(l, 1, 1, 'gems', 'earn', 'start', 20), [1]);
+    const rows = byClimbTable([done, cut], 'gems').rows;
+    expect(rows.find((r) => r[1] === 'carried out')![2]).toBe(rows.find((r) => r[1] === 'carried in')![3]);
+  });
+
   it('carries each climb\'s gems into the next', () => {
     const runs = [run({}, (l) => {
       log(l, 1, 1, 'gems', 'earn', 'start', 30);

@@ -19,7 +19,8 @@
 //   --economy (plays the proposed economy, scripts/sim/economy/, and prints its target table and ledger;
 //     prestiges, 300 days, players decent,good,sloppy, 5 habits unless given)
 //     --payers free,speed,light,heavy   --talents eager,balanced,light
-//     --shortcut pouch,exp,double-exp,restock (a list, first wanted first; the speed spender keeps its own)
+//     --shortcut pouch,exp,double-exp,restock (a list, first wanted first, for every payer; unset: pouch, and the
+//       speed spender double-exp,exp,pouch,restock)
 //     --shortcut-share 0.5 (of a payer's bought gems)   --set PRICES.items.rare=700 (any price-sheet key)
 // Each variant plays in its own processes, so its overrides load before the engine.
 
@@ -59,7 +60,7 @@ function parseArgs(argv: string[]) {
     economy: false,
     payers: ['free', 'speed', 'light', 'heavy'] as PayerKind[],
     talents: ['eager', 'balanced', 'light'] as TalentStyle[],
-    shortcuts: ['pouch'] as Shortcut[],
+    shortcuts: undefined as Shortcut[] | undefined,
     shortcutShare: 0.5,
   };
   const given = new Set<string>();
@@ -321,13 +322,13 @@ async function economyMain(opts: Opts, variants: Override[][]) {
   variants.forEach((overrides, variant) => {
     for (const player of opts.players) for (const payer of opts.payers) for (const style of opts.talents) {
       keys.push({ variant, player, payer, style });
-      const economy = { payer, ...(payer === 'speed' ? {} : { shortcuts: opts.shortcuts }), shortcutShare: opts.shortcutShare, talentStyle: style };
+      const economy = { payer, ...(opts.shortcuts ? { shortcuts: opts.shortcuts } : {}), shortcutShare: opts.shortcutShare, talentStyle: style };
       tasks.push(() => runJob({ overrides, runs: runsFor(opts, player, habits, economy) }));
     }
   });
   const started = Date.now();
   const results = await pool(tasks, Math.max(1, cpus().length - 1));
-  console.log(`Economy sim: ${opts.seeds} seeds, ${opts.days} days, ${habits} habits, savers ${opts.shortcuts.join('/')} (${opts.shortcutShare} of bought gems; the speed spender: every saver), payers ${opts.payers.join('/')}, talents ${opts.talents.join('/')}`);
+  console.log(`Economy sim: ${opts.seeds} seeds, ${opts.days} days, ${habits} habits, savers ${opts.shortcuts?.join('/') ?? 'pouch (the speed spender: every saver)'} (${opts.shortcutShare} of bought gems), payers ${opts.payers.join('/')}, talents ${opts.talents.join('/')}`);
   console.log('Days: I·5 = climb I, day 5; d97 = account day 97. Milestones are medians (— when under half the runs got there); gold tables and counts are means per run, so their rows add up.');
   variants.forEach((overrides, variant) => {
     // The report reads the price sheet here too (the sheet column), so the variant's prices go into this process as well.

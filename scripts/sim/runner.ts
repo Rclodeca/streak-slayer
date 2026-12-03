@@ -457,6 +457,8 @@ export function runOnce(opts: RunOptions): RunResult {
       log(eco.ledger, day + 1, eco.climb, 'gold', 'earn', 'purse', purseGold(boss.index));
     }
     if (opts.expRush && !activeExpBoost(character, dayKey)) character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
+    // Gems in the morning, before the day's play, so an EXP boost bought today plays all its days.
+    if (eco) character = spendGems(character, eco, day + 1, dayKey);
 
     // The day: each habit done or not, bad habits given in at the miss rate, the day's task.
     const actions: (() => void)[] = [];
@@ -481,7 +483,6 @@ export function runOnce(opts: RunOptions): RunResult {
     }
     if (eco && Math.round(character.currentHealth) > 0) {
       claimTrials();
-      character = spendGems(character, eco, day + 1, dayKey);
       character = spendGold(character, habits, eco, boss.index, day + 1, weeklyPeriodKey(date), rng);
     }
     snapshot();

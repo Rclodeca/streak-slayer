@@ -222,15 +222,20 @@ export function byClimbTable(results: RunResult[], currency: 'gold' | 'gems'): {
   const left = climbs.map((_, i) => (totals.earn?.[i] ?? 0) - (totals.spend?.[i] ?? 0) - (totals.lose?.[i] ?? 0));
   rows.push(['', currency === 'gold' ? 'left' : 'net', ...left.map((x) => String(Math.round(x)))]);
   if (currency === 'gems') {
-    // Gems held at the climb's start, and at its end: every gem earned less spent before it, over the runs that began it.
+    // Gems held at the climb's start (over the runs that began it), and at its end (over the runs that finished it,
+    // so it matches the next climb's start; the last climb's reads the gems held at the run's end).
     const held = (r: RunResult, before: number) => {
       let total = 0;
       for (let c = 1; c < before; c++) total += sum(ledgerOf(r), { currency, flow: 'earn', climb: c }) - sum(ledgerOf(r), { currency, flow: 'spend', climb: c });
       return total;
     };
     const carriedIn = climbs.map((c) => mean(runsIn(results, c).map((r) => held(r, c))));
+    const carriedOut = climbs.map((c) => {
+      const done = results.filter((r) => eco(r).climbStarts[c] !== undefined);
+      return mean((done.length ? done : runsIn(results, c)).map((r) => held(r, c + 1)));
+    });
     rows.push(['', 'carried in', ...carriedIn.map((x) => String(Math.round(x)))]);
-    rows.push(['', 'carried out', ...climbs.map((c, i) => String(Math.round(carriedIn[i] + left[i])))]);
+    rows.push(['', 'carried out', ...carriedOut.map((x) => String(Math.round(x)))]);
   }
   return { head: ['Flow', 'Key', ...climbs.map((c) => ROMAN[c - 1])], rows };
 }

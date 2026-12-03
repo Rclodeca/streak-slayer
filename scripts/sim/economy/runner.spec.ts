@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { LEVEL_GEM_MILESTONES } from '../../../src/game-engine/constants/economy';
+import { TUNING } from '../../../src/game-engine/constants/tuning';
 import { runOnce } from '../runner';
 import type { RunOptions } from '../runner';
 import { fromJSON, sum } from './ledger';
@@ -69,6 +70,21 @@ describe('the economy run', () => {
     const revives = sum(ledger, { currency: 'count', key: 'revives' });
     expect(revives).toBe(sum(ledger, { currency: 'gems', key: 'revive' }) / PRICES.gems.revive);
     if (revives) expect(sum(ledger, { currency: 'count', key: 'revive-gold' })).toBeGreaterThanOrEqual(0);
+  });
+
+  describe('an EXP boost', () => {
+    const tuned = { ...TUNING };
+    afterEach(() => Object.assign(TUNING, tuned));
+
+    it('plays from the day it is bought, so even a one-day boost lifts the run', () => {
+      // Bought after the day's play, a one-day boost would end before any EXP came in, and the runs would match.
+      Object.assign(TUNING, { EXP_BOOST_DAYS: 1, DOUBLE_EXP_DAYS: 1 });
+      const speed: RunOptions = { ...base, days: 80, economy: { payer: 'speed' } };
+      const boosted = runOnce(speed);
+      expect(sum(fromJSON(boosted.economy!.ledger), { currency: 'gems', key: 'exp' }) + sum(fromJSON(boosted.economy!.ledger), { currency: 'gems', key: 'double-exp' })).toBeGreaterThan(0);
+      Object.assign(TUNING, { EXP_BOOST_BONUS: 0, DOUBLE_EXP_BONUS: 0 });
+      expect(boosted).not.toEqual(runOnce(speed));
+    });
   });
 
   it('pays every level\'s gems, kill level-ups before a prestige included', () => {
