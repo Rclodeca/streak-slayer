@@ -221,3 +221,12 @@ Choices within the design, all the user's: catalog cheaper than the shop, at 60%
 - Class change mid-run: what happens to gear that doesn't fit the new class, and the price.
 - The exact node-height price bands.
 - Upgrade price ladders.
+
+**Stage 2's calls (built 2026-12-02):**
+- Restock: 10 gems, once a day. It redraws all four, never the potions or the relic count.
+- A weekly item found mid-week (a drop) sells at the deal price from then on, so it never costs more than in the permanent shop.
+- The week's four live on the account, drawn on the first look at Wares each Monday week (the band is the hero's level then), so a death or a prestige keeps them.
+- Supplies opens with the Shop (level 7), so the streak freeze and the Gold Pouch open at 7, not 10.
+- Potions keep their 3-day window. A death keeps the ones bought (the hero carries over); a prestige's fresh hero gets them all back.
+- A drop turned down still counts as found (as the sim counts); a shop offer turned down does not (it was never held).
+- The Wares dot comes back each new week, not each day.
