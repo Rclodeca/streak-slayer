@@ -48,15 +48,15 @@ describe('ShopSection', () => {
       hero(1000);
       const wrapper = mount(ShopSection);
       const dotted = () => wrapper.findAll('.shop-side').filter((side) => side.find('.side-new').exists()).map((side) => side.text());
-      // Items is showing, so it is already seen; Services and Looks wait.
-      expect(dotted()).toEqual(['Services', 'Looks']);
+      // Items is showing, so it is already seen; Upgrades and Looks wait.
+      expect(dotted()).toEqual(['Upgrades', 'Looks']);
 
       await wrapper.findAll('.shop-side')[1]!.trigger('click');
       expect(dotted()).toEqual(['Looks']);
       await wrapper.findAll('.shop-side')[2]!.trigger('click');
       expect(dotted()).toEqual([]);
 
-      // A day on: Items is new again (Services keeps its turn for three days); Looks never comes back.
+      // A day on: Items is new again; Upgrades and Looks never come back.
       useDebugClockStore().skipToNextDay();
       await wrapper.vm.$nextTick();
       expect(dotted()).toEqual(['Items']);
@@ -67,7 +67,7 @@ describe('ShopSection', () => {
     it('opens on Items: the featured piece, then wares, potions and the restock', () => {
       hero(1000);
       const wrapper = mount(ShopSection);
-      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Items', 'Services', 'Looks']);
+      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Items', 'Upgrades', 'Looks']);
       const html = wrapper.html();
       expect(wrapper.find('.shop-featured').exists()).toBe(true);
       const order = ['shop-featured', 'Wares', 'Potions', 'shop-restock'].map((mark) => html.indexOf(mark));
@@ -202,6 +202,18 @@ describe('ShopSection', () => {
         expect(wrapper.text()).not.toMatch(/\dd left/);
         expect(services(wrapper).map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
         expect(rowFor(wrapper, 'Streak Freeze').find('.price').attributes('aria-label')).toMatch(/gems$/);
+      });
+
+      it('is called Upgrades, its title above the four cards; no Services anywhere on the Shop tab', async () => {
+        hero(100000);
+        const wrapper = await open();
+        expect(wrapper.find('.shop-switch').attributes('aria-label')).toBe('Items, Upgrades or Looks');
+        const titles = wrapper.findAll('.section-title').map((t) => t.text());
+        expect(titles[0]).toBe('Upgrades');
+        const html = wrapper.html();
+        expect(html.indexOf('section-title')).toBeLessThan(html.indexOf('upgrade-card'));
+        expect(wrapper.text()).not.toContain('Services');
+        expect(wrapper.find('.shop-switch').attributes('aria-label')).not.toContain('Services');
       });
 
       it('reads what stands in the way', async () => {

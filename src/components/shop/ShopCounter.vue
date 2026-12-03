@@ -21,7 +21,7 @@ const shopNews = useShopNews();
 const characterStore = useCharacterStore();
 const SIDES: { id: ShopSide; label: string; icon: typeof Sword }[] = [
   { id: 'items', label: 'Items', icon: Sword },
-  { id: 'services', label: 'Services', icon: HandCoins },
+  { id: 'services', label: 'Upgrades', icon: HandCoins },
   { id: 'vault', label: 'Looks', icon: Shirt },
 ];
 
@@ -51,7 +51,7 @@ watch(
 
 <template>
   <div class="shop-counter">
-    <div class="shop-switch" role="tablist" aria-label="Items, Services or Looks">
+    <div class="shop-switch" role="tablist" aria-label="Items, Upgrades or Looks">
       <button
         v-for="side in SIDES"
         :key="side.id"

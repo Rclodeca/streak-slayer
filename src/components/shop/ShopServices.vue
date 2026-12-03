@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { HandCoins } from 'lucide-vue-next';
+import { Gem, HandCoins } from 'lucide-vue-next';
 import { FREEZE, MAX_EQUIP_SLOTS, SERVICE_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, maxEquipSlots } from '../../game-engine';
 import type { ServiceId } from '../../game-engine';
 import { useServices } from '../../composables/useServices';
@@ -14,7 +14,7 @@ import ShopServiceCard from './ShopServiceCard.vue';
 import ShopServicePicker from './ShopServicePicker.vue';
 import ShopWareRow from './ShopWareRow.vue';
 
-// The Services side (docs/mockups/services-rotation.html): work done at once,
+// The Upgrades side (docs/mockups/services-rotation.html): work done at once,
 // to a skill, a worn item or the hero. The four gold upgrades (Item slots,
 // Overdrive, Reroll, Enchant), always open, each on a card with its scene and
 // its next price; below, the streak freeze and the Gold Pouch for gems, each
@@ -79,6 +79,7 @@ const pouch = computed(() => {
 
 <template>
   <div class="shop-wares">
+    <SectionTitle title="Upgrades"><HandCoins :size="20" class="section-icon" /></SectionTitle>
     <ShopServiceCard
       v-for="card in cards"
       :id="card.id"
@@ -93,7 +94,7 @@ const pouch = computed(() => {
       @buy="onService(card.id)"
     />
 
-    <SectionTitle title="Services"><HandCoins :size="20" class="section-icon" /></SectionTitle>
+    <SectionTitle title="For gems"><Gem :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-rows">
       <ShopWareRow
         kind="service"

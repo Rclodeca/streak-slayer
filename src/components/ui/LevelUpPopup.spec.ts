@@ -77,6 +77,13 @@ describe('LevelUpPopup', () => {
     expect(store.character.looksUnlocked).toBe(false);
   });
 
+  it('names the level 10 Shop gate Upgrades', () => {
+    reachLevel(10, { servicesUnlocked: false });
+    useLevelUp().record(9, 10, 0);
+    mount(LevelUpPopup, { attachTo: document.body });
+    expect(all('.unlock-name').map((el) => el.textContent)).toContain('Upgrades');
+  });
+
   it('carries the Quests unlock, and opens quests on Onward', async () => {
     const store = reachLevel(2, { questsUnlocked: false, talentsUnlocked: false });
     useLevelUp().record(1, 2, 0);

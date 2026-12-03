@@ -90,7 +90,7 @@ const unlocks = computed<Unlock[]>(() => {
     special: news.special ? { id: 'special', name: 'Special', icon: Sparkle, line: `${news.special} now strikes ×${TUNING.SPECIAL_MULTIPLIER}.` } : null,
     ult: news.ult ? { id: 'ult', name: 'Ultimate', icon: Crown, line: `${news.ult} now strikes ×${TUNING.ULT_MULTIPLIER}.` } : null,
     shop: shopGatePending(character, 'shop') ? { id: 'shop', name: 'Shop', icon: Store, line: 'Gold finds a use.' } : null,
-    services: shopGatePending(character, 'services') ? { id: 'services', name: 'Services', icon: HandCoins, line: 'The shopkeeper takes work.' } : null,
+    services: shopGatePending(character, 'services') ? { id: 'services', name: 'Upgrades', icon: HandCoins, line: 'The shopkeeper takes work.' } : null,
     looks: shopGatePending(character, 'looks') ? { id: 'looks', name: 'Looks', icon: Shirt, line: 'Wear your victories.' } : null,
   };
   return (Object.keys(UNLOCK_LEVELS) as UnlockId[]).flatMap((id) => all[id] ?? []);
