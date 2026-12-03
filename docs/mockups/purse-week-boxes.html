@@ -106,30 +106,12 @@ svg { flex: none; }
 <body>
 <div class="page">
   <h1>PURSE DAYS</h1>
-  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Four ways to tell claimed days from days still ahead. Today is lifted in each. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days checked off in red. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
 
   <section class="opt">
-    <h2>A · Emptied</h2>
-    <p class="note">Boxes ahead are full: the reward sits in them at full colour. A claimed box is emptied: flat, no reward, just a small dim check. Today is lifted. What's left to earn is what stands out.</p>
-    <div class="row" data-opt="a"></div>
-  </section>
-
-  <section class="opt">
-    <h2>B · Silhouettes ahead</h2>
-    <p class="note">The shop's language for not yet: boxes ahead show the reward as a dark silhouette with no number. Claimed boxes keep the reward in colour with a brass check in the corner.</p>
-    <div class="row" data-opt="b"></div>
-  </section>
-
-  <section class="opt">
-    <h2>C · Crossed off</h2>
-    <p class="note">A calendar crossed off: each claimed box gets a red ✕ stamped over its reward, which shows through dimly. Boxes ahead look as they do now.</p>
+    <h2>Checked off</h2>
+    <p class="note">Each claimed box gets a red check stamped over its reward, which shows through dimly. Today is lifted; boxes ahead look as they are.</p>
     <div class="row" data-opt="c"></div>
-  </section>
-
-  <section class="opt">
-    <h2>D · Lit path</h2>
-    <p class="note">Claimed boxes are lit: a brass rim and a warm glow inside, like the trunk lighting up on the prestige ladder. Boxes ahead are cold and dark with a faint outline. Today glows strongest.</p>
-    <div class="row" data-opt="d"></div>
   </section>
 
   <ul class="legend">
@@ -166,7 +148,7 @@ function boxes(today, mark) {
   }).join('');
 }
 
-const MARKS = { a: 'check', b: 'check', c: 'cross', d: 'check' };
+const MARKS = { c: 'check' };
 const render = (opt, day) => `<div class="${opt}">` + popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="week">${boxes(day, MARKS[opt])}</div>` + line(day) + claim(day)) + '</div>';
 
 for (const row of document.querySelectorAll('.row')) {
