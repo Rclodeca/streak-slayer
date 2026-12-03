@@ -4371,6 +4371,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     text-transform: capitalize;
   }
 
+  // Cancel pressed into the panel (docs/mockups/shop-sheet-buttons.html, D),
+  // so the stone Buy is the key that stands out.
+  .shop-card .offer-cancel {
+    @include sunk-well;
+    @include plain-label($label-md, 700);
+    color: var(--text);
+  }
+
   .shop-card .card-note {
     @include true-sans(0.75rem);
     color: var(--spent-text);
