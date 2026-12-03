@@ -219,9 +219,10 @@ export const TUNING = {
   EXP_BOOST_BONUS: 0.25,
   EXP_BOOST_DAYS: 3,
   // Double EXP, the EXP Potion's big brother: the same boost at
-  // DOUBLE_EXP_BONUS for DOUBLE_EXP_DAYS days. Only one EXP boost runs at a
-  // time; buying either replaces the other.
-  DOUBLE_EXP_BONUS: 1,
+  // DOUBLE_EXP_BONUS (+50% despite the name: the gem sim, 2026-12-03) for
+  // DOUBLE_EXP_DAYS days. Only one EXP boost runs at a time; buying either
+  // replaces the other.
+  DOUBLE_EXP_BONUS: 0.5,
   DOUBLE_EXP_DAYS: 3,
   // The shop's Health Potion restores DRAUGHT_HEAL_PCT% of max health.
   DRAUGHT_HEAL_PCT: 25,

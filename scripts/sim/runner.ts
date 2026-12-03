@@ -29,10 +29,10 @@ import { questRewardExp, questWeekFor, recordQuestCompletion } from '../../src/g
 import { createRng } from '../../src/game-engine/rng';
 import type { Rng } from '../../src/game-engine/rng';
 import { unlockTalents } from '../../src/game-engine/talents';
-import { dailyPeriodKey, weeklyPeriodKey } from '../../src/game-engine/time';
+import { dailyPeriodKey, periodKeyFor, weeklyPeriodKey } from '../../src/game-engine/time';
 import { applyTrialEvent, claimableTrials, markTrialClaimed, recordBadCheck, seedTrials } from '../../src/game-engine/trials';
 import type { TrialEvent } from '../../src/game-engine/trials';
-import type { Boss, Character, Difficulty, Habit, Quest } from '../../src/game-engine/types';
+import type { Boss, Character, Difficulty, Habit, Period, Quest } from '../../src/game-engine/types';
 import { buyTalents, chooseGear, gearRarities, maybeDrinkPotion, wearAtRandom } from './brain';
 import { doneChance, missRate } from './players';
 import type { PlayerKind } from './players';
@@ -47,6 +47,8 @@ import type { Shortcut, TalentStyle } from './economy/shopper';
 export interface RunOptions {
   player: PlayerKind;
   habits: number;
+  /** Good weekly habits, on top of the daily ones: each done once a week (at the profile's chance) on a random day of it. */
+  weeklyHabits?: number;
   badHabits: number;
   tasksPerWeek: number;
   days: number;
@@ -124,15 +126,21 @@ export function runOnce(opts: RunOptions): RunResult {
 
   // The habit list, made as the app makes it (healing capped, one required).
   let habits: Habit[] = [];
-  const add = (isBad: boolean, i: number) => {
+  const add = (isBad: boolean, i: number, period: Period = 'daily') => {
     const excludeHealing = !healingAllowed(habits, habits.length + 1);
     const difficulty = DIFFICULTIES[Math.floor(rng() * DIFFICULTIES.length)];
-    const habit = createHabit(`${isBad ? 'Bad' : 'Habit'} ${i + 1}`, 'daily', difficulty, isBad, rng, undefined, habits.length === 0, excludeHealing, opts.heroClass, isBad ? false : healingRequired(habits));
-    habits.push({ ...habit, lastCheckedPeriodKey: startKey, createdDayKey: startKey });
+    const name = `${isBad ? 'Bad' : period === 'weekly' ? 'Weekly' : 'Habit'} ${i + 1}`;
+    const habit = createHabit(name, period, difficulty, isBad, rng, undefined, habits.length === 0, excludeHealing, opts.heroClass, isBad ? false : healingRequired(habits));
+    habits.push({ ...habit, lastCheckedPeriodKey: periodKeyFor(period, dateFor(0)), createdDayKey: startKey });
   };
   for (let i = 0; i < opts.habits; i++) add(false, i);
   for (let i = 0; i < opts.badHabits; i++) add(true, i);
-  const goodIds = habits.filter((h) => !h.isBad).map((h) => h.id);
+  // Weeklies last, so a run without them draws the same rolls as before.
+  for (let i = 0; i < (opts.weeklyHabits ?? 0); i++) add(false, i, 'weekly');
+  const goodIds = habits.filter((h) => !h.isBad && h.period === 'daily').map((h) => h.id);
+  const weeklyIds = habits.filter((h) => h.period === 'weekly').map((h) => h.id);
+  /** The day of the week each weekly gets done this week, for the ones that will be. */
+  let weeklyPlan = new Map<string, number>();
 
   let boss: Boss = generateBoss(1, rng, undefined, bossAttackAnchorHealth(1, character.starterStats.health, character.level));
 
@@ -430,18 +438,19 @@ export function runOnce(opts: RunOptions): RunResult {
       log(eco.ledger, day + 1, eco.climb, 'gems', 'earn', 'login', gems);
     }
 
-    // The turnover for yesterday: held bad habits pay first, then the misses land.
+    // The turnover for yesterday (and, on a Monday, last week): held bad habits pay first, then the misses land.
     if (day > 0) {
-      const yesterday = dailyPeriodKey(dateFor(day - 1));
-      const due = habits.filter((h) => h.lastCheckedPeriodKey !== dayKey);
+      const nowKey = (h: Habit) => periodKeyFor(h.period, date);
+      const lastKey = (h: Habit) => periodKeyFor(h.period, dateFor(day - (h.period === 'weekly' ? 7 : 1)));
+      const due = habits.filter((h) => h.lastCheckedPeriodKey !== nowKey(h));
       trial({ type: 'day-end', endedDate: dateFor(day - 1), habits, quests });
-      for (const h of due.filter((h) => h.isBad && h.lastCompletedPeriodKey !== yesterday)) {
+      for (const h of due.filter((h) => h.isBad && h.lastCompletedPeriodKey !== lastKey(h))) {
         trial({ type: 'bad-resisted' });
         strike(h.id);
       }
-      const missed = due.filter((h) => !h.isBad && h.lastCompletedPeriodKey !== yesterday);
+      const missed = due.filter((h) => !h.isBad && h.lastCompletedPeriodKey !== lastKey(h));
       for (const h of missed) penalty(h.id);
-      habits = habits.map((h) => (h.lastCheckedPeriodKey !== dayKey ? { ...h, lastCheckedPeriodKey: dayKey } : h));
+      habits = habits.map((h) => (h.lastCheckedPeriodKey !== nowKey(h) ? { ...h, lastCheckedPeriodKey: nowKey(h) } : h));
       const doom = resolveDoom(character, boss, dayKey);
       character = doom.character;
       boss = doom.boss;
@@ -465,6 +474,15 @@ export function runOnce(opts: RunOptions): RunResult {
     goodIds.forEach((id, j) => {
       if (rng() < doneChance(opts.player, j, goodIds.length)) actions.push(() => strike(id, dayKey));
     });
+    if (weeklyIds.length) {
+      if (day % 7 === 0) {
+        weeklyPlan = new Map();
+        weeklyIds.forEach((id, j) => {
+          if (rng() < doneChance(opts.player, j, weeklyIds.length)) weeklyPlan.set(id, Math.floor(rng() * 7));
+        });
+      }
+      for (const [id, weekday] of weeklyPlan) if (weekday === day % 7) actions.push(() => strike(id, weeklyPeriodKey(date)));
+    }
     for (const h of habits.filter((h) => h.isBad)) if (rng() < badGiveIn) actions.push(() => penalty(h.id, dayKey));
     if (taskDays.includes(day % 7)) {
       actions.push(() => {

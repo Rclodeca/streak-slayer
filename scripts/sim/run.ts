@@ -6,7 +6,7 @@
 //                                                 today vs the change, side by side
 //
 // Options (defaults in brackets):
-//   --players good,decent,sloppy,bad   --habits 5,10   --bad-habits 2
+//   --players good,decent,sloppy,bad   --habits 5,10   --bad-habits 2   --weeklies 0 (good weekly habits)
 //   --tasks 3 (done per week)          --days 180      --seeds 30
 //   --classes warrior,cleric,ranger    --talent-share 0.6 (of gold earned)
 //   --slots 8,20 (boss numbers that buy a slot)       --json <file>
@@ -44,6 +44,7 @@ function parseArgs(argv: string[]) {
     players: ['good', 'decent', 'sloppy', 'bad'],
     habits: [5, 10],
     badHabits: 2,
+    weeklies: 0,
     tasks: 3,
     days: 180,
     seeds: 30,
@@ -73,6 +74,7 @@ function parseArgs(argv: string[]) {
       case '--players': opts.players = list(); break;
       case '--habits': opts.habits = list().map(Number); break;
       case '--bad-habits': opts.badHabits = Number(next()); break;
+      case '--weeklies': opts.weeklies = Number(next()); break;
       case '--tasks': opts.tasks = Number(next()); break;
       case '--days': opts.days = Number(next()); break;
       case '--seeds': opts.seeds = Number(next()); break;
@@ -116,6 +118,7 @@ function runsFor(opts: Opts, player: string, habits: number, economy?: RunOption
   return Array.from({ length: opts.seeds }, (_, s) => ({
     player: player as RunOptions['player'],
     habits,
+    weeklyHabits: opts.weeklies,
     badHabits: opts.badHabits,
     tasksPerWeek: opts.tasks,
     days: opts.days,
@@ -289,7 +292,7 @@ async function main() {
   const summaries = keys.map((k, i) => ({ ...k, summary: summarize(results[i], opts.days) }));
 
   const changes = opts.set.map((o) => `${o.path}=${JSON.stringify(o.value)}`).join(', ');
-  console.log(`Run sim${opts.expRush ? ' (EXP rush)' : ''}${opts.noRpg ? ' (no-RPG player)' : ''}: ${opts.seeds} seeds, ${opts.days} days, ${opts.tasks} tasks/week, ${opts.badHabits} bad habits, classes ${opts.classes.join('/')}`);
+  console.log(`Run sim${opts.expRush ? ' (EXP rush)' : ''}${opts.noRpg ? ' (no-RPG player)' : ''}: ${opts.seeds} seeds, ${opts.days} days, ${opts.tasks} tasks/week, ${opts.weeklies} weeklies, ${opts.badHabits} bad habits, classes ${opts.classes.join('/')}`);
   if (opts.set.length) console.log(opts.only ? `Tuning: ${changes}` : `Cells read today→changed. Changed: ${changes}`);
   console.log('Unlock and prestige columns: median day first reached (— when under half the runs got there). Gear: worn items by rarity, on average.');
   const two = variants.length === 2;

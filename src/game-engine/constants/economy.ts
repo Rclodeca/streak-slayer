@@ -90,7 +90,7 @@ export const WEEKLY_STOCK: StockRules = {
 };
 
 /** A restock of the week's four: gems, and how many a day. */
-export const RESTOCK_GEMS = 10;
+export const RESTOCK_GEMS = 15;
 export const RESTOCK_CAP = 1;
 
 /** The 5th, 6th, 7th and 8th item slots. */
@@ -191,7 +191,7 @@ export const FREE_GEM_SOURCES = {
 };
 
 /** The EXP potions' gem prices: EXP is the speed knob, so gold can't buy it. The other potions cost gold (tonicPrice). */
-export const GEM_POTION_PRICES = { exp: 5, 'double-exp': 25 } as const;
+export const GEM_POTION_PRICES = { exp: 30, 'double-exp': 80 } as const;
 
 /** The potions come back every this many days (and with a prestige's fresh hero): one of each. */
 export const POTION_STOCK_DAYS = 3;
@@ -201,12 +201,12 @@ export type PouchSize = 'small' | 'large';
 
 /**
  * The Gold Pouches: `gems` for `bossKills` boss kills' worth of gold, each
- * once a day. A poor rate on purpose; the large one a little less poor. The
- * large one is the economy sim's 2-kill, 25-gem pouch.
+ * once a day. A poor rate on purpose, a payer's convenience; the large one a
+ * small bulk deal (the gem sim, 2026-12-03).
  */
 export const GOLD_POUCHES: Record<PouchSize, { gems: number; bossKills: number }> = {
-  small: { gems: 15, bossKills: 1 },
-  large: { gems: 25, bossKills: 2 },
+  small: { gems: 25, bossKills: 1 },
+  large: { gems: 45, bossKills: 2 },
 };
 
 /** The gold a `size` Gold Pouch pays while boss `bossIndex` is up: its `bossKills` of that boss's gold, the same at every prestige. */
@@ -233,7 +233,10 @@ export const FREEZE = { gemsPerDay: 2, gemsPerWeek: 5, maxDays: 7, maxLeadDays: 
 export const PERFECT_WEEK_GEMS = 2;
 
 /** A revive on the death screen: one fixed price that never climbs, once per boss. */
-export const REVIVE_GEMS = 15;
+export const REVIVE_GEMS = 30;
+
+/** A dungeon's gem unlock, permanent once bought (the gem sim: about 2 by rank V for a free player). Dungeons come later. */
+export const DUNGEON_GEMS = 200;
 
 /** What a death takes (the prestige design §3): levels, a share of carried gold, equipped items, and boss power. */
 export const DEATH_SETBACK = { levels: 1, goldPct: 10, items: 1, bossPower: 3 } as const;

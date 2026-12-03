@@ -98,8 +98,8 @@ describe('ShopSection', () => {
       it('the EXP potions are priced in gems', async () => {
         hero(100000);
         const wrapper = await open();
-        expect(potion(wrapper, 'EXP Potion').find('.price').attributes('aria-label')).toBe('5 gems');
-        expect(potion(wrapper, 'Double EXP').find('.price').attributes('aria-label')).toBe('25 gems');
+        expect(potion(wrapper, 'EXP Potion').find('.price').attributes('aria-label')).toBe('30 gems');
+        expect(potion(wrapper, 'Double EXP').find('.price').attributes('aria-label')).toBe('80 gems');
       });
 
       it('an active boost shows days left', async () => {

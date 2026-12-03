@@ -5,17 +5,23 @@
 // starting gem prices (§10). Every gold price but the talents' now comes from days of income
 // (effort.ts, the user's goals of 2026-12-02; a 50-seed run's "To apply"
 // line), including the new prestige price. The gold prices the game charges, the
-// shop's shares and the weekly stock are the engine's (constants/economy.ts),
-// copied in here; a plain object so the
+// shop's shares, the weekly stock and the gem prices (but the hero skin's) are
+// the engine's (constants/economy.ts), copied in here; a plain object so the
 // worker can patch it (--set PRICES.items.rare=700) before the runner loads.
 
 import {
   CATALOG_ALL,
   CATALOG_SHARE,
   DEAL_SHARE,
+  DUNGEON_GEMS,
+  FREEZE,
+  GEM_POTION_PRICES,
+  GOLD_POUCHES,
   ITEM_PRICES,
   PRESTIGE_GOLD,
   RESTOCK_CAP,
+  RESTOCK_GEMS,
+  REVIVE_GEMS,
   SELL_SHARE,
   SLOT_PRICES,
   TALENT_GOLD,
@@ -81,29 +87,24 @@ export const PRICES = {
    */
   prestige: [...PRESTIGE_GOLD] as number[],
   /**
-   * Stage 3's starting gem prices (the rework design §10): each time saver
-   * priced against its own effect, the second chances cheap. Placeholders the
-   * sim sets: the final prices come from its results, not the other way round.
+   * Stage 3's gem prices (the rework design §10), set from the gem sim
+   * (2026-12-03) and now the engine's: each time saver priced against its own
+   * effect, the second chances cheap. The hero skin is still the sim's own.
    */
   gems: {
     /** Gold Pouches: `gems` for `bossKills` boss kills of gold, each at most once every `everyDays` days. */
-    pouches: { small: { gems: 25, bossKills: 1 }, large: { gems: 45, bossKills: 2 }, everyDays: 1 } as Record<PouchSize, { gems: number; bossKills: number }> & { everyDays: number },
-    /**
-     * The EXP Potion (+25% EXP, 3 days) and Double EXP (3 days); one boost at a
-     * time. The user's picks after the gem sim (2026-12-03): 30, and 80 with
-     * Double EXP weakened to +50% (the engine's DOUBLE_EXP_BONUS, still 1 until
-     * the game takes it: run with --set DOUBLE_EXP_BONUS=0.5).
-     */
-    expPotion: 30,
-    doubleExp: 80,
-    restock: 15,
+    pouches: { small: { ...GOLD_POUCHES.small }, large: { ...GOLD_POUCHES.large }, everyDays: 1 } as Record<PouchSize, { gems: number; bossKills: number }> & { everyDays: number },
+    /** The EXP Potion (+25% EXP, 3 days) and Double EXP (+50%, 3 days); one boost at a time. */
+    expPotion: GEM_POTION_PRICES.exp as number,
+    doubleExp: GEM_POTION_PRICES['double-exp'] as number,
+    restock: RESTOCK_GEMS as number,
     restockCap: RESTOCK_CAP as number,
     /** Flat, on every death. */
-    revive: 30,
-    freezePerDay: 2,
+    revive: REVIVE_GEMS as number,
+    freezePerDay: FREEZE.gemsPerDay,
     heroSkin: 280,
     /** A free player's gems buy about 2 by rank V at 200 (the gem sim, 2026-12-03; 150 gave about 3). */
-    dungeon: 200,
+    dungeon: DUNGEON_GEMS as number,
     /** The login bonus: `gems` for every `everyDays` days logged in (a missed day pauses the count). */
     login: { gems: 2, everyDays: 7 },
   },

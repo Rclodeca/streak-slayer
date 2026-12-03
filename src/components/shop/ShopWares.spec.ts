@@ -105,7 +105,7 @@ describe('ShopWares', () => {
     const key = () => wrapper.find('.shop-restock-key');
     expect(key().attributes('disabled')).toBeUndefined();
     await key().trigger('click');
-    expect(accountStore.account.gems).toBe(20);
+    expect(accountStore.account.gems).toBe(15);
     expect(key().attributes('disabled')).toBeDefined();
     expect(key().text()).toBe('Restocked today');
   });

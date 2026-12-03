@@ -104,20 +104,29 @@ describe('potions', () => {
 describe('EXP potions for gems', () => {
   const c = makeCharacter({ gold: 1000 });
 
-  it('the EXP Potion costs 5 gems and leaves gold alone', () => {
-    expect(tonicState(c, 'exp', DAY, 5)).toMatchObject({ price: 5, currency: 'gems', status: 'buy' });
-    const bought = buyTonic(c, 'exp', DAY, 5)!;
-    expect(bought.gemsSpent).toBe(5);
+  it('the EXP Potion costs 30 gems and leaves gold alone', () => {
+    expect(tonicState(c, 'exp', DAY, 29).status).toBe('short');
+    expect(tonicState(c, 'exp', DAY, 30)).toMatchObject({ price: 30, currency: 'gems', status: 'buy' });
+    const bought = buyTonic(c, 'exp', DAY, 30)!;
+    expect(bought.gemsSpent).toBe(30);
     expect(characterGold(bought.character)).toBe(characterGold(c));
     expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 0.25, durationDays: 3 });
   });
 
-  it('Double EXP costs 25 gems for +100% EXP over 3 days', () => {
-    expect(tonicState(c, 'double-exp', DAY, 24).status).toBe('short');
-    expect(buyTonic(c, 'double-exp', DAY, 24)).toBeNull();
-    const bought = buyTonic(c, 'double-exp', DAY, 25)!;
-    expect(bought.gemsSpent).toBe(25);
-    expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 1, durationDays: 3 });
+  it('Double EXP costs 80 gems for +50% EXP over 3 days', () => {
+    expect(TUNING.DOUBLE_EXP_BONUS).toBe(0.5);
+    expect(tonicState(c, 'double-exp', DAY, 79).status).toBe('short');
+    expect(buyTonic(c, 'double-exp', DAY, 79)).toBeNull();
+    expect(tonicState(c, 'double-exp', DAY, 80)).toMatchObject({ price: 80, currency: 'gems', status: 'buy' });
+    const bought = buyTonic(c, 'double-exp', DAY, 80)!;
+    expect(bought.gemsSpent).toBe(80);
+    expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 0.5, durationDays: 3 });
+  });
+
+  it('a +100% boost from before the update still reads as Double EXP', () => {
+    const old = applyExpBoost(c, DAY, 1, 3);
+    expect(tonicState(old, 'double-exp', DAY, 999).status).toBe('active');
+    expect(tonicState(old, 'exp', DAY, 999).status).toBe('buy');
   });
 
   it('buying one EXP potion replaces the other', () => {
@@ -125,13 +134,13 @@ describe('EXP potions for gems', () => {
     expect(tonicState(single, 'double-exp', DAY, 99).status).toBe('buy');
     const doubled = buyTonic(single, 'double-exp', DAY, 99)!.character;
     expect(doubled.statusEffects!.filter((e) => e.type === 'expBoost')).toHaveLength(1);
-    expect(activeExpBoost(doubled, DAY)!.bonus).toBe(1);
+    expect(activeExpBoost(doubled, DAY)!.bonus).toBe(TUNING.DOUBLE_EXP_BONUS);
   });
 
   it('an old gold EXP Potion runs out as it was', () => {
     const old = applyExpBoost(c, addDaysToDayKey(DAY, -1)); // bought yesterday, under the old gold price
     expect(tonicState(old, 'exp', DAY, 0)).toMatchObject({ status: 'active', daysLeft: 2 });
-    expect(tonicState(old, 'double-exp', DAY, 25).status).toBe('buy');
+    expect(tonicState(old, 'double-exp', DAY, 80).status).toBe('buy');
   });
 
   it('crit and mending stay on gold', () => {

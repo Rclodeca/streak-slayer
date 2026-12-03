@@ -1005,16 +1005,16 @@ describe('reviveForGems', () => {
   });
 
   it('opens again on every fall against the same boss', () => {
-    expect(reviveState(fallen(), 20)).toBe('buy');
-    const again = { ...reviveForGems(fallen(), 20)!.character, currentHealth: 0 };
-    expect(reviveState(again, 20)).toBe('buy');
-    expect(reviveForGems(again, 20)).not.toBeNull();
-    expect(reviveState(again, 9)).toBe('short');
+    expect(reviveState(fallen(), REVIVE_GEMS)).toBe('buy');
+    const again = { ...reviveForGems(fallen(), REVIVE_GEMS)!.character, currentHealth: 0 };
+    expect(reviveState(again, REVIVE_GEMS)).toBe('buy');
+    expect(reviveForGems(again, REVIVE_GEMS)).not.toBeNull();
+    expect(reviveState(again, REVIVE_GEMS - 1)).toBe('short');
   });
 
   it('ignores an old save\'s revive mark, and migrateCharacter drops it', () => {
     const old = { ...fallen(), revivedAtBoss: 4 } as Character;
-    expect(reviveState(old, 20)).toBe('buy');
+    expect(reviveState(old, REVIVE_GEMS)).toBe('buy');
     expect('revivedAtBoss' in migrateCharacter(old, createRng(1))).toBe(false);
   });
 });

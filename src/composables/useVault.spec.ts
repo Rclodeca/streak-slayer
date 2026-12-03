@@ -31,13 +31,13 @@ describe('useVault', () => {
   }
 
   it('each pouch turns gems into gold once a day, the other still open', () => {
-    const { characterStore, vault } = stocked(50);
+    const { characterStore, vault } = stocked(70);
     const gold = pouchGold('large', useBossStore().boss.index);
     expect(vault.pouches.value.large).toMatchObject({ status: 'buy', gold });
     expect(vault.buyPouch('large')).toBe(true);
     expect(vault.buyPouch('large')).toBe(false);
     expect(characterStore.character.gold).toBe(gold);
-    expect(useAccountStore().account.gems).toBe(50 - GOLD_POUCHES.large.gems);
+    expect(useAccountStore().account.gems).toBe(70 - GOLD_POUCHES.large.gems);
     expect(vault.pouches.value.large.status).toBe('cooldown');
     expect(vault.pouches.value.small.status).toBe('buy');
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Large Gold Pouch', gems: GOLD_POUCHES.large.gems, gold });

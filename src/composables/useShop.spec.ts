@@ -112,17 +112,17 @@ describe('useShop', () => {
     expect(characterStore.character.gold).toBe(1000);
   });
 
-  it('restock spends 10 gems, redraws the four and logs it, once a day', () => {
+  it('restock spends 15 gems, redraws the four and logs it, once a day', () => {
     const { shop } = stocked();
     const accountStore = useAccountStore();
     accountStore.account.gems = 30;
     expect(shop.restockRow.value.status).toBe('buy');
     expect(shop.restock()).toBe(true);
-    expect(accountStore.account.gems).toBe(20);
-    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-restocked', gems: 10 });
+    expect(accountStore.account.gems).toBe(15);
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-restocked', gems: 15 });
     expect(shop.restockRow.value.status).toBe('used');
     expect(shop.restock()).toBe(false);
-    expect(accountStore.account.gems).toBe(20);
+    expect(accountStore.account.gems).toBe(15);
   });
 
   it('a potion is used at once, taken out of stock and logged', () => {
@@ -138,12 +138,12 @@ describe('useShop', () => {
   it("a gem potion spends the account's gems and logs a Vault buy", () => {
     const { characterStore, shop } = stocked();
     const accountStore = useAccountStore();
-    accountStore.account.gems = 30;
+    accountStore.account.gems = 85;
     expect(shop.buyTonic('double-exp')).toBe(true);
     expect(accountStore.account.gems).toBe(5);
     expect(characterStore.character.gold).toBe(100000);
-    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Double EXP', gems: 25 });
-    expect(useToast().current.value).toMatchObject({ title: 'Double EXP', text: '+100% EXP · 3 days' });
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Double EXP', gems: 80 });
+    expect(useToast().current.value).toMatchObject({ title: 'Double EXP', text: '+50% EXP · 3 days' });
     useToast().dismiss();
   });
 

@@ -32,8 +32,12 @@ export function tonicEffect(character: Character, id: TonicId): string {
   return `Heal ${formatCompact((effectiveStat(character, 'health') * TUNING.DRAUGHT_HEAL_PCT) / 100)} HP.`;
 }
 
-/** The two EXP potions share one boost: the one running is the row whose bonus it carries, so the other stays buyable and replaces it. */
-const isDouble = (bonus: number) => bonus === TUNING.DOUBLE_EXP_BONUS;
+/**
+ * The two EXP potions share one boost: the one running is the row whose bonus
+ * it carries, so the other stays buyable and replaces it. Any bonus but the
+ * EXP Potion's is Double EXP, so a +100% one from before it was weakened still is.
+ */
+const isDouble = (bonus: number) => bonus !== TUNING.EXP_BOOST_BONUS;
 const BOOSTS = {
   crit: activeCritBoost,
   heal: activeHealBoost,

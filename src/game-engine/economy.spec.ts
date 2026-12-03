@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { TALENT_DEFS } from './constants/talentTree';
 import {
   CATALOG_ALL,
+  DUNGEON_GEMS,
   FREE_GEM_SOURCES,
+  GEM_POTION_PRICES,
   GOLD_POUCHES,
   ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
@@ -48,17 +50,20 @@ describe('the gem price sheet', () => {
     expect(FREE_GEM_SOURCES).toEqual({ start: 30, levels: 120, trials: 275, dungeonFirstClears: 100, prestige: 400 });
   });
 
-  it('one-time gems cover a hero skin and two revives, with 775 to spare (talents take no gems)', () => {
+  it('one-time gems cover a hero skin and two revives, with 745 to spare (talents take no gems)', () => {
     const oneTime = Object.values(FREE_GEM_SOURCES).reduce((a, b) => a + b, 0);
     const need = SKIN_PRICES.hero + 2 * REVIVE_GEMS;
-    expect(need).toBe(150);
-    expect(oneTime - need).toBe(775);
+    expect(need).toBe(180);
+    expect(oneTime - need).toBe(745);
   });
 
-  it('prices the gem sinks', () => {
-    expect(REVIVE_GEMS).toBe(15);
+  it('prices the gem sinks (the gem sim, 2026-12-03)', () => {
+    expect(REVIVE_GEMS).toBe(30);
+    expect(RESTOCK_GEMS).toBe(15);
+    expect(DUNGEON_GEMS).toBe(200);
+    expect(GEM_POTION_PRICES).toEqual({ exp: 30, 'double-exp': 80 });
+    expect(GOLD_POUCHES).toEqual({ small: { gems: 25, bossKills: 1 }, large: { gems: 45, bossKills: 2 } });
     expect(SKIN_PRICES).toEqual({ hero: 120, home: 90, arena: 90, premium: 150 });
-    expect(GOLD_POUCHES).toEqual({ small: { gems: 15, bossKills: 1 }, large: { gems: 25, bossKills: 2 } });
   });
 
   it('the trial sets pay 275 gems and 4 boss kills of gold', () => {
@@ -150,7 +155,7 @@ describe('the weekly stock and the permanent shop', () => {
     expect(CATALOG_ALL).toEqual(['common']);
   });
 
-  it('stocks 4 a week by level band, and restocks for 10 gems once a day', () => {
+  it('stocks 4 a week by level band, and restocks for 15 gems once a day', () => {
     expect(WEEKLY_STOCK).toEqual({
       size: 4,
       bands: [
@@ -161,6 +166,6 @@ describe('the weekly stock and the permanent shop', () => {
       relicAfterDry: 2,
       unfoundOnly: true,
     });
-    expect([RESTOCK_GEMS, RESTOCK_CAP]).toEqual([10, 1]);
+    expect([RESTOCK_GEMS, RESTOCK_CAP]).toEqual([15, 1]);
   });
 });

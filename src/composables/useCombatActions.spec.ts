@@ -586,7 +586,7 @@ describe('useCombatActions', () => {
     const characterStore = useCharacterStore();
     const bossStore = useBossStore();
     const accountStore = useAccountStore();
-    accountStore.account.gems = 25;
+    accountStore.account.gems = 35;
     const habit = habitStore.addHabit('Exercise', 'daily', 'hard', false, createRng());
     characterStore.character = { ...characterStore.character, currentHealth: 1 };
     bossStore.setBoss({ ...bossStore.boss, physicalAttack: 1000, magicAttack: 1000, index: 3 });
@@ -596,7 +596,7 @@ describe('useCombatActions', () => {
     expect(revive()).toBe(true);
     expect(revive()).toBe(false);
 
-    expect(accountStore.account.gems).toBe(25 - REVIVE_GEMS);
+    expect(accountStore.account.gems).toBe(35 - REVIVE_GEMS);
     expect(useDeathScreen().isDead.value).toBe(false);
     expect(useReviveNotice().visible.value).toBe(true);
     expect(characterStore.character.currentHealth).toBeCloseTo(effectiveStat(characterStore.character, 'health') * 0.5, 5);

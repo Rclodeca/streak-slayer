@@ -229,18 +229,18 @@ describe('the weekly stock', () => {
   describe('restocking', () => {
     const rich = (gems: number) => ({ ...stocked(12), gems });
 
-    it('reads buy with 10 gems, short with 9, used after one restock that day, and buy again the next day', () => {
-      expect(restockState(rich(10), WED)).toEqual({ gems: 10, status: 'buy' });
-      expect(restockState(rich(9), WED).status).toBe('short');
+    it('reads buy with 15 gems, short with 14, used after one restock that day, and buy again the next day', () => {
+      expect(restockState(rich(15), WED)).toEqual({ gems: 15, status: 'buy' });
+      expect(restockState(rich(14), WED).status).toBe('short');
       const once = restockWeek(rich(30), makeCharacter({ level: 12 }), WED, createRng(4))!;
       expect(restockState(once, WED).status).toBe('used');
       expect(restockState(once, '2026-12-03').status).toBe('buy');
     });
 
-    it('takes 10 gems and redraws the four, keeping the week and its dry count', () => {
+    it('takes 15 gems and redraws the four, keeping the week and its dry count', () => {
       const before = { ...rich(30), weeklyStock: { ...rich(30).weeklyStock!, dryStocks: 1 } };
       const after = restockWeek(before, makeCharacter({ level: 12 }), WED, createRng(4))!;
-      expect(after.gems).toBe(20);
+      expect(after.gems).toBe(15);
       expect(after.weeklyStock).toMatchObject({ weekKey: MON, dryStocks: 1, restockDayKey: WED, restocks: 1 });
       expect(after.weeklyStock!.wares).toHaveLength(4);
       expect(ids(after)).not.toEqual(ids(before));
@@ -250,7 +250,7 @@ describe('the weekly stock', () => {
       const hero = makeCharacter({ level: 12 });
       const once = restockWeek(rich(30), hero, WED, createRng(4))!;
       expect(restockWeek(once, hero, WED, createRng(5))).toBeNull();
-      expect(restockWeek(rich(9), hero, WED, createRng(5))).toBeNull();
+      expect(restockWeek(rich(14), hero, WED, createRng(5))).toBeNull();
       expect(restockWeek({ ...createAccount(), gems: 30 }, hero, WED, createRng(5))).toBeNull();
       expect(restockWeek(rich(30), hero, '2026-12-07', createRng(5))).toBeNull();
       expect(restockWeek(rich(30), { ...hero, currentHealth: 0 }, WED, createRng(5))).toBeNull();

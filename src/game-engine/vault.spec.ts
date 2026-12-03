@@ -30,10 +30,10 @@ describe('the Gold Pouches', () => {
 
   it('the small pays one kill of gold for its gems, the large two, each once a day', () => {
     const character = makeCharacter({ gold: 50 });
-    expect(pouchState(character, 'small', 99, 10, DAY)).toEqual({ gems: 15, gold: 140, status: 'buy' });
-    expect(pouchState(character, 'large', 99, 10, DAY)).toEqual({ gems: 25, gold: 280, status: 'buy' });
+    expect(pouchState(character, 'small', 99, 10, DAY)).toEqual({ gems: 25, gold: 140, status: 'buy' });
+    expect(pouchState(character, 'large', 99, 10, DAY)).toEqual({ gems: 45, gold: 280, status: 'buy' });
     const small = buyPouch(character, 'small', 99, 10, DAY)!;
-    expect(small).toMatchObject({ gold: 140, gemsSpent: 15 });
+    expect(small).toMatchObject({ gold: 140, gemsSpent: 25 });
     expect(small.character.gold).toBe(190);
     expect(pouchState(small.character, 'small', 99, 10, DAY).status).toBe('cooldown');
     expect(buyPouch(small.character, 'small', 99, 10, DAY)).toBeNull();
