@@ -2,7 +2,7 @@
 // outlives every run. Saved inside the main save (see plugins/saveState.ts).
 
 import { defineStore } from 'pinia';
-import { addGems, buySkin, claimPurse, createAccount, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordLevel, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
+import { addGems, buySkin, claimPurse, createAccount, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
 import type { Account, Habit, MissSpan, SkinDef, SkinSlot, TaskGroup } from '../game-engine';
 
 export const useAccountStore = defineStore('account', {
@@ -20,6 +20,12 @@ export const useAccountStore = defineStore('account', {
       const { account, gemsPaid } = recordLevel(this.account, level);
       if (account !== this.account) this.account = account;
       return gemsPaid;
+    },
+
+    /** Records every item in `itemIds` the account hasn't found yet. */
+    recordFound(itemIds: readonly string[]) {
+      const account = recordFound(this.account, itemIds);
+      if (account !== this.account) this.account = account;
     },
 
     /** Settles the perfect week on a rollover in `nowWeekKey` (see settlePerfectWeek); returns the gems paid. */

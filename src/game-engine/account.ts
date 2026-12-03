@@ -36,6 +36,10 @@ export interface Account {
   // The player's names for the task group slots (see taskGroups.ts). Only
   // renamed slots are kept; missing = every slot has its default name.
   taskGroupNames?: Partial<Record<TaskGroup, string>>;
+  // Every item that ever entered a hero's held items, in the order found, so
+  // the permanent shop and the weekly stock know them through every prestige
+  // (see recordFound). Missing = none; an old save is seeded from its hero.
+  foundItemIds?: string[];
 }
 
 export function createAccount(): Account {
@@ -72,6 +76,18 @@ export function addGems(account: Account, gems: number): Account {
 export function spendGems(account: Account, gems: number): Account | null {
   if (account.gems < gems) return null;
   return { ...account, gems: account.gems - gems };
+}
+
+/** The ids of every item the account has found. */
+export function foundOf(account: Account): readonly string[] {
+  return account.foundItemIds ?? [];
+}
+
+/** Adds the ids in `itemIds` not found before, in order. The same account back when none are new. */
+export function recordFound(account: Account, itemIds: readonly string[]): Account {
+  const found = foundOf(account);
+  const fresh = itemIds.filter((id, i) => !found.includes(id) && itemIds.indexOf(id) === i);
+  return fresh.length ? { ...account, foundItemIds: [...found, ...fresh] } : account;
 }
 
 /** Whether the daily purse is still to claim on `dayKey`. */

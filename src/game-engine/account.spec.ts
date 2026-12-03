@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyExpCurveToAccount, claimPurse, createAccount, payStartingGems, purseDue, recordLevel, spendGems } from './account';
+import { applyExpCurveToAccount, claimPurse, createAccount, foundOf, payStartingGems, purseDue, recordFound, recordLevel, spendGems } from './account';
 import { purseGold, STARTING_GEMS } from './constants/economy';
 
 describe('starting gems', () => {
@@ -75,5 +75,19 @@ describe('applyExpCurveToAccount', () => {
   it('leaves a new account alone', () => {
     const account = createAccount();
     expect(applyExpCurveToAccount(account)).toBe(account);
+  });
+});
+
+describe('the items found', () => {
+  it('reads none on an account from before the list', () => {
+    expect(foundOf(createAccount())).toEqual([]);
+  });
+
+  it('adds only the new ids, in order, and hands the same account back when none are new', () => {
+    const once = recordFound(createAccount(), ['a', 'b']);
+    expect(foundOf(once)).toEqual(['a', 'b']);
+    const twice = recordFound(once, ['b', 'c', 'a']);
+    expect(foundOf(twice)).toEqual(['a', 'b', 'c']);
+    expect(recordFound(twice, ['c', 'a'])).toBe(twice);
   });
 });

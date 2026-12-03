@@ -187,7 +187,7 @@ export { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL } from './constants/trials';
 export { characterGold } from './gold';
 
 export type { Account } from './account';
-export { addGems, applyExpCurveToAccount, claimPurse, createAccount, payStartingGems, purseDue, recordLevel, spendGems } from './account';
+export { addGems, applyExpCurveToAccount, claimPurse, createAccount, foundOf, payStartingGems, purseDue, recordFound, recordLevel, spendGems } from './account';
 export { renameTaskGroup, TASK_GROUP_DEFAULT_NAMES, TASK_GROUP_NAME_MAX, TASK_GROUPS, taskGroupName } from './taskGroups';
 export type { PrestigeMark, PrestigeRankDef, PrestigeSpecial } from './prestige';
 export {

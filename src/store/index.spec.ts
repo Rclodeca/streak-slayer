@@ -305,4 +305,15 @@ describe('the account in a save', () => {
     expect(useAccountStore().account).toEqual({ gems: STARTING_GEMS + 4, highestLevel: 5, startingGemsPaid: true, expCurveApplied: true });
     expect(activityLogStore.entries.at(-1)).toMatchObject({ kind: 'gems', amount: 4, reason: 'level' });
   });
+  it('seeds the items found from an old save\'s held items, then records each one the hero gains, and keeps them', () => {
+    const rng = createRng(1);
+    const character = { ...createCharacter(rng), ownedItemIds: ['steel-sword', 'padded-vest'], equippedItemIds: ['steel-sword', 'padded-vest'] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, character, boss: generateBoss(1, rng), habits: [], account: { gems: 0, highestLevel: 1 } }));
+    const { characterStore } = initializeStores();
+    expect(useAccountStore().account.foundItemIds).toEqual(['steel-sword', 'padded-vest']);
+    characterStore.setCharacter({ ...characterStore.character, ownedItemIds: [...characterStore.character.ownedItemIds, 'lucky-coin'] });
+    expect(useAccountStore().account.foundItemIds).toEqual(['steel-sword', 'padded-vest', 'lucky-coin']);
+    characterStore.setCharacter({ ...characterStore.character, ownedItemIds: ['padded-vest', 'lucky-coin'] });
+    expect(useAccountStore().account.foundItemIds).toEqual(['steel-sword', 'padded-vest', 'lucky-coin']);
+  });
 });
