@@ -4,7 +4,7 @@ import { createLedger, log, toJSON } from './ledger';
 import type { Ledger } from './ledger';
 import type { Hit, MilestoneId } from './milestones';
 import { PRICES, prestigePrice, treeGold } from './prices';
-import { budgetTable, byClimbTable, climbTable, curveTable, dropTable, firstWornTable, gearTable, goalsTable, incomeTable, ladderDaysTable, listTable, medianHit, pouchTable, priceDaysTable, sourceTable, speedUp, styleLengths, targetTable, unspentTable } from './report';
+import { budgetTable, byClimbTable, climbTable, curveTable, deathTable, dropTable, firstWornTable, gearTable, goalsTable, goldRatioTable, incomeTable, ladderDaysTable, listTable, medianHit, priceDaysTable, sourceTable, speedTable, speedUp, styleLengths, targetTable, unspentTable } from './report';
 import { SHOPPING_LIST, listPrice } from './shoppingList';
 
 const at = (day: number): Hit => ({ day, climb: 1, climbDay: day });
@@ -24,10 +24,10 @@ describe('medianHit', () => {
 
 describe('targetTable', () => {
   it('marks a milestone no run reached, and one on time', () => {
-    const runs = [run({ 'first-skin': at(60) })];
+    const runs = [run({ 'first-skin': at(140) })];
     const rows = targetTable({ free: runs, light: runs, heavy: runs });
     const skin = rows.find((r) => r[0] === 'First bought skin')!;
-    expect(skin).toContain('d60 (I·60)');
+    expect(skin).toContain('d140 (I·140)');
     expect(skin[4]).toBe('hit');
     const dungeon = rows.find((r) => r[0] === 'First gem dungeon')!;
     expect(dungeon[3]).toBe('—');
@@ -262,16 +262,44 @@ describe('climb tables', () => {
     expect(unspentTable(runs)[0]).toEqual(['I', '1000', '1000', '500', '17%']);
   });
 
-  it('flags a heavy payer over the pouch cap', () => {
-    const light = [run({}, (l) => {
-      daily(l, 'kills', 30);
-      log(l, 1, 1, 'gold', 'earn', 'pouch', 100);
+  it('reads payer gold against the free player\'s, play and pouches apart', () => {
+    const free = [run({}, (l) => daily(l, 'kills', 100))];
+    const light = [run({}, (l) => { daily(l, 'kills', 100); daily(l, 'pouch', 20); })];
+    const heavy = [run({}, (l) => { daily(l, 'kills', 100); daily(l, 'pouch', 80); })];
+    expect(goldRatioTable(free, light, heavy)[0]).toEqual(['I', '3000', '3000', '600', '1.20', '3000', '2400', '1.80', 'warn']);
+  });
+
+  it('reads the speed spender\'s climb gold and length against the free player\'s', () => {
+    const free = [run({}, (l) => daily(l, 'kills', 100), [1, 31])];
+    const speed = [run({}, (l) => daily(l, 'kills', 120, 26), [1, 27])];
+    expect(speedTable(free, speed)[0]).toEqual(['I', '3000', '3120', '1.04', '30', '26', 'warn']);
+  });
+
+  it('reads only finished climbs in the ratio and speed tables', () => {
+    const half = [run({}, (l) => daily(l, 'kills', 100, 10), [1])];
+    expect(goldRatioTable(half, half, half)).toEqual([]);
+    expect(speedTable(half, half)).toEqual([]);
+  });
+
+  it('reads deaths, revives and what the revives kept', () => {
+    const runs = [run({}, (l) => {
+      log(l, 5, 1, 'count', 'earn', 'deaths', 2);
+      log(l, 9, 1, 'count', 'earn', 'revives', 1);
+      log(l, 9, 1, 'count', 'earn', 'revive-gold', 40);
     })];
-    const heavy = [run({}, (l) => {
-      daily(l, 'kills', 20);
-      daily(l, 'pouch', 20);
+    expect(deathTable(runs)[0]).toEqual(['I', '2.0', '1.0', '1.0', '40']);
+  });
+
+  it('carries each climb\'s gems into the next', () => {
+    const runs = [run({}, (l) => {
+      log(l, 1, 1, 'gems', 'earn', 'start', 30);
+      log(l, 20, 1, 'gems', 'spend', 'revive', 30);
+      log(l, 30, 1, 'gems', 'earn', 'trials', 50);
+      log(l, 31, 2, 'gems', 'earn', 'prestige', 80);
     })];
-    expect(pouchTable(light, heavy)[0]).toEqual(['I', '10%', '50%', 'over']);
+    const rows = byClimbTable(runs, 'gems').rows;
+    expect(rows.find((r) => r[1] === 'carried in')).toEqual(['', 'carried in', '0', '50']);
+    expect(rows.find((r) => r[1] === 'carried out')).toEqual(['', 'carried out', '50', '130']);
   });
 
   it('reads each talent style\'s climb lengths and the day rank V lands', () => {

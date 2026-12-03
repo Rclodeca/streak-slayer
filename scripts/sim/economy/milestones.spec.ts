@@ -33,7 +33,13 @@ describe('checkTarget', () => {
 
   it('labels every milestone, and holds targets for the ones off the shopping list', () => {
     expect(Object.keys(LABELS)).toHaveLength(18);
-    expect(Object.keys(TARGETS)).toEqual(['first-top-node', 'tree-full', 'first-relic', 'first-skin', 'first-dungeon']);
+    expect(Object.keys(TARGETS)).toEqual(['first-top-node', 'tree-full', 'first-relic', 'first-skin', 'first-dungeon', 'second-dungeon']);
+  });
+
+  it('holds stage 3\'s gem targets', () => {
+    expect(TARGETS['first-dungeon']).toEqual({ free: { days: [35, 50] }, payer: { days: [1, 1] }, text: ['~day 35–50', 'day 1'] });
+    expect(TARGETS['first-skin']).toEqual({ free: { days: [112, 168] }, payer: { days: [1, 1] }, text: ['~climb IV (~day 140)', 'day 1'] });
+    expect(TARGETS['second-dungeon']).toEqual({ free: { climb: 5, late: true }, payer: { days: [24, 36] }, text: ['late climb V', '~day 30'] });
   });
 });
 

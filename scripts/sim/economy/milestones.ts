@@ -71,8 +71,10 @@ export const TARGETS: Partial<Record<MilestoneId, { free: Target; payer: Target;
   'tree-full': { free: { days: [200, 300] }, payer: { climb: 4 }, text: ['~rank V (~day 250)', '~rank IV'] },
   // Moved from climb II (payer late climb I) on 2026-12-02: with all slots, 1–2 Overdrives and rerolls and the prestige price in climb II, the relic is climb III's save.
   'first-relic': { free: { climb: 3 }, payer: { climb: 2 }, text: ['climb III', 'climb II'] },
-  'first-skin': { free: { days: [48, 72] }, payer: { days: [1, 1] }, text: ['~day 60', 'day 1'] },
-  'first-dungeon': { free: { days: [96, 144] }, payer: { days: [24, 36] }, text: ['~day 120', '~day 30'] },
+  // Stage 3's gem targets (the rework design §9, 2026-12-03): a free player affords 1 bought skin and 2 dungeons by rank V.
+  'first-skin': { free: { days: [112, 168] }, payer: { days: [1, 1] }, text: ['~climb IV (~day 140)', 'day 1'] },
+  'first-dungeon': { free: { days: [35, 50] }, payer: { days: [1, 1] }, text: ['~day 35–50', 'day 1'] },
+  'second-dungeon': { free: { climb: 5, late: true }, payer: { days: [24, 36] }, text: ['late climb V', '~day 30'] },
 };
 
 const LATE_FROM = 2 / 3;
