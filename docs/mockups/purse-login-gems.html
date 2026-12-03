@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Purse gems</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The login bonus in the daily purse: four options, Pixel-cut on Midnight. Each on an ordinary day (day 3) and on a 7th day. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1180px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; }
+button { font: inherit; }
+svg { flex: none; }
+
+.opt { margin: 0 0 46px; }
+.opt h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+.opt .note { text-align: center; margin: 0 auto 16px; max-width: 660px; font-size: 14px; color: #8f8ca8; }
+.row { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; align-items: flex-start; }
+.col { width: 350px; max-width: 100%; }
+.col-head { text-align: center; margin: 0 0 8px; font: 700 12px 'Cinzel', serif; letter-spacing: .16em; color: #8f8ca8; text-transform: uppercase; }
+
+.screen {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --sunk-hi: #0f1018; --sunk-lo: #2c2c47;
+  --code-bg: #202030; --line-faint: rgba(150, 141, 126, .16); --moon: #dfe0f0;
+  --brass: #d2bb85; --dim: #8384a0; --coin: #f0c64e; --gem: #6fd6ea;
+  --button-fill: #cdcedf; --button-line: rgba(255,255,255,.4); --button-text: #20202e; --button-lip: #828398;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; min-height: 520px; padding: 22px 16px; display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(0deg, #161624 0 58px, #11121b 58px 70px); border-radius: 26px; border: 1px solid #000; overflow: hidden;
+}
+.screen::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+
+/* The purse popup as built (DailyPursePopup.vue). */
+.modal { position: relative; width: 100%; background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 0 16px 18px; color: var(--text); }
+.strip { position: relative; height: 116px; margin: 0 -16px 14px; background: #0e0e19 url('../../public/sprites/home/shop.png') center 60% / 432px auto no-repeat; image-rendering: pixelated; border-bottom: 3px solid var(--card-lip); }
+.strip::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(17,18,27,.45), rgba(17,18,27,.1) 60%, rgba(17,18,27,.6)); }
+.title { position: absolute; z-index: 1; top: 16px; left: 16px; margin: 0; font: 600 15px 'Cinzel', serif; letter-spacing: .24em; color: var(--text-h); text-transform: uppercase; }
+.sum { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 0 12px; }
+.sum svg { width: 30px; height: 30px; color: var(--coin); }
+.sum b { font: 700 38px/1 'Cinzel', serif; color: var(--coin); text-shadow: 0 2px 0 #000; }
+.line { margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--text); }
+.well { background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.claim-wrap { padding-bottom: 3px; margin-top: 16px; }
+.claim { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; cursor: pointer; background: var(--button-fill); color: var(--button-text); clip-path: var(--px2);
+  box-shadow: inset 0 2px 0 var(--button-line), inset 0 -4px 0 var(--button-lip); font: 700 16px 'Alegreya Sans'; }
+.claim svg { width: 18px; height: 18px; color: #a07a12; }
+.claim .gem-ic { color: #2a8fa3; }
+
+/* A · As built: a small well under the gold, the 7th day only. */
+.a-gems { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; padding: 8px 0; font-size: 14px; }
+.a-gems svg { width: 18px; height: 18px; color: var(--gem); }
+.a-gems b { margin-right: 4px; font: 700 19px/1 'Cinzel', serif; color: var(--gem); text-shadow: 0 1px 0 #000; }
+
+/* B · Seven pips: the count every day, the 7th a gem socket. */
+.b-pips { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; padding: 10px 10px; }
+.b-pip { width: 14px; height: 14px; background: #3a3a58; clip-path: var(--px2); box-shadow: inset -2px -2px 0 #24243a; }
+.b-pip.on { background: var(--brass); box-shadow: inset -2px -2px 0 #8b7646, inset 2px 2px 0 #f1dfb0; }
+.b-pip.today { animation: lit 1.6s ease-in-out infinite; }
+.b-socket { display: grid; place-items: center; width: 30px; height: 30px; margin-left: 4px; background: var(--card-lo); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #0b0b13, inset -2px -2px 0 var(--card-hi); color: #4b4b6e; }
+.b-socket svg { width: 17px; height: 17px; }
+.b-socket.lit { color: var(--gem); background: #173944; box-shadow: inset 2px 2px 0 #0b1d24, inset -2px -2px 0 #3c8796, 0 0 0 0 transparent; animation: glow 1.6s ease-in-out infinite; }
+.b-plus { min-width: 26px; font: 700 18px/1 'Cinzel', serif; color: var(--gem); text-shadow: 0 1px 0 #000; }
+.b-plus.dim { color: #4b4b6e; text-shadow: none; font-size: 15px; }
+@keyframes lit { 50% { filter: brightness(1.35); } }
+@keyframes glow { 50% { filter: brightness(1.4) drop-shadow(0 0 4px #6fd6ea); } }
+
+/* C · Gem in the purse: the 7th day's gems beside the gold, in the big row. */
+.c-sum { gap: 14px; }
+.c-sum .pair { display: flex; align-items: center; gap: 8px; }
+.c-sum .sep { width: 3px; height: 30px; background: var(--card-hi); }
+.c-sum .gem svg { color: var(--gem); width: 26px; height: 26px; }
+.c-sum .gem b { color: var(--gem); font-size: 30px; }
+.c-hint { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
+.c-hint svg { width: 13px; height: 13px; color: var(--gem); vertical-align: -2px; margin-right: 3px; }
+
+/* D · Gem on the strip: a medallion in the shop scene's corner. */
+.d-medal { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; justify-items: center; gap: 3px; }
+.d-sock { display: grid; place-items: center; width: 44px; height: 44px; background: rgba(14,14,25,.85); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #0b0b13, inset -2px -2px 0 var(--card-hi); color: #55557a; }
+.d-sock svg { width: 22px; height: 22px; }
+.d-sock.lit { color: var(--gem); background: #173944; box-shadow: inset 2px 2px 0 #0b1d24, inset -2px -2px 0 #3c8796; animation: glow 1.6s ease-in-out infinite; }
+.d-count { padding: 1px 6px; font: 800 12px 'Alegreya Sans'; color: var(--text-h); background: rgba(14,14,25,.85); clip-path: var(--px2); font-variant-numeric: tabular-nums; }
+.d-count.lit { color: var(--gem); }
+
+.legend { max-width: 700px; margin: 10px auto 0; padding: 0 0 0 18px; font-size: 14px; color: #8f8ca8; }
+.legend li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>PURSE GEMS</h1>
+  <p class="lede">The login bonus in the daily purse: 2 gems on every 7th day the purse is claimed. A missed day pauses the count, it doesn't reset it. Each option is shown on day 3 (nothing to pay yet) and on day 7 (paid with Claim). Gold is boss 6's purse, 45.</p>
+
+  <section class="opt">
+    <h2>A · As built</h2>
+    <p class="note">What's in the game now. Nothing on ordinary days; on the 7th a small well under the gold reads +2 and "7 days". Quiet, but there's no hint the gems are coming.</p>
+    <div class="row" data-opt="a"></div>
+  </section>
+
+  <section class="opt">
+    <h2>B · Seven pips</h2>
+    <p class="note">A row of seven pips under the purse every day, filled one per day claimed, ending in a gem socket. Today's pip pulses. On the 7th the socket lights and reads +2. A missed day leaves the row as it was, so the pause shows by itself.</p>
+    <div class="row" data-opt="b"></div>
+  </section>
+
+  <section class="opt">
+    <h2>C · Gem in the purse</h2>
+    <p class="note">On the 7th the gems sit beside the gold in the big row, as part of the purse, and the line changes. Other days carry one small dim line: "Gem in 4 days".</p>
+    <div class="row" data-opt="c"></div>
+  </section>
+
+  <section class="opt">
+    <h2>D · Gem on the strip</h2>
+    <p class="note">A gem medallion in the shop scene's corner with the count under it (3/7). The body of the popup stays as it is. On the 7th it lights and reads +2.</p>
+    <div class="row" data-opt="d"></div>
+  </section>
+
+  <ul class="legend">
+    <li>In every option the gems are paid with Claim, as now, and logged as "7 days +2 gems".</li>
+    <li>The count keeps going past 7 (day 8 starts the next seven); the pips and the counter show the days since the last payout.</li>
+  </ul>
+</div>
+
+<script>
+const ICONS = {
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+};
+const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const GOLD = 45;
+const strip = (extra = '') => `<div class="strip"><h3 class="title">A new day</h3>${extra}</div>`;
+const sum = () => `<p class="sum">${ic('coins')}<b>+${GOLD}</b></p>`;
+const line = (text = 'The merchant leaves a purse at your door.') => `<p class="line">${text}</p>`;
+const claim = (gems) => `<div class="claim-wrap"><button class="claim">${ic('coins')}${gems ? ic('gem', 'gem-ic') : ''}Claim</button></div>`;
+const popup = (body) => `<div class="screen"><div class="modal">${body}</div></div>`;
+
+const RENDER = {
+  a: (day) => popup(strip() + sum() + line() + (day === 7 ? `<p class="a-gems well">${ic('gem')}<b>+2</b>7 days</p>` : '') + claim(false)),
+  b: (day) => {
+    const pips = Array.from({ length: 6 }, (_, i) => `<span class="b-pip ${i < day ? 'on' : ''} ${i === day - 1 ? 'today' : ''}"></span>`).join('');
+    const lit = day === 7;
+    return popup(strip() + sum() + line() + `<div class="b-pips well">${pips}<span class="b-socket ${lit ? 'lit' : ''}">${ic('gem')}</span><span class="b-plus ${lit ? '' : 'dim'}">+2</span></div>` + claim(lit));
+  },
+  c: (day) => day === 7
+    ? popup(strip() + `<p class="sum c-sum"><span class="pair">${ic('coins')}<b>+${GOLD}</b></span><span class="sep"></span><span class="pair gem">${ic('gem')}<b>+2</b></span></p>` + line('A gem glints among the coins.') + claim(true))
+    : popup(strip() + sum() + line() + `<p class="c-hint">${ic('gem')}Gem in ${7 - day} days</p>` + claim(false)),
+  d: (day) => {
+    const lit = day === 7;
+    const medal = `<div class="d-medal"><span class="d-sock ${lit ? 'lit' : ''}">${ic('gem')}</span><span class="d-count ${lit ? 'lit' : ''}">${lit ? '+2' : `${day}/7`}</span></div>`;
+    return popup(strip(medal) + sum() + line() + claim(lit));
+  },
+};
+
+for (const row of document.querySelectorAll('.row')) {
+  const render = RENDER[row.dataset.opt];
+  row.innerHTML = [[3, 'Day 3'], [7, 'Day 7: gems']].map(([day, head]) => `<div class="col"><p class="col-head">${head}</p>${render(day)}</div>`).join('');
+}
+</script>
+</body>
+</html>
