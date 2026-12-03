@@ -64,6 +64,19 @@ button { font: inherit; }
   box-shadow: inset 0 -2px 0 var(--r); }
 .c .tile .p { padding-bottom: 3px; }
 
+/* C2 · C with the rarity line all the way round the art */
+.c2 .tile { clip-path: var(--px3); background: var(--card); box-shadow: inset 0 2px 0 var(--card-hi), inset 0 -3px 0 var(--card-lo); }
+.c2 .tile .well { margin: 3px 3px 0; clip-path: var(--px2);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--r) calc(var(--t) + 14%), #0a0a14) 0, #0b0b16 70%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 75%, #000); }
+.c2 .tile .p { padding-bottom: 3px; }
+
+/* C3 · C with the rarity line round the whole tile */
+.c3 .tile { clip-path: var(--px3); background: var(--card); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 75%, #000), inset 0 4px 0 var(--card-hi), inset 0 -5px 0 var(--card-lo); }
+.c3 .tile .well { margin: 4px 4px 0; clip-path: var(--px2);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--r) calc(var(--t) + 14%), #0a0a14) 0, #0b0b16 70%); }
+.c3 .tile .p { padding-bottom: 4px; }
+
 /* D · socket only, price under it */
 .d .grid { row-gap: 4px; }
 .d .tile .well { clip-path: var(--px3);
@@ -112,6 +125,8 @@ const OPTS = [
   ['A · Now', 'Rarity rim with a rarity-tinted bevel, price on a brass strip.', 'a'],
   ['B · Thin rim, stone strip', 'A 1px rarity line, no bevel; the price sits on the same stone as the app\'s cards.', 'b'],
   ['C · Stone tile, rarity glow', 'Each tile is a stone card like the rest of the app; the rarity is the glow behind the art and one line under it.', 'c'],
+  ['C2 · C, rim round the art', 'C, with the rarity line all the way round the art well instead of only under it.', 'c2'],
+  ['C3 · C, rim round the tile', 'C, with the rarity line round the whole tile, price and all.', 'c3'],
   ['D · Socket, price under', 'The socket alone, rarity rim kept but no bevel; the price is plain text under it, no strip.', 'd'],
 ];
 document.getElementById('wrap').innerHTML = OPTS.map(([h, p, c]) => `<div class="opt"><h2>${h}</h2><p>${p}</p>${phone(c)}</div>`).join('');
