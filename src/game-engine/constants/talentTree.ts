@@ -142,5 +142,14 @@ export const TALENT_DEFS: readonly TalentDef[] = [
 /** Last Stand only applies while the hero's health is below this share of max. */
 export const LAST_STAND_BELOW_PCT = 25;
 
+/** A node's height on its shoot: main nodes 1, 2, 3… from the foot, an offshoot at its parent's, the top node above the last main. Sets its gold (talentRankGold). */
+export function talentNodeHeight(id: TalentId): number {
+  const def = TALENT_DEFS.find((d) => d.id === id)!;
+  const mains = TALENT_DEFS.filter((d) => d.shoot === def.shoot && d.kind === 'main');
+  if (def.kind === 'top') return mains.length + 1;
+  const main = def.kind === 'offshoot' ? def.parent! : def.id;
+  return mains.findIndex((d) => d.id === main) + 1;
+}
+
 /** A heal crit's multiplier: flat, unaffected by Keen Edge, Executioner or Voidcaller's Scepter. */
 export const HEAL_CRIT_MULTIPLIER = 2;

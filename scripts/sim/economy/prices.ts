@@ -4,11 +4,22 @@
 // 20% sell, 40% balanced talents and a 2-kill, 25-gem pouch from 2026-12-02's
 // experiments. Every gold price but the talents' now comes from days of income
 // (effort.ts, the user's goals of 2026-12-02; a 50-seed run's "To apply"
-// line), including the new prestige price; up for review. A plain object so the worker can patch it
-// (--set PRICES.items.rare=700) before the runner loads.
+// line), including the new prestige price. The gold prices the game charges are
+// the engine's (constants/economy.ts), copied in here; a plain object so the
+// worker can patch it (--set PRICES.items.rare=700) before the runner loads.
 
-import { roundPrice } from '../../../src/game-engine/constants/economy';
-import { TALENT_DEFS } from '../../../src/game-engine/constants/talentTree';
+import {
+  ITEM_PRICES,
+  PRESTIGE_GOLD,
+  SELL_SHARE,
+  SLOT_PRICES,
+  TALENT_GOLD,
+  TONIC_GOLD,
+  UPGRADE_PRICES,
+  ladderPrice as engineLadderPrice,
+  roundPrice,
+} from '../../../src/game-engine/constants/economy';
+import { TALENT_DEFS, talentNodeHeight } from '../../../src/game-engine/constants/talentTree';
 import type { TalentId } from '../../../src/game-engine/constants/talentTree';
 import type { ItemRarity } from '../../../src/game-engine/items';
 import { MAX_PRESTIGE } from '../../../src/game-engine/prestige';
@@ -30,7 +41,7 @@ export interface StockBand {
 
 export const PRICES = {
   /** Price by rarity, as the weekly stock sells it: the catalog, a deal and a swap's sale each take a share of it. */
-  items: { common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 } as Record<ItemRarity, number>,
+  items: { ...ITEM_PRICES } as Record<ItemRarity, number>,
   /**
    * The catalog (the permanent shop: every item found, and every item of
    * `catalogAll`) sells at this share of the price, so a rebuy after prestige
@@ -63,16 +74,16 @@ export const PRICES = {
     unfoundOnly: true,
   },
   /** A worn item replaced on a swap sells for this share of its price. */
-  sellShare: 0.3,
+  sellShare: SELL_SHARE as number,
   /** The 5th, 6th, 7th and 8th slots. */
-  slots: [255, 535, 780, 1040],
+  slots: [...SLOT_PRICES] as number[],
   /** Each upgrade's price ladder: the nth buy takes the nth step, the last step repeats. */
-  upgrades: { enchant: [1370, 2130, 3300, 5120, 7945, 12325, 19120, 29660], overdrive: [385, 770, 1545], reroll: [145, 310, 660] },
+  upgrades: { enchant: [...UPGRADE_PRICES.enchant] as number[], overdrive: [...UPGRADE_PRICES.overdrive] as number[], reroll: [...UPGRADE_PRICES.reroll] as number[] },
   /** A talent rank's gold by node height (1 = the foot), the last band for anything higher; top nodes (★) at `top`. */
-  talentGold: { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 },
+  talentGold: { byHeight: [...TALENT_GOLD.byHeight] as number[], top: TALENT_GOLD.top as number },
   /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
   talentShare: { balanced: 0.4, light: 0.1 },
-  supplies: { health: 60 },
+  supplies: { health: TONIC_GOLD as number },
   /**
    * Gold to prestige, by rank taken (the 1st prestige takes the 1st step; the
    * last repeats). Paid from the climb's gold, the rest wiped as before. The
@@ -80,7 +91,7 @@ export const PRICES = {
    * save: ~4½ days of climb I's gold to ~7 of climb V's. Steps 2–5 from days
    * of income; the first kept at the user's 1,000 (the days give ~900).
    */
-  prestige: [1000, 1325, 1750, 2315, 3060],
+  prestige: [...PRESTIGE_GOLD] as number[],
   gems: {
     /** `gems` for `bossKills` boss kills of gold, at most once every `everyDays` days. */
     pouch: { gems: 25, bossKills: 2, everyDays: 1 },
@@ -100,14 +111,8 @@ export const PRICES = {
 
 export type PriceSheet = typeof PRICES;
 
-/** A node's height on its shoot: main nodes 1, 2, 3… from the foot, an offshoot at its parent's, the top node above the last main. */
-export function nodeHeight(id: TalentId): number {
-  const def = TALENT_DEFS.find((d) => d.id === id)!;
-  const mains = TALENT_DEFS.filter((d) => d.shoot === def.shoot && d.kind === 'main');
-  if (def.kind === 'top') return mains.length + 1;
-  const main = def.kind === 'offshoot' ? def.parent! : def.id;
-  return mains.findIndex((d) => d.id === main) + 1;
-}
+/** A node's height on its shoot (the engine's talentNodeHeight). */
+export const nodeHeight = talentNodeHeight;
 
 /** A talent rank's gold: the top price for a top node, else its height's band. */
 export function talentGold(id: TalentId, sheet: PriceSheet = PRICES): number {
@@ -143,7 +148,5 @@ export function prestigePrice(rank: number, sheet: PriceSheet = PRICES): number 
   return ladderPrice(sheet.prestige, rank);
 }
 
-/** The price of the next buy on a ladder with `bought` already bought. */
-export function ladderPrice(ladder: number[], bought: number): number {
-  return ladder[Math.min(bought, ladder.length - 1)];
-}
+/** The price of the next buy on a ladder with `bought` already bought (the engine's). */
+export const ladderPrice = engineLadderPrice;

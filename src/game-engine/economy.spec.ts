@@ -5,24 +5,33 @@ import {
   FREE_GEM_SOURCES,
   GEM_WARE_PRICES,
   GOLD_POUCH,
+  ITEM_PRICES,
   LEVEL_GEM_MILESTONES,
   REVIVE_GEMS,
   SERVICE_PRICES,
   SHOP_PRICE_FACTOR,
   SKIN_PRICES,
+  SLOT_PRICES,
   SLOT_PRICE_FACTORS,
   TALENT_COST,
   TALENT_RANK_BOSS_KILLS,
+  UPGRADE_PRICES,
   bossGold,
   goldPrice,
   goldPriceFactor,
+  ladderPrice,
   pouchGold,
+  prestigeGold,
   purseGold,
   roundPrice,
+  sellPrice,
   servicePrice,
   slotPrice,
+  talentRankGold,
+  trialGold,
   warePrice,
 } from './constants/economy';
+import { talentMaxRank } from './talents';
 import { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL, TRIAL_SETS } from './constants/trials';
 
 const sumGems = (from: number, to: number) => {
@@ -141,6 +150,41 @@ describe('the gold price sheet', () => {
   it('the Pouch pays more after a prestige; the purse does not', () => {
     expect(pouchGold(10, 4)).toBeGreaterThan(pouchGold(10, 0));
     expect(purseGold(10)).toBe(30); // 0.2 × 140 = 28 → 30
+  });
+});
+
+describe('the fixed gold prices', () => {
+  it('items cost the same at every boss and prestige; a sale takes 0.3', () => {
+    expect(ITEM_PRICES).toEqual({ common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 });
+    expect((['common', 'uncommon', 'rare', 'epic', 'relic'] as const).map(sellPrice)).toEqual([10, 70, 115, 370, 635]);
+  });
+
+  it('slots cost 255 to 1,040', () => expect(SLOT_PRICES).toEqual([255, 535, 780, 1040]));
+
+  it('the upgrade ladders take the nth step on the nth buy, the last repeating', () => {
+    const steps = (ladder: readonly number[], n: number) => Array.from({ length: n }, (_, i) => ladderPrice(ladder, i));
+    expect(steps(UPGRADE_PRICES.enchant, 9)).toEqual([1370, 2130, 3300, 5120, 7945, 12325, 19120, 29660, 29660]);
+    expect(steps(UPGRADE_PRICES.overdrive, 4)).toEqual([385, 770, 1545, 1545]);
+    expect(steps(UPGRADE_PRICES.reroll, 4)).toEqual([145, 310, 660, 660]);
+  });
+
+  it('a talent rank costs its node height’s gold, a top node 1,500', () => {
+    const ids = ['might', 'precision', 'keen-edge', 'brawn', 'arcana', 'might-2', 'precision-2', 'leech', 'executioner', 'unbroken', 'blessed'] as const;
+    expect(ids.map(talentRankGold)).toEqual([25, 50, 50, 100, 175, 275, 400, 400, 1500, 1500, 1500]);
+  });
+
+  it('the whole tree, both Deeper roots included, is 32,050 gold', () => {
+    expect(TALENT_DEFS.reduce((s, d) => s + talentMaxRank({ prestige: 5 }, d) * talentRankGold(d.id), 0)).toBe(32050);
+  });
+
+  it('prestige costs 1,000 to 3,060, the last step repeating', () => {
+    expect([0, 1, 2, 3, 4, 5].map(prestigeGold)).toEqual([1000, 1325, 1750, 2315, 3060, 3060]);
+  });
+
+  it('trial gold is boss kills at the current boss, no factor', () => {
+    expect(trialGold(0.5, 10)).toBe(roundPrice(0.5 * bossGold(10)));
+    expect(trialGold(0.5, 10)).toBe(70);
+    expect(trialGold(0, 10)).toBe(0);
   });
 });
 

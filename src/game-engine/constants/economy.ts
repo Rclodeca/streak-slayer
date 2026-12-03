@@ -1,9 +1,12 @@
-// Every gold and gem number in one place, both balanced by time: gems in
-// docs/superpowers/specs/2026-11-17-gem-economy-design.md, gold in
-// docs/superpowers/specs/2026-11-17-gold-economy-design.md. Both budget rules
-// are pinned in economy.spec.ts.
+// Every gold and gem number in one place. Gold prices are fixed (the economy
+// rework, docs/superpowers/specs/2026-12-01-economy-rework-design.md §5): set
+// from days of income, the same at every boss and prestige, and the run sim's
+// price sheet (scripts/sim/economy/prices.ts) reads them from here. Gems are
+// still as in docs/superpowers/specs/2026-11-17-gem-economy-design.md.
 
 import type { ItemRarity } from '../items';
+import { TALENT_DEFS, talentNodeHeight } from './talentTree';
+import type { TalentId } from './talentTree';
 import { TRIAL_GEMS_TOTAL } from './trials';
 
 /** Gold a boss pays when slain: rises with the boss's place in the run. */
@@ -14,6 +17,62 @@ export function bossGold(bossIndex: number): number {
 /** A shop price: rounded to the nearest 5 gold, never under 5. */
 export function roundPrice(gold: number): number {
   return Math.max(5, Math.round(gold / 5) * 5);
+}
+
+/** An item's gold price by rarity, as the shop sells it. */
+export const ITEM_PRICES: Record<ItemRarity, number> = { common: 30, uncommon: 235, rare: 375, epic: 1235, relic: 2110 };
+
+/** A worn item replaced on a swap sells for this share of its price. */
+export const SELL_SHARE = 0.3;
+
+/** What an item of `rarity` sells for on a swap (an enchant adds nothing). */
+export function sellPrice(rarity: ItemRarity): number {
+  return roundPrice(ITEM_PRICES[rarity] * SELL_SHARE);
+}
+
+/** The 5th, 6th, 7th and 8th item slots. */
+export const SLOT_PRICES = [255, 535, 780, 1040] as const;
+
+/** Each upgrade's price ladder: the nth buy this run takes the nth step, the last step repeats. */
+export const UPGRADE_PRICES = {
+  enchant: [1370, 2130, 3300, 5120, 7945, 12325, 19120, 29660],
+  overdrive: [385, 770, 1545],
+  reroll: [145, 310, 660],
+} as const;
+
+/** The price of the next buy on `ladder` with `bought` already bought. */
+export function ladderPrice(ladder: readonly number[], bought: number): number {
+  return ladder[Math.max(0, Math.min(bought, ladder.length - 1))];
+}
+
+/** A Health, Crit or Mending Potion. */
+export const TONIC_GOLD = 60;
+
+/** The first restock of the day; each one after doubles. A stopgap: stage 2 of the rework moves restock to gems. */
+export const RESTOCK_GOLD = 100;
+
+/** A talent rank's gold by its node's height (1 = the foot; the last band for anything higher), and a top node's (★). */
+export const TALENT_GOLD = { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 } as const;
+
+/** The gold for one rank of talent `id` (it also takes one talent point). */
+export function talentRankGold(id: TalentId): number {
+  const def = TALENT_DEFS.find((d) => d.id === id)!;
+  if (def.kind === 'top') return TALENT_GOLD.top;
+  const bands = TALENT_GOLD.byHeight;
+  return bands[Math.min(talentNodeHeight(id), bands.length) - 1];
+}
+
+/** Gold to prestige, by rank taken: the 1st prestige takes the 1st step. A gate, not a charge: the old gold is wiped anyway. */
+export const PRESTIGE_GOLD = [1000, 1325, 1750, 2315, 3060] as const;
+
+/** The gold to take the next prestige with `rank` ranks held (0–4; the last step repeats). */
+export function prestigeGold(rank: number): number {
+  return ladderPrice(PRESTIGE_GOLD, rank);
+}
+
+/** A trial rung's gold: `goldKills` boss kills' worth at boss `bossIndex`, rounded; none for a rung that pays none. */
+export function trialGold(goldKills: number, bossIndex: number): number {
+  return goldKills > 0 ? roundPrice(goldKills * bossGold(bossIndex)) : 0;
 }
 
 /** Every gold price rises after each prestige: `base` before any, `perRank` more for each rank. Boss gold never drops. */
