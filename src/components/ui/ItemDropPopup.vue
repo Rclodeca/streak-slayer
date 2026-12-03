@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { describeItemBonus, describeItemBonusParts, ITEM_CATALOG, itemDoubleFactor } from '../../game-engine';
+import { describeItemBonus, describeItemBonusParts, ITEM_CATALOG, itemDoubleFactor, sellPrice } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { useCharacterStore } from '../../store/characterStore';
@@ -91,6 +91,7 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
                 </span>
               </span>
               <span v-if="item.effectText" class="gear-effect">{{ item.effectText }}</span>
+              <span class="gear-sell">Sells for {{ sellPrice(item.rarity).toLocaleString('en-US') }}</span>
             </div>
             <button type="button" class="replace-button" @click="replace(item.id)">Replace</button>
           </li>
@@ -298,6 +299,11 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
 
 .gear-bonus-label {
   color: var(--text);
+}
+
+.gear-sell {
+  color: var(--text);
+  font-size: 0.75rem;
 }
 
 .replace-button {

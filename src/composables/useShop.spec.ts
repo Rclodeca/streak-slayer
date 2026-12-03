@@ -2,7 +2,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ITEM_CATALOG, createRng, dailyPeriodKey } from '../game-engine';
+import { ITEM_CATALOG, createRng, dailyPeriodKey, sellPrice } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
@@ -55,7 +55,7 @@ describe('useShop', () => {
     expect(shop.stock.value!.wares.find((w) => w.itemId === ware.itemId)!.sold).toBeFalsy();
   });
 
-  it('with every slot full, Replace pays and swaps the item in', () => {
+  it('with every slot full, Replace pays, sells the old item and swaps the new one in', () => {
     const { characterStore, shop } = stocked(100000);
     const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment' && !shop.stock.value!.wares.some((w) => w.itemId === item.id)).slice(0, 4).map((item) => item.id);
     characterStore.setCharacter({ ...characterStore.character, ownedItemIds: gear, equippedItemIds: gear });
@@ -64,7 +64,8 @@ describe('useShop', () => {
     const queue = useItemDropQueue();
     expect(characterStore.character.gold).toBe(100000);
     queue.replace(gear[0]);
-    expect(characterStore.character.gold).toBe(100000 - ware.price);
+    const sold = sellPrice(ITEM_CATALOG.find((item) => item.id === gear[0])!.rarity);
+    expect(characterStore.character.gold).toBe(100000 - ware.price + sold);
     expect(characterStore.character.equippedItemIds).toContain(ware.itemId);
     expect(characterStore.character.equippedItemIds).not.toContain(gear[0]);
   });

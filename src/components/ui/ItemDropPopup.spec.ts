@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { ITEM_CATALOG } from '../../game-engine';
+import { ITEM_CATALOG, sellPrice } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemDropPopup from './ItemDropPopup.vue';
 
@@ -52,6 +52,14 @@ describe('ItemDropPopup', () => {
 
     expect(document.querySelector('.modal-scroll')).toBe(scroller);
     expect(scroller.scrollTop).toBe(0);
+  });
+
+  it('each Replace row shows what the worn item sells for', () => {
+    mountWithDrops(1);
+    const rows = [...document.querySelectorAll('.replace-list .gear-row')];
+    const worn = useCharacterStore().character.equippedItemIds.map((id) => ITEM_CATALOG.find((item) => item.id === id)!);
+    expect(rows).toHaveLength(4);
+    rows.forEach((row, i) => expect(row.querySelector('.gear-sell')!.textContent).toBe(`Sells for ${sellPrice(worn[i].rarity)}`));
   });
 
   const offerOf = (price: number) => {

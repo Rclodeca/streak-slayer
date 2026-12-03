@@ -24,6 +24,7 @@ import {
   resolvePlayerDeathIfDead,
   recordRelicEarned,
   rollItemDrops,
+  sellItem,
   unlockQuests,
   unlockShopGates,
   unlockTalents,
@@ -101,6 +102,14 @@ export const useCharacterStore = defineStore('character', {
         equippedItemIds: equippedItemIds.filter((id) => id !== itemId),
         doubledItemIds: this.character.doubledItemIds?.filter((id) => id !== itemId),
       });
+    },
+
+    /** Sells an owned item on a swap (see sellItem): it leaves the character for its sale gold. Returns the gold paid, 0 if not owned. */
+    sellItem(itemId: string): number {
+      const result = sellItem(this.character, itemId);
+      if (!result) return 0;
+      this.character = clampHealthToMax(result.character);
+      return result.gold;
     },
 
     /** Grants EXP and resolves any resulting level-ups. Returns levels gained. */

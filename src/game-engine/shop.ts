@@ -6,7 +6,7 @@
 // The stock lives on Character.shop, so a death wipes it. Everything here is
 // pure; composables/useShop.ts runs it against the stores.
 
-import { GEM_POTION_PRICES, GEM_WARE_PRICES, POTION_STOCK_DAYS, SHOP_STOCK, restockFee, tonicPrice, warePrice } from './constants/economy';
+import { GEM_POTION_PRICES, GEM_WARE_PRICES, POTION_STOCK_DAYS, SHOP_STOCK, restockFee, sellPrice, tonicPrice, warePrice } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { formatCompact } from './format';
 import { characterGold } from './gold';
@@ -146,6 +146,25 @@ export function buyWare(character: Character, itemId: string, gems: number): { c
     shop: { ...shop, featured: sell(shop.featured), wares: shop.wares.map((w) => sell(w)!) },
   };
   return { character: recordRelicEarned(bought, itemId), item, gemsSpent: inGems ? ware.price : 0 };
+}
+
+/**
+ * Sells an owned item on a swap: it leaves the hero (and returns to the drop
+ * pool) as a discard does, and pays sellPrice for its rarity. A relic stays
+ * earned. Null if it isn't owned.
+ */
+export function sellItem(character: Character, itemId: string): { character: Character; gold: number } | null {
+  const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
+  if (!item || !character.ownedItemIds.includes(itemId)) return null;
+  const gold = sellPrice(item.rarity);
+  const sold: Character = {
+    ...character,
+    gold: characterGold(character) + gold,
+    ownedItemIds: character.ownedItemIds.filter((id) => id !== itemId),
+    equippedItemIds: character.equippedItemIds.filter((id) => id !== itemId),
+    doubledItemIds: character.doubledItemIds?.filter((id) => id !== itemId),
+  };
+  return { character: sold, gold };
 }
 
 export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';

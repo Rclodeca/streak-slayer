@@ -6,7 +6,7 @@ import { characterGold } from './gold';
 import { addDaysToDayKey } from './time';
 import { ITEM_CATALOG, dropRarityShares } from './items';
 import { createRng } from './rng';
-import { TONIC_DEFS, buyTonic, buyWare, headlineFloor, restockShop, shopRarityShares, stockShop, tonicEffect, tonicState, wareState } from './shop';
+import { TONIC_DEFS, buyTonic, buyWare, headlineFloor, restockShop, sellItem, shopRarityShares, stockShop, tonicEffect, tonicState, wareState } from './shop';
 import { TUNING } from './constants/tuning';
 import { formatCompact } from './format';
 import type { Character, ShopWare } from './types';
@@ -342,5 +342,36 @@ describe('tonicEffect', () => {
 
   it('other potions keep their line', () => {
     expect(tonicEffect(makeCharacter(), 'crit')).toBe(TONIC_DEFS.find((d) => d.id === 'crit')!.effect);
+  });
+});
+
+describe('sellItem', () => {
+  const first = (rarity: string) => ITEM_CATALOG.find((item) => item.rarity === rarity)!.id;
+
+  it('a sold rare pays 115 and leaves the hero', () => {
+    const id = first('rare');
+    const result = sellItem(makeCharacter({ gold: 100, ownedItemIds: [id], equippedItemIds: [id] }), id)!;
+    expect(result.gold).toBe(115);
+    expect(result.character.gold).toBe(215);
+    expect(result.character.ownedItemIds).not.toContain(id);
+    expect(result.character.equippedItemIds).not.toContain(id);
+  });
+
+  it('an enchanted epic sells at its rarity’s price, not double', () => {
+    const id = first('epic');
+    const result = sellItem(makeCharacter({ ownedItemIds: [id], equippedItemIds: [id], doubledItemIds: [id] }), id)!;
+    expect(result.gold).toBe(370);
+    expect(result.character.doubledItemIds).not.toContain(id);
+  });
+
+  it('a relic sells for 635 and stays earned', () => {
+    const id = first('relic');
+    const result = sellItem(makeCharacter({ ownedItemIds: [id], equippedItemIds: [id], earnedRelicIds: [id] }), id)!;
+    expect(result.gold).toBe(635);
+    expect(result.character.earnedRelicIds).toEqual([id]);
+  });
+
+  it('an item not owned sells for nothing', () => {
+    expect(sellItem(makeCharacter({ gold: 100 }), first('rare'))).toBeNull();
   });
 });

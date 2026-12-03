@@ -5,6 +5,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ITEM_CATALOG, sellPrice } from '../game-engine';
 import type { ItemDef } from '../game-engine';
 import { useCharacterStore } from '../store/characterStore';
 import { useItemDropQueue } from './useItemDropQueue';
@@ -139,6 +140,44 @@ describe('useItemDropQueue', () => {
     expect(characterStore.character.equippedItemIds).toContain('rusty-blade');
     expect(characterStore.character.equippedItemIds).toHaveLength(4);
     expect(current.value).toBeNull();
+  });
+
+  describe('selling on a swap', () => {
+    const existing = ['steel-sword', 'archmages-rod', 'padded-vest', 'sacred-chalice'];
+    const rarityOf = (id: string) => ITEM_CATALOG.find((item) => item.id === id)!.rarity;
+    const full = (extra: string[] = []) => {
+      const characterStore = useCharacterStore();
+      characterStore.character = { ...characterStore.character, gold: 100, ownedItemIds: [...existing, ...extra], equippedItemIds: existing };
+      return characterStore;
+    };
+
+    it('replacing a worn item with a drop sells it once', () => {
+      const characterStore = full(['rusty-blade']);
+      const { enqueueDrops, replace } = useItemDropQueue();
+      enqueueDrops([makeItem({ id: 'rusty-blade' })]);
+      replace('padded-vest');
+      expect(characterStore.character.gold).toBe(100 + sellPrice(rarityOf('padded-vest')));
+      expect(characterStore.character.equippedItemIds).toContain('rusty-blade');
+      replace('steel-sword'); // nothing queued: no second sale
+      expect(characterStore.character.gold).toBe(100 + sellPrice(rarityOf('padded-vest')));
+    });
+
+    it('a shop offer that can no longer be paid sells nothing and keeps the old item', () => {
+      const characterStore = full();
+      const { offerItem, replace } = useItemDropQueue();
+      offerItem(makeItem({ id: 'rusty-blade' }), { price: 30, currency: 'gold', pay: () => false });
+      replace('padded-vest');
+      expect(characterStore.character.gold).toBe(100);
+      expect(characterStore.character.equippedItemIds).toEqual(existing);
+    });
+
+    it('a declined drop sells nothing', () => {
+      const characterStore = full(['rusty-blade']);
+      const { enqueueDrops, dismiss } = useItemDropQueue();
+      enqueueDrops([makeItem({ id: 'rusty-blade' })]);
+      dismiss();
+      expect(characterStore.character.gold).toBe(100);
+    });
   });
 
   it('dropping an item that does not fit discards it so it can drop again later', () => {

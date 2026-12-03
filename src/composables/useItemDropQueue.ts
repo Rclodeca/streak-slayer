@@ -17,7 +17,7 @@
 // A shop's item comes as an `offer`: not yet paid for or owned, and never
 // auto-equipped. With a slot open the popup asks to confirm, and `accept()`
 // pays and equips it; with every slot full, `replace(oldItemId)` pays and
-// swaps it in. Turning it down (`dismiss()`) costs nothing and leaves it in
+// swaps it in. Either way, the item swapped out sells (sellItem). Turning it down (`dismiss()`) costs nothing and leaves it in
 // the shop.
 
 import { computed, ref } from 'vue';
@@ -99,7 +99,7 @@ export function useItemDropQueue() {
       next();
       return;
     }
-    characterStore.discardItem(oldItemId);
+    characterStore.sellItem(oldItemId);
     characterStore.equipItem(front.id);
     queue.value.shift();
     processFront();
