@@ -63,7 +63,7 @@ export interface RunOptions {
   /** Prestige as soon as each rank opens, through rank V (prestigeRun keeps talents, habit ranks and unlocks). */
   prestige?: boolean;
   /** Play the proposed economy (scripts/sim/economy/) in place of the shop, slot and talent shortcuts above. Always prestiges. */
-  economy?: { payer: PayerKind; shortcut?: Shortcut; shortcutShare?: number; talentStyle?: TalentStyle };
+  economy?: { payer: PayerKind; shortcuts?: Shortcut[]; shortcutShare?: number; talentStyle?: TalentStyle };
 }
 
 export interface RunResult {

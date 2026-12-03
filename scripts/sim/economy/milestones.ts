@@ -19,6 +19,7 @@ export type MilestoneId =
   | 'worn-relic'
   | 'first-skin'
   | 'first-dungeon'
+  | 'second-dungeon'
   | 'catalog-gear'
   | 'catalog-full';
 
@@ -57,8 +58,9 @@ export const LABELS: Record<MilestoneId, string> = {
   'worn-relic': 'Relic worn',
   'first-top-node': 'First top talent node',
   'tree-full': 'Tree full',
-  'first-skin': 'First hero skin',
+  'first-skin': 'First bought skin',
   'first-dungeon': 'First gem dungeon',
+  'second-dungeon': 'Second gem dungeon',
   'catalog-gear': 'Every non-relic found',
   'catalog-full': 'Every item found',
 };

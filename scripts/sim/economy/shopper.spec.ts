@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCharacter } from '../../../src/game-engine/character';
 import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
+import { TUNING } from '../../../src/game-engine/constants/tuning';
 import { createHabit } from '../../../src/game-engine/habits';
+import { activeExpBoost } from '../../../src/game-engine/leveling';
 import { createRng } from '../../../src/game-engine/rng';
 import type { Character, Habit } from '../../../src/game-engine/types';
 import { log, sum } from './ledger';
@@ -17,7 +19,6 @@ beforeEach(() => {
     slots: [300, 800, 2000, 4500],
     upgrades: { enchant: [400, 800, 1600, 3200], overdrive: [1000, 2000, 4000], reroll: [200, 400, 800] },
     talentGold: { byHeight: [50, 100, 200, 350, 550, 800], top: 3000 },
-    gems: { ...tuned.gems, heroSkin: 120, dungeon: 300 },
   });
 });
 afterEach(() => {
@@ -292,17 +293,40 @@ describe('balanced talents', () => {
 });
 
 describe('Gold Pouch', () => {
-  it('opens at most every `everyDays` days, day 1 included', () => {
+  it('opens the large pouch when the goal is short, then the small if still short, each once a day', () => {
+    const econ = createEcon('heavy', {});
+    econ.shortcutPot = 200;
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
+    const p = PRICES.gems.pouches;
+    spendGold(hero(0), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gems', key: 'pouch' })).toBe(p.large.gems + p.small.gems);
+    spendGold(hero(0), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(sum(econ.ledger, { currency: 'gems', key: 'pouch' })).toBe(p.large.gems + p.small.gems);
+  });
+
+  it('opens no pouch when the gold covers the goal', () => {
+    // The last slot, and only slots to aim for, so no short goal follows it.
+    const econ = createEcon('heavy', { goalWeights: { slot: 1, item: 0, upgrade: 0 } });
+    econ.shortcutPot = 200;
+    econ.goal = { kind: 'slot' };
+    econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
+    const after = spendGold(hero(PRICES.slots[3], { slotUpgrades: 3 }), habits, econ, 1, 1, WEEK, createRng(3));
+    expect(after.slotUpgrades).toBe(4);
+    expect(sum(econ.ledger, { currency: 'gems', key: 'pouch' })).toBe(0);
+  });
+
+  it('opens each at most every `everyDays` days, day 1 included', () => {
     PRICES.gems.pouches.everyDays = 2;
     const econ = createEcon('heavy', {});
-    econ.shortcutPot = 100;
+    econ.shortcutPot = 500;
     econ.goal = { kind: 'slot' };
     econ.stock = { weekKey: WEEK, itemIds: [], deals: [] };
     const pouches = [1, 2, 3].map((day) => {
       spendGold(hero(0), habits, econ, 1, day, WEEK, createRng(3));
       return sum(econ.ledger, { currency: 'gems', key: 'pouch', toDay: day });
     });
-    const gems = PRICES.gems.pouches.large.gems;
+    const gems = PRICES.gems.pouches.large.gems + PRICES.gems.pouches.small.gems;
     expect(pouches).toEqual([gems, gems, 2 * gems]);
   });
 });
@@ -391,25 +415,60 @@ describe('relic guarantee', () => {
 });
 
 describe('gems', () => {
-  it('revives once a climb for a free player, every fall for a payer', () => {
-    const free = createEcon('free', {});
-    expect(wantsRevive(free)).toBe(true);
-    free.revivedThisClimb = true;
-    expect(wantsRevive(free)).toBe(false);
+  it('revives every fall for a gem buyer, once a climb otherwise', () => {
+    for (const payer of ['free', 'speed'] as const) {
+      const econ = createEcon(payer, {});
+      expect(wantsRevive(econ)).toBe(true);
+      econ.revivedThisClimb = true;
+      expect(wantsRevive(econ)).toBe(false);
+      econ.revivedThisClimb = false;
+      econ.account = { ...econ.account, gems: PRICES.gems.revive - 1 };
+      expect(wantsRevive(econ)).toBe(false);
+    }
     const heavy = createEcon('heavy', {});
     heavy.revivedThisClimb = true;
     expect(wantsRevive(heavy)).toBe(true);
-    free.revivedThisClimb = false;
-    free.account = { ...free.account, gems: 14 };
-    expect(wantsRevive(free)).toBe(false);
   });
 
-  it('pays a heavy payer\'s gems on day 1, half to shortcuts, and buys the skin', () => {
+  it('buys the first dungeon, then the hero skin, then the second dungeon, a revive kept back', () => {
+    const econ = createEcon('free', {});
+    const g = PRICES.gems;
+    econ.account = { ...econ.account, gems: g.dungeon + g.revive - 1 };
+    spendGems(hero(0), econ, 1, DAY);
+    expect(econ.hits['first-dungeon']).toBeUndefined();
+    econ.account = { ...econ.account, gems: g.dungeon + g.heroSkin + g.dungeon + g.revive };
+    spendGems(hero(0), econ, 2, DAY);
+    expect([econ.hits['first-dungeon']?.day, econ.hits['first-skin']?.day, econ.hits['second-dungeon']?.day]).toEqual([2, 2, 2]);
+    expect(econ.account.gems).toBe(g.revive);
+  });
+
+  it('gives a speed spender no looks and puts its gems into savers', () => {
+    const econ = createEcon('speed', {});
+    econ.account = { ...econ.account, gems: 200 };
+    const after = spendGems(hero(0), econ, 1, DAY);
+    expect(econ.hits['first-dungeon']).toBeUndefined();
+    expect(sum(econ.ledger, { currency: 'gems', key: 'double-exp' })).toBe(PRICES.gems.doubleExp);
+    expect(activeExpBoost(after, DAY)?.bonus).toBe(TUNING.DOUBLE_EXP_BONUS);
+    expect(econ.account.gems).toBe(PRICES.gems.revive + 7 * PRICES.gems.freezePerDay);
+  });
+
+  it('drinks the EXP Potion when Double EXP is off the list, and nothing while a boost runs', () => {
+    const econ = createEcon('free', { shortcuts: ['exp'] });
+    econ.looks = [];
+    econ.shortcutPot = 100;
+    const boosted = spendGems(hero(0), econ, 1, DAY);
+    expect(sum(econ.ledger, { currency: 'gems', key: 'exp' })).toBe(PRICES.gems.expPotion);
+    spendGems(boosted, econ, 2, '2026-01-06');
+    expect(sum(econ.ledger, { currency: 'gems', key: 'exp' })).toBe(PRICES.gems.expPotion);
+  });
+
+  it('pays a heavy payer\'s gems on day 1, half to shortcuts, and buys the first dungeon', () => {
     const econ = createEcon('heavy', {});
     spendGems(hero(0), econ, 1, DAY);
     expect(sum(econ.ledger, { currency: 'gems', key: 'bought' })).toBe(500);
     expect(econ.shortcutPot).toBe(250);
-    expect(econ.hits['first-skin']?.day).toBe(1);
-    expect(econ.account.gems).toBe(30 + 250 - 120);
+    expect(econ.hits['first-dungeon']?.day).toBe(1);
+    expect(econ.hits['first-skin']).toBeUndefined();
+    expect(econ.account.gems).toBe(30 + 250 - PRICES.gems.dungeon);
   });
 });

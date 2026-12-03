@@ -26,7 +26,7 @@ describe('targetTable', () => {
   it('marks a milestone no run reached, and one on time', () => {
     const runs = [run({ 'first-skin': at(60) })];
     const rows = targetTable({ free: runs, light: runs, heavy: runs });
-    const skin = rows.find((r) => r[0] === 'First hero skin')!;
+    const skin = rows.find((r) => r[0] === 'First bought skin')!;
     expect(skin).toContain('d60 (I·60)');
     expect(skin[4]).toBe('hit');
     const dungeon = rows.find((r) => r[0] === 'First gem dungeon')!;

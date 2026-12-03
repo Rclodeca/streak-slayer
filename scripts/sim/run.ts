@@ -320,7 +320,7 @@ async function economyMain(opts: Opts, variants: Override[][]) {
   variants.forEach((overrides, variant) => {
     for (const player of opts.players) for (const payer of opts.payers) for (const style of opts.talents) {
       keys.push({ variant, player, payer, style });
-      const economy = { payer, shortcut: opts.shortcut, shortcutShare: opts.shortcutShare, talentStyle: style };
+      const economy = { payer, shortcuts: [opts.shortcut], shortcutShare: opts.shortcutShare, talentStyle: style };
       tasks.push(() => runJob({ overrides, runs: runsFor(opts, player, habits, economy) }));
     }
   });

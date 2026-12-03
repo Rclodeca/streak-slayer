@@ -3,12 +3,15 @@
 // order: the player saves for one goal at a time, picked at random. Talents
 // follow the player's talent style: eager buys a rank for each point first,
 // balanced and light give them the sheet's share of the gold. Gems go to second
-// chances, then looks,
-// with a payer's shortcut share in its own pot.
+// chances, then the looks still to buy (the first dungeon, a hero skin, the
+// second dungeon), then time savers from the pot: a payer's shortcut share of
+// its bought gems, or, for a player who buys none, whatever is left above a
+// revive and a week of freezes once the looks are bought.
 
 import { createAccount } from '../../../src/game-engine/account';
 import type { Account } from '../../../src/game-engine/account';
 import { STARTING_GEMS, bossGold } from '../../../src/game-engine/constants/economy';
+import type { PouchSize } from '../../../src/game-engine/constants/economy';
 import { ITEM_CATALOG } from '../../../src/game-engine/constants/itemCatalog';
 import { TUNING } from '../../../src/game-engine/constants/tuning';
 import { characterGold } from '../../../src/game-engine/gold';
@@ -28,7 +31,15 @@ import { PRICES, catalogPrice, dealPrice, ladderPrice, nodeHeight, sellPrice, sh
 import type { PayerKind, PriceSheet, StockBand } from './prices';
 
 export type TalentStyle = 'eager' | 'balanced' | 'light';
-export type Shortcut = 'pouch' | 'double-exp' | 'restock';
+/** A time saver bought from the pot. */
+export type Shortcut = 'pouch' | 'exp' | 'double-exp' | 'restock';
+/** A look or dungeon bought from the account's gems. */
+export type Look = 'dungeon' | 'skin';
+
+/** The speed spender's savers, first wanted first. */
+export const SPEED_SHORTCUTS: Shortcut[] = ['double-exp', 'exp', 'pouch', 'restock'];
+/** The looks a player buys, in order: the first dungeon, a hero skin, the second dungeon. */
+const LOOKS: Look[] = ['dungeon', 'skin', 'dungeon'];
 export type UpgradeId = 'enchant' | 'overdrive' | 'reroll';
 
 /** Where an item sells: the week's stock at full price, the week's stock as a deal, or the catalog. */
@@ -51,12 +62,15 @@ export interface GoalWeights {
 
 export interface Econ {
   payer: PayerKind;
-  shortcut: Shortcut;
+  /** The time savers bought from the pot, first wanted first. */
+  shortcuts: Shortcut[];
+  /** The looks still to buy, next first. */
+  looks: Look[];
   shortcutShare: number;
   talentStyle: TalentStyle;
   goalWeights: GoalWeights;
   account: Account;
-  /** A payer's gems for shortcuts, apart from the account's. */
+  /** Gems for time savers, apart from the account's. */
   shortcutPot: number;
   /** Unspent talent points: one per level gained, kept through prestige. */
   points: number;
@@ -78,7 +92,7 @@ export interface Econ {
   restockDay: number;
   /** Weekly stocks in a row with no relic, in bands that can stock one. */
   dryStocks: number;
-  lastPouchDay: number;
+  lastPouchDay: Record<PouchSize, number>;
   lastBoughtDay: number;
   goal: Goal | null;
   ledger: Ledger;
@@ -97,13 +111,14 @@ const WORN_HITS: [ItemRarity, MilestoneId][] = [['rare', 'worn-rare'], ['epic', 
 const WEAR_TRIES = 4;
 const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
 
-export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortcutShare?: number; talentStyle?: TalentStyle; goalWeights?: GoalWeights }): Econ {
+export function createEcon(payer: PayerKind, opts: { shortcuts?: Shortcut[]; shortcutShare?: number; talentStyle?: TalentStyle; goalWeights?: GoalWeights }): Econ {
   const ledger = createLedger();
   const gems = Math.round(STARTING_GEMS * PRICES.freeGemScale.start);
   log(ledger, 1, 1, 'gems', 'earn', 'start', gems);
   return {
     payer,
-    shortcut: opts.shortcut ?? 'pouch',
+    shortcuts: opts.shortcuts ?? (payer === 'speed' ? SPEED_SHORTCUTS : ['pouch']),
+    looks: payer === 'speed' ? [] : [...LOOKS],
     shortcutShare: opts.shortcutShare ?? 0.5,
     talentStyle: opts.talentStyle ?? 'balanced',
     goalWeights: opts.goalWeights ?? { slot: 1, item: 1, upgrade: 1 },
@@ -122,7 +137,7 @@ export function createEcon(payer: PayerKind, opts: { shortcut?: Shortcut; shortc
     restocksToday: 0,
     restockDay: 0,
     dryStocks: 0,
-    lastPouchDay: 0,
+    lastPouchDay: { small: 0, large: 0 },
     lastBoughtDay: 0,
     goal: null,
     ledger,
@@ -347,7 +362,7 @@ function buyGoal(character: Character, habits: Habit[], econ: Econ, goal: Goal, 
   }
 }
 
-function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'restock', day: number): boolean {
+function spendPot(econ: Econ, gems: number, key: Shortcut, day: number): boolean {
   if (econ.shortcutPot < gems) return false;
   econ.shortcutPot -= gems;
   log(econ.ledger, day, econ.climb, 'gems', 'spend', key, gems);
@@ -357,7 +372,8 @@ function spendPot(econ: Econ, gems: number, key: 'pouch' | 'double-exp' | 'resto
 /**
  * A day's gold: the week's stock (and a restock, for the restock shortcut),
  * the ranks the talent style's share covers, then the goal, bought once the wallet covers it
- * (a Gold Pouch first, for the pouch shortcut, when it doesn't), and the next
+ * (Gold Pouches first, for the pouch shortcut, when it doesn't: the large,
+ * then the small if still short, each once every `everyDays`), and the next
  * goal after it. Nothing is bought while saving for the prestige price, though
  * the week's stock still turns over. `day` is the account day, 1-based.
  */
@@ -372,7 +388,7 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
     econ.restocksToday = 0;
   }
   const stockWearable = () => econ.stock!.itemIds.some((id) => !character.ownedItemIds.includes(id) && wouldWear(character, habits, id));
-  while (econ.shortcut === 'restock' && econ.restocksToday < PRICES.gems.restockCap && !stockWearable() && spendPot(econ, PRICES.gems.restock, 'restock', day)) {
+  while (econ.shortcuts.includes('restock') && econ.restocksToday < PRICES.gems.restockCap && !stockWearable() && spendPot(econ, PRICES.gems.restock, 'restock', day)) {
     econ.restocksToday++;
     econ.stock = { weekKey, ...drawStock(character, rng, PRICES.stock, false, econ.catalog) };
   }
@@ -393,11 +409,14 @@ export function spendGold(character: Character, habits: Habit[], econ: Econ, bos
     if (!econ.goal) break;
     const price = goalPrice(character, econ, econ.goal);
     const reserve = econ.talentStyle === 'eager' ? 0 : Math.min(gold(character), talentPot(econ, character));
-    if (gold(character) - reserve < price && econ.shortcut === 'pouch' && (!econ.lastPouchDay || day - econ.lastPouchDay >= PRICES.gems.pouches.everyDays) && spendPot(econ, PRICES.gems.pouches.large.gems, 'pouch', day)) {
-      econ.lastPouchDay = day;
-      const pouch = Math.round(PRICES.gems.pouches.large.bossKills * bossGold(bossIndex));
-      log(econ.ledger, day, econ.climb, 'gold', 'earn', 'pouch', pouch);
-      character = withGold(character, pouch);
+    for (const size of ['large', 'small'] as const) {
+      const pouch = PRICES.gems.pouches[size];
+      const due = !econ.lastPouchDay[size] || day - econ.lastPouchDay[size] >= PRICES.gems.pouches.everyDays;
+      if (gold(character) - reserve >= price || !econ.shortcuts.includes('pouch') || !due || !spendPot(econ, pouch.gems, 'pouch', day)) continue;
+      econ.lastPouchDay[size] = day;
+      const pouchGold = Math.round(pouch.bossKills * bossGold(bossIndex));
+      log(econ.ledger, day, econ.climb, 'gold', 'earn', 'pouch', pouchGold);
+      character = withGold(character, pouchGold);
     }
     if (gold(character) - reserve < price) break;
     character = buyGoal(character, habits, econ, econ.goal, price, day);
@@ -411,16 +430,23 @@ function spendAccount(econ: Econ, gems: number, key: 'freeze' | 'skin' | 'dungeo
   log(econ.ledger, day, econ.climb, 'gems', 'spend', key, gems);
 }
 
-/** Whether to revive on a fall: a free player once a climb, a payer every fall, while the gems cover it. */
+/** Whether the player buys gems (a payer), rather than playing on free gems alone. */
+function buysGems(econ: Econ): boolean {
+  return PRICES.boughtGems[econ.payer] > 0;
+}
+
+/** Whether to revive on a fall: a gem buyer every fall, anyone else once a climb, while the gems cover it. */
 export function wantsRevive(econ: Econ): boolean {
-  return econ.account.gems >= PRICES.gems.revive && (econ.payer !== 'free' || !econ.revivedThisClimb);
+  return econ.account.gems >= PRICES.gems.revive && (buysGems(econ) || !econ.revivedThisClimb);
 }
 
 /**
  * A day's gems: a payer's buy (day 1 and every 30 days, the shortcut share to
- * its pot), a week of freezes from climb day 14, the hero skin, then the
- * dungeon, each keeping a revive's worth back; Double EXP from the pot for
- * that shortcut. `day` is the account day, 1-based.
+ * its pot), a week of freezes from climb day 14, then the looks in order, each
+ * keeping a revive's worth back. A player who buys no gems, its looks bought,
+ * moves what's above a revive and a week of freezes into the pot. Then an EXP
+ * boost from the pot when none runs: the first of Double EXP and the EXP
+ * Potion on the saver list that the pot covers. `day` is the account day, 1-based.
  */
 export function spendGems(character: Character, econ: Econ, day: number, dayKey: string): Character {
   const bought = PRICES.boughtGems[econ.payer];
@@ -437,16 +463,23 @@ export function spendGems(character: Character, econ: Econ, day: number, dayKey:
     econ.frozeThisClimb = true;
     spendAccount(econ, freeze, 'freeze', day);
   }
-  if (!econ.hits['first-skin'] && econ.account.gems >= g.heroSkin + g.revive) {
-    spendAccount(econ, g.heroSkin, 'skin', day);
-    noteHit(econ, 'first-skin', day);
+  while (econ.looks.length) {
+    const look = econ.looks[0];
+    const price = look === 'skin' ? g.heroSkin : g.dungeon;
+    if (econ.account.gems < price + g.revive) break;
+    spendAccount(econ, price, look, day);
+    noteHit(econ, look === 'skin' ? 'first-skin' : econ.hits['first-dungeon'] ? 'second-dungeon' : 'first-dungeon', day);
+    econ.looks.shift();
   }
-  if (econ.hits['first-skin'] && !econ.hits['first-dungeon'] && econ.account.gems >= g.dungeon + g.revive) {
-    spendAccount(econ, g.dungeon, 'dungeon', day);
-    noteHit(econ, 'first-dungeon', day);
+  const spare = econ.account.gems - g.revive - freeze;
+  if (!buysGems(econ) && !econ.looks.length && spare > 0) {
+    econ.account = { ...econ.account, gems: econ.account.gems - spare };
+    econ.shortcutPot += spare;
   }
-  if (econ.shortcut === 'double-exp' && !activeExpBoost(character, dayKey) && spendPot(econ, g.doubleExp, 'double-exp', day)) {
-    character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
+  if (!activeExpBoost(character, dayKey)) {
+    const boost = econ.shortcuts.find((s) => (s === 'double-exp' && econ.shortcutPot >= g.doubleExp) || (s === 'exp' && econ.shortcutPot >= g.expPotion));
+    if (boost === 'double-exp' && spendPot(econ, g.doubleExp, 'double-exp', day)) character = applyExpBoost(character, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS);
+    if (boost === 'exp' && spendPot(econ, g.expPotion, 'exp', day)) character = applyExpBoost(character, dayKey, TUNING.EXP_BOOST_BONUS, TUNING.EXP_BOOST_DAYS);
   }
   return character;
 }
