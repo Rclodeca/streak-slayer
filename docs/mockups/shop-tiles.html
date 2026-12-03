@@ -50,6 +50,13 @@ button { font: inherit; }
 .a .tile .p { margin: 0 2px 2px; clip-path: var(--px2); background: #2a2416; box-shadow: inset 0 2px 0 #4a3f25; }
 .a .tile .p.spent { background: none; box-shadow: none; }
 
+/* A2 · A, the rim and bevel round the art only, the brass strip under it */
+.a2 .tile .well { clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.a2 .tile .p { margin-top: 2px; clip-path: var(--px2); background: #2a2416; box-shadow: inset 0 2px 0 #4a3f25; }
+.a2 .tile .p.spent { background: none; box-shadow: none; }
+
 /* B · thin rim, stone strip */
 .b .tile { clip-path: var(--px3);
   background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--r) calc(var(--t) * .7), #0a0a14) 0, #07070e 80%);
@@ -123,6 +130,7 @@ const phone = (cls) => `<div class="phone ${cls}"><div class="head">Weekly shop<
   <div class="head">Permanent shop<span>60%</span></div><div class="grid">${SHOP.map(tile).join('')}</div></div>`;
 const OPTS = [
   ['A · Now', 'Rarity rim with a rarity-tinted bevel, price on a brass strip.', 'a'],
+  ['A2 · A, rim round the art', 'A, but the rarity rim and bevel go round the art only; the brass strip sits under it on its own.', 'a2'],
   ['B · Thin rim, stone strip', 'A 1px rarity line, no bevel; the price sits on the same stone as the app\'s cards.', 'b'],
   ['C · Stone tile, rarity glow', 'Each tile is a stone card like the rest of the app; the rarity is the glow behind the art and one line under it.', 'c'],
   ['C2 · C, rim round the art', 'C, with the rarity line all the way round the art well instead of only under it.', 'c2'],
