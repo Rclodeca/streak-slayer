@@ -112,7 +112,7 @@ function buyPicked() {
       </button>
     </div>
 
-    <SectionTitle id="catalog" title="Permanent shop" aside="60%"><BookOpen :size="20" class="section-icon" /></SectionTitle>
+    <SectionTitle id="catalog" title="Permanent shop"><BookOpen :size="20" class="section-icon" /></SectionTitle>
     <div class="catalog-grid">
       <button
         v-for="(icon, index) in icons"
