@@ -6,7 +6,7 @@
 <title>StreakSlayer — Purse days</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
 <style>
-/* Seven sunk day boxes in the daily purse, four over three, Pixel-cut on Midnight. On day 3 and on day 7. */
+/* Seven sunk day boxes in the daily purse, four over three, four looks for claimed vs ahead. Pixel-cut on Midnight. */
 * { box-sizing: border-box; }
 body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
 .page { padding: 28px 16px 60px; max-width: 1180px; margin: 0 auto; }
@@ -53,30 +53,43 @@ svg { flex: none; }
 .claim svg { width: 18px; height: 18px; color: #a07a12; }
 .claim .gem-ic { color: #2a8fa3; }
 
-/* A day box: sunk, its day on top, its reward under. Claimed days dim with a tick, today is lifted, day 7 is the gem. */
+/* A day box: sunk, its day on top, its reward under. Today is lifted; day 7 is the gem. Each option styles claimed (got) and ahead (next). */
 .box { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 2px 5px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
 .box small { font: 700 9px 'Cinzel', serif; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
-.box .ic { display: grid; place-items: center; height: 22px; color: #6b6a8e; }
+.box .ic { display: grid; place-items: center; height: 22px; color: var(--coin); }
 .box .ic svg { width: 17px; height: 17px; }
-.box .amt { font: 800 12px 'Alegreya Sans'; color: var(--dim); font-variant-numeric: tabular-nums; }
-.box .ic, .box .amt { opacity: .45; }
-/* Claimed: a warm brass stamp, the reward swapped for a big check. */
-.box.got { background: #3b3322; box-shadow: inset 2px 2px 0 #5c4f33, inset -2px -2px 0 #211c12; }
-.box.got small { color: var(--brass); }
-.box.got .ic { opacity: 1; color: var(--brass); }
-.box.got .ic svg { width: 22px !important; height: 22px !important; stroke-width: 3.5; }
-.box.got .amt { opacity: 1; color: #a89466; }
-.box.today .ic, .box.today .amt { opacity: 1; }
+.box .amt { font: 800 12px 'Alegreya Sans'; color: var(--coin); font-variant-numeric: tabular-nums; }
+.box.gem .ic, .box.gem .amt { color: var(--gem); }
 .box.today { background: var(--card); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
 .box.today small { color: var(--brass); }
-.box.today .ic { color: var(--coin); }
-.box.today .amt { color: var(--coin); }
-.box.gem .ic { color: #3f7f8c; }
-.box.gem .amt { color: #4f9fae; }
 .box.gem.today { background: #173944; box-shadow: inset 2px 2px 0 #3c8796, inset -2px -2px 0 #0b1d24; animation: glow 1.6s ease-in-out infinite; }
-.box.gem.today .ic, .box.gem.today .amt { color: var(--gem); opacity: 1; }
 .box.gem.today small { color: var(--gem); }
+.box .mark { display: none; }
 @keyframes glow { 50% { filter: brightness(1.3) drop-shadow(0 0 4px #6fd6ea); } }
+
+/* A · Emptied. */
+.a .box.got { background: #1a1a27; box-shadow: none; }
+.a .box.got .ic, .a .box.got .amt { visibility: hidden; }
+.a .box.got .mark { display: block; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -6px 0 0 -9px; color: #5a5a7a; }
+.a .box.got small { color: #55556f; }
+
+/* B · Silhouettes ahead. */
+.b .box.next .ic { color: #0c0c14; filter: drop-shadow(0 1px 0 #34345a); }
+.b .box.next .amt { visibility: hidden; }
+.b .box.got .mark { display: block; position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; color: var(--brass); }
+
+/* C · Crossed off. */
+.c .box.got .ic, .c .box.got .amt { opacity: .35; }
+.c .box.got .mark { display: block; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -12px 0 0 -15px; color: #d0503f; filter: drop-shadow(0 1px 0 #000); }
+
+/* D · Lit path. */
+.d .box.next { background: #15151f; box-shadow: inset 0 0 0 2px #2a2a3e; }
+.d .box.next .ic, .d .box.next .amt { color: #4c4c68; }
+.d .box.got { background: radial-gradient(circle at 50% 55%, rgba(240,198,78,.28), transparent 70%), #2e2818; box-shadow: inset 0 0 0 2px var(--brass); }
+.d .box.got small { color: var(--brass); }
+.d .box.today { box-shadow: inset 0 0 0 2px var(--coin), 0 0 0 0 transparent; animation: warm 1.6s ease-in-out infinite; }
+.d .box.gem.today { box-shadow: inset 0 0 0 2px var(--gem); }
+@keyframes warm { 50% { filter: brightness(1.25) drop-shadow(0 0 4px #f0c64e); } }
 
 /* Four over three: an 8-column grid, each box two wide, the second row starting one box-half in so it sits centered. */
 .week { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 4px; }
@@ -93,12 +106,30 @@ svg { flex: none; }
 <body>
 <div class="page">
   <h1>PURSE DAYS</h1>
-  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days turn to a brass check, today is lifted, days to come stay dark and sunk. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Four ways to tell claimed days from days still ahead. Today is lifted in each. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
 
   <section class="opt">
-    <h2>Four over three</h2>
-    <p class="note">The purse as built, with the seven boxes under the gold: four on top, three centered below, all the same size. Day 7 is the gem box. On the 7th the big row shows gold and gems together.</p>
-    <div class="row" data-opt="w"></div>
+    <h2>A · Emptied</h2>
+    <p class="note">Boxes ahead are full: the reward sits in them at full colour. A claimed box is emptied: flat, no reward, just a small dim check. Today is lifted. What's left to earn is what stands out.</p>
+    <div class="row" data-opt="a"></div>
+  </section>
+
+  <section class="opt">
+    <h2>B · Silhouettes ahead</h2>
+    <p class="note">The shop's language for not yet: boxes ahead show the reward as a dark silhouette with no number. Claimed boxes keep the reward in colour with a brass check in the corner.</p>
+    <div class="row" data-opt="b"></div>
+  </section>
+
+  <section class="opt">
+    <h2>C · Crossed off</h2>
+    <p class="note">A calendar crossed off: each claimed box gets a red ✕ stamped over its reward, which shows through dimly. Boxes ahead look as they do now.</p>
+    <div class="row" data-opt="c"></div>
+  </section>
+
+  <section class="opt">
+    <h2>D · Lit path</h2>
+    <p class="note">Claimed boxes are lit: a brass rim and a warm glow inside, like the trunk lighting up on the prestige ladder. Boxes ahead are cold and dark with a faint outline. Today glows strongest.</p>
+    <div class="row" data-opt="d"></div>
   </section>
 
   <ul class="legend">
@@ -113,6 +144,7 @@ const ICONS = {
   coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
   gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  cross: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
@@ -124,23 +156,22 @@ const line = (day) => `<p class="line">${day === 7 ? 'A gem glints among the coi
 const claim = (day) => `<div class="claim-wrap"><button class="claim">${ic('coins')}${day === 7 ? ic('gem', 'gem-ic') : ''}Claim</button></div>`;
 const popup = (body) => `<div class="screen"><div class="modal">${body}</div></div>`;
 
-/** The seven boxes for `today` (1–7). */
-function boxes(today) {
+/** The seven boxes for `today` (1–7): each claimed (got), today, or still ahead (next). `mark` is the option's claimed sign. */
+function boxes(today, mark) {
   return Array.from({ length: 7 }, (_, i) => {
     const day = i + 1;
     const gem = day === 7;
-    const state = day < today ? 'got' : day === today ? 'today' : '';
-    return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(state === 'got' ? 'check' : gem ? 'gem' : 'coins')}</span><span class="amt">+${gem ? 2 : GOLD}</span></div>`;
+    const state = day < today ? 'got' : day === today ? 'today' : 'next';
+    return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(gem ? 'gem' : 'coins')}</span><span class="amt">+${gem ? 2 : GOLD}</span>${ic(mark, 'mark')}</div>`;
   }).join('');
 }
 
-const RENDER = {
-  w: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="week">${boxes(day)}</div>` + line(day) + claim(day)),
-};
+const MARKS = { a: 'check', b: 'check', c: 'cross', d: 'check' };
+const render = (opt, day) => `<div class="${opt}">` + popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="week">${boxes(day, MARKS[opt])}</div>` + line(day) + claim(day)) + '</div>';
 
 for (const row of document.querySelectorAll('.row')) {
-  const render = RENDER[row.dataset.opt];
-  row.innerHTML = [[3, 'Day 3'], [7, 'Day 7: gems']].map(([day, head]) => `<div class="col"><p class="col-head">${head}</p>${render(day)}</div>`).join('');
+  const opt = row.dataset.opt;
+  row.innerHTML = [[3, 'Day 3'], [7, 'Day 7: gems']].map(([day, head]) => `<div class="col"><p class="col-head">${head}</p>${render(opt, day)}</div>`).join('');
 }
 </script>
 </body>
