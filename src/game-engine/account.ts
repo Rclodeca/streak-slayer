@@ -3,6 +3,7 @@
 // store layer (store/accountStore.ts) saves it.
 
 import { LEVEL_GEM_MILESTONES, STARTING_GEMS } from './constants/economy';
+import { ITEM_CATALOG } from './constants/itemCatalog';
 import { expCurveLevel } from './leveling';
 import type { SkinSlot } from './skins';
 import type { TaskGroup, WeeklyStock } from './types';
@@ -91,6 +92,21 @@ export function recordFound(account: Account, itemIds: readonly string[]): Accou
   const found = foundOf(account);
   const fresh = itemIds.filter((id, i) => !found.includes(id) && itemIds.indexOf(id) === i);
   return fresh.length ? { ...account, foundItemIds: [...found, ...fresh] } : account;
+}
+
+const KNOWN_ITEM_IDS = new Set(ITEM_CATALOG.map((item) => item.id));
+
+/** Drops item ids the catalog no longer has from the found list and the week's four, as discardUnknownItems does for the hero. The same account when every id is known. */
+export function discardUnknownAccountItems(account: Account): Account {
+  const known = (id: string) => KNOWN_ITEM_IDS.has(id);
+  const found = account.foundItemIds ?? [];
+  const wares = account.weeklyStock?.wares ?? [];
+  if (found.every(known) && wares.every((ware) => known(ware.itemId))) return account;
+  return {
+    ...account,
+    ...(account.foundItemIds && { foundItemIds: found.filter(known) }),
+    ...(account.weeklyStock && { weeklyStock: { ...account.weeklyStock, wares: wares.filter((ware) => known(ware.itemId)) } }),
+  };
 }
 
 /** Whether the daily purse is still to claim on `dayKey`. */

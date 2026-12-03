@@ -2,7 +2,7 @@
 // outlives every run. Saved inside the main save (see plugins/saveState.ts).
 
 import { defineStore } from 'pinia';
-import { addGems, buySkin, claimPurse, createAccount, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, restockWeek, stockWeek, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
+import { addGems, buySkin, claimPurse, createAccount, discardUnknownAccountItems, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, restockWeek, stockWeek, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
 import type { Account, Character, Habit, MissSpan, Rng, SkinDef, SkinSlot, TaskGroup, WeeklyStock } from '../game-engine';
 
 export const useAccountStore = defineStore('account', {
@@ -10,9 +10,9 @@ export const useAccountStore = defineStore('account', {
     account: createAccount(),
   }),
   actions: {
-    /** Hydrates from a save slice. A save from before accounts starts like a new one and is paid, once, every milestone up to `seedLevel` (its best level so far); one from before the starting gems is paid them once. */
+    /** Hydrates from a save slice. A save from before accounts starts like a new one and is paid, once, every milestone up to `seedLevel` (its best level so far); one from before the starting gems is paid them once. Items the game no longer has are dropped. */
     initFromSave(saved: Account | null, seedLevel: number) {
-      this.account = saved ? payStartingGems(saved) : recordLevel(createAccount(), seedLevel).account;
+      this.account = saved ? discardUnknownAccountItems(payStartingGems(saved)) : recordLevel(createAccount(), seedLevel).account;
     },
 
     /** Pays any level milestones `level` newly reaches; returns the gems paid. */

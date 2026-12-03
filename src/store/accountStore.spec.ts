@@ -54,3 +54,17 @@ describe('accountStore', () => {
     expect(store.wearSkin('home', skin.id)).toBe(false);
   });
 });
+
+describe('accountStore, items no longer in the game', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+
+  it('drops them from the week and the found list on load, keeping the rest', () => {
+    const store = useAccountStore();
+    store.initFromSave(
+      { startingGemsPaid: true, gems: 0, highestLevel: 5, foundItemIds: ['steel-sword', 'gone-blade'], weeklyStock: { weekKey: '2026-11-30', wares: [{ itemId: 'gone-blade' }, { itemId: 'steel-sword', sold: true }], dryStocks: 1 } },
+      1,
+    );
+    expect(store.account.foundItemIds).toEqual(['steel-sword']);
+    expect(store.account.weeklyStock).toEqual({ weekKey: '2026-11-30', wares: [{ itemId: 'steel-sword', sold: true }], dryStocks: 1 });
+  });
+});
