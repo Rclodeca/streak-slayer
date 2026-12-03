@@ -4551,24 +4551,40 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     }
   }
 
-  // The permanent shop (docs/mockups/shop-wares.html, C): one icon grid,
-  // each item in a socket of its rarity.
+  // The permanent shop (docs/mockups/shop-permanent.html, A): one icon grid,
+  // each item in a socket of its rarity over a brass price strip.
   .catalog-tile {
     cursor: pointer;
     @include tier-socket;
   }
 
-  .catalog-tile.picked {
-    outline: 2px solid var(--card-ink);
-    outline-offset: -2px;
+  .catalog-tile .catalog-price {
+    margin: 0 2px 2px;
+    @include pixel-corners(2px);
+    background: #2a2416;
+    box-shadow: inset 0 2px 0 #4a3f25;
+    @include name-serif(700);
+    font-size: 13px;
+    font-size-adjust: none;
+    line-height: 1;
+    color: var(--card-ink);
   }
 
-  .catalog-tile .catalog-owned {
+  .catalog-tile.short .catalog-price {
+    color: #b65a50;
+  }
+
+  .catalog-tile .catalog-price.owned {
+    background: none;
+    box-shadow: none;
     @include true-sans(0.55rem, 800);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--card-ink);
-    text-shadow: 0 1px 0 #000;
+    color: var(--spent-text);
+  }
+
+  .catalog-tile.owned .catalog-art {
+    opacity: 0.5;
   }
 
   // The foot-of-screen note (docs/mockups/potion-toast.html, A): a lifted

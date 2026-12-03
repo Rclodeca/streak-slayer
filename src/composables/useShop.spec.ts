@@ -2,7 +2,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ITEM_CATALOG, ITEM_PRICES, createRng, dailyPeriodKey, sellPrice, weekStartOf } from '../game-engine';
+import { ITEM_CATALOG, ITEM_PRICES, createRng, maxEquipSlots, dailyPeriodKey, sellPrice, weekStartOf } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
@@ -92,17 +92,26 @@ describe('useShop', () => {
     expect(useActivityLogStore().entries.filter((e) => e.kind === 'shop-bought')).toHaveLength(1);
   });
 
-  it('buys a found epic from the permanent shop at 740', () => {
+  it('buys a found epic from the permanent shop at 740, worn at once with a slot open', () => {
     const { characterStore, shop } = stocked(1000);
     const epic = ITEM_CATALOG.find((item) => item.rarity === 'epic' && !shop.week.value!.wares.some((w) => w.itemId === item.id))!;
     expect(shop.buyFromCatalog(epic.id)).toBe(false);
     useAccountStore().recordFound([epic.id]);
     expect(shop.buyFromCatalog(epic.id)).toBe(true);
-    expect(useItemDropQueue().offer.value).toMatchObject({ price: 740, currency: 'gold' });
-    useItemDropQueue().accept();
+    expect(useItemDropQueue().current.value).toBeNull();
     expect(characterStore.character.gold).toBe(260);
     expect(characterStore.character.equippedItemIds).toContain(epic.id);
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-bought', name: epic.name, gold: 740 });
+  });
+
+  it('offers a permanent shop item in the drop popup when every slot is full', () => {
+    const { characterStore, shop } = stocked(1000);
+    const worn = ITEM_CATALOG.filter((item) => item.rarity === 'common').slice(0, maxEquipSlots(characterStore.character));
+    characterStore.setCharacter({ ...characterStore.character, ownedItemIds: worn.map((item) => item.id), equippedItemIds: worn.map((item) => item.id) });
+    const common = ITEM_CATALOG.filter((item) => item.rarity === 'common')[worn.length];
+    expect(shop.buyFromCatalog(common.id)).toBe(true);
+    expect(useItemDropQueue().offer.value).toMatchObject({ price: 20, currency: 'gold' });
+    expect(characterStore.character.gold).toBe(1000);
   });
 
   it('restock spends 10 gems, redraws the four and logs it, once a day', () => {

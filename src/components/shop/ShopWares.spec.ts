@@ -62,21 +62,34 @@ describe('ShopWares', () => {
     expect(useItemDropQueue().current.value?.id).toBe(epicA.id);
   });
 
-  it('lists the permanent shop in one grid, best first: a found epic to tap and buy, no unfound rare, the worn item Owned', async () => {
+  it('lists the permanent shop in one grid, best first, priced: a found epic at 740, no unfound rare, the worn item Owned', () => {
     const wrapper = mount(ShopWares);
     expect(wrapper.find('#catalog').text()).toContain('Permanent shop');
     const tile = (id: string) => wrapper.find(`.catalog-tile[data-item="${id}"]`);
     expect(tile(rareC.id).exists()).toBe(false);
     const rarities = wrapper.findAll('.catalog-tile').map((t) => ITEM_CATALOG.find((item) => item.id === t.attributes('data-item'))!.rarity);
     expect([...new Set(rarities)]).toEqual(['epic', 'uncommon', 'common']);
-    expect(tile(worn.id).text()).toBe('Owned');
-    expect(wrapper.find('.catalog-peek').exists()).toBe(false);
-    await tile(epicC.id).trigger('click');
-    const peek = wrapper.find('.catalog-peek');
-    expect(peek.find('.shop-name').text()).toBe(epicC.name);
-    expect(peek.find('.price').attributes('aria-label')).toBe('740 gold');
-    await peek.find('.shop-buy').trigger('click');
-    expect(useItemDropQueue().offer.value).toMatchObject({ price: 740 });
+    expect(tile(epicC.id).find('.catalog-price').attributes('aria-label')).toBe('740 gold');
+    expect(tile(worn.id).find('.catalog-price').text()).toBe('Owned');
+  });
+
+  it('opens a tapped item on its card, and Buy wears it with a slot open', async () => {
+    const wrapper = mount(ShopWares, { attachTo: document.body });
+    await wrapper.find(`.catalog-tile[data-item="${epicC.id}"]`).trigger('click');
+    const buy = () => document.body.querySelector<HTMLButtonElement>('.offer-acts .shop-buy');
+    expect(buy()?.textContent).toContain('740');
+    buy()!.click();
+    await wrapper.vm.$nextTick();
+    expect(useCharacterStore().character.equippedItemIds).toContain(epicC.id);
+    expect(useCharacterStore().character.gold).toBe(100000 - 740);
+    expect(buy()).toBeNull();
+  });
+
+  it('reads Owned on the card of a worn item', async () => {
+    const wrapper = mount(ShopWares, { attachTo: document.body });
+    await wrapper.find(`.catalog-tile[data-item="${worn.id}"]`).trigger('click');
+    expect(document.body.querySelector('.offer-acts .shop-buy')?.textContent).toBe('Owned');
+    expect(document.body.querySelector('.card-note')?.textContent).toBe('You wear this.');
   });
 
   it('greys the restock key once it has been used today', async () => {

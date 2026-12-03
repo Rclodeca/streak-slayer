@@ -9,15 +9,15 @@ import { useCharacterStore } from '../../store/characterStore';
 import SectionTitle from '../ui/SectionTitle.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
-import ShopWareRow from './ShopWareRow.vue';
+import ShopItemCard from './ShopItemCard.vue';
 
 // The Wares side (docs/mockups/shop-wares.html, B over C): the weekly shop's
 // four on a 2×2 of velvet tiles, items never found at full price and deals
 // (found before) at 30%, with the gem restock under them; then the permanent
 // shop (#catalog) as one icon grid, best rarity first, every common and every
-// item found. Tapping an icon shows its row under the grid, to buy at 60%. The
-// four are drawn on the first look each week and kept through a death or a
-// prestige.
+// item found, each priced at 60% on a strip under its art. Tapping an icon
+// opens its card (ShopItemCard) to buy. The four are drawn on the first look
+// each week and kept through a death or a prestige.
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
@@ -53,25 +53,17 @@ const tiles = computed(() => (shop.week.value?.wares ?? []).map(tileOf));
 
 const restockLabel = computed(() => (shop.restockRow.value.status === 'used' ? 'Restocked today' : undefined));
 
-/** The permanent shop, best rarity first: each item for sale, and whether the hero holds it. */
+/** The permanent shop, best rarity first: each item for sale, its price, and whether the hero holds it or can't afford it. */
 const icons = computed(() =>
   catalogEntries(accountStore.account)
     .filter((entry) => entry.found)
-    .map(({ item }) => ({ item, owned: characterStore.character.ownedItemIds.includes(item.id) })),
+    .map(({ item }) => {
+      const state = catalogState(accountStore.account, characterStore.character, item.id);
+      return { item, price: catalogPrice(item.rarity), owned: state === 'owned', short: state === 'short' };
+    }),
 );
 
-const picked = ref<string | null>(null);
-/** The tapped icon's row: its price and button. */
-const peek = computed(() => {
-  if (!picked.value) return null;
-  const item = byId(picked.value);
-  const state = catalogState(accountStore.account, characterStore.character, item.id);
-  return { item, price: catalogPrice(item.rarity), buyable: state === 'buy', short: state === 'short', label: state === 'owned' ? 'Owned' : undefined };
-});
-
-function pick(itemId: string) {
-  picked.value = picked.value === itemId ? null : itemId;
-}
+const picked = ref<ItemDef | null>(null);
 </script>
 
 <template>
@@ -110,28 +102,17 @@ function pick(itemId: string) {
         :key="icon.item.id"
         type="button"
         class="catalog-tile"
-        :class="[`rarity-${icon.item.rarity}`, { picked: picked === icon.item.id }]"
+        :class="[`rarity-${icon.item.rarity}`, { owned: icon.owned, short: icon.short }]"
         :data-item="icon.item.id"
         :aria-label="icon.item.name"
-        :aria-pressed="picked === icon.item.id"
-        @click="pick(icon.item.id)"
+        @click="picked = icon.item"
       >
-        <img class="catalog-art" :src="art(icon.item)" alt="" />
-        <span v-if="icon.owned" class="catalog-owned">Owned</span>
+        <span class="catalog-art-well"><img class="catalog-art" :src="art(icon.item)" alt="" /></span>
+        <span v-if="icon.owned" class="catalog-price owned">Owned</span>
+        <span v-else class="catalog-price" :aria-label="`${icon.price} gold`"><StatIcon name="gold" :size="11" />{{ icon.price.toLocaleString('en-US') }}</span>
       </button>
     </div>
-    <ShopWareRow
-      v-if="peek"
-      class="catalog-peek"
-      kind="item"
-      :name="peek.item.name"
-      :item="peek.item"
-      :price="peek.price"
-      :buyable="peek.buyable"
-      :short="peek.short"
-      :label="peek.label"
-      @buy="shop.buyFromCatalog(peek.item.id)"
-    />
+    <ShopItemCard :item="picked" @close="picked = null" />
   </div>
 </template>
 
@@ -211,17 +192,21 @@ function pick(itemId: string) {
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 
 .catalog-tile {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+}
+
+.catalog-art-well {
   aspect-ratio: 1;
-  min-height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
 }
 
 .catalog-art {
@@ -231,10 +216,11 @@ function pick(itemId: string) {
   image-rendering: pixelated;
 }
 
-.catalog-owned {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 3px;
+.catalog-price {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 </style>

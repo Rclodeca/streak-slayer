@@ -2,8 +2,10 @@
 // supplies.ts): draws this week's four onto the account, buys from them or
 // from the permanent shop with the character's gold, restocks the four for
 // gems, and buys potions.
-// An item is offered in the drop popup first and paid for there: on Buy with
-// a slot open, or on Replace with every slot full (there's no inventory).
+// A weekly item is offered in the drop popup first and paid for there: on Buy
+// with a slot open, or on Replace with every slot full (there's no inventory).
+// A permanent shop item is bought from its card (ShopItemCard): with a slot
+// open at once, else in the drop popup on Replace.
 // Turning it down costs nothing and leaves it in stock (and unfound). Buying
 // an epic isn't a find, so it doesn't report the Epic find trial. A potion
 // bought says what it did in a toast at the foot of the screen, not a popup.
@@ -18,6 +20,7 @@ import {
   createRng,
   dailyPeriodKey,
   ITEM_CATALOG,
+  maxEquipSlots,
   restockState,
   RESTOCK_GEMS,
   TONIC_DEFS,
@@ -100,10 +103,16 @@ export function useShop() {
     return true;
   }
 
-  /** Offers an item from the permanent shop in the drop popup. False (nothing offered) unless its row reads `buy`. */
+  /** Buys an item from the permanent shop: with a slot open, paid and worn at once; with every slot full, offered in the drop popup to pick what it replaces. False (nothing spent or offered) unless its row reads `buy`. */
   function buyFromCatalog(itemId: string): boolean {
     const item = ITEM_CATALOG.find((candidate) => candidate.id === itemId);
     if (!item || catalogState(accountStore.account, characterStore.character, itemId) !== 'buy') return false;
+    const { character } = characterStore;
+    if (character.equippedItemIds.length < maxEquipSlots(character)) {
+      if (!payCatalog(itemId)) return false;
+      characterStore.equipItem(itemId);
+      return true;
+    }
     return offerItem(item, { price: catalogPrice(item.rarity), currency: 'gold', pay: () => payCatalog(itemId) });
   }
 
