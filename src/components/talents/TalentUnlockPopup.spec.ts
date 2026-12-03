@@ -30,14 +30,14 @@ describe('TalentUnlockPopup', () => {
     expect(q('.talent-unlock')).toBeNull();
   });
 
-  it('shows at level 5: talents are kept, three paths, bought with gold and gems', () => {
+  it('shows at level 5: talents are kept, three paths, a point a level, spent with gold', () => {
     reachLevel5();
     mount(TalentUnlockPopup, { attachTo: document.body });
     expect(q('.talent-unlock')).not.toBeNull();
     expect(q('.talent-unlock')?.textContent).toContain('Grow stronger with every run.');
     expect(q('.talent-unlock')?.textContent).toContain('Permanently upgrade your hero.');
-    expect(q('.talent-unlock')?.textContent).toContain('Spend gold and gems to learn.');
-    expect(q('.talent-unlock')?.textContent).not.toMatch(/points?/i);
+    expect(q('.talent-unlock')?.textContent).toContain('A point each level. Spend it with gold.');
+    expect(q('.talent-unlock')?.textContent).not.toMatch(/gems/i);
     expect(q('.talent-unlock .emblem .count')).toBeNull();
   });
 
