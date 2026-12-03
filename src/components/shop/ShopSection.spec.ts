@@ -157,15 +157,17 @@ describe('ShopSection', () => {
       const price = ITEM_PRICES[ITEM_CATALOG.find((item) => item.id === ware.itemId)!.rarity];
       await buyWeek(wrapper, 0);
       expect(characterStore.character.gold).toBe(100000 - price);
-      expect(weekTile(wrapper, 0).find('.shop-buy').text()).toBe('Out of stock');
+      expect(weekTile(wrapper, 0).find('.catalog-price').text()).toBe('Sold');
     });
 
-    it('too little gold disables Buy', () => {
+    it('too little gold marks the tiles short and disables Buy on the card', async () => {
       hero(0);
-      const wrapper = mount(ShopSection);
-      const buttons = wrapper.findAll('.shop-week-tile .shop-buy');
-      expect(buttons).toHaveLength(4);
-      for (const button of buttons) expect(button.attributes('disabled')).toBeDefined();
+      const wrapper = mount(ShopSection, { attachTo: document.body });
+      const tiles = wrapper.findAll('.shop-week-tile');
+      expect(tiles).toHaveLength(4);
+      for (const tile of tiles) expect(tile.classes()).toContain('short');
+      await tiles[0].trigger('click');
+      expect(document.body.querySelector('.shop-card .shop-buy')!.hasAttribute('disabled')).toBe(true);
     });
 
     it('with full slots, Buy offers the swap and charges nothing yet', async () => {

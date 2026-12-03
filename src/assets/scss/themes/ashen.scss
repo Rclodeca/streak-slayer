@@ -4321,31 +4321,31 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // the gear rows, each item in a socket lit by its rarity; potions and
   // services in a plain socket. The buy button is stone, its price in gold
   // (greyed red when too dear); a spent one (Out of stock, 2d left) reads dim.
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-common {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-common {
     --rarity: var(--rarity-common);
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-uncommon {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-uncommon {
     --rarity: var(--rarity-uncommon);
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-rare {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-rare {
     --rarity: var(--rarity-rare);
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-epic {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-epic {
     --rarity: var(--rarity-epic);
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-relic {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-relic {
     --rarity: var(--rarity-relic);
     --tier: 68%;
     --tier-soft: 38%;
@@ -4505,62 +4505,20 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     content: none;
   }
 
-  // This week's four (docs/mockups/shop-wares.html, B): velvet tiles of
-  // their rarity, the art bobbing, a deal tagged in ember red.
-  .shop-week-tile {
-    @include pixel-corners(3px);
-    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rarity) calc(var(--tier) * 0.8), #120c18) 0, #0a0810 70%);
-    box-shadow:
-      inset 0 0 0 2px color-mix(in srgb, var(--rarity) var(--tier), #000),
-      inset 0 3px 0 color-mix(in srgb, var(--rarity) calc(var(--tier) + 20%), #000);
-  }
-
-  .shop-week-tile .week-art {
-    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5));
-    animation: week-bob 2.4s ease-in-out infinite;
-  }
-
+  // The weekly shop's four: permanent shop tiles, a deal tagged in ember
+  // red, a sold one dimmed.
   .shop-week-tile.out {
     filter: saturate(0.3);
     opacity: 0.6;
   }
 
-  .shop-week-tile.out .week-art {
-    animation: none;
-  }
-
-  .shop-week-tile .shop-name {
-    @include name-serif(700);
-    font-size: 0.95rem;
-    line-height: 1.15;
-    color: var(--card-ink);
-  }
-
-  .shop-week-tile .week-rarity {
-    margin-top: -4px;
-    @include true-sans(0.75rem, 700);
-    color: var(--rarity);
-  }
-
   .shop-week-tile .deal-tag {
-    padding: 2px 7px;
+    padding: 1px 5px;
     @include pixel-corners(2px);
-    @include true-sans(0.7rem, 800);
+    @include true-sans(0.62rem, 800);
     letter-spacing: 0.03em;
     color: #ff9a7a;
     background: #3a1712;
-  }
-
-  @keyframes week-bob {
-    50% {
-      transform: translateY(-3px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .shop-week-tile .week-art {
-      animation: none;
-    }
   }
 
   // The permanent shop (docs/mockups/shop-permanent.html, A): one icon grid,
@@ -4586,7 +4544,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: #b65a50;
   }
 
-  .catalog-tile .catalog-price.owned {
+  .catalog-tile .catalog-price.spent {
     background: none;
     box-shadow: none;
     @include true-sans(0.55rem, 800);

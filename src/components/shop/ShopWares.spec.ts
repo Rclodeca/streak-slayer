@@ -38,16 +38,17 @@ describe('ShopWares', () => {
     while (current.value) dismiss();
   });
 
-  it("shows the weekly shop's four on velvet, the days left, a deal's tag and a sold one", () => {
+  it("shows the weekly shop's four as permanent shop tiles, the days left, a deal's tag and a sold one", () => {
     const wrapper = mount(ShopWares);
     const tiles = wrapper.findAll('.shop-week-tile');
-    expect(tiles.map((tile) => tile.find('.shop-name').text())).toEqual([epicA.name, epicB.name, rareA.name, rareB.name]);
+    expect(tiles.map((tile) => tile.attributes('aria-label'))).toEqual([epicA.name, epicB.name, rareA.name, rareB.name]);
+    expect(tiles.every((tile) => tile.classes('catalog-tile'))).toBe(true);
     expect(wrapper.find('.week-head .cloth-aside').text()).toBe(`${weekDaysLeft(today)}d left`);
     expect(tiles[1].find('.deal-tag').text()).toBe('30%');
-    expect(tiles[1].find('.price').attributes('aria-label')).toBe('370 gold');
+    expect(tiles[1].find('.catalog-price').attributes('aria-label')).toBe('370 gold');
     expect(tiles[0].find('.deal-tag').exists()).toBe(false);
-    expect(tiles[0].find('.price').attributes('aria-label')).toBe('1235 gold');
-    expect(tiles[2].find('.shop-buy').text()).toBe('Out of stock');
+    expect(tiles[0].find('.catalog-price').attributes('aria-label')).toBe('1235 gold');
+    expect(tiles[2].find('.catalog-price').text()).toBe('Sold');
   });
 
   it('drops the deal tag once a ware is bought, though it is found now', () => {
@@ -64,7 +65,7 @@ describe('ShopWares', () => {
     buy.click();
     await wrapper.vm.$nextTick();
     expect(useCharacterStore().character.equippedItemIds).toContain(epicA.id);
-    expect(wrapper.findAll('.shop-week-tile')[0].find('.shop-buy').text()).toBe('Out of stock');
+    expect(wrapper.findAll('.shop-week-tile')[0].find('.catalog-price').text()).toBe('Sold');
   });
 
   it('lists the permanent shop in one grid, best first, priced: a found epic at 740, no unfound rare, the worn item Owned', () => {
@@ -72,7 +73,7 @@ describe('ShopWares', () => {
     expect(wrapper.find('#catalog').text()).toContain('Permanent shop');
     const tile = (id: string) => wrapper.find(`.catalog-tile[data-item="${id}"]`);
     expect(tile(rareC.id).exists()).toBe(false);
-    const rarities = wrapper.findAll('.catalog-tile').map((t) => ITEM_CATALOG.find((item) => item.id === t.attributes('data-item'))!.rarity);
+    const rarities = wrapper.findAll('#catalog ~ .catalog-grid .catalog-tile').map((t) => ITEM_CATALOG.find((item) => item.id === t.attributes('data-item'))!.rarity);
     expect([...new Set(rarities)]).toEqual(['epic', 'uncommon', 'common']);
     expect(tile(epicC.id).find('.catalog-price').attributes('aria-label')).toBe('740 gold');
     expect(tile(worn.id).find('.catalog-price').text()).toBe('Owned');

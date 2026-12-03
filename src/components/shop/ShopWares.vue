@@ -2,18 +2,17 @@
 import { BookOpen, CalendarDays, RefreshCw } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { catalogEntries, catalogPrice, catalogState, foundOf, weeklyPrice, weeklyState } from '../../game-engine';
-import type { ItemDef, ItemRarity, WeeklyWare } from '../../game-engine';
+import type { ItemDef, WeeklyWare } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import SectionTitle from '../ui/SectionTitle.vue';
 import StatIcon from '../ui/StatIcon.vue';
-import ShopBuyButton from './ShopBuyButton.vue';
 import ShopItemCard from './ShopItemCard.vue';
 
-// The Wares side (docs/mockups/shop-wares.html, B over C): the weekly shop's
-// four on a 2×2 of velvet tiles, items never found at full price and deals
-// (found before) at 30%, with the gem restock under them; then the permanent
+// The Wares side (docs/mockups/shop-wares.html, C): the weekly shop's four as
+// permanent shop tiles, items never found at full price and deals (found
+// before) at 30%, with the gem restock under them; then the permanent
 // shop (#catalog) as one icon grid, best rarity first, every common and every
 // item found, each priced at 60% on a strip under its art. Tapping an item,
 // weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
@@ -31,12 +30,11 @@ watch(
   { immediate: true },
 );
 
-const RARITY_NAMES: Record<ItemRarity, string> = { relic: 'Relic', epic: 'Epic', rare: 'Rare', uncommon: 'Uncommon', common: 'Common' };
-const LABELS = { sold: 'Out of stock', owned: 'Owned' } as const;
+const LABELS = { sold: 'Sold', owned: 'Owned' } as const;
 const art = (item: ItemDef) => `${baseUrl}sprites/${item.icon}.png`;
 const byId = (id: string) => catalogEntries(accountStore.account).find((entry) => entry.item.id === id)!.item;
 
-/** A weekly ware's tile: its item, price, whether it's a deal, and its button. */
+/** A weekly ware's tile: its item, price, whether it's a deal, and why it can't be bought. */
 function tileOf(ware: WeeklyWare) {
   const item = byId(ware.itemId);
   const state = weeklyState(accountStore.account, characterStore.character, ware);
@@ -45,7 +43,6 @@ function tileOf(ware: WeeklyWare) {
     state,
     price: weeklyPrice(accountStore.account, ware),
     deal: (state === 'buy' || state === 'short') && (!!ware.deal || foundOf(accountStore.account).includes(ware.itemId)),
-    buyable: state === 'buy',
     short: state === 'short',
     label: state === 'sold' || state === 'owned' ? LABELS[state] : undefined,
   };
@@ -81,14 +78,22 @@ function buyPicked() {
 <template>
   <div class="shop-wares">
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
-    <div class="shop-week">
-      <article v-for="tile in tiles" :key="tile.item.id" class="shop-week-tile" :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label }]" @click="picked = { from: 'weekly', id: tile.item.id }">
+    <div class="shop-week catalog-grid">
+      <button
+        v-for="tile in tiles"
+        :key="tile.item.id"
+        type="button"
+        class="catalog-tile shop-week-tile"
+        :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label, short: tile.short }]"
+        :data-item="tile.item.id"
+        :aria-label="tile.item.name"
+        @click="picked = { from: 'weekly', id: tile.item.id }"
+      >
         <span v-if="tile.deal" class="deal-tag">30%</span>
-        <img class="week-art" :src="art(tile.item)" alt="" />
-        <strong class="shop-name">{{ tile.item.name }}</strong>
-        <span class="week-rarity">{{ RARITY_NAMES[tile.item.rarity] }}</span>
-        <ShopBuyButton :price="tile.price" :buyable="tile.buyable" :short="tile.short" :label="tile.label" />
-      </article>
+        <span class="catalog-art-well"><img class="catalog-art" :src="art(tile.item)" alt="" /></span>
+        <span v-if="tile.label" class="catalog-price spent">{{ tile.label }}</span>
+        <span v-else class="catalog-price" :aria-label="`${tile.price} gold`"><StatIcon name="gold" :size="11" />{{ tile.price.toLocaleString('en-US') }}</span>
+      </button>
     </div>
     <div class="shop-restock">
       <p class="shop-note">New four every Monday. One restock a day.</p>
@@ -120,7 +125,7 @@ function buyPicked() {
         @click="picked = { from: 'catalog', id: icon.item.id }"
       >
         <span class="catalog-art-well"><img class="catalog-art" :src="art(icon.item)" alt="" /></span>
-        <span v-if="icon.owned" class="catalog-price owned">Owned</span>
+        <span v-if="icon.owned" class="catalog-price spent">Owned</span>
         <span v-else class="catalog-price" :aria-label="`${icon.price} gold`"><StatIcon name="gold" :size="11" />{{ icon.price.toLocaleString('en-US') }}</span>
       </button>
     </div>
@@ -136,44 +141,14 @@ function buyPicked() {
   gap: 12px;
 }
 
-.shop-week {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
 .shop-week-tile {
   position: relative;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px 8px;
-  text-align: center;
-}
-
-.shop-week-tile .shop-name {
-  min-height: 2.3em;
-  display: flex;
-  align-items: center;
-}
-
-.shop-week-tile .shop-buy {
-  align-self: stretch;
-}
-
-.week-art {
-  width: 64px;
-  height: 64px;
-  max-width: none;
-  image-rendering: pixelated;
 }
 
 .deal-tag {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 3px;
+  right: 3px;
 }
 
 .shop-restock {
