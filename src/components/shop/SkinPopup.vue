@@ -8,8 +8,9 @@ import { useAccountStore } from '../../store/accountStore';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
 
-// A look, large, before it's bought or worn (docs/mockups/vault-tab-2.html):
-// skins are the dear buys, so each one asks first. Not owned: Cancel or Buy
+// A look, large, before it's bought or worn (docs/mockups/vault-tab-2.html),
+// in the bottom sheet a shop item opens in (ShopItemCard): skins are the dear
+// buys, so each one asks first. Not owned: Buy over Cancel
 // (greyed, with the shortfall, when too dear). Owned: Wear, unless it's
 // another class's, which is worn the next time that class is played.
 // Current: just Close. A hero is drawn at 3 CSS px per art pixel (its 64px
@@ -46,7 +47,7 @@ function wear() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" max-width="380px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" sheet fit max-width="460px" @update:model-value="emit('update:modelValue', $event)">
     <div class="skin-popup" :class="{ scene }">
       <div class="skin-stage">
         <span v-if="state === 'worn'" class="skin-word current">Current</span>
@@ -57,10 +58,10 @@ function wear() {
         <strong class="shop-name">{{ tile.name }}</strong>
         <p class="skin-line">{{ line }}</p>
         <p v-if="shortfall > 0" class="shop-warn">{{ shortfall.toLocaleString('en-US') }} more gems needed.</p>
-        <div class="skin-acts" :class="{ one: state === 'worn' || (state === 'owned' && theirs) }">
-          <button type="button" class="skin-close" @click="close">{{ state === 'buy' || state === 'short' ? 'Cancel' : 'Close' }}</button>
+        <div class="skin-acts">
           <ShopBuyButton v-if="state === 'buy' || state === 'short'" verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" currency="gems" @buy="buy" />
           <button v-else-if="state === 'owned' && !theirs" type="button" class="shop-buy skin-wear" @click="wear">Wear</button>
+          <button type="button" class="skin-close" @click="close">{{ state === 'buy' || state === 'short' ? 'Cancel' : 'Close' }}</button>
         </div>
       </div>
     </div>
@@ -68,7 +69,14 @@ function wear() {
 </template>
 
 <style scoped>
-/* Base layout only; the Pixel-cut look is in themes/ashen.scss. */
+/* Base layout only; the Pixel-cut look is in themes/ashen.scss. The sheet runs
+   the screen's width, so the popup keeps to a phone's width within it. */
+.skin-popup {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
 .skin-stage {
   position: relative;
   display: grid;
@@ -107,8 +115,10 @@ function wear() {
 .skin-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
   padding: 12px 2px 2px;
+  text-align: center;
 }
 
 .skin-line,
@@ -117,18 +127,15 @@ function wear() {
 }
 
 .skin-acts {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 1rem;
 }
 
-.skin-acts.one {
-  grid-template-columns: 1fr;
-}
-
-.skin-acts button {
+.skin-acts > * {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
 }
 </style>

@@ -4816,9 +4816,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: #b65a50;
   }
 
+  // Cancel or Close pressed into the panel, as a shop item's sheet.
   .skin-popup .skin-close {
-    @include stone-button;
-    color: var(--spent-text);
+    @include sunk-well;
+    @include plain-label($label-md, 700);
+    color: var(--text);
   }
 
   .home-art:focus-visible {
