@@ -196,8 +196,8 @@ function buyPicked() {
 /* A dark rarity rim round the silhouette and a soft rarity glow, as the Hero tab's rack. */
 .catalog-art {
   --rim: color-mix(in srgb, var(--rarity) 55%, #000);
-  width: var(--rack-art);
-  height: var(--rack-art);
+  width: var(--shop-art);
+  height: var(--shop-art);
   max-width: none;
   image-rendering: pixelated;
   filter:

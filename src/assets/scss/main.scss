@@ -141,6 +141,9 @@ body {
   // fighters on the phone stage use.
   --rack-art: 32px;
   --rack-slot: 42px;
+  // The shop's tiles: four across the phone, so wider than a rack slot. As the rack's
+  // art, but on 3x a step up (5 device px per art pixel) to fill a big phone's tile.
+  --shop-art: var(--rack-art);
 
   @media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
     --rack-art: 48px;
@@ -150,5 +153,6 @@ body {
   @media (min-resolution: 3dppx), (-webkit-min-device-pixel-ratio: 3) {
     --rack-art: calc(128px / 3);
     --rack-slot: calc(128px / 3 + 10px);
+    --shop-art: calc(160px / 3);
   }
 }
