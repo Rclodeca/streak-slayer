@@ -6,7 +6,7 @@
 <title>StreakSlayer — Purse days</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
 <style>
-/* Seven sunk day boxes in the daily purse, three layouts, Pixel-cut on Midnight. Each on day 3 and on day 7. */
+/* Seven sunk day boxes in the daily purse, four over three, Pixel-cut on Midnight. On day 3 and on day 7. */
 * { box-sizing: border-box; }
 body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
 .page { padding: 28px 16px 60px; max-width: 1180px; margin: 0 auto; }
@@ -72,26 +72,13 @@ svg { flex: none; }
 .box.gem.today small { color: var(--gem); }
 @keyframes glow { 50% { filter: brightness(1.3) drop-shadow(0 0 4px #6fd6ea); } }
 
-/* A · One row of seven. */
-.a-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
-
-/* B · Four over three, day 7 the wide box. */
-.b-week { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
-.b-week .box { padding: 8px 2px 7px; }
-.b-week .box small { font-size: 10px; }
-.b-week .box .ic svg { width: 20px; height: 20px; }
-.b-week .box .amt { font-size: 13px; }
-.b-week .box.gem { grid-column: span 2; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; justify-content: center; }
-.b-week .box.gem small { grid-column: 1 / -1; }
-.b-week .box.gem .ic svg { width: 24px; height: 24px; }
-.b-week .box.gem .amt { font: 700 20px/1 'Cinzel', serif; align-self: center; }
-
-/* C · Six small, a tall day 7. */
-.c-week { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; grid-template-rows: auto auto; gap: 5px; margin-top: 4px; }
-.c-week .box.gem { grid-column: 4; grid-row: 1 / span 2; gap: 6px; }
-.c-week .box.gem .ic svg { width: 28px; height: 28px; }
-.c-week .box.gem .amt { font: 700 22px/1 'Cinzel', serif; }
-.c-week .box.gem small { font-size: 10px; }
+/* Four over three: an 8-column grid, each box two wide, the second row starting one box-half in so it sits centered. */
+.week { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 4px; }
+.week .box { grid-column: span 2; padding: 8px 2px 7px; }
+.week .box:nth-child(5) { grid-column: 2 / span 2; }
+.week .box small { font-size: 10px; }
+.week .box .ic svg { width: 20px; height: 20px; }
+.week .box .amt { font-size: 13px; }
 
 .legend { max-width: 700px; margin: 10px auto 0; padding: 0 0 0 18px; font-size: 14px; color: #8f8ca8; }
 .legend li { margin: 4px 0; }
@@ -100,24 +87,12 @@ svg { flex: none; }
 <body>
 <div class="page">
   <h1>PURSE DAYS</h1>
-  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days dim with a tick, today is lifted. Each layout on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days dim with a tick, today is lifted. Shown on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
 
   <section class="opt">
-    <h2>A · One row of seven</h2>
-    <p class="note">The big gold number stays; the seven boxes sit in one row under it, small. Day 7 is a gem box in the same size. On the 7th the big row shows gold and gems together.</p>
-    <div class="row" data-opt="a"></div>
-  </section>
-
-  <section class="opt">
-    <h2>B · Four over three</h2>
-    <p class="note">Bigger boxes, four on top and three below, day 7 the wide one at the end. The boxes are the purse: no big number, the lit box says what today pays.</p>
-    <div class="row" data-opt="b"></div>
-  </section>
-
-  <section class="opt">
-    <h2>C · Six and a tall seventh</h2>
-    <p class="note">Days 1 to 6 in two rows of three, day 7 a tall gem box on the right, so the gems read as the goal. The big gold number stays above.</p>
-    <div class="row" data-opt="c"></div>
+    <h2>Four over three</h2>
+    <p class="note">The purse as built, with the seven boxes under the gold: four on top, three centered below, all the same size. Day 7 is the gem box. On the 7th the big row shows gold and gems together.</p>
+    <div class="row" data-opt="w"></div>
   </section>
 
   <ul class="legend">
@@ -154,9 +129,7 @@ function boxes(today) {
 }
 
 const RENDER = {
-  a: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="a-week">${boxes(day)}</div>` + line(day) + claim(day)),
-  b: (day) => popup(strip() + `<div class="b-week">${boxes(day)}</div>` + line(day) + claim(day)),
-  c: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="c-week">${boxes(day)}</div>` + line(day) + claim(day)),
+  w: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="week">${boxes(day)}</div>` + line(day) + claim(day)),
 };
 
 for (const row of document.querySelectorAll('.row')) {
