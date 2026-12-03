@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { FlaskConical, Gem } from 'lucide-vue-next';
+import { FlaskConical } from 'lucide-vue-next';
 import { FREEZE, TONIC_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, tonicEffect } from '../../game-engine';
 import type { TonicId } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
@@ -12,10 +12,10 @@ import SectionTitle from '../ui/SectionTitle.vue';
 import FreezePicker from './FreezePicker.vue';
 import ShopWareRow from './ShopWareRow.vue';
 
-// The Supplies side (docs/mockups/shop-wares.html): the potions, one of each
-// every 3 days and used at once (the EXP ones for gems, the rest for gold);
-// then the streak freeze and the Gold Pouch for gems, each with its round
-// seal (docs/mockups/services-art.html, B). Opens with the Shop itself.
+// The Supplies side (docs/mockups/shop-wares.html): one Supplies list, the
+// potions (one of each every 3 days and used at once; the EXP ones for gems,
+// the rest for gold), then the streak freeze and the Gold Pouch for gems, each
+// with its round seal (docs/mockups/services-art.html, B). Opens with the Shop itself.
 const accountStore = useAccountStore();
 const characterStore = useCharacterStore();
 const habitStore = useHabitStore();
@@ -70,7 +70,7 @@ const pouch = computed(() => {
 
 <template>
   <div class="shop-wares">
-    <SectionTitle title="Potions"><FlaskConical :size="20" class="section-icon" /></SectionTitle>
+    <SectionTitle title="Supplies"><FlaskConical :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-rows">
       <ShopWareRow
         v-for="potion in potions"
@@ -86,11 +86,6 @@ const pouch = computed(() => {
         :currency="potion.currency"
         @buy="buyPotion(potion.id)"
       />
-    </div>
-    <p class="shop-note">One of each every 3 days.</p>
-
-    <SectionTitle title="For gems"><Gem :size="20" class="section-icon" /></SectionTitle>
-    <div class="shop-rows">
       <ShopWareRow
         kind="service"
         name="Streak Freeze"
@@ -116,6 +111,7 @@ const pouch = computed(() => {
         @buy="vault.buyPouch()"
       />
     </div>
+    <p class="shop-note">Potions: one of each every 3 days.</p>
     <FreezePicker v-if="freezeOpen" v-model="freezeOpen" />
   </div>
 </template>
