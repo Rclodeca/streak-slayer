@@ -205,8 +205,6 @@ const ITEMS = [
   { id: 'lucky-coin', name: 'Lucky Coffer', r: 'common', chips: [['+5%', 'gold']] },
 ];
 const WORN = ITEMS.filter((i) => i.owned);
-const art = (id) => `../../public/sprites/items/${id}.png`;
-const fmt = (n) => n.toLocaleString('en-US');
 const short = (i) => !i.owned && PRICE[i.r] > GOLD;
 const priceOrOwned = (i, cls) => i.owned ? `<span class="${cls} owned">Owned</span>` : `<span class="${cls}">${coin}${fmt(PRICE[i.r])}</span>`;
 const head = `<div class="head">${ic('book')}Permanent shop<span class="ribbon">60%</span></div>`;
