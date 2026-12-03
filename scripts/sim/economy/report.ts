@@ -69,7 +69,7 @@ export function targetTable(byPayer: Payers): string[][] {
     const len = (p: keyof Payers, hit: Hit | undefined) => (hit ? climbLength(byPayer[p], hit.climb) : 30);
     return [
       LABELS[id], t.text[0], t.text[1],
-      cell(free), checkTarget(t.free, free, len('free', free)),
+      cell(free), t.free ? checkTarget(t.free, free, len('free', free)) : '—',
       cell(light), checkBetween(light?.day, free?.day, heavy?.day),
       cell(heavy), checkTarget(t.payer, heavy, len('heavy', heavy), free?.day),
     ];
@@ -581,7 +581,7 @@ export function printEconomy(runs: Runs, players: string[]): void {
   for (const player of players.filter((p) => p !== main)) {
     const free = pick(player, 'free');
     if (!free.length) continue;
-    const off = targetTable({ free, light: free, heavy: free }).filter((r) => r[4] !== 'hit').map((r) => `${r[0]} ${r[4]} ${r[3]}`);
+    const off = targetTable({ free, light: free, heavy: free }).filter((r) => r[4] !== 'hit' && r[4] !== '—').map((r) => `${r[0]} ${r[4]} ${r[3]}`);
     console.log(`\n${player}, free: ${off.length ? off.join('; ') : 'every target hit'}`);
   }
   for (const payer of ['free', 'heavy'] as const) {

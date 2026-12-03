@@ -167,11 +167,11 @@ The shop should beat drops: a boss drops 1–3 items, so the first rare drop com
 | First top talent node | late climb II | late climb I |
 | Tree full | eager: ~rank V (~day 250); balanced: the climb after rank V | ~rank IV |
 | First relic (shop or catalog) | climb III (was climb II; moved 2026-12-02, open) | climb II (was late climb I) |
-| First gem dungeon | ~day 35–50 (early climb II, after the first prestige's gems) | day 1 |
-| First bought skin | ~climb IV (~day 140) | day 1 |
-| Second gem dungeon | late climb V | ~day 30 |
+| First gem dungeon | early climb II (~day 35, after the first prestige's gems) | day 1 |
+| First bought skin | — (a free player's gems buy dungeons) | day 1 |
+| Second gem dungeon | climb IV (2 by rank V) | ~day 30 |
 
-Dungeon first, skin later (the user, 2026-12-02; was skin ~day 60, dungeon ~day 120): dungeons are play and cost less than skins (§10), so a free player reaches one first. Over five climbs a free player affords **1 bought skin and 2 dungeons**, about 550–600 gems, and leaves a little for a class change and an occasional time saver.
+**A free player's gems buy dungeons** (the user, 2026-12-03, after the gem sim; was 1 bought skin and 2 dungeons): about **2 by rank V**, a little more or less is fine, with a third coming soon after. Skins are what payers collect; a payer buys the first dungeon, a hero skin, then the second dungeon. The sim's free player buys dungeons in a row and keeps a revive back.
 
 **Second chances:** on top of the table, a free player can afford about **one revive and one week of streak freezes per climb** (~45 gems a climb: a 30-gem revive and 14 of freezes) without giving up the skin or dungeon targets. (The user left the number to me.)
 
@@ -211,14 +211,14 @@ Pouches are poor value on purpose: gold is the resource that speeds everything e
 
 | Buy | Starting price |
 |---|---|
-| Dungeon (gem unlock, permanent once bought) | 150 |
+| Dungeon (gem unlock, permanent once bought) | 150 → **200** (the gem sim, 2026-12-03: 2 by rank V; 150 gave about 3) |
 | Plain arena or home look | 170 |
 | Premium arena or home look | ~220 |
 | Hero skin | ~280 |
 
 **No free dungeons** (the user, 2026-12-03): every dungeon is bought with gems; the free dungeons the engine unlocks at prestige ranks I and III go. With the talent tree off gems, dungeons are what a free player's gems are for: about **2 by rank V**, a little more or less is fine.
 
-Each dungeon has its own stage, and clearing it gives that arena skin free (the user's plan, for the dungeon design). So a dungeon beats buying an arena skin outright, which rewards play. A free player's 1 skin and 2 dungeons end up as 3 looks.
+Each dungeon has its own stage, and clearing it gives that arena skin free (the user's plan, for the dungeon design). So a dungeon beats buying an arena skin outright, which rewards play. A free player's 2 dungeons bring 2 arena looks with them. At 200 a dungeon costs a little more than a plain arena look (170) but brings its arena, its relic and the play.
 
 **The Gold Pouch is the payer's main shortcut** (gems → gold → shop, catalog, upgrades). That's the speed-up the user asked for, not the "direct power" the anti-goals rule out: the player still spends gold at the same fixed prices. It keeps paying a set number of boss kills of gold, so one pouch is always about the same number of days saved. **Target: a heavy payer earns about 1.5× the free player's gold over a climb** (a third of it from pouches), measured over the whole climb, not month by month. **Warning: 1.67× (40% from pouches)**, which comes back to the user. The user's pick, 2026-12-03, after the review (was a 40% cap; the old 25-gem, 2-kill placeholder gave 46% in climb II).
 
@@ -270,6 +270,6 @@ Stage 3's gem choices (2026-12-02): looks and dungeons priced from the free play
 - The sim decides every gem price (the user: today's numbers are placeholders). §10's prices are only where the sim starts; the game then takes the sim's prices, skins included. Skins already owned stay owned.
 - The 1.5× gold target binds the payer's speed, not a days target: at it a payer reaches shop items in about two thirds of the free player's days.
 - The speed spender's checks are a warning, not pass/fail (as with time to purchase): the report shows them, and a fail comes back to the user before any saver's price or limit changes.
-- The free sim player spends gems in this order: a revive and a week of freezes each climb, then the first dungeon, then a hero skin (the dearest look, so the targets hold for any look), then the second dungeon, then time savers.
+- The free sim player spends gems in this order: a revive and a week of freezes each climb, then dungeons (three in a row, to show whether a third fits), then time savers. A payer: the first dungeon, a hero skin, the second dungeon (was the free player's order until 2026-12-03).
 - Logged in = the app opened that day (the daily purse's first open). The sim's players open the app every day they play. A perfect week under way when the update lands is dropped; the login count starts at 0.
 - `FREE_DUNGEONS`, `FREE_DUNGEON_BOSS_GEMS` and `dungeonFirstClears` go; in the sim a dungeon is a gem sink only.

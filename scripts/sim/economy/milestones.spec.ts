@@ -37,9 +37,9 @@ describe('checkTarget', () => {
   });
 
   it('holds stage 3\'s gem targets', () => {
-    expect(TARGETS['first-dungeon']).toEqual({ free: { days: [35, 50] }, payer: { days: [1, 1] }, text: ['~day 35–50', 'day 1'] });
-    expect(TARGETS['first-skin']).toEqual({ free: { days: [112, 168] }, payer: { days: [1, 1] }, text: ['~climb IV (~day 140)', 'day 1'] });
-    expect(TARGETS['second-dungeon']).toEqual({ free: { climb: 5, late: true }, payer: { days: [24, 36] }, text: ['late climb V', '~day 30'] });
+    expect(TARGETS['first-dungeon']).toEqual({ free: { climb: 2 }, payer: { days: [1, 1] }, text: ['early climb II (~day 35)', 'day 1'] });
+    expect(TARGETS['first-skin']).toEqual({ payer: { days: [1, 1] }, text: ['—', 'day 1'] });
+    expect(TARGETS['second-dungeon']).toEqual({ free: { climb: 4 }, payer: { days: [24, 36] }, text: ['climb IV', '~day 30'] });
   });
 });
 

@@ -172,3 +172,61 @@ Not simmed:
 - the four trial sets the sim doesn't play
 - class change mid-run
 - the free dungeons at prestige
+
+## After your picks (2026-12-03)
+
+Your picks:
+- **Double EXP:** weakened to +50%, no limit.
+- **Free dungeons:** removed. All dungeons cost gems.
+- **The free player's gems:** go to dungeons, about 2 by rank V.
+
+From the sim (20 seeds; EXP Potion 30 in every run):
+
+**Double EXP's price at +50%** (the free player reaches rank V on d279):
+
+| Price | Speed spender, gems spread over all savers | Speed spender saving for Double EXP |
+|---|---|---|
+| 40 | d257 | — |
+| 60 | d256 | d239 (about 2 a climb) |
+| **80** | d257 | **d259** |
+| 100 | d258 | d255 |
+
+- **Each +50% boost saves about 5 days.** The control (boost bought, no bonus) reaches rank V on d277.
+- **Why 80:** at 80, saving for Double EXP is no faster than spreading gems around. At 60, saving pays.
+- **A heavy payer who puts it first** buys about 2 a climb and reaches rank V on d244 (d226 at +100%).
+
+**The free player's dungeons** (free player's look list now dungeons only; payers keep dungeon → skin → dungeon):
+
+| Dungeon price | 1st | 2nd | By rank V |
+|---|---|---|---|
+| 150 | d33 | d83 | about 3 |
+| 175 | d33 | d131 | about 2.9 |
+| **200** | d33 (II·2) | d139 (IV·2) | 2; the third comes with the 5th prestige |
+
+**Prices now on the sim's sheet:**
+
+| Item | Price |
+|---|---|
+| Gold Pouch small / large | 25 / 45 |
+| EXP Potion | 30 |
+| Double EXP (+50%, 3 days) | 80 |
+| Restock | 15 |
+| Revive | 30 |
+| Freeze | 2 a day |
+| Dungeon | 200 |
+| Hero skin | 280 |
+| Login bonus | 2 per 7 days |
+
+The engine's Double EXP strength is still +100% until the game changes. Until then, sim runs need `--set DOUBLE_EXP_BONUS=0.5`.
+
+**With every pick (baseline run):**
+
+| | First dungeon | Second dungeon | Skin | Rank V |
+|---|---|---|---|---|
+| Free | d33 ✓ | d139 ✓ | — | d279 |
+| Light | d31 | d132 | d91 | d258 |
+| Heavy | d1 ✓ | d34 ✓ | d31 | d266 |
+| Speed spender | — | — | — | d257 |
+
+- **Heavy payer gold:** 1.14–1.47× the free player's, never near the 1.67× warning.
+- **Speed spender:** climb I is fine. Climbs II–IV run 0.84–0.88× as long as the free player's, a little under the 0.9 warning line, and rank V comes 8% sooner. This is a warning, not a failure, and you accepted it.

@@ -65,16 +65,16 @@ export const LABELS: Record<MilestoneId, string> = {
   'catalog-full': 'Every item found',
 };
 
-/** The time targets for the milestones off the shopping list (the relic is on it too, but keeps its climb target). */
-export const TARGETS: Partial<Record<MilestoneId, { free: Target; payer: Target; text: [string, string] }>> = {
+/** The time targets for the milestones off the shopping list (the relic is on it too, but keeps its climb target); no `free` for one only payers aim for. */
+export const TARGETS: Partial<Record<MilestoneId, { free?: Target; payer: Target; text: [string, string] }>> = {
   'first-top-node': { free: { climb: 2, late: true }, payer: { climb: 1, late: true }, text: ['late climb II', 'late climb I'] },
   'tree-full': { free: { days: [200, 300] }, payer: { climb: 4 }, text: ['~rank V (~day 250)', '~rank IV'] },
   // Moved from climb II (payer late climb I) on 2026-12-02: with all slots, 1–2 Overdrives and rerolls and the prestige price in climb II, the relic is climb III's save.
   'first-relic': { free: { climb: 3 }, payer: { climb: 2 }, text: ['climb III', 'climb II'] },
-  // Stage 3's gem targets (the rework design §9, 2026-12-03): a free player affords 1 bought skin and 2 dungeons by rank V.
-  'first-skin': { free: { days: [112, 168] }, payer: { days: [1, 1] }, text: ['~climb IV (~day 140)', 'day 1'] },
-  'first-dungeon': { free: { days: [35, 50] }, payer: { days: [1, 1] }, text: ['~day 35–50', 'day 1'] },
-  'second-dungeon': { free: { climb: 5, late: true }, payer: { days: [24, 36] }, text: ['late climb V', '~day 30'] },
+  // Stage 3's gem targets (the rework design §9; the user, 2026-12-03): a free player's gems buy dungeons, about 2 by rank V; skins are for payers.
+  'first-skin': { payer: { days: [1, 1] }, text: ['—', 'day 1'] },
+  'first-dungeon': { free: { climb: 2 }, payer: { days: [1, 1] }, text: ['early climb II (~day 35)', 'day 1'] },
+  'second-dungeon': { free: { climb: 4 }, payer: { days: [24, 36] }, text: ['climb IV', '~day 30'] },
 };
 
 const LATE_FROM = 2 / 3;

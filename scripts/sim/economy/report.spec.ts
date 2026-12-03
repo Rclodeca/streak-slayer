@@ -24,14 +24,20 @@ describe('medianHit', () => {
 
 describe('targetTable', () => {
   it('marks a milestone no run reached, and one on time', () => {
-    const runs = [run({ 'first-skin': at(140) })];
+    const runs = [run({ 'second-dungeon': { day: 139, climb: 4, climbDay: 2 } })];
     const rows = targetTable({ free: runs, light: runs, heavy: runs });
-    const skin = rows.find((r) => r[0] === 'First bought skin')!;
-    expect(skin).toContain('d140 (I·140)');
-    expect(skin[4]).toBe('hit');
+    const second = rows.find((r) => r[0] === 'Second gem dungeon')!;
+    expect(second).toContain('d139 (IV·2)');
+    expect(second[4]).toBe('hit');
     const dungeon = rows.find((r) => r[0] === 'First gem dungeon')!;
     expect(dungeon[3]).toBe('—');
     expect(dungeon[4]).toBe('missed');
+  });
+
+  it('checks no free target for a milestone only payers aim for', () => {
+    const runs = [run({ 'first-skin': at(1) })];
+    const skin = targetTable({ free: runs, light: runs, heavy: runs }).find((r) => r[0] === 'First bought skin')!;
+    expect([skin[1], skin[4], skin[8]]).toEqual(['—', '—', 'hit']);
   });
 });
 

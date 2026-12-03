@@ -88,16 +88,22 @@ export const PRICES = {
   gems: {
     /** Gold Pouches: `gems` for `bossKills` boss kills of gold, each at most once every `everyDays` days. */
     pouches: { small: { gems: 25, bossKills: 1 }, large: { gems: 45, bossKills: 2 }, everyDays: 1 } as Record<PouchSize, { gems: number; bossKills: number }> & { everyDays: number },
-    /** The EXP Potion (+25% EXP, 3 days) and Double EXP (+100%, 3 days); one boost at a time. */
-    expPotion: 15,
-    doubleExp: 40,
+    /**
+     * The EXP Potion (+25% EXP, 3 days) and Double EXP (3 days); one boost at a
+     * time. The user's picks after the gem sim (2026-12-03): 30, and 80 with
+     * Double EXP weakened to +50% (the engine's DOUBLE_EXP_BONUS, still 1 until
+     * the game takes it: run with --set DOUBLE_EXP_BONUS=0.5).
+     */
+    expPotion: 30,
+    doubleExp: 80,
     restock: 15,
     restockCap: RESTOCK_CAP as number,
     /** Flat, on every death. */
     revive: 30,
     freezePerDay: 2,
     heroSkin: 280,
-    dungeon: 150,
+    /** A free player's gems buy about 2 by rank V at 200 (the gem sim, 2026-12-03; 150 gave about 3). */
+    dungeon: 200,
     /** The login bonus: `gems` for every `everyDays` days logged in (a missed day pauses the count). */
     login: { gems: 2, everyDays: 7 },
   },

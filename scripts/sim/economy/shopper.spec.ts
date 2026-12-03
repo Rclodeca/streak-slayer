@@ -430,15 +430,28 @@ describe('gems', () => {
     expect(wantsRevive(heavy)).toBe(true);
   });
 
-  it('buys the first dungeon, then the hero skin, then the second dungeon, a revive kept back', () => {
+  it('buys a free player dungeons only, a revive kept back', () => {
     const econ = createEcon('free', {});
     const g = PRICES.gems;
     econ.account = { ...econ.account, gems: g.dungeon + g.revive - 1 };
     spendGems(hero(0), econ, 1, DAY);
     expect(econ.hits['first-dungeon']).toBeUndefined();
-    econ.account = { ...econ.account, gems: g.dungeon + g.heroSkin + g.dungeon + g.revive };
+    econ.account = { ...econ.account, gems: 3 * g.dungeon + g.heroSkin + g.revive };
     spendGems(hero(0), econ, 2, DAY);
-    expect([econ.hits['first-dungeon']?.day, econ.hits['first-skin']?.day, econ.hits['second-dungeon']?.day]).toEqual([2, 2, 2]);
+    expect([econ.hits['first-dungeon']?.day, econ.hits['second-dungeon']?.day, econ.hits['first-skin']]).toEqual([2, 2, undefined]);
+    expect(sum(econ.ledger, { currency: 'gems', key: 'dungeon' })).toBe(3 * g.dungeon);
+    expect(econ.looks).toEqual([]);
+  });
+
+  it('buys a payer the first dungeon, then the hero skin, then the second dungeon', () => {
+    const econ = createEcon('light', {});
+    const g = PRICES.gems;
+    econ.account = { ...econ.account, gems: g.dungeon + g.heroSkin + g.revive - 1 };
+    spendGems(hero(0), econ, 2, DAY);
+    expect([econ.hits['first-dungeon']?.day, econ.hits['first-skin']]).toEqual([2, undefined]);
+    econ.account = { ...econ.account, gems: g.heroSkin + g.dungeon + g.revive };
+    spendGems(hero(0), econ, 3, DAY);
+    expect([econ.hits['first-skin']?.day, econ.hits['second-dungeon']?.day]).toEqual([3, 3]);
     expect(econ.account.gems).toBe(g.revive);
   });
 

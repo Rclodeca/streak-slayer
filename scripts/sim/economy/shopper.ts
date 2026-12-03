@@ -3,8 +3,8 @@
 // order: the player saves for one goal at a time, picked at random. Talents
 // follow the player's talent style: eager buys a rank for each point first,
 // balanced and light give them the sheet's share of the gold. Gems go to second
-// chances, then the looks still to buy (the first dungeon, a hero skin, the
-// second dungeon), then time savers from the pot: a payer's shortcut share of
+// chances, then the looks still to buy (dungeons for a free player; the first
+// dungeon, a hero skin and the second dungeon for a payer), then time savers from the pot: a payer's shortcut share of
 // its bought gems, or, for a player who buys none, whatever is left above a
 // revive and a week of freezes once the looks are bought.
 
@@ -38,8 +38,13 @@ export type Look = 'dungeon' | 'skin';
 
 /** The speed spender's savers, first wanted first. */
 export const SPEED_SHORTCUTS: Shortcut[] = ['double-exp', 'exp', 'pouch', 'restock'];
-/** The looks a player buys, in order: the first dungeon, a hero skin, the second dungeon. */
-const LOOKS: Look[] = ['dungeon', 'skin', 'dungeon'];
+/**
+ * The looks a player buys, in order. A free player's gems go to dungeons (the
+ * user, 2026-12-03: about 2 by rank V; the third shows whether more fit). A
+ * payer buys the first dungeon, a hero skin, then the second dungeon.
+ */
+const FREE_LOOKS: Look[] = ['dungeon', 'dungeon', 'dungeon'];
+const PAYER_LOOKS: Look[] = ['dungeon', 'skin', 'dungeon'];
 export type UpgradeId = 'enchant' | 'overdrive' | 'reroll';
 
 /** Where an item sells: the week's stock at full price, the week's stock as a deal, or the catalog. */
@@ -118,7 +123,7 @@ export function createEcon(payer: PayerKind, opts: { shortcuts?: Shortcut[]; sho
   return {
     payer,
     shortcuts: opts.shortcuts ?? (payer === 'speed' ? SPEED_SHORTCUTS : ['pouch']),
-    looks: payer === 'speed' ? [] : [...LOOKS],
+    looks: payer === 'speed' ? [] : [...(PRICES.boughtGems[payer] > 0 ? PAYER_LOOKS : FREE_LOOKS)],
     shortcutShare: opts.shortcutShare ?? 0.5,
     talentStyle: opts.talentStyle ?? 'balanced',
     goalWeights: opts.goalWeights ?? { slot: 1, item: 1, upgrade: 1 },
@@ -468,7 +473,8 @@ export function spendGems(character: Character, econ: Econ, day: number, dayKey:
     const price = look === 'skin' ? g.heroSkin : g.dungeon;
     if (econ.account.gems < price + g.revive) break;
     spendAccount(econ, price, look, day);
-    noteHit(econ, look === 'skin' ? 'first-skin' : econ.hits['first-dungeon'] ? 'second-dungeon' : 'first-dungeon', day);
+    if (look === 'skin') noteHit(econ, 'first-skin', day);
+    else noteHit(econ, econ.hits['first-dungeon'] ? 'second-dungeon' : 'first-dungeon', day);
     econ.looks.shift();
   }
   const spare = econ.account.gems - g.revive - freeze;
