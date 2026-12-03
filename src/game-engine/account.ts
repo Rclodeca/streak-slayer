@@ -22,9 +22,6 @@ export interface Account {
   // The day the daily purse was last claimed (see claimPurse), on the account so
   // a death and a new run the same day don't pay it twice. Missing until the first.
   purseDayKey?: string;
-  // Free dungeons unlocked by prestige ranks I and III (see prestigeAccount).
-  // Recorded now; dungeons themselves come later. Missing = 0.
-  freeDungeons?: number;
   // Days the daily purse was claimed, in a row or not; every
   // LOGIN_BONUS.everyDays-th pays LOGIN_BONUS.gems (see claimPurse). Missing = 0.
   loginDays?: number;

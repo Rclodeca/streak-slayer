@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAccount } from './account';
 import { bossNumber, generateBoss } from './boss';
 import { createCharacter, heroClassFor } from './character';
-import { STARTING_GOLD } from './constants/economy';
+import { PRESTIGE_GEMS, STARTING_GOLD } from './constants/economy';
 import { characterGold } from './gold';
 import { maxEquipSlots } from './items';
 import { prestigeAccount, prestigeRun } from './prestigeRun';
@@ -102,10 +102,9 @@ describe('prestigeAccount', () => {
     expect(account.highestLevel).toBe(31);
   });
 
-  it('records a free dungeon at I and III', () => {
-    expect(prestigeAccount({ gems: 5, highestLevel: 31 }).freeDungeons).toBe(1);
-    expect(prestigeAccount({ gems: 0, highestLevel: 51, prestige: 1, freeDungeons: 1 }).freeDungeons).toBe(1);
-    expect(prestigeAccount({ gems: 0, highestLevel: 51, prestige: 2, freeDungeons: 1 }).freeDungeons).toBe(2);
+  it('rank I and III pay their gems and nothing else: no free dungeon', () => {
+    expect(prestigeAccount({ gems: 5, highestLevel: 31 })).toEqual({ gems: 5 + PRESTIGE_GEMS, highestLevel: 31, prestige: 1 });
+    expect(prestigeAccount({ gems: 0, highestLevel: 61, prestige: 2 })).toEqual({ gems: PRESTIGE_GEMS, highestLevel: 61, prestige: 3 });
   });
 
   it('gives every Mythic skin at V', () => {

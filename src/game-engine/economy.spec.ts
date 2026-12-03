@@ -46,15 +46,15 @@ describe('the gem price sheet', () => {
     expect(LEVEL_GEM_MILESTONES.map((m) => m.gems)).toEqual([4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12, 12, 12]);
   });
 
-  it('the one-time sources total 925', () => {
-    expect(FREE_GEM_SOURCES).toEqual({ start: 30, levels: 120, trials: 275, dungeonFirstClears: 100, prestige: 400 });
+  it('the one-time sources total 825', () => {
+    expect(FREE_GEM_SOURCES).toEqual({ start: 30, levels: 120, trials: 275, prestige: 400 });
   });
 
-  it('one-time gems cover a hero skin and two revives, with 745 to spare (talents take no gems)', () => {
+  it('one-time gems cover a hero skin and two revives, with 645 to spare (talents take no gems)', () => {
     const oneTime = Object.values(FREE_GEM_SOURCES).reduce((a, b) => a + b, 0);
     const need = SKIN_PRICES.hero + 2 * REVIVE_GEMS;
     expect(need).toBe(180);
-    expect(oneTime - need).toBe(745);
+    expect(oneTime - need).toBe(645);
   });
 
   it('prices the gem sinks (the gem sim, 2026-12-03)', () => {

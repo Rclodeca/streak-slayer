@@ -34,19 +34,20 @@ export function prestigeMark(rank: number): PrestigeMark | null {
   return { rank: r, numeral: NUMERALS[r - 1], title: 'Mythic', rarity: 'relic' };
 }
 
-export type PrestigeSpecial = 'dungeon' | 'deeper-roots' | 'mythic-skin';
+export type PrestigeSpecial = 'deeper-roots' | 'mythic-skin';
 
 export interface PrestigeRankDef {
   rank: number;
   bar: number;
-  special: PrestigeSpecial;
+  // What the rank gives beyond its bonuses and gems; ranks I and III give nothing more.
+  special?: PrestigeSpecial;
 }
 
 /** Rank n opens once the hero's current level reaches its bar (docs/superpowers/specs/2026-11-17-prestige-design.md §4). */
 export const PRESTIGE_RANKS: readonly PrestigeRankDef[] = [
-  { rank: 1, bar: 30, special: 'dungeon' },
+  { rank: 1, bar: 30 },
   { rank: 2, bar: 45, special: 'deeper-roots' },
-  { rank: 3, bar: 60, special: 'dungeon' },
+  { rank: 3, bar: 60 },
   { rank: 4, bar: 75, special: 'deeper-roots' },
   { rank: 5, bar: 90, special: 'mythic-skin' },
 ];

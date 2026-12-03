@@ -110,7 +110,7 @@ describe('LevelUpPopup', () => {
       expect(card.textContent).toContain('Prestige available');
       expect(card.textContent).toContain('Veteran I');
       expect(card.textContent).toContain('+20%');
-      expect(card.textContent).toContain('Free dungeon');
+      expect(card.querySelector('.level-prestige-special')).toBeNull();
       expect(card.classList.contains('rare')).toBe(true);
     });
 

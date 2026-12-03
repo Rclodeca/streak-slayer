@@ -62,7 +62,7 @@ function confirm() {
 
 <template>
   <Modal :model-value="modelValue && !!mark" max-width="420px" @update:model-value="close">
-    <div v-if="mark && look && next" class="prestige-popup" :class="mark.rarity">
+    <div v-if="mark && next" class="prestige-popup" :class="mark.rarity">
       <div class="prestige-scene">
         <span class="prestige-glow" aria-hidden="true" />
         <span class="prestige-embers" aria-hidden="true"><i v-for="(style, n) in EMBERS" :key="n" :style="style" /></span>
@@ -86,7 +86,7 @@ function confirm() {
         <li><StatIcon name="exp" :size="16" /><b>+{{ PRESTIGE_BONUS_PER_RANK.expGain }}%</b><small>EXP</small></li>
         <li><StatIcon name="gems" :size="16" /><b>{{ PRESTIGE_GEMS }}</b><small>gems</small></li>
       </ul>
-      <div class="prestige-special">
+      <div v-if="look" class="prestige-special">
         <span class="sock">
           <img v-if="mythicArt" :src="baseSpriteUrl(mythicArt)" alt="" />
           <component :is="look.icon" v-else :size="22" aria-hidden="true" />

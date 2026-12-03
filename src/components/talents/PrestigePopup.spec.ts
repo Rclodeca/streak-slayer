@@ -30,12 +30,20 @@ describe('PrestigePopup', () => {
   }
   const open = () => mount(PrestigePopup, { props: { modelValue: true }, attachTo: document.body });
 
-  it('shows the statue, the rank, its gains, the special and what it costs', () => {
+  it('shows the statue, the rank, its gains and what it costs; rank I has no special', () => {
     hero(31, 0);
     open();
     const t = text();
-    for (const part of ['Aldric', 'Warrior · Lv 31 · Boss 38', 'Retired', 'Prestige I', 'Veteran', '+20%', '+10%', '+5%', String(PRESTIGE_GEMS), 'Free dungeon', 'Aldric begins again at level 1.']) expect(t).toContain(part);
+    for (const part of ['Aldric', 'Warrior · Lv 31 · Boss 38', 'Retired', 'Prestige I', 'Veteran', '+20%', '+10%', '+5%', String(PRESTIGE_GEMS), 'Aldric begins again at level 1.']) expect(t).toContain(part);
     expect(q('.prestige-warn b')!.textContent).toBe('level 1');
+    expect(q('.prestige-special')).toBeNull();
+    expect(t).not.toContain('Free dungeon');
+  });
+
+  it('shows rank II\'s special', () => {
+    hero(46, 1);
+    open();
+    expect(q('.prestige-special')!.textContent).toContain('Deeper roots');
   });
 
   it('shows the gold it takes', () => {

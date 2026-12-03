@@ -177,16 +177,11 @@ export const STARTING_GOLD = 200;
 /** Gems paid at each prestige. */
 export const PRESTIGE_GEMS = 80;
 
-/** The free dungeons (unlocked by prestige), and what each of a dungeon's six bosses pays on its first clear. Dungeons come later. */
-export const FREE_DUNGEONS = 2;
-export const FREE_DUNGEON_BOSS_GEMS = [4, 5, 7, 9, 11, 14] as const;
-
 /** Every one-time free gem an account can earn (the login bonus repeats, so it isn't here). */
 export const FREE_GEM_SOURCES = {
   start: STARTING_GEMS,
   levels: LEVEL_GEM_MILESTONES.reduce((sum, m) => sum + m.gems, 0),
   trials: TRIAL_GEMS_TOTAL,
-  dungeonFirstClears: FREE_DUNGEONS * FREE_DUNGEON_BOSS_GEMS.reduce((sum, gems) => sum + gems, 0),
   prestige: PRESTIGE_GEMS * 5,
 };
 

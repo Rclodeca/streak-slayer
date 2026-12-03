@@ -151,7 +151,7 @@ function onward() {
           <div>
             <small class="level-prestige-head">Prestige available</small>
             <p class="level-prestige-rank">{{ prestigeNews.mark.title }} {{ prestigeNews.mark.numeral }}</p>
-            <p class="level-prestige-special"><component :is="prestigeNews.look.icon" :size="15" aria-hidden="true" />{{ prestigeNews.look.name }}</p>
+            <p v-if="prestigeNews.look" class="level-prestige-special"><component :is="prestigeNews.look.icon" :size="15" aria-hidden="true" />{{ prestigeNews.look.name }}</p>
           </div>
         </div>
         <div class="ladder-gains">

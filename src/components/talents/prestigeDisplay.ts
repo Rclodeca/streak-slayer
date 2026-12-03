@@ -1,20 +1,18 @@
-import { Castle, Shirt, Sprout } from 'lucide-vue-next';
+import { Shirt, Sprout } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import { nextPrestigeRank, PRESTIGE_RANKS } from '../../game-engine';
 
 // How the Talents tab's prestige crest and ladder draw the ranks (docs/mockups/prestige-tree.html,
-// A, and prestige-entrance.html, A · Crest on the banner): the special a rank gives,
-// and where the climb stands.
+// A, and prestige-entrance.html, A · Crest on the banner): the special a rank gives
+// (none at I and III), and where the climb stands.
 export interface PrestigeSpecialLook {
   name: string;
   line?: string;
   icon: Component;
 }
 
-export const PRESTIGE_SPECIAL_LOOK: Record<number, PrestigeSpecialLook> = {
-  1: { name: 'Free dungeon', line: 'Yours to enter.', icon: Castle },
+export const PRESTIGE_SPECIAL_LOOK: Partial<Record<number, PrestigeSpecialLook>> = {
   2: { name: 'Deeper roots', line: 'Talents +1 max rank', icon: Sprout },
-  3: { name: 'Free dungeon', line: 'Yours to enter.', icon: Castle },
   4: { name: 'Deeper roots II', line: 'Talents +1 max rank', icon: Sprout },
   5: { name: 'Mythic skin', line: 'For every hero.', icon: Shirt },
 };

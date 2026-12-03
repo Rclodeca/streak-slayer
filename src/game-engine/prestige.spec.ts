@@ -49,7 +49,7 @@ describe('prestigeMark', () => {
 describe('prestige ranks', () => {
   it('opens at 30, 45, 60, 75, 90 and stops after V', () => {
     expect(PRESTIGE_RANKS.map((r) => r.bar)).toEqual([30, 45, 60, 75, 90]);
-    expect(PRESTIGE_RANKS.map((r) => r.special)).toEqual(['dungeon', 'deeper-roots', 'dungeon', 'deeper-roots', 'mythic-skin']);
+    expect(PRESTIGE_RANKS.map((r) => r.special)).toEqual([undefined, 'deeper-roots', undefined, 'deeper-roots', 'mythic-skin']);
     expect(nextPrestigeRank(0)?.bar).toBe(30);
     expect(nextPrestigeRank(4)?.bar).toBe(90);
     expect(nextPrestigeRank(5)).toBeNull();

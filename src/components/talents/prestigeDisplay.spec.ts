@@ -32,8 +32,8 @@ describe('the ladder', () => {
   });
 
   it('names each rank’s special', () => {
-    expect([1, 2, 3, 4, 5].map((r) => PRESTIGE_SPECIAL_LOOK[r].name)).toEqual(['Free dungeon', 'Deeper roots', 'Free dungeon', 'Deeper roots II', 'Mythic skin']);
-    expect(PRESTIGE_SPECIAL_LOOK[2].line).toBe('Talents +1 max rank');
-    expect(PRESTIGE_SPECIAL_LOOK[5].line).toBe('For every hero.');
+    expect([1, 2, 3, 4, 5].map((r) => PRESTIGE_SPECIAL_LOOK[r]?.name)).toEqual([undefined, 'Deeper roots', undefined, 'Deeper roots II', 'Mythic skin']);
+    expect(PRESTIGE_SPECIAL_LOOK[2]!.line).toBe('Talents +1 max rank');
+    expect(PRESTIGE_SPECIAL_LOOK[5]!.line).toBe('For every hero.');
   });
 });

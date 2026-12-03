@@ -52,15 +52,14 @@ export function prestigeRun(
 
 /**
  * The account after a prestige: one rank up and PRESTIGE_GEMS paid, plus the
- * new rank's special (a free dungeon at I and III, every Mythic skin at V;
- * Deeper roots needs nothing stored). The same object at MAX_PRESTIGE.
+ * new rank's special, if any (every Mythic skin at V; Deeper roots needs
+ * nothing stored). The same object at MAX_PRESTIGE.
  */
 export function prestigeAccount(account: Account): Account {
   const rank = prestigeRank(account);
   if (rank >= MAX_PRESTIGE) return account;
   const special = PRESTIGE_RANKS[rank].special;
   const next: Account = { ...account, prestige: rank + 1, gems: account.gems + PRESTIGE_GEMS };
-  if (special === 'dungeon') next.freeDungeons = (account.freeDungeons ?? 0) + 1;
   if (special === 'mythic-skin') {
     const owned = account.ownedSkinIds ?? [];
     next.ownedSkinIds = [...owned, ...MYTHIC_SKIN_IDS.filter((id) => !owned.includes(id))];

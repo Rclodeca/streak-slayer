@@ -61,8 +61,10 @@ const EMBERS = Array.from({ length: 10 }, (_, i) => ({ left: `${8 + ((i * 37) % 
         </span>
         <PrestigeNumeral :mark="rung.mark" large class="ladder-plate" :class="rung.state" />
         <span class="ladder-rgt">
-          <span class="ladder-spec"><component :is="rung.look.icon" :size="17" aria-hidden="true" />{{ rung.look.name }}</span>
-          <span v-if="rung.look.line" class="ladder-line">{{ rung.look.line }}</span>
+          <template v-if="rung.look">
+            <span class="ladder-spec"><component :is="rung.look.icon" :size="17" aria-hidden="true" />{{ rung.look.name }}</span>
+            <span v-if="rung.look.line" class="ladder-line">{{ rung.look.line }}</span>
+          </template>
         </span>
       </li>
     </ol>
