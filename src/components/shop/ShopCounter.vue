@@ -12,7 +12,7 @@ import ShopSupplies from './ShopSupplies.vue';
 import ShopVault from './ShopVault.vue';
 
 // Under the shopkeeper's scene (docs/mockups/shop-tab-3.html, A;
-// docs/mockups/shop-wares.html): a plain Wares · Upgrades · Supplies · Looks
+// docs/mockups/shop-wares.html): a plain Wares · Supplies · Upgrades · Looks
 // switch, then that side's wares. The sides split by
 // what's bought, not by coin: each price shows its own, gold or gems. A red dot
 // marks a side with something new (useShopNews); showing a side clears it, and
@@ -24,8 +24,8 @@ const shopNews = useShopNews();
 const characterStore = useCharacterStore();
 const SIDES: { id: ShopSide; label: string; icon: typeof Sword }[] = [
   { id: 'items', label: 'Wares', icon: Sword },
-  { id: 'services', label: 'Upgrades', icon: HandCoins },
   { id: 'supplies', label: 'Supplies', icon: FlaskConical },
+  { id: 'services', label: 'Upgrades', icon: HandCoins },
   { id: 'vault', label: 'Looks', icon: Shirt },
 ];
 
@@ -55,7 +55,7 @@ watch(
 
 <template>
   <div class="shop-counter">
-    <div class="shop-switch" role="tablist" aria-label="Wares, Upgrades, Supplies or Looks">
+    <div class="shop-switch" role="tablist" aria-label="Wares, Supplies, Upgrades or Looks">
       <button
         v-for="side in SIDES"
         :key="side.id"

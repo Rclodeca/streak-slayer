@@ -45,7 +45,7 @@ describe('ShopSection', () => {
       // Wares is showing, so it is already seen; Upgrades and Looks wait; Supplies never dots.
       expect(dotted()).toEqual(['Upgrades', 'Looks']);
 
-      await wrapper.findAll('.shop-side')[1]!.trigger('click');
+      await wrapper.findAll('.shop-side')[2]!.trigger('click');
       expect(dotted()).toEqual(['Looks']);
       await wrapper.findAll('.shop-side')[3]!.trigger('click');
       expect(dotted()).toEqual([]);
@@ -63,11 +63,11 @@ describe('ShopSection', () => {
       expect(dotted()).toEqual([]);
     });
 
-    it('has four sides: Wares, Upgrades, Supplies and Looks', () => {
+    it('has four sides: Wares, Supplies, Upgrades and Looks', () => {
       hero(1000);
       const wrapper = mount(ShopSection);
-      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Wares', 'Upgrades', 'Supplies', 'Looks']);
-      expect(wrapper.find('.shop-switch').attributes('aria-label')).toBe('Wares, Upgrades, Supplies or Looks');
+      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Wares', 'Supplies', 'Upgrades', 'Looks']);
+      expect(wrapper.find('.shop-switch').attributes('aria-label')).toBe('Wares, Supplies, Upgrades or Looks');
     });
 
     it('opens Supplies with the Shop at level 7, while Upgrades is still sealed', async () => {
