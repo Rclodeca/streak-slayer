@@ -146,8 +146,8 @@ describe('the gold price sheet', () => {
     expect([0, 1].map((b) => servicePrice('overdrive', b, 10, 2))).toEqual([490, 980]);
   });
 
-  it('the Pouch pays more after a prestige; the purse does not', () => {
-    expect(pouchGold(10, 4)).toBeGreaterThan(pouchGold(10, 0));
+  it('the Pouch pays three kills at the current boss; the purse a fifth of one', () => {
+    expect(pouchGold(10)).toBe(420);
     expect(purseGold(10)).toBe(30); // 0.2 × 140 = 28 → 30
   });
 });

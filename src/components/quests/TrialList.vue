@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { ChevronDown, Check } from 'lucide-vue-next';
-import { goldPrice, trialCards } from '../../game-engine';
+import { trialCards, trialGold } from '../../game-engine';
 import type { TrialRung, TrialSetId } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { useBossStore } from '../../store/bossStore';
@@ -29,7 +29,7 @@ function toggle(id: TrialSetId) {
 }
 
 /** A rung's gold, at the current boss and prestige (what a claim now would pay). */
-const goldOf = (rung: TrialRung) => (rung.goldKills ? goldPrice(rung.goldKills, bossStore.boss.index, characterStore.character.prestige ?? 0) : 0);
+const goldOf = (rung: TrialRung) => trialGold(rung.goldKills ?? 0, bossStore.boss.index);
 </script>
 
 <template>

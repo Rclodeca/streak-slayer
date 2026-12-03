@@ -3,7 +3,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { goldPrice, seedTrials, STARTING_GEMS } from '../../game-engine';
+import { seedTrials, STARTING_GEMS, trialGold } from '../../game-engine';
 import type { TrialEntry } from '../../game-engine';
 import { useToast } from '../../composables/useToast';
 import { useAccountStore } from '../../store/accountStore';
@@ -56,7 +56,7 @@ describe('TrialList', () => {
   it('shows a gold rung’s gold at the current boss', () => {
     useBossStore().setBoss({ ...useBossStore().boss, index: 10 });
     give([entry('bosses')]);
-    expect(mountList().get('.trial-head .trial-gold').text()).toBe(String(goldPrice(0.5, 10, 0)));
+    expect(mountList().get('.trial-head .trial-gold').text()).toBe(String(trialGold(0.5, 10)));
   });
 
   it('a waiting rung puts Claim in the bar’s place, and claiming pays it', async () => {

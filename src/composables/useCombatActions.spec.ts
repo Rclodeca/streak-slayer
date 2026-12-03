@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, formatCompact, heroClassFor, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, goldPrice, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, formatCompact, heroClassFor, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -1383,11 +1383,11 @@ describe('useCombatActions', () => {
 
       expect(entryOf('bosses')?.claimed).toEqual([0]);
       expect(useAccountStore().account.gems).toBe(STARTING_GEMS + 4);
-      expect(characterStore.character.gold).toBe(goldPrice(0.5, 10, 2));
+      expect(characterStore.character.gold).toBe(trialGold(0.5, 10));
       expect(characterStore.character.questWeek).toBe(questWeekBefore);
       const logged = useActivityLogStore().entries.filter((e) => e.kind === 'challenge-completed');
       expect(logged).toHaveLength(1);
-      expect(logged[0]).toMatchObject({ name: 'Bosses slain: Slay a boss', amount: questSlotExp(20, 'medium', 0), gems: 4, gold: goldPrice(0.5, 10, 2) });
+      expect(logged[0]).toMatchObject({ name: 'Bosses slain: Slay a boss', amount: questSlotExp(20, 'medium', 0), gems: 4, gold: trialGold(0.5, 10) });
       expect(useToast().current.value).toMatchObject({ icon: 'exp', title: 'Slay a boss', text: `+${formatCompact(questSlotExp(20, 'medium', 0))} EXP` });
     });
 

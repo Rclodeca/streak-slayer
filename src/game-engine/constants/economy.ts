@@ -218,9 +218,9 @@ export const POTION_STOCK_DAYS = 3;
 /** The Gold Pouch: `gems` for `bossKills` boss kills' worth of gold, once a day. A poor rate on purpose. */
 export const GOLD_POUCH = { gems: 15, bossKills: 3 };
 
-/** The gold the Gold Pouch pays while boss `bossIndex` is up: it rises with the prestige factor, so a gem buys the same share of the shop on every climb. */
-export function pouchGold(bossIndex: number, prestige: number): number {
-  return goldPrice(GOLD_POUCH.bossKills, bossIndex, prestige);
+/** The gold the Gold Pouch pays while boss `bossIndex` is up: `GOLD_POUCH.bossKills` of its gold, the same at every prestige. */
+export function pouchGold(bossIndex: number): number {
+  return roundPrice(GOLD_POUCH.bossKills * bossGold(bossIndex));
 }
 
 /** The daily purse: boss kills' worth of gold for the first open of each day. Small: about a fifth of a climb's gold. */

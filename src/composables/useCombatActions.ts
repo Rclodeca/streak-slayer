@@ -48,7 +48,6 @@ import {
   describeItemBonus,
   grantLevelRewards,
   getTrialSet,
-  goldPrice,
   markFallItem,
   markTrialClaimed,
   HERO_CLASSES,
@@ -76,6 +75,7 @@ import {
   resolveDoom,
   reviveForGems,
   skillCompletionExp,
+  trialGold,
   unlockQuests,
   weeklyPeriodKey,
 } from '../game-engine';
@@ -203,7 +203,7 @@ export function useCombatActions() {
    */
   function payTrialRung(setId: TrialSetId, rung: TrialRung): void {
     accountStore.addGems(rung.gems);
-    const gold = rung.goldKills ? goldPrice(rung.goldKills, bossStore.boss.index, characterStore.character.prestige ?? 0) : 0;
+    const gold = trialGold(rung.goldKills ?? 0, bossStore.boss.index);
     if (gold > 0) characterStore.setCharacter({ ...characterStore.character, gold: characterGold(characterStore.character) + gold });
 
     const before = characterStore.character;

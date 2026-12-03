@@ -25,7 +25,7 @@ export interface TrialRung {
   /** One plain line saying what to do. */
   deed: string;
   gems: number;
-  /** Boss kills' worth of gold, read at the current boss and prestige when claimed (goldPrice). */
+  /** Boss kills' worth of gold, read at the current boss when claimed (trialGold). */
   goldKills?: number;
   /** A counted rung: reached when the set's count gets here. */
   goal?: number;
