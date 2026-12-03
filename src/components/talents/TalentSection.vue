@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { ChevronLeft, Lock } from 'lucide-vue-next';
-import { characterGold, TALENTS_UNLOCK_LEVEL, talentsOpen } from '../../game-engine';
+import { characterGold, TALENTS_UNLOCK_LEVEL, talentPointsOf, talentsOpen } from '../../game-engine';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -28,6 +28,11 @@ const isPhone = usePhoneLayout();
 const open = computed(() => talentsOpen(characterStore.character));
 const accountStore = useAccountStore();
 const gold = computed(() => characterGold(characterStore.character));
+// Talent points to spend: one per level gained, one a rank.
+const points = computed(() => {
+  const n = talentPointsOf(characterStore.character);
+  return `${n} ${n === 1 ? 'point' : 'points'}`;
+});
 const treeOpen = ref(false);
 const prestigeOpen = ref(false);
 const tabStore = useTabStore();
@@ -63,11 +68,12 @@ watch(prestigeOpen, () =>
       <div v-if="isPhone" class="talent-header talent-top">
         <PrestigeCrest @open="prestigeOpen = true" />
         <h2 class="talent-title">Talents</h2>
+        <span class="talent-points">{{ points }}</span>
       </div>
       <template v-else>
         <div class="talent-header">
           <SectionTitle title="Talents"><component :is="TALENTS_TAB_ICON" :size="18" class="section-icon" /></SectionTitle>
-          <CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero />
+          <span class="talent-purse"><span class="talent-points">{{ points }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></span>
         </div>
         <div class="talent-band">
           <PrestigeCrest @open="prestigeOpen = true" />
@@ -77,7 +83,7 @@ watch(prestigeOpen, () =>
       <template v-else>
         <button type="button" class="open-tree primary-button" @click="treeOpen = true">Open tree</button>
         <Modal v-model="treeOpen" title="Talents" max-width="460px">
-          <div class="talent-modal-points"><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
+          <div class="talent-modal-points"><span class="talent-points">{{ points }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
           <TalentTree />
         </Modal>
         <Modal v-model="prestigeOpen" title="Prestige" max-width="460px">
@@ -110,7 +116,16 @@ watch(prestigeOpen, () =>
 }
 
 .talent-modal-points {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 0.5rem;
+}
+
+.talent-purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .talent-band {

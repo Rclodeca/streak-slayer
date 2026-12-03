@@ -4213,6 +4213,28 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--spent-text);
   }
 
+  // A rank's gold, small under the name, on the page colour like the name.
+  .talent-tree-view .cost {
+    @include true-sans(0.7rem);
+    font-weight: 700;
+    line-height: 1;
+    padding: 0 4px;
+    color: var(--brass, var(--accent));
+    background: var(--bg);
+  }
+
+  .talent-tree-view .cell.locked .cost {
+    color: var(--spent-text);
+  }
+
+  // Talent points, by the purse (and under the title on a phone).
+  .talent-points {
+    @include plain-label(0.7rem, 700);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass, var(--accent));
+  }
+
   .talent-tree-view .pips {
     padding: 2px 4px;
     background: var(--bg);
@@ -5334,7 +5356,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-areas: 'row';
+      grid-template-areas: 'row' 'sub';
       grid-template-columns: minmax(0, 1fr);
       min-height: 44px;
       margin: calc(-6px - env(safe-area-inset-top, 0px)) -0.75rem 0;
@@ -5348,6 +5370,13 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
       .prestige-crest {
         justify-self: start;
+      }
+
+      // Points on a line of their own under the title.
+      > .talent-points {
+        grid-area: sub;
+        justify-self: center;
+        margin-top: 2px;
       }
     }
 

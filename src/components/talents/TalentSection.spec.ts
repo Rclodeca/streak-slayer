@@ -34,9 +34,9 @@ describe('TalentSection', () => {
   const node = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.cell').find((cell) => cell.find('.nm').text() === name)!;
   const plinth = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.pl').find((pl) => pl.text().startsWith(name))!;
 
-  function heroAt(level: number, talents?: Partial<Record<TalentId, number>>, gold = 5000, gems = 0) {
+  function heroAt(level: number, talents?: Partial<Record<TalentId, number>>, gold = 5000, gems = 0, talentPoints = 5) {
     const store = useCharacterStore();
-    store.setCharacter({ ...store.character, level, talents, gold });
+    store.setCharacter({ ...store.character, level, talents, gold, talentPoints });
     useAccountStore().initFromSave({ startingGemsPaid: true, gems, highestLevel: level }, level);
     return store;
   }
@@ -52,7 +52,20 @@ describe('TalentSection', () => {
     heroAt(9, { might: 2 }, 250, 3);
     const wrapper = mountSection();
     expect(wrapper.find('.talent-header .currency').exists()).toBe(false);
-    expect(wrapper.text()).not.toMatch(/points?/i);
+  });
+
+  it('shows the talent points on the top row', () => {
+    heroAt(9, { might: 2 }, 250, 3, 3);
+    expect(mountSection().find('.talent-top .talent-points').text()).toBe('3 points');
+    heroAt(9, { might: 2 }, 250, 3, 1);
+    expect(mountSection().find('.talent-top .talent-points').text()).toBe('1 point');
+  });
+
+  it('shows each node’s gold under its name', () => {
+    heroAt(9);
+    const wrapper = mountSection();
+    expect(node(wrapper, 'Might').find('.cost').text()).toBe('25');
+    expect(node(wrapper, 'Executioner').find('.cost').text()).toBe('1,500');
   });
 
   it('puts the crest and a plain Talents title on the top row', () => {
@@ -150,14 +163,16 @@ describe('TalentSection', () => {
       expect(q('.talent-popup .plate.next')?.textContent).toContain('+2%');
     });
 
-    it('buys a rank with Learn for its gold, and shows the new rank', async () => {
-      const store = heroAt(9, undefined, 150);
+    it('buys a rank with Learn for its gold and a point, and shows the new rank', async () => {
+      const store = heroAt(9, undefined, 150, 0, 3);
       const wrapper = mountSection();
       await node(wrapper, 'Might').find('button').trigger('click');
       q('.talent-popup .learn')!.click();
       await wrapper.vm.$nextTick();
       expect(talentRank(store.character, 'might')).toBe(1);
-      expect(store.character.gold).toBe(130);
+      expect(store.character.gold).toBe(125);
+      expect(store.character.talentPoints).toBe(2);
+      expect(wrapper.find('.talent-points').text()).toBe('2 points');
       expect(q('.talent-popup .plate.now')?.textContent).toContain('Now · 1/3');
       expect(node(wrapper, 'Might').findAll('.pip.lit')).toHaveLength(1);
     });
@@ -182,28 +197,28 @@ describe('TalentSection', () => {
       expect(talentRank(store.character, 'precision')).toBe(0);
     });
 
-    it('reads the next rank’s cost on Learn', async () => {
-      heroAt(9, { might: 3 }, 1000, 2);
+    it('reads the rank’s gold and one point on Learn, and no gems', async () => {
+      heroAt(9, undefined, 1000, 50);
       const wrapper = mountSection();
-      await node(wrapper, 'Precision').find('button').trigger('click');
+      await node(wrapper, 'Might').find('button').trigger('click');
       const learn = q('.talent-popup .learn') as HTMLButtonElement;
       expect(learn.disabled).toBe(false);
       expect(learn.textContent).toContain('Learn');
-      expect(learn.querySelector('.price.gold')?.textContent?.trim()).toBe('20');
-      expect(learn.querySelector('.price.gems')?.textContent?.trim()).toBe('2');
+      expect(learn.querySelector('.price.gold')?.textContent?.trim()).toBe('25');
+      expect(learn.querySelector('.price.points')?.textContent?.trim()).toBe('1 point');
+      expect(learn.querySelector('.price.gems')).toBeNull();
     });
 
-    it('greys Learn out with its price in red when short', async () => {
-      const store = heroAt(9, { might: 3 }, 1000, 0); // gold enough, gems short
+    it('greys Learn out with its price marked short with no point, whatever the gold', async () => {
+      const store = heroAt(9, undefined, 100_000, 0, 0);
       const wrapper = mountSection();
-      await node(wrapper, 'Precision').find('button').trigger('click');
+      await node(wrapper, 'Might').find('button').trigger('click');
       const learn = q('.talent-popup .learn') as HTMLButtonElement;
       expect(learn.disabled).toBe(true);
       expect(learn.classList).toContain('short');
-      expect(learn.querySelector('.price.gems')?.textContent?.trim()).toBe('2');
       learn.click();
-      expect(talentRank(store.character, 'precision')).toBe(0);
-      expect(store.character.gold).toBe(1000);
+      expect(talentRank(store.character, 'might')).toBe(0);
+      expect(store.character.gold).toBe(100_000);
     });
 
     it('says a full node is full', async () => {
@@ -238,9 +253,9 @@ describe('TalentSection on desktop', () => {
   const q = (selector: string) => document.body.querySelector<HTMLElement>(selector);
   const mountSection = () => mount(TalentSection, { attachTo: document.body });
 
-  function heroAt(level: number, talents?: Partial<Record<TalentId, number>>, gold = 5000, gems = 0) {
+  function heroAt(level: number, talents?: Partial<Record<TalentId, number>>, gold = 5000, gems = 0, talentPoints = 5) {
     const store = useCharacterStore();
-    store.setCharacter({ ...store.character, level, talents, gold });
+    store.setCharacter({ ...store.character, level, talents, gold, talentPoints });
     useAccountStore().initFromSave({ startingGemsPaid: true, gems, highestLevel: level }, level);
     return store;
   }
@@ -253,6 +268,11 @@ describe('TalentSection on desktop', () => {
     expect(wrapper.find('.open-tree').exists()).toBe(true);
     expect(wrapper.find('.cell').exists()).toBe(false);
     expect(q('.talent-tree-view')).toBeNull();
+  });
+
+  it('shows the talent points beside the gold and gems', () => {
+    heroAt(9, { might: 2 }, 250, 0, 3);
+    expect(mountSection().find('.talent-header .talent-points').text()).toBe('3 points');
   });
 
   it('greys an empty purse', () => {
@@ -290,7 +310,7 @@ describe('TalentSection on desktop', () => {
     q('.talent-popup .learn')!.click();
     await wrapper.vm.$nextTick();
     expect(talentRank(store.character, 'might')).toBe(1);
-    expect(store.character.gold).toBe(130);
+    expect(store.character.gold).toBe(125);
   });
 
 });

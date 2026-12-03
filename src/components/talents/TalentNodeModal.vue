@@ -64,6 +64,7 @@ function learn() {
           <span v-for="p in prices" :key="p.currency" class="price" :class="p.currency" :aria-label="`${p.amount} ${p.currency}`">
             <StatIcon :name="p.currency" :size="13" />{{ p.amount.toLocaleString('en-US') }}
           </span>
+          <span class="price points">1 point</span>
         </template>
       </button>
     </div>
