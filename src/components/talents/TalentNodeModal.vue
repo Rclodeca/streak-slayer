@@ -28,12 +28,8 @@ const state = computed(() => (props.def ? talentState(characterStore.character, 
 const canLearn = computed(() => !!props.def && purchase.canBuy(props.def.id));
 // Open and not full, so only the price stands in the way.
 const short = computed(() => !full.value && state.value !== 'locked' && !canLearn.value);
-// Gold then gems, a 0 left out (the first ranks are gold only).
-const prices = computed(() =>
-  (['gold', 'gems'] as const)
-    .map((currency) => ({ currency, amount: purchase.cost.value[currency] }))
-    .filter((p) => p.amount > 0),
-);
+// A rank's gold (it also takes a talent point).
+const prices = computed(() => (props.def ? [{ currency: 'gold' as const, amount: purchase.goldFor(props.def.id) }] : []));
 
 function learn() {
   if (props.def) purchase.buy(props.def.id);

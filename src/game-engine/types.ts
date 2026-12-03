@@ -156,10 +156,14 @@ export interface Character {
   // from before talents has none and gets the popup once at that level, so
   // nothing migrates it.
   talentsUnlocked?: boolean;
-  // Ranks bought per talent node (see buyTalent in talents.ts), with gold and
-  // gems. Kept through death: createCharacter starts with none, and
-  // resolvePlayerDeathIfDead carries these onto the new run's character.
+  // Ranks bought per talent node (see buyTalent in talents.ts), each with a
+  // talent point and gold. Kept through death and prestige (prestigeRun
+  // carries them onto the new run's character).
   talents?: Partial<Record<TalentId, number>>;
+  // Talent points to spend: one per level gained (addExpAndResolveLevelUps).
+  // Undefined = 0, so a save from before points has none (no back-dated
+  // points). Kept through death and prestige, like the ranks.
+  talentPoints?: number;
   // Gold to spend (see constants/economy.ts). Undefined = 0. A fresh character
   // (createCharacter: the first launch and every prestige) starts with STARTING_GOLD.
   gold?: number;

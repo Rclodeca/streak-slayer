@@ -2,17 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { createCharacter } from './character';
 import { createRng } from './rng';
 import { TALENT_DEFS, TALENT_SHOOTS } from './constants/talentTree';
-import { TALENT_COST } from './constants/economy';
 import {
   buyTalent,
   canBuyTalent,
   isTalentUnlocked,
-  nextTalentCost,
   talentBonusFlat,
   talentBonusPercent,
   talentEffectValue,
   talentMaxRank,
-  talentRanksBought,
+  talentPointsOf,
   talentRanksInShoot,
   talentRank,
   talentsOpen,
@@ -80,29 +78,11 @@ describe('the talent tree', () => {
 });
 
 describe('ranks bought', () => {
-  it('count every rank across the tree', () => {
-    expect(talentRanksBought(withTalents(makeCharacter(), { might: 3, precision: 1 }))).toBe(4);
-  });
-
   it('count a shoot’s ranks on their own', () => {
     const hero = withTalents(makeCharacter(), { might: 2, vigor: 3, 'armor-break': 1 });
     expect(talentRanksInShoot(hero, 'damage')).toBe(3);
     expect(talentRanksInShoot(hero, 'tank')).toBe(3);
     expect(talentRanksInShoot(hero, 'support')).toBe(0);
-  });
-
-  it('set the gems of the next rank; its gold is half a kill at the current boss', () => {
-    expect(nextTalentCost(makeCharacter(), 10)).toEqual(TALENT_COST(1, 10, 0));
-    expect(nextTalentCost(withTalents(makeCharacter(), { might: 3 }), 10)).toEqual(TALENT_COST(4, 10, 0));
-    expect(nextTalentCost(withTalents(makeCharacter(), { might: 3 }), 10).gold).toBe(nextTalentCost(makeCharacter(), 10).gold);
-  });
-
-  it("price a rank by the hero's prestige rank", () => {
-    expect(nextTalentCost(makeCharacter({ prestige: 3 }), 10)).toEqual(TALENT_COST(1, 10, 3));
-  });
-
-  it("get cheaper when a death sets the boss's power back", () => {
-    expect(nextTalentCost(makeCharacter(), 7).gold).toBeLessThan(nextTalentCost(makeCharacter(), 10).gold);
   });
 });
 
@@ -135,58 +115,69 @@ describe('unlocking nodes', () => {
 });
 
 describe('buying a rank', () => {
-  it('the first rank costs half a kill: 20 gold at boss 1', () => {
-    const result = buyTalent(makeCharacter({ gold: 150 }), 0, 'might', 1);
-    expect(result?.character.gold).toBe(130);
-    expect(talentRank(result!.character, 'might')).toBe(1);
-    expect(result?.gemsSpent).toBe(0);
+  it('takes one point and the node’s gold: Might is 25', () => {
+    const result = buyTalent({ ...makeCharacter(), gold: 1000, talentPoints: 1 }, 'might')!;
+    expect(talentRank(result, 'might')).toBe(1);
+    expect(result.gold).toBe(975);
+    expect(result.talentPoints).toBe(0);
   });
 
-  it('the fourth rank needs two gems', () => {
-    const hero = withTalents(makeCharacter({ gold: 1000 }), { might: 3 });
-    expect(buyTalent(hero, 1, 'precision', 1)).toBeNull();
-    const result = buyTalent(hero, 2, 'precision', 1);
-    expect(result?.gemsSpent).toBe(2);
-    expect(result?.character.gold).toBe(980);
-    expect(talentRank(result!.character, 'precision')).toBe(1);
+  it('a top node takes 1,500 gold and one point', () => {
+    const mains = { might: 3, precision: 3, brawn: 3, arcana: 3, 'might-2': 3, 'precision-2': 3 } as const;
+    const hero = withTalents(makeCharacter({ gold: 1600, talentPoints: 2 }), mains);
+    const result = buyTalent(hero, 'executioner')!;
+    expect(result.gold).toBe(100);
+    expect(result.talentPoints).toBe(1);
+  });
+
+  it('no point buys nothing, whatever the gold', () => {
+    const hero = makeCharacter({ gold: 100_000, talentPoints: 0 });
+    expect(canBuyTalent(hero, 'might')).toBe(false);
+    expect(buyTalent(hero, 'might')).toBeNull();
   });
 
   it('short on gold buys nothing', () => {
-    const hero = makeCharacter({ gold: 19 });
-    expect(canBuyTalent(hero, 0, 'might', 1)).toBe(false);
-    expect(buyTalent(hero, 0, 'might', 1)).toBeNull();
+    const hero = makeCharacter({ gold: 24, talentPoints: 1 });
+    expect(canBuyTalent(hero, 'might')).toBe(false);
+    expect(buyTalent(hero, 'might')).toBeNull();
   });
 
-  it('levels no longer give anything', () => {
-    expect(canBuyTalent(makeCharacter({ level: 30, gold: 0 }), 5, 'might', 1)).toBe(false);
+  it('an old save with ranks and no points reads 0 points, keeps its ranks and buys nothing', () => {
+    const old = withTalents(makeCharacter({ gold: 100_000 }), { might: 3, precision: 2 });
+    expect(talentPointsOf(old)).toBe(0);
+    expect(talentPointsOf(makeCharacter())).toBe(0);
+    expect(() => buyTalent(old, 'precision')).not.toThrow();
+    expect(buyTalent(old, 'precision')).toBeNull();
+    expect(old.talents).toEqual({ might: 3, precision: 2 });
   });
 
   it('does not change the hero it was given', () => {
-    const hero = makeCharacter({ gold: 500 });
-    buyTalent(hero, 0, 'might', 1);
+    const hero = makeCharacter({ gold: 500, talentPoints: 1 });
+    buyTalent(hero, 'might');
     expect(hero.talents).toBeUndefined();
     expect(hero.gold).toBe(500);
+    expect(hero.talentPoints).toBe(1);
   });
 
   it('is refused for a locked node', () => {
-    expect(buyTalent(makeCharacter({ gold: 500 }), 0, 'precision', 1)).toBeNull();
+    expect(buyTalent(makeCharacter({ gold: 500, talentPoints: 5 }), 'precision')).toBeNull();
   });
 
   it('is refused at full ranks', () => {
-    expect(buyTalent(withTalents(makeCharacter({ gold: 5000 }), { might: 3 }), 5, 'might', 1)).toBeNull();
+    expect(buyTalent(withTalents(makeCharacter({ gold: 5000, talentPoints: 5 }), { might: 3 }), 'might')).toBeNull();
   });
 
   it('is refused for an id the tree does not have', () => {
-    expect(buyTalent(makeCharacter({ gold: 500 }), 0, 'nonsense' as TalentId, 1)).toBeNull();
+    expect(buyTalent(makeCharacter({ gold: 500, talentPoints: 5 }), 'nonsense' as TalentId)).toBeNull();
   });
 
   it('is refused while the hero lies dead, so gold due to be lost can’t be spent', () => {
-    expect(canBuyTalent(makeCharacter({ gold: 500, currentHealth: 0 }), 0, 'might', 1)).toBe(false);
-    expect(canBuyTalent(makeCharacter({ gold: 500, currentHealth: 0.3 }), 0, 'might', 1)).toBe(false);
+    expect(canBuyTalent(makeCharacter({ gold: 500, talentPoints: 5, currentHealth: 0 }), 'might')).toBe(false);
+    expect(canBuyTalent(makeCharacter({ gold: 500, talentPoints: 5, currentHealth: 0.3 }), 'might')).toBe(false);
   });
 
   it('is refused before the Talents tab opens', () => {
-    expect(canBuyTalent(makeCharacter({ level: 4, gold: 500 }), 0, 'might', 1)).toBe(false);
+    expect(canBuyTalent(makeCharacter({ level: 4, gold: 500, talentPoints: 5 }), 'might')).toBe(false);
   });
 });
 
@@ -217,7 +208,7 @@ describe('a new run', () => {
     const fresh = createCharacter(createRng(1));
     expect(fresh.talents).toBeUndefined();
     expect(fresh.talentsUnlocked).toBe(false);
-    expect(talentRanksBought(fresh)).toBe(0);
+    expect(talentPointsOf(fresh)).toBe(0);
   });
 });
 
@@ -266,9 +257,9 @@ describe('Deeper roots', () => {
   });
 
   it('a full node takes a Deeper roots rank', () => {
-    const hero = withTalents(makeCharacter({ gold: 10000 }), { might: 3 });
-    expect(canBuyTalent(hero, 10, 'might', 1)).toBe(false);
-    expect(canBuyTalent({ ...hero, prestige: 2 }, 10, 'might', 1)).toBe(true);
+    const hero = withTalents(makeCharacter({ gold: 10000, talentPoints: 1 }), { might: 3 });
+    expect(canBuyTalent(hero, 'might')).toBe(false);
+    expect(canBuyTalent({ ...hero, prestige: 2 }, 'might')).toBe(true);
   });
 
   it('a top still opens at the base max', () => {

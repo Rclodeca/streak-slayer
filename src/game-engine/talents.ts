@@ -1,4 +1,4 @@
-import { TALENT_COST } from './constants/economy';
+import { talentRankGold } from './constants/economy';
 import { UNLOCK_LEVELS } from './constants/unlocks';
 import { characterGold } from './gold';
 import { deeperRootsCount } from './prestige';
@@ -33,19 +33,14 @@ export function talentRank(character: Pick<Character, 'talents'>, id: TalentId):
   return character.talents?.[id] ?? 0;
 }
 
-/** Ranks bought across the whole tree; the next one's gems follow it (see nextTalentCost). */
-export function talentRanksBought(character: Pick<Character, 'talents'>): number {
-  return TALENT_DEFS.reduce((sum, def) => sum + talentRank(character, def.id), 0);
+/** The talent points the hero has to spend; none on a save from before points. */
+export function talentPointsOf(character: Pick<Character, 'talentPoints'>): number {
+  return character.talentPoints ?? 0;
 }
 
 /** Ranks bought in one shoot, for the plinths. */
 export function talentRanksInShoot(character: Pick<Character, 'talents'>, shoot: TalentShoot): number {
   return TALENT_DEFS.filter((def) => def.shoot === shoot).reduce((sum, def) => sum + talentRank(character, def.id), 0);
-}
-
-/** The price of the next rank, whichever node it goes into, boss `bossIndex` up: its gems follow how many ranks are already bought, its gold the current boss. */
-export function nextTalentCost(character: Pick<Character, 'talents' | 'prestige'>, bossIndex: number): { gold: number; gems: number } {
-  return TALENT_COST(talentRanksBought(character) + 1, bossIndex, character.prestige ?? 0);
 }
 
 function defFor(id: TalentId): TalentDef | undefined {
@@ -85,39 +80,35 @@ export function talentMaxRank(character: Pick<Character, 'prestige'>, def: Talen
 
 /**
  * Whether one more rank of `id` can be bought right now: the hero is alive,
- * the tab is open, the node is open and not full, and the gold and `gems` both
- * cover the next rank. Alive (rounded, as the death check is) because a dead
- * hero's gold is about to be lost, and a reload can leave the death screen down.
+ * the tab is open, the node is open and not full, and the hero has a talent
+ * point and the node's gold (talentRankGold). Alive (rounded, as the death
+ * check is) because a dead hero's gold is about to be lost, and a reload can
+ * leave the death screen down.
  */
-export function canBuyTalent(character: Character, gems: number, id: TalentId, bossIndex: number): boolean {
+export function canBuyTalent(character: Character, id: TalentId): boolean {
   const def = defFor(id);
   if (!def) return false;
-  const cost = nextTalentCost(character, bossIndex);
   return Math.round(character.currentHealth) > 0
     && talentsOpen(character)
     && isTalentUnlocked(character, id)
     && talentRank(character, id) < talentMaxRank(character, def)
-    && characterGold(character) >= cost.gold
-    && gems >= cost.gems;
+    && talentPointsOf(character) >= 1
+    && characterGold(character) >= talentRankGold(id);
 }
 
 /**
- * Buys one rank of `id`: the gold comes off the character, and `gemsSpent`
- * is for the caller to take off the account. Null if it can't be bought.
- * Bought ranks are kept through death and never move. Max health can change
- * with a rank (Vigor), so the caller clamps current health to the new max, as
- * equipping an item does.
+ * Buys one rank of `id` for one talent point and its gold. Null if it can't
+ * be bought. Bought ranks are kept through death and never move. Max health
+ * can change with a rank (Vigor), so the caller clamps current health to the
+ * new max, as equipping an item does.
  */
-export function buyTalent(character: Character, gems: number, id: TalentId, bossIndex: number): { character: Character; gemsSpent: number } | null {
-  if (!canBuyTalent(character, gems, id, bossIndex)) return null;
-  const cost = nextTalentCost(character, bossIndex);
+export function buyTalent(character: Character, id: TalentId): Character | null {
+  if (!canBuyTalent(character, id)) return null;
   return {
-    character: {
-      ...character,
-      gold: characterGold(character) - cost.gold,
-      talents: { ...character.talents, [id]: talentRank(character, id) + 1 },
-    },
-    gemsSpent: cost.gems,
+    ...character,
+    gold: characterGold(character) - talentRankGold(id),
+    talentPoints: talentPointsOf(character) - 1,
+    talents: { ...character.talents, [id]: talentRank(character, id) + 1 },
   };
 }
 

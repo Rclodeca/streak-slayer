@@ -295,7 +295,7 @@ export function runOnce(opts: RunOptions): RunResult {
       goldEarned += defeat.goldReward;
       runKillGold += defeat.goldReward;
       if (!eco) {
-        const talents = buyTalents(character, boss.index, goldEarned * opts.talentShare - goldOnTalents, rng);
+        const talents = buyTalents(character, goldEarned * opts.talentShare - goldOnTalents, rng);
         character = talents.character;
         goldOnTalents += talents.spent;
         talentsBought += talents.bought;

@@ -33,6 +33,7 @@ export function prestigeRun(
     ...createCharacter(rng, heroClassFor(character)),
     name: character.name,
     talents: character.talents,
+    talentPoints: character.talentPoints,
     questsUnlocked: character.questsUnlocked,
     talentsUnlocked: character.talentsUnlocked,
     shopUnlocked: character.shopUnlocked,

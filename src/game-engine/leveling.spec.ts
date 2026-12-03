@@ -84,6 +84,19 @@ describe('addExpAndResolveLevelUps', () => {
     expect(result.character.exp).toBe(10);
   });
 
+  it('pays one talent point per level gained, three for a grant that crosses three', () => {
+    expect(addExpAndResolveLevelUps(makeCharacter(), 160).character.talentPoints).toBe(3);
+  });
+
+  it('pays no point for a grant that crosses no level', () => {
+    const result = addExpAndResolveLevelUps(makeCharacter({ talentPoints: 2 }), 10);
+    expect(result.character.talentPoints).toBe(2);
+  });
+
+  it('adds to the points already held', () => {
+    expect(addExpAndResolveLevelUps(makeCharacter({ talentPoints: 2 }), 25).character.talentPoints).toBe(3);
+  });
+
   it('preserves other character fields', () => {
     const character = makeCharacter({ currentHealth: 42 });
     const result = addExpAndResolveLevelUps(character, 5);

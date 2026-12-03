@@ -61,7 +61,8 @@ export function addExpAndResolveLevelUps(
     currentHealth = Math.min(currentHealth + maxHealth * (healPct / 100) * levelsGained, maxHealth);
   }
 
-  return { character: { ...character, level, exp, currentHealth }, levelsGained };
+  const talentPoints = levelsGained > 0 ? (character.talentPoints ?? 0) + levelsGained : character.talentPoints;
+  return { character: { ...character, level, exp, currentHealth, ...(talentPoints !== undefined && { talentPoints }) }, levelsGained };
 }
 
 /**

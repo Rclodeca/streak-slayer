@@ -70,6 +70,12 @@ describe('prestigeRun', () => {
     expect(result.habits.every((h) => !h.isSpecial && !h.isUlt)).toBe(true);
   });
 
+  it('keeps the talent points and ranks', () => {
+    const { character } = prestigeRun(veteran({ talents: { might: 3 }, talentPoints: 7 }), generateBoss(14, createRng(1)), [], 0, createRng(2))!;
+    expect(character.talentPoints).toBe(7);
+    expect(character.talents).toEqual({ might: 3 });
+  });
+
   it('starts at full health with the new rank counted', () => {
     const { character } = prestigeRun(veteran({ talents: { vigor: 3 } }), generateBoss(14, createRng(1)), [], 0, createRng(2))!;
     expect(character.currentHealth).toBeGreaterThan(character.starterStats.health * 1.1);

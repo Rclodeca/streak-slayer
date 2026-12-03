@@ -10,7 +10,8 @@ import { TUNING } from '../../src/game-engine/constants/tuning';
 import { maxEquipSlots } from '../../src/game-engine/items';
 import type { ItemDef, ItemRarity } from '../../src/game-engine/items';
 import { clampHealthToMax, effectiveStat } from '../../src/game-engine/leveling';
-import { buyTalent, canBuyTalent, nextTalentCost } from '../../src/game-engine/talents';
+import { talentRankGold } from '../../src/game-engine/constants/economy';
+import { buyTalent, canBuyTalent } from '../../src/game-engine/talents';
 import type { Rng } from '../../src/game-engine/rng';
 import type { Character, Habit } from '../../src/game-engine/types';
 
@@ -103,17 +104,17 @@ export function gearRarities(character: Character): Record<ItemRarity, number> {
 const SHOOT_WEIGHTS = [['damage', 0.7], ['tank', 0.15], ['support', 0.15]] as const;
 
 /**
- * Buys talents while the talent budget (a share of all gold earned) covers the
- * next rank: a shoot at random by SHOOT_WEIGHTS among those with a node to
- * buy, then a node at random in it. Returns the character and gold spent.
+ * Buys talents while the hero has points and the talent budget (a share of
+ * all gold earned) covers the picked node's rank: a shoot at random by
+ * SHOOT_WEIGHTS among those with a node to buy, then a node at random in it.
+ * Stops at the first pick the budget can't cover. Returns the character and
+ * gold spent.
  */
-export function buyTalents(character: Character, bossIndex: number, budget: number, rng: Rng): { character: Character; spent: number; bought: number } {
+export function buyTalents(character: Character, budget: number, rng: Rng): { character: Character; spent: number; bought: number } {
   let spent = 0;
   let bought = 0;
   for (let guard = 0; guard < 200; guard++) {
-    const cost = nextTalentCost(character, bossIndex).gold;
-    if (spent + cost > budget) break;
-    const open = TALENT_DEFS.filter((def) => canBuyTalent(character, 1e9, def.id as TalentId, bossIndex));
+    const open = TALENT_DEFS.filter((def) => canBuyTalent(character, def.id as TalentId));
     if (!open.length) break;
     const shoots = SHOOT_WEIGHTS.filter(([shoot]) => open.some((def) => def.shoot === shoot));
     const total = shoots.reduce((sum, [, w]) => sum + w, 0);
@@ -121,9 +122,11 @@ export function buyTalents(character: Character, bossIndex: number, budget: numb
     const shoot = shoots.find(([, w]) => (roll -= w) < 0)?.[0] ?? shoots[0][0];
     const nodes = open.filter((def) => def.shoot === shoot);
     const def = nodes[Math.floor(rng() * nodes.length)];
-    const result = buyTalent(character, 1e9, def.id as TalentId, bossIndex);
+    const cost = talentRankGold(def.id as TalentId);
+    if (spent + cost > budget) break;
+    const result = buyTalent(character, def.id as TalentId);
     if (!result) break;
-    character = clampHealthToMax(result.character);
+    character = clampHealthToMax(result);
     spent += cost;
     bought++;
   }
