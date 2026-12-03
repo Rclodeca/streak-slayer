@@ -5,7 +5,7 @@
 import { LEVEL_GEM_MILESTONES, STARTING_GEMS } from './constants/economy';
 import { expCurveLevel } from './leveling';
 import type { SkinSlot } from './skins';
-import type { TaskGroup } from './types';
+import type { TaskGroup, WeeklyStock } from './types';
 
 export interface Account {
   gems: number;
@@ -40,6 +40,9 @@ export interface Account {
   // the permanent shop and the weekly stock know them through every prestige
   // (see recordFound). Missing = none; an old save is seeded from its hero.
   foundItemIds?: string[];
+  // This week's four on the Wares side (see stockWeek in shop.ts). Missing
+  // until the Wares side is first shown.
+  weeklyStock?: WeeklyStock;
 }
 
 export function createAccount(): Account {

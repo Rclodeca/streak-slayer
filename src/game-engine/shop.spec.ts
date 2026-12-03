@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { GEM_WARE_PRICES, ITEM_PRICES, WEEKLY_STOCK, restockFee } from './constants/economy';
 import { ITEM_CATALOG, dropRarityShares } from './items';
 import { createRng } from './rng';
-import { buyWare, drawStock, headlineFloor, restockShop, sellItem, shopRarityShares, stockShop, wareState } from './shop';
+import { createAccount, foundOf, recordFound } from './account';
+import type { Account } from './account';
+import { buyWare, buyWeekly, drawStock, headlineFloor, restockShop, restockState, restockWeek, sellItem, shopRarityShares, stockShop, stockWeek, wareState, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
 import type { Character, ShopWare } from './types';
 
 function makeCharacter(overrides: Partial<Character> = {}): Character {
@@ -315,5 +317,125 @@ describe('drawStock', () => {
     const stock = ids(30, 1, { ownedItemIds: [...of(['relic'])] });
     expect(stock).toHaveLength(4);
     expect(count(stock, 'relic')).toBe(0);
+  });
+});
+
+describe('the weekly stock', () => {
+  // 2026-12-02 is a Wednesday; its week starts Monday 2026-11-30.
+  const WED = '2026-12-02';
+  const MON = '2026-11-30';
+  const rarityOfId = (id: string) => ITEM_CATALOG.find((item) => item.id === id)!.rarity;
+  const ids = (account: Account) => account.weeklyStock!.wares.map((ware) => ware.itemId);
+  const stocked = (level: number, seed = 1, account: Account = createAccount(), extra: Partial<Character> = {}) =>
+    stockWeek(account, makeCharacter({ level, ...extra }), WED, createRng(seed));
+  const of = (rarities: string[]) => ITEM_CATALOG.filter((item) => rarities.includes(item.rarity)).map((item) => item.id);
+
+  it('draws four for the week once, and hands the same account back the rest of the week', () => {
+    const account = stocked(12);
+    expect(account.weeklyStock).toMatchObject({ weekKey: MON });
+    expect(account.weeklyStock!.wares).toHaveLength(4);
+    expect(stockWeek(account, makeCharacter({ level: 12 }), '2026-12-06', createRng(9))).toBe(account);
+    expect(stockWeek(account, makeCharacter({ level: 12 }), '2026-12-07', createRng(9)).weeklyStock!.weekKey).toBe('2026-12-07');
+  });
+
+  it('stocks four rares at level 3, and two epics and two rares at level 12, none found or held', () => {
+    expect(ids(stocked(3)).map(rarityOfId)).toEqual(['rare', 'rare', 'rare', 'rare']);
+    const found = recordFound(createAccount(), of(['rare']).slice(0, 10));
+    const held = of(['epic']).slice(0, 4);
+    const week = ids(stocked(12, 2, found, { ownedItemIds: held, equippedItemIds: held }));
+    expect(week.map(rarityOfId).sort()).toEqual(['epic', 'epic', 'rare', 'rare']);
+    expect(week.some((id) => foundOf(found).includes(id) || held.includes(id))).toBe(false);
+  });
+
+  it('puts a relic in the stock after two dry ones at level 30, and counts the dry ones', () => {
+    const dry = { ...createAccount(), weeklyStock: { weekKey: '2026-11-23', wares: [], dryStocks: 2 } };
+    const forced = stocked(30, 1, dry);
+    expect(ids(forced).filter((id) => rarityOfId(id) === 'relic')).toHaveLength(1);
+    expect(forced.weeklyStock!.dryStocks).toBe(0);
+    const draws = Array.from({ length: 12 }, (_, seed) => stocked(30, seed, { ...dry, weeklyStock: { ...dry.weeklyStock, dryStocks: 0 } }).weeklyStock!);
+    for (const week of draws) expect(week.dryStocks).toBe(week.wares.some((w) => rarityOfId(w.itemId) === 'relic') ? 0 : 1);
+    expect(draws.some((week) => week.dryStocks === 1)).toBe(true);
+    expect(stocked(12, 1, dry).weeklyStock!.dryStocks).toBe(0);
+  });
+
+  it('sells found items as deals when every rare and epic is found', () => {
+    const week = stocked(12, 3, recordFound(createAccount(), of(['rare', 'epic']))).weeklyStock!;
+    expect(week.wares).toHaveLength(4);
+    expect(week.wares.every((ware) => ware.deal)).toBe(true);
+  });
+
+  it('counts the days left in the week', () => {
+    expect(weekDaysLeft(MON)).toBe(7);
+    expect(weekDaysLeft(WED)).toBe(5);
+    expect(weekDaysLeft('2026-12-06')).toBe(1);
+  });
+
+  describe('buying', () => {
+    const epicId = of(['epic'])[0];
+    const relicId = of(['relic'])[0];
+    const rareId = of(['rare'])[0];
+    const account: Account = { ...createAccount(), weeklyStock: { weekKey: MON, wares: [{ itemId: epicId }, { itemId: relicId }, { itemId: rareId, deal: true }], dryStocks: 0 } };
+    const ware = (itemId: string) => account.weeklyStock!.wares.find((w) => w.itemId === itemId)!;
+
+    it('takes the full price for an unfound ware, hands it over and marks it sold', () => {
+      const bought = buyWeekly(account, makeCharacter({ gold: ITEM_PRICES.epic }), epicId)!;
+      expect(bought.price).toBe(1235);
+      expect(bought.character.gold).toBe(0);
+      expect(bought.character.ownedItemIds).toEqual([epicId]);
+      expect(bought.account.weeklyStock!.wares[0]).toEqual({ itemId: epicId, sold: true });
+      expect(weeklyState(bought.account, bought.character, bought.account.weeklyStock!.wares[0])).toBe('sold');
+      expect(buyWeekly(bought.account, { ...bought.character, gold: 99999, ownedItemIds: [] }, epicId)).toBeNull();
+    });
+
+    it('records a relic earned', () => {
+      expect(buyWeekly(account, makeCharacter({ gold: 99999 }), relicId)!.character.earnedRelicIds).toEqual([relicId]);
+    });
+
+    it('sells nothing short, to a fallen hero, or what the hero holds', () => {
+      expect(weeklyState(account, makeCharacter({ gold: 1234 }), ware(epicId))).toBe('short');
+      expect(buyWeekly(account, makeCharacter({ gold: 1234 }), epicId)).toBeNull();
+      expect(buyWeekly(account, makeCharacter({ gold: 99999, currentHealth: 0 }), epicId)).toBeNull();
+      const holding = makeCharacter({ gold: 99999, ownedItemIds: [epicId], equippedItemIds: [epicId] });
+      expect(weeklyState(account, holding, ware(epicId))).toBe('owned');
+      expect(buyWeekly(account, holding, epicId)).toBeNull();
+    });
+
+    it('prices a deal, or a ware found since it was stocked, at the deal price', () => {
+      expect(weeklyPrice(account, ware(rareId))).toBe(115);
+      expect(weeklyPrice(account, ware(epicId))).toBe(1235);
+      expect(weeklyPrice(recordFound(account, [epicId]), ware(epicId))).toBe(370);
+      expect(buyWeekly(recordFound(account, [epicId]), makeCharacter({ gold: 370 }), epicId)!.price).toBe(370);
+    });
+  });
+
+  describe('restocking', () => {
+    const rich = (gems: number) => ({ ...stocked(12), gems });
+
+    it('reads buy with 10 gems, short with 9, used after one restock that day, and buy again the next day', () => {
+      expect(restockState(rich(10), WED)).toEqual({ gems: 10, status: 'buy' });
+      expect(restockState(rich(9), WED).status).toBe('short');
+      const once = restockWeek(rich(30), makeCharacter({ level: 12 }), WED, createRng(4))!;
+      expect(restockState(once, WED).status).toBe('used');
+      expect(restockState(once, '2026-12-03').status).toBe('buy');
+    });
+
+    it('takes 10 gems and redraws the four, keeping the week and its dry count', () => {
+      const before = { ...rich(30), weeklyStock: { ...rich(30).weeklyStock!, dryStocks: 1 } };
+      const after = restockWeek(before, makeCharacter({ level: 12 }), WED, createRng(4))!;
+      expect(after.gems).toBe(20);
+      expect(after.weeklyStock).toMatchObject({ weekKey: MON, dryStocks: 1, restockDayKey: WED, restocks: 1 });
+      expect(after.weeklyStock!.wares).toHaveLength(4);
+      expect(ids(after)).not.toEqual(ids(before));
+    });
+
+    it('restocks nothing when used, short, without this week\'s stock, or for a fallen hero', () => {
+      const hero = makeCharacter({ level: 12 });
+      const once = restockWeek(rich(30), hero, WED, createRng(4))!;
+      expect(restockWeek(once, hero, WED, createRng(5))).toBeNull();
+      expect(restockWeek(rich(9), hero, WED, createRng(5))).toBeNull();
+      expect(restockWeek({ ...createAccount(), gems: 30 }, hero, WED, createRng(5))).toBeNull();
+      expect(restockWeek(rich(30), hero, '2026-12-07', createRng(5))).toBeNull();
+      expect(restockWeek(rich(30), { ...hero, currentHealth: 0 }, WED, createRng(5))).toBeNull();
+    });
   });
 });

@@ -232,6 +232,28 @@ export type ChallengeId =
   | 'land-crits';
 
 /** One item for sale in the shop, at the price locked in when the stock was drawn: gold, or gems when `currency` says so. */
+/** One of the week's four on the Wares side (see stockWeek in shop.ts). */
+export interface WeeklyWare {
+  itemId: string;
+  /** A found item filling a slot no unfound one could, at the deal price. */
+  deal?: true;
+  sold?: true;
+}
+
+/**
+ * The week's stock, on the account so a death or a prestige keeps it: drawn
+ * on the first look each Monday week (`weekKey`, its Monday), redrawn by a gem
+ * restock. `dryStocks` counts the relic-less stocks in a row for the relic
+ * guarantee; `restocks` the restocks on `restockDayKey`.
+ */
+export interface WeeklyStock {
+  weekKey: string;
+  wares: WeeklyWare[];
+  dryStocks: number;
+  restockDayKey?: string;
+  restocks?: number;
+}
+
 /** A potion on the Supplies side (see supplies.ts). */
 export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';
 

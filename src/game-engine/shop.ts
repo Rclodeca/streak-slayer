@@ -4,14 +4,17 @@
 // The stock lives on Character.shop. Everything here is pure;
 // composables/useShop.ts runs it against the stores.
 
-import { GEM_WARE_PRICES, SHOP_STOCK, WEEKLY_STOCK, restockFee, sellPrice, warePrice } from './constants/economy';
+import { foundOf, spendGems } from './account';
+import type { Account } from './account';
+import { GEM_WARE_PRICES, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, SHOP_STOCK, WEEKLY_STOCK, dealPrice, restockFee, sellPrice, warePrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
 import { DROP_RARITIES, ITEM_CATALOG, availableRelics, blendByLevel, normalizeShares, recordRelicEarned } from './items';
 import type { DropRarity, ItemDef, ItemRarity } from './items';
 import { pickRandom, pickWeighted, type Rng } from './rng';
-import type { Character, ShopStock, ShopWare } from './types';
+import { daysBetweenDayKeys, weekStartOf } from './time';
+import type { Character, ShopStock, ShopWare, WeeklyStock, WeeklyWare } from './types';
 
 const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
 const byId = new Map(ITEM_CATALOG.map((item) => [item.id, item]));
@@ -209,4 +212,75 @@ export function sellItem(character: Character, itemId: string): { character: Cha
     doubledItemIds: character.doubledItemIds?.filter((id) => id !== itemId),
   };
   return { character: sold, gold };
+}
+
+/** The week's four drawn for `character`'s level, as wares; how many relic-less stocks in a row that makes. */
+function drawWeek(account: Account, character: Character, rng: Rng, forceRelic: boolean, dryStocks: number): { wares: WeeklyWare[]; dryStocks: number } {
+  const band = stockBand(character.level);
+  const { itemIds, deals } = drawStock(character, rng, WEEKLY_STOCK, forceRelic, new Set(foundOf(account)));
+  const wares = itemIds.map((itemId): WeeklyWare => (deals.includes(itemId) ? { itemId, deal: true } : { itemId }));
+  const relic = itemIds.some((id) => byId.get(id)!.rarity === 'relic');
+  return { wares, dryStocks: band.relicChance === 0 || relic ? 0 : dryStocks + 1 };
+}
+
+/**
+ * This week's stock: the same account when it already holds the week of
+ * `dayKey`, else four drawn by the hero's level now, from items the account
+ * never found (deals where none fit). After WEEKLY_STOCK.relicAfterDry
+ * relic-less stocks in a band that can stock relics, this one has one.
+ */
+export function stockWeek(account: Account, character: Character, dayKey: string, rng: Rng): Account {
+  const weekKey = weekStartOf(dayKey);
+  if (account.weeklyStock?.weekKey === weekKey) return account;
+  const dry = account.weeklyStock?.dryStocks ?? 0;
+  const forceRelic = stockBand(character.level).relicChance > 0 && dry >= WEEKLY_STOCK.relicAfterDry;
+  return { ...account, weeklyStock: { weekKey, ...drawWeek(account, character, rng, forceRelic, dry) } };
+}
+
+/** The days left in `dayKey`'s week, today counted: 7 on a Monday, 1 on a Sunday. */
+export function weekDaysLeft(dayKey: string): number {
+  return 7 - daysBetweenDayKeys(weekStartOf(dayKey), dayKey);
+}
+
+/** A weekly ware's price: the deal price for a deal, or for an item found since it was stocked; else the full price. */
+export function weeklyPrice(account: Account, ware: WeeklyWare): number {
+  const rarity = byId.get(ware.itemId)!.rarity;
+  return ware.deal || foundOf(account).includes(ware.itemId) ? dealPrice(rarity) : ITEM_PRICES[rarity];
+}
+
+/** What a weekly ware's row shows: buyable, too dear, bought (`sold`), or held by the hero (`owned`). */
+export function weeklyState(account: Account, character: Character, ware: WeeklyWare): 'buy' | 'short' | 'sold' | 'owned' {
+  if (ware.sold) return 'sold';
+  if (character.ownedItemIds.includes(ware.itemId)) return 'owned';
+  return characterGold(character) >= weeklyPrice(account, ware) ? 'buy' : 'short';
+}
+
+/** Buys a ware from this week's four: the gold taken, the item held (a relic earned), the ware sold. Null unless its row reads `buy`, or for a fallen hero. */
+export function buyWeekly(account: Account, character: Character, itemId: string): { account: Account; character: Character; item: ItemDef; price: number } | null {
+  const week = account.weeklyStock;
+  const ware = week?.wares.find((w) => w.itemId === itemId);
+  const item = byId.get(itemId);
+  if (!week || !ware || !item || !standing(character) || weeklyState(account, character, ware) !== 'buy') return null;
+  const price = weeklyPrice(account, ware);
+  const bought: Character = { ...character, gold: characterGold(character) - price, ownedItemIds: [...character.ownedItemIds, itemId] };
+  const wares = week.wares.map((w): WeeklyWare => (w.itemId === itemId ? { ...w, sold: true } : w));
+  return { account: { ...account, weeklyStock: { ...week, wares } }, character: recordRelicEarned(bought, itemId), item, price };
+}
+
+/** The restock key on `dayKey`: its gems, and whether it can be bought, is too dear, or has been used RESTOCK_CAP times today. */
+export function restockState(account: Account, dayKey: string): { gems: number; status: 'buy' | 'short' | 'used' } {
+  const week = account.weeklyStock;
+  const used = week?.restockDayKey === dayKey ? (week.restocks ?? 0) : 0;
+  const status = used >= RESTOCK_CAP ? 'used' : account.gems < RESTOCK_GEMS ? 'short' : 'buy';
+  return { gems: RESTOCK_GEMS, status };
+}
+
+/** Spends RESTOCK_GEMS and redraws this week's four (no forced relic, the dry count kept). Null unless the key reads `buy`, without this week's stock, or for a fallen hero. */
+export function restockWeek(account: Account, character: Character, dayKey: string, rng: Rng): Account | null {
+  const week = account.weeklyStock;
+  if (!week || week.weekKey !== weekStartOf(dayKey) || !standing(character) || restockState(account, dayKey).status !== 'buy') return null;
+  const paid = spendGems(account, RESTOCK_GEMS)!;
+  const restocks = (week.restockDayKey === dayKey ? (week.restocks ?? 0) : 0) + 1;
+  const stock: WeeklyStock = { ...week, wares: drawWeek(paid, character, rng, false, week.dryStocks).wares, restockDayKey: dayKey, restocks };
+  return { ...paid, weeklyStock: stock };
 }

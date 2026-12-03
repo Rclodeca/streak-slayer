@@ -12,6 +12,8 @@ export type {
   DamageType,
   ShopStock,
   TonicId,
+  WeeklyStock,
+  WeeklyWare,
   ShopWare,
   Difficulty,
   Habit,
@@ -218,7 +220,7 @@ export type { ShopGate } from './shopUnlocks';
 export { CATALOG_ALL, DEATH_SETBACK, FREEZE, GOLD_POUCH, PERFECT_WEEK_GEMS, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseGold, restockFee, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold, warePrice } from './constants/economy';
 export type { StockBand, StockCount, StockRules } from './constants/economy';
 
-export { buyWare, drawStock, headlineFloor, restockShop, sellItem, shopRarityShares, stockBand, stockShop, wareState } from './shop';
+export { buyWare, buyWeekly, drawStock, headlineFloor, restockShop, restockState, restockWeek, sellItem, shopRarityShares, stockBand, stockShop, stockWeek, wareState, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
 export { TONIC_DEFS, buyTonic, potionWindowKey, tonicEffect, tonicState } from './supplies';
 export { buyPouch, pouchState } from './vault';
 export {
