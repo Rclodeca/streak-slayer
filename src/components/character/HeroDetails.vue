@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { ChartColumn, Lock, Swords } from 'lucide-vue-next';
-import { describeItemBonus, describeItemBonusParts, itemDoubleFactor, MAX_EQUIP_SLOTS } from '../../game-engine';
+import { computed, nextTick, ref } from 'vue';
+import { BookOpen, ChartColumn, ChevronRight, Lock, Swords } from 'lucide-vue-next';
+import { describeItemBonus, describeItemBonusParts, itemDoubleFactor, MAX_EQUIP_SLOTS, shopGateOpen } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
+import { useCharacterStore } from '../../store/characterStore';
+import { useTabStore } from '../../store/tabStore';
 import ExpBar from '../ui/ExpBar.vue';
 import HealthBar from '../ui/HealthBar.vue';
 import ItemSparks from '../ui/ItemSparks.vue';
@@ -40,6 +42,18 @@ const cells = computed(() =>
 // The rack row of the picked item, where the card's pointer sits.
 const selectedRow = computed(() => Math.floor(Math.max(0, equippedItems.value.findIndex((item) => item.id === selected.value?.id)) / RACK_COLUMNS));
 // The popup lists every item; the tab, only the picked one under the rack.
+const characterStore = useCharacterStore();
+const tabStore = useTabStore();
+const shopOpen = computed(() => shopGateOpen(characterStore.character, 'shop'));
+
+/** The Catalog button under the gear: the Shop on Wares, scrolled to the permanent shop. */
+async function openCatalog() {
+  tabStore.selectShopSide('items');
+  tabStore.select('shop');
+  await nextTick();
+  document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 const listedItems = computed(() => (props.page ? (selected.value ? [selected.value] : []) : equippedItems.value));
 </script>
 
@@ -120,6 +134,9 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
         <li v-for="n in page ? 0 : emptySlotCount" :key="`empty-${n}`" class="gear-row empty"><span class="gear-icon" aria-hidden="true" />Empty slot</li>
       </ul>
       </div>
+      <button v-if="page && shopOpen" type="button" class="primary-button catalog-link" @click="openCatalog">
+        <BookOpen :size="18" aria-hidden="true" />Catalog<ChevronRight :size="18" aria-hidden="true" />
+      </button>
     </section>
 
     <section class="stat-group">
@@ -143,6 +160,15 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
 </template>
 
 <style scoped>
+.catalog-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 10px;
+}
+
 .hero-page-header {
   display: flex;
   align-items: center;
