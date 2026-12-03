@@ -5,18 +5,19 @@ import type { ItemDef } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
-import ItemHero from '../ui/ItemHero.vue';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
+import ShopItemLines from './ShopItemLines.vue';
 
 // A permanent shop item opened from its tile (docs/mockups/shop-permanent.html,
-// A): the item, then Close and Buy. Buy wears it at once with a slot open, or
+// C): a bottom sheet, the art beside its name, what it does, then Close and Buy. Buy wears it at once with a slot open, or
 // closes this for the drop popup's Replace with every slot full.
 const props = defineProps<{ item: ItemDef | null }>();
 const emit = defineEmits<{ close: [] }>();
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
+const baseUrl = import.meta.env.BASE_URL;
 
 const state = computed(() => (props.item ? catalogState(accountStore.account, characterStore.character, props.item.id) : 'unfound'));
 const price = computed(() => (props.item ? catalogPrice(props.item.rarity) : 0));
@@ -32,20 +33,54 @@ function buy() {
 </script>
 
 <template>
-  <Modal :model-value="item !== null" title="Permanent shop" max-width="460px" @update:model-value="emit('close')">
-    <template v-if="item">
-      <ItemHero :item="item" />
+  <Modal :model-value="item !== null" sheet max-width="460px" @update:model-value="emit('close')">
+    <div v-if="item" class="shop-card" :class="`rarity-${item.rarity}`">
+      <div class="card-head">
+        <span class="shop-socket card-socket"><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
+        <span class="card-title">
+          <strong class="shop-name">{{ item.name }}</strong>
+          <span class="card-rarity">{{ item.rarity }}</span>
+        </span>
+      </div>
+      <ShopItemLines :item="item" />
       <div class="offer-acts">
         <button type="button" class="drop-button offer-cancel" @click="emit('close')">Close</button>
         <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' ? 'Owned' : undefined" @buy="buy" />
       </div>
       <p v-if="note" class="card-note">{{ note }}</p>
-    </template>
+    </div>
   </Modal>
 </template>
 
 <style scoped>
 /* Base layout only, as ItemDropPopup's offer; the Pixel-cut look is in themes/ashen.scss. */
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.card-socket {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+
+.card-art {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.card-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .drop-button {
   display: block;
   width: 100%;

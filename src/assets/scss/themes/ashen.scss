@@ -4321,31 +4321,31 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // the gear rows, each item in a socket lit by its rarity; potions and
   // services in a plain socket. The buy button is stone, its price in gold
   // (greyed red when too dear); a spent one (Out of stock, 2d left) reads dim.
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-common {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-common {
     --rarity: var(--rarity-common);
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-uncommon {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-uncommon {
     --rarity: var(--rarity-uncommon);
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-rare {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-rare {
     --rarity: var(--rarity-rare);
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-epic {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-epic {
     --rarity: var(--rarity-epic);
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile).rarity-relic {
+  :is(.shop-ware-row, .shop-featured, .shop-week-tile, .catalog-tile, .shop-card).rarity-relic {
     --rarity: var(--rarity-relic);
     --tier: 68%;
     --tier-soft: 38%;
@@ -4360,8 +4360,20 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include socket(var(--card-hi));
   }
 
-  .shop-ware-row.item .shop-socket {
+  :is(.shop-ware-row.item, .shop-card) .shop-socket {
     @include tier-socket;
+  }
+
+  // A permanent shop item's sheet (docs/mockups/shop-permanent.html, C).
+  .shop-card .card-rarity {
+    @include true-sans(0.78125rem, 600);
+    color: var(--rarity);
+    text-transform: capitalize;
+  }
+
+  .shop-card .card-note {
+    @include true-sans(0.75rem);
+    color: var(--spent-text);
   }
 
   // A service's seal (docs/mockups/services-art.html, B) sits bare on the card,
@@ -4377,29 +4389,29 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
 
-  :is(.shop-ware-row, .shop-featured) .shop-name {
+  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-name {
     @include name-serif(700);
     font-size: 1rem;
     line-height: 1.15;
     color: var(--card-ink);
   }
 
-  .shop-featured .shop-name {
+  :is(.shop-featured, .shop-card) .shop-name {
     font-size: 1.2rem;
   }
 
-  :is(.shop-ware-row, .shop-featured) :is(.shop-text, .shop-effect, .shop-bonus) {
+  :is(.shop-ware-row, .shop-featured, .shop-card) :is(.shop-text, .shop-effect, .shop-bonus) {
     @include true-sans(0.8rem);
     line-height: 1.25;
     color: var(--text);
   }
 
-  :is(.shop-ware-row, .shop-featured) .shop-bonus b {
+  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-bonus b {
     font-weight: 800;
     color: var(--card-ink);
   }
 
-  :is(.shop-ware-row, .shop-featured) .shop-bonus.drawback b {
+  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-bonus.drawback b {
     color: var(--damage-color);
   }
 
