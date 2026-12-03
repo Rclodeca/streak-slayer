@@ -1,21 +1,16 @@
 // The shop (docs/ideas/2026-11-13-shop-economy.md §4): a stock drawn once a
 // day, rolled like boss drops (its headline in gold, others of its rarity in
-// gems), one of each potion every POTION_STOCK_DAYS days (the EXP ones for
-// gems, the rest for gold), all used at once,
-// and restocked (potions too) for a climbing gold fee.
-// The stock lives on Character.shop, so a death wipes it. Everything here is
-// pure; composables/useShop.ts runs it against the stores.
+// gems), restocked for a climbing gold fee. The potions are in supplies.ts.
+// The stock lives on Character.shop. Everything here is pure;
+// composables/useShop.ts runs it against the stores.
 
-import { GEM_POTION_PRICES, GEM_WARE_PRICES, POTION_STOCK_DAYS, SHOP_STOCK, WEEKLY_STOCK, restockFee, sellPrice, tonicPrice, warePrice } from './constants/economy';
+import { GEM_WARE_PRICES, SHOP_STOCK, WEEKLY_STOCK, restockFee, sellPrice, warePrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
 import { TUNING } from './constants/tuning';
-import { formatCompact } from './format';
 import { characterGold } from './gold';
 import { DROP_RARITIES, ITEM_CATALOG, availableRelics, blendByLevel, normalizeShares, recordRelicEarned } from './items';
 import type { DropRarity, ItemDef, ItemRarity } from './items';
-import { activeCritBoost, activeExpBoost, activeHealBoost, applyCritBoostEffect, applyExpBoost, applyHealBoostEffect, effectiveStat } from './leveling';
 import { pickRandom, pickWeighted, type Rng } from './rng';
-import { daysBetweenDayKeys, windowStartKey } from './time';
 import type { Character, ShopStock, ShopWare } from './types';
 
 const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'relic'];
@@ -154,8 +149,7 @@ function pickSome(items: ItemDef[], rng: Rng): ItemDef | undefined {
 export function stockShop(character: Character, dayKey: string, rng: Rng): Character {
   const shop = character.shop;
   if (shop?.dayKey === dayKey) return character;
-  const potions = shop?.potionsKey ? { potionsKey: shop.potionsKey, potionsSold: shop.potionsSold ?? [] } : {};
-  return { ...character, shop: { ...drawDailyStock(character, dayKey, 0, rng), ...potions } };
+  return { ...character, shop: drawDailyStock(character, dayKey, 0, rng) };
 }
 
 /** Pays restockFee, redraws today's stock and puts every potion back. Null with no stock or too little gold. */
@@ -215,107 +209,4 @@ export function sellItem(character: Character, itemId: string): { character: Cha
     doubledItemIds: character.doubledItemIds?.filter((id) => id !== itemId),
   };
   return { character: sold, gold };
-}
-
-export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';
-
-const pct = (bonus: number) => Math.round(bonus * 100);
-
-/** The potions, one of each in stock per POTION_STOCK_DAYS-day window. `art` is the sprite under public/sprites/. */
-export const TONIC_DEFS: readonly { id: TonicId; name: string; effect: string; art: string }[] = [
-  { id: 'draught', name: 'Health Potion', effect: `Heal ${TUNING.DRAUGHT_HEAL_PCT}% of max HP.`, art: 'potions/health' },
-  { id: 'crit', name: 'Crit Potion', effect: `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit chance for ${TUNING.CRIT_BOOST_DAYS} days.`, art: 'potions/crit' },
-  { id: 'heal', name: 'Mending Potion', effect: `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing for ${TUNING.HEAL_BOOST_DAYS} days.`, art: 'potions/mending' },
-  { id: 'exp', name: 'EXP Potion', effect: `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP for ${TUNING.EXP_BOOST_DAYS} days.`, art: 'potions/exp' },
-  // Shares the EXP Potion's sprite until it has its own.
-  { id: 'double-exp', name: 'Double EXP', effect: `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP for ${TUNING.DOUBLE_EXP_DAYS} days.`, art: 'potions/exp' },
-];
-
-/** A potion's effect line: the Health Potion names its heal in HP, so its rising price reads as a bigger potion. */
-export function tonicEffect(character: Character, id: TonicId): string {
-  const def = TONIC_DEFS.find((d) => d.id === id)!;
-  if (id !== 'draught') return def.effect;
-  return `Heal ${formatCompact((effectiveStat(character, 'health') * TUNING.DRAUGHT_HEAL_PCT) / 100)} HP.`;
-}
-
-/** The two EXP potions share one boost: the one running is the row whose bonus it carries, so the other stays buyable and replaces it. */
-const isDouble = (bonus: number) => bonus === TUNING.DOUBLE_EXP_BONUS;
-const BOOSTS = {
-  crit: activeCritBoost,
-  heal: activeHealBoost,
-  exp: (character: Character, dayKey: string) => {
-    const boost = activeExpBoost(character, dayKey);
-    return boost && !isDouble(boost.bonus) ? boost : undefined;
-  },
-  'double-exp': (character: Character, dayKey: string) => {
-    const boost = activeExpBoost(character, dayKey);
-    return boost && isDouble(boost.bonus) ? boost : undefined;
-  },
-} as const;
-
-const isGemPotion = (id: TonicId): id is keyof typeof GEM_POTION_PRICES => id in GEM_POTION_PRICES;
-
-/** The first day of `dayKey`'s potion window. */
-export function potionWindowKey(dayKey: string): string {
-  return windowStartKey(dayKey, POTION_STOCK_DAYS);
-}
-
-/** The potions bought out of `dayKey`'s window: none once the window has turned. */
-function potionsSold(shop: ShopStock | undefined, dayKey: string): string[] {
-  return shop?.potionsKey === potionWindowKey(dayKey) ? (shop.potionsSold ?? []) : [];
-}
-
-/**
- * What a potion's row shows on `dayKey`: buyable, too dear, bought out of this
- * window (`out`, until the window turns or a restock), its boost still running
- * (`active`), or the hero at full health (`full`, Health Potion only).
- * `daysLeft` counts the running boost. The EXP potions are priced in the
- * account's `gems`, the rest in the hero's gold.
- */
-export function tonicState(
-  character: Character,
-  id: TonicId,
-  dayKey: string,
-  gems: number,
-): { price: number; currency: 'gold' | 'gems'; status: 'buy' | 'short' | 'out' | 'active' | 'full'; daysLeft: number } {
-  const inGems = isGemPotion(id);
-  const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice();
-  const currency = inGems ? 'gems' : 'gold';
-  const afford = (inGems ? gems : characterGold(character)) >= price ? 'buy' : 'short';
-  if (potionsSold(character.shop, dayKey).includes(id)) return { price, currency, status: 'out', daysLeft: 0 };
-  if (id === 'draught') {
-    if (character.currentHealth >= effectiveStat(character, 'health')) return { price, currency, status: 'full', daysLeft: 0 };
-    return { price, currency, status: afford, daysLeft: 0 };
-  }
-  const boost = BOOSTS[id](character, dayKey);
-  if (boost) return { price, currency, status: 'active', daysLeft: boost.durationDays - daysBetweenDayKeys(boost.appliedDayKey, dayKey) };
-  return { price, currency, status: afford, daysLeft: 0 };
-}
-
-/**
- * Buys and uses a potion at once, taking it out of the window's stock. Null
- * with no shop stock, or unless its row reads `buy`. `healed` is what the
- * Health Potion restored; the caller spends `gemsSpent` (an EXP potion's).
- */
-export function buyTonic(
-  character: Character,
-  id: TonicId,
-  dayKey: string,
-  gems: number,
-): { character: Character; healed?: number; gemsSpent: number } | null {
-  const shop = character.shop;
-  const { price, currency, status } = tonicState(character, id, dayKey, gems);
-  if (!shop || status !== 'buy' || !standing(character)) return null;
-  const sold: ShopStock = { ...shop, potionsKey: potionWindowKey(dayKey), potionsSold: [...potionsSold(shop, dayKey), id] };
-  const gemsSpent = currency === 'gems' ? price : 0;
-  const paid = { ...character, gold: characterGold(character) - (gemsSpent ? 0 : price), shop: sold };
-  if (id === 'draught') {
-    const max = effectiveStat(paid, 'health');
-    const currentHealth = Math.min(paid.currentHealth + max * (TUNING.DRAUGHT_HEAL_PCT / 100), max);
-    return { character: { ...paid, currentHealth }, healed: currentHealth - paid.currentHealth, gemsSpent };
-  }
-  if (id === 'crit') return { character: applyCritBoostEffect(paid, dayKey), gemsSpent };
-  if (id === 'heal') return { character: applyHealBoostEffect(paid, dayKey), gemsSpent };
-  if (id === 'double-exp') return { character: applyExpBoost(paid, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS), gemsSpent };
-  return { character: applyExpBoost(paid, dayKey), gemsSpent };
 }

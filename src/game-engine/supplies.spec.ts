@@ -1,0 +1,160 @@
+// The potions on the Supplies side: one of each every 3 days, used at once.
+import { describe, expect, it } from 'vitest';
+import { tonicPrice } from './constants/economy';
+import { TUNING } from './constants/tuning';
+import { resolvePlayerDeathIfDead } from './combat';
+import { formatCompact } from './format';
+import { characterGold } from './gold';
+import { activeExpBoost, applyExpBoost, effectiveStat } from './leveling';
+import { createRng } from './rng';
+import { TONIC_DEFS, buyTonic, tonicEffect, tonicState } from './supplies';
+import { addDaysToDayKey } from './time';
+import type { Character } from './types';
+
+function makeCharacter(overrides: Partial<Character> = {}): Character {
+  const starterStats = { physicalDamage: 10, magicDamage: 10, healing: 6, health: 50, trueDamage: 6 };
+  return {
+    level: 10,
+    exp: 0,
+    starterStats,
+    currentHealth: starterStats.health,
+    ownedItemIds: [],
+    equippedItemIds: [],
+    critChance: 0.01,
+    ...overrides,
+  };
+}
+
+const DAY = '2026-11-13';
+
+describe('potions', () => {
+  // DAY's 3-day window runs 2026-11-12 to 2026-11-14.
+  const hurt = (gold = 1000) => {
+    const c = makeCharacter({ gold });
+    return { ...c, currentHealth: effectiveStat(c, 'health') / 2 };
+  };
+
+  it('the Health Potion heals 25%, then is out of stock until the window turns', () => {
+    const c = hurt();
+    const max = effectiveStat(c, 'health');
+    const drunk = buyTonic(c, 'draught', DAY, 0)!;
+    expect(drunk.character.currentHealth).toBeCloseTo(c.currentHealth + max * 0.25, 6);
+    expect(drunk.healed).toBeCloseTo(max * 0.25, 6);
+    expect(drunk.character.gold).toBe(1000 - tonicPrice());
+    expect(tonicState(drunk.character, 'draught', DAY, 0).status).toBe('out');
+    expect(buyTonic(drunk.character, 'draught', DAY, 0)).toBeNull();
+    expect(tonicState(drunk.character, 'draught', '2026-11-14', 0).status).toBe('out');
+    expect(tonicState(drunk.character, 'draught', '2026-11-15', 0).status).toBe('buy');
+  });
+
+  it.each([0, 3])('a Health Potion costs 60 gold at prestige %i, and so does a Crit Potion', (prestige) => {
+    const c = { ...hurt(), prestige };
+    expect(tonicState(c, 'draught', DAY, 0)).toMatchObject({ currency: 'gold', price: 60 });
+    expect(buyTonic(c, 'draught', DAY, 0)!.character.gold).toBe(1000 - 60);
+    expect(tonicState(c, 'crit', DAY, 0)).toMatchObject({ currency: 'gold', price: 60 });
+  });
+
+  it('no Health Potion at full health', () => {
+    const base = makeCharacter({ gold: 1000 });
+    const c = { ...base, currentHealth: effectiveStat(base, 'health') };
+    expect(tonicState(c, 'draught', DAY, 0).status).toBe('full');
+    expect(buyTonic(c, 'draught', DAY, 0)).toBeNull();
+  });
+
+  it('a boost still running holds its potion back after the window turns', () => {
+    const c = buyTonic(hurt(10000), 'crit', DAY, 0)!.character;
+    expect(tonicState(c, 'crit', DAY, 0).status).toBe('out');
+    expect(tonicState(c, 'crit', '2026-11-15', 0)).toMatchObject({ status: 'active', daysLeft: 1 });
+    expect(buyTonic(c, 'crit', '2026-11-15', 0)).toBeNull();
+    expect(tonicState(c, 'heal', '2026-11-15', 0).status).toBe('buy');
+  });
+
+  it('the EXP Potion grants the EXP boost', () => {
+    const c = buyTonic(hurt(), 'exp', DAY, 99)!.character;
+    expect(activeExpBoost(c, DAY)).toBeDefined();
+  });
+
+  it('short on gold buys no potion', () => {
+    const c = hurt(0);
+    expect(tonicState(c, 'heal', DAY, 0).status).toBe('short');
+    expect(buyTonic(c, 'heal', DAY, 0)).toBeNull();
+  });
+
+  it('needs no shop stock: a new hero buys a Health Potion for 60 gold', () => {
+    const c = { ...makeCharacter({ gold: 100 }), currentHealth: 1 };
+    expect(c.shop).toBeUndefined();
+    const drunk = buyTonic(c, 'draught', DAY, 0)!.character;
+    expect(drunk.gold).toBe(40);
+    expect(drunk.potions).toEqual({ key: '2026-11-12', sold: ['draught'] });
+    expect(tonicState(drunk, 'draught', DAY, 0).status).toBe('out');
+  });
+
+  it('a fallen hero buys none', () => {
+    const c = { ...makeCharacter({ gold: 1000 }), currentHealth: 0 };
+    expect(buyTonic(c, 'draught', DAY, 0)).toBeNull();
+    expect(buyTonic(c, 'crit', DAY, 0)).toBeNull();
+  });
+
+  it('a death keeps the potions bought', () => {
+    const drunk = buyTonic(hurt(), 'exp', DAY, 99)!.character;
+    const boss = { index: 1, personality: 'balanced', maxHealth: 100, health: 100, physicalAttack: 20, magicAttack: 20, armor: 10, magicResist: 10, lifestealPct: 0 } as const;
+    expect(resolvePlayerDeathIfDead({ ...drunk, currentHealth: 0 }, { ...boss }, createRng(1)).character.potions).toEqual(drunk.potions);
+  });
+});
+
+describe('EXP potions for gems', () => {
+  const c = makeCharacter({ gold: 1000 });
+
+  it('the EXP Potion costs 5 gems and leaves gold alone', () => {
+    expect(tonicState(c, 'exp', DAY, 5)).toMatchObject({ price: 5, currency: 'gems', status: 'buy' });
+    const bought = buyTonic(c, 'exp', DAY, 5)!;
+    expect(bought.gemsSpent).toBe(5);
+    expect(characterGold(bought.character)).toBe(characterGold(c));
+    expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 0.25, durationDays: 3 });
+  });
+
+  it('Double EXP costs 25 gems for +100% EXP over 3 days', () => {
+    expect(tonicState(c, 'double-exp', DAY, 24).status).toBe('short');
+    expect(buyTonic(c, 'double-exp', DAY, 24)).toBeNull();
+    const bought = buyTonic(c, 'double-exp', DAY, 25)!;
+    expect(bought.gemsSpent).toBe(25);
+    expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 1, durationDays: 3 });
+  });
+
+  it('buying one EXP potion replaces the other', () => {
+    const single = buyTonic(c, 'exp', DAY, 99)!.character;
+    expect(tonicState(single, 'double-exp', DAY, 99).status).toBe('buy');
+    const doubled = buyTonic(single, 'double-exp', DAY, 99)!.character;
+    expect(doubled.statusEffects!.filter((e) => e.type === 'expBoost')).toHaveLength(1);
+    expect(activeExpBoost(doubled, DAY)!.bonus).toBe(1);
+  });
+
+  it('an old gold EXP Potion runs out as it was', () => {
+    const old = applyExpBoost(c, addDaysToDayKey(DAY, -1)); // bought yesterday, under the old gold price
+    expect(tonicState(old, 'exp', DAY, 0)).toMatchObject({ status: 'active', daysLeft: 2 });
+    expect(tonicState(old, 'double-exp', DAY, 25).status).toBe('buy');
+  });
+
+  it('crit and mending stay on gold', () => {
+    expect(tonicState(c, 'crit', DAY, 0)).toMatchObject({ currency: 'gold', price: tonicPrice() });
+    expect(tonicState({ ...c, prestige: 3 }, 'crit', DAY, 0).price).toBe(tonicPrice());
+    expect(buyTonic(c, 'heal', DAY, 0)!.gemsSpent).toBe(0);
+  });
+});
+
+describe('tonicEffect', () => {
+  it('the Health Potion names its heal in HP', () => {
+    const hero = makeCharacter();
+    const heal = (effectiveStat(hero, 'health') * TUNING.DRAUGHT_HEAL_PCT) / 100;
+    expect(tonicEffect(hero, 'draught')).toBe(`Heal ${formatCompact(heal)} HP.`);
+  });
+
+  it('still names it at full health', () => {
+    const hero = makeCharacter();
+    expect(tonicEffect({ ...hero, currentHealth: effectiveStat(hero, 'health') }, 'draught')).toMatch(/^Heal \d[\d.]*K? HP\.$/);
+  });
+
+  it('other potions keep their line', () => {
+    expect(tonicEffect(makeCharacter(), 'crit')).toBe(TONIC_DEFS.find((d) => d.id === 'crit')!.effect);
+  });
+});

@@ -170,6 +170,10 @@ export interface Character {
   // Today's shop stock (see shop.ts). A fresh character never has one, so a
   // death wipes it and the new run gets a new stock.
   shop?: ShopStock;
+  // The potions bought out of the POTION_STOCK_DAYS-day window that starts on
+  // `key` (see supplies.ts). Kept through a death; a prestige's fresh hero has
+  // none, so every potion is back.
+  potions?: { key: string; sold: TonicId[] };
   // Item slots bought this run (0-4, one slot each; see maxEquipSlots), and the
   // service on offer this turn with the rerolls bought in it (see services.ts).
   // A fresh character has neither, so a death resets them and the new run
@@ -228,6 +232,9 @@ export type ChallengeId =
   | 'land-crits';
 
 /** One item for sale in the shop, at the price locked in when the stock was drawn: gold, or gems when `currency` says so. */
+/** A potion on the Supplies side (see supplies.ts). */
+export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';
+
 export interface ShopWare {
   itemId: string;
   price: number;
@@ -241,11 +248,6 @@ export interface ShopStock {
   featured: ShopWare | null;
   wares: ShopWare[];
   restocks: number;
-  // The potions (TonicId) bought out of the POTION_STOCK_DAYS-day window that
-  // starts on `potionsKey` (see tonicState in shop.ts). Kept across the day's
-  // redraw, emptied by a restock. A save from before the potions' stock has none.
-  potionsKey?: string;
-  potionsSold?: string[];
 }
 
 /** A habit or quest added for a trial; it counts at the next day rollover if it still exists. */
