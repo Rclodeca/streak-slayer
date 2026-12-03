@@ -8,10 +8,10 @@ import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
 
 // The daily purse (docs/mockups/daily-login.html, option A): the shopkeeper's
-// room across the top, the day's gold in a sunk well, and Claim. A perfect
-// week's gems (paid already) sit in a smaller well
-// under the gold. Shows before the Daily update (useModalPriority).
-const { gold, weekGems, claim } = useDailyPurse();
+// room across the top, the day's gold in a sunk well, and Claim. On every
+// 7th login day the login bonus's gems sit in a smaller well under the gold,
+// paid with the claim. Shows before the Daily update (useModalPriority).
+const { gold, loginGems, claim } = useDailyPurse();
 const { purseVisible } = useModalPriority();
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -36,8 +36,8 @@ const offset = useCenteredArt(strip, ART_W);
       </p>
       <p class="purse-line">The merchant leaves a purse at your door.</p>
 
-      <p v-if="weekGems" class="purse-week" :aria-label="`Perfect week, ${weekGems} gems`">
-        <StatIcon name="gems" :size="18" /><b>+{{ weekGems }}</b>Perfect week
+      <p v-if="loginGems" class="purse-login" :aria-label="`${loginGems} gems, 7 days`">
+        <StatIcon name="gems" :size="18" /><b>+{{ loginGems }}</b>7 days
       </p>
 
       <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" />Claim</button>
@@ -120,8 +120,8 @@ const offset = useCenteredArt(strip, ART_W);
   color: var(--text);
 }
 
-/* The perfect week: a smaller well under the gold. */
-.purse-week {
+/* The login bonus: a smaller well under the gold. */
+.purse-login {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,7 +135,7 @@ const offset = useCenteredArt(strip, ART_W);
   box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo);
 }
 
-.purse-week b {
+.purse-login b {
   margin-right: 4px;
   font-family: var(--heading);
   font-size: 1.2rem;

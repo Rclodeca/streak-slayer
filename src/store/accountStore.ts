@@ -2,8 +2,8 @@
 // outlives every run. Saved inside the main save (see plugins/saveState.ts).
 
 import { defineStore } from 'pinia';
-import { addGems, buySkin, claimPurse, createAccount, discardUnknownAccountItems, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, restockWeek, stockWeek, renameTaskGroup, settlePerfectWeek, spendGems, wearSkin } from '../game-engine';
-import type { Account, Character, Habit, MissSpan, Rng, SkinDef, SkinSlot, TaskGroup, WeeklyStock } from '../game-engine';
+import { addGems, buySkin, claimPurse, createAccount, discardUnknownAccountItems, MAX_PRESTIGE, payStartingGems, prestigeAccount, recordFound, recordLevel, restockWeek, stockWeek, renameTaskGroup, spendGems, wearSkin } from '../game-engine';
+import type { Account, Character, Rng, SkinDef, SkinSlot, TaskGroup, WeeklyStock } from '../game-engine';
 
 export const useAccountStore = defineStore('account', {
   state: () => ({
@@ -47,13 +47,6 @@ export const useAccountStore = defineStore('account', {
       this.account = { ...this.account, weeklyStock: stock };
     },
 
-    /** Settles the perfect week on a rollover in `nowWeekKey` (see settlePerfectWeek); returns the gems paid. */
-    settlePerfectWeek(nowWeekKey: string, misses: MissSpan[], habits: Habit[]): number {
-      const { account, gemsPaid } = settlePerfectWeek(this.account, nowWeekKey, misses, habits);
-      if (account !== this.account) this.account = account;
-      return gemsPaid;
-    },
-
     /** Adds `gems` (a claimed trial). */
     addGems(gems: number) {
       this.account = addGems(this.account, gems);
@@ -81,7 +74,7 @@ export const useAccountStore = defineStore('account', {
       return result.skin;
     },
 
-    /** Marks the daily purse claimed on `dayKey`; false (nothing marked) if it already was. */
+    /** Marks the daily purse claimed on `dayKey`, counting the login day (see claimPurse); false (nothing marked) if it already was. */
     claimPurse(dayKey: string): boolean {
       const claimed = claimPurse(this.account, dayKey);
       if (!claimed) return false;

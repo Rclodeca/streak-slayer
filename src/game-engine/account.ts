@@ -2,7 +2,7 @@
 // reached. Death resets the Character but never this. Pure rules only; the
 // store layer (store/accountStore.ts) saves it.
 
-import { LEVEL_GEM_MILESTONES, STARTING_GEMS } from './constants/economy';
+import { LEVEL_GEM_MILESTONES, LOGIN_BONUS, STARTING_GEMS } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
 import { expCurveLevel } from './leveling';
 import type { SkinSlot } from './skins';
@@ -25,9 +25,9 @@ export interface Account {
   // Free dungeons unlocked by prestige ranks I and III (see prestigeAccount).
   // Recorded now; dungeons themselves come later. Missing = 0.
   freeDungeons?: number;
-  // The week the perfect week is watching, and whether a missed skill already
-  // spoiled it (see perfectWeek.ts). Missing until the first rollover.
-  perfectWeek?: { weekKey: string; spoiled: boolean };
+  // Days the daily purse was claimed, in a row or not; every
+  // LOGIN_BONUS.everyDays-th pays LOGIN_BONUS.gems (see claimPurse). Missing = 0.
+  loginDays?: number;
   // Whether STARTING_GEMS has been paid. A new account starts with it paid;
   // missing on saves from before it, which payStartingGems pays once.
   startingGemsPaid?: boolean;
@@ -114,8 +114,18 @@ export function purseDue(account: Account, dayKey: string): boolean {
   return account.purseDayKey !== dayKey;
 }
 
-/** The account with the daily purse claimed on `dayKey`, or null if it already was. The caller pays the gold (purseGold). */
+/** Whether the next purse claimed makes a LOGIN_BONUS.everyDays-th login day, and so pays the login bonus. */
+export function loginBonusDue(account: Account): boolean {
+  return ((account.loginDays ?? 0) + 1) % LOGIN_BONUS.everyDays === 0;
+}
+
+/**
+ * The account with the daily purse claimed on `dayKey`, the day counted and
+ * the login bonus paid if due; null if it already was claimed. The caller
+ * pays the gold (purseGold).
+ */
 export function claimPurse(account: Account, dayKey: string): Account | null {
   if (!purseDue(account, dayKey)) return null;
-  return { ...account, purseDayKey: dayKey };
+  const gems = account.gems + (loginBonusDue(account) ? LOGIN_BONUS.gems : 0);
+  return { ...account, gems, purseDayKey: dayKey, loginDays: (account.loginDays ?? 0) + 1 };
 }

@@ -181,7 +181,7 @@ export const PRESTIGE_GEMS = 80;
 export const FREE_DUNGEONS = 2;
 export const FREE_DUNGEON_BOSS_GEMS = [4, 5, 7, 9, 11, 14] as const;
 
-/** Every one-time free gem an account can earn (the perfect week repeats, so it isn't here). */
+/** Every one-time free gem an account can earn (the login bonus repeats, so it isn't here). */
 export const FREE_GEM_SOURCES = {
   start: STARTING_GEMS,
   levels: LEVEL_GEM_MILESTONES.reduce((sum, m) => sum + m.gems, 0),
@@ -229,8 +229,8 @@ export function purseGold(bossIndex: number): number {
  */
 export const FREEZE = { gemsPerDay: 2, gemsPerWeek: 5, maxDays: 7, maxLeadDays: 30, maxWeeks: 4, maxLeadWeeks: 4 };
 
-/** The perfect week: gems for a calendar week with every due skill checked (see perfectWeek.ts). The one free source that never runs out. */
-export const PERFECT_WEEK_GEMS = 2;
+/** The login bonus: `gems` for every `everyDays` days the daily purse is claimed, in a row or not (see claimPurse). The one free source that never runs out. */
+export const LOGIN_BONUS = { gems: 2, everyDays: 7 } as const;
 
 /** A revive on the death screen: one fixed price that never climbs, once per boss. */
 export const REVIVE_GEMS = 30;

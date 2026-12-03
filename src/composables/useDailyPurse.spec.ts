@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHabit, createRng, dailyPeriodKey, purseGold } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
+import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useHabitStore } from '../store/habitStore';
@@ -85,11 +86,33 @@ describe('useDailyPurse', () => {
     expect('claimAndVisitServices' in purse).toBe(false);
   });
 
-  it("claim clears the week's gems", () => {
+  it('shows +2 on the claim that makes the 7th day, and pays it', () => {
+    const accountStore = useAccountStore();
+    accountStore.$patch({ account: { ...accountStore.account, gems: 10, loginDays: 6 } });
     const purse = useDailyPurse();
-    purse.noticeWeek(2);
-    expect(purse.weekGems.value).toBe(2);
+    purse.notice(TODAY);
+    expect(purse.loginGems.value).toBe(2);
     purse.claim();
-    expect(purse.weekGems.value).toBe(0);
+    expect(accountStore.account).toMatchObject({ gems: 12, loginDays: 7 });
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'gems', amount: 2, reason: 'login' });
+    expect(purse.loginGems.value).toBe(0);
+  });
+
+  it('shows no gem line on other days', () => {
+    const accountStore = useAccountStore();
+    accountStore.$patch({ account: { ...accountStore.account, gems: 10, loginDays: 2 } });
+    const purse = useDailyPurse();
+    purse.notice(TODAY);
+    expect(purse.loginGems.value).toBe(0);
+    purse.claim();
+    expect(accountStore.account).toMatchObject({ gems: 10, loginDays: 3 });
+    expect(useActivityLogStore().entries.some((e) => e.kind === 'gems')).toBe(false);
+  });
+
+  it('the first-ever open counts a day', () => {
+    useHabitStore().setHabits([]);
+    useDailyPurse().notice(TODAY);
+    expect(useDailyPurse().due.value).toBe(false);
+    expect(useAccountStore().account.loginDays).toBe(1);
   });
 });
