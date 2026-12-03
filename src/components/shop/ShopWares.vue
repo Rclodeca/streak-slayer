@@ -96,7 +96,6 @@ function buyPicked() {
       </button>
     </div>
     <div class="shop-restock">
-      <p class="shop-note">New four every Monday. One restock a day.</p>
       <button
         type="button"
         class="shop-restock-key"
@@ -156,11 +155,6 @@ function buyPicked() {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-}
-
-.shop-note {
-  margin: 0;
-  text-align: center;
 }
 
 .shop-restock-key {
