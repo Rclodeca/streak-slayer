@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Weekly shop stats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The weekly shop's four with their full stats on show, four layouts. Pixel-cut on Moonlit. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1760px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 720px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 340px; font-size: 14px; text-align: center; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+
+.phone {
+  --bg: #12121e; --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --ink: #f4f4fa; --text: #d3d4e4; --dim: #686877;
+  --common: #9d9382; --uncommon: #6cc47f; --rare: #5f95e6; --epic: #b57be8; --relic: #f58a35;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  width: 360px; height: 760px; overflow: hidden; padding: 14px 12px 20px; border-radius: 30px; border: 1px solid #000; background: var(--bg);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.head { flex: none; display: flex; align-items: center; gap: 8px; font: 600 11px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; text-transform: uppercase; }
+.head span { margin-left: auto; font: 700 12px 'Alegreya Sans'; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.common { --r: var(--common); --t: 10%; } .uncommon { --r: var(--uncommon); --t: 24%; } .rare { --r: var(--rare); --t: 38%; } .epic { --r: var(--epic); --t: 52%; } .relic { --r: var(--relic); --t: 68%; }
+
+/* shared bits: the socket, the art, sparks, chips, price */
+.sock { position: relative; flex: none; display: grid; place-items: center; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.art { --rim: color-mix(in srgb, var(--r) 55%, #000); width: 43px; height: 43px;
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; color: #fff; z-index: 1; opacity: 0;
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  animation: spark 2.4s ease-in-out infinite; }
+.spark.own { color: var(--r); }
+@keyframes spark { 0%, 100% { opacity: 0; transform: scale(.4); } 45%, 60% { opacity: .95; transform: scale(1); } }
+.name { font: 700 1rem/1.15 'Alegreya', serif; color: var(--ink); }
+.rar { font: 600 .78rem 'Alegreya Sans'; color: var(--r); text-transform: capitalize; }
+.chips { display: flex; flex-wrap: wrap; gap: 1px 10px; font-size: .8rem; line-height: 1.25; color: var(--text); }
+.chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.chip svg { width: 13px; height: 13px; color: var(--k); }
+.chip b { font-weight: 800; color: var(--ink); }
+.chip.bad b { color: #e86154; }
+.eff { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--text); }
+.price { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 14px/1 'Alegreya', serif; color: var(--ink); }
+.price svg { width: 12px; height: 12px; }
+.price.short { color: #b65a50; }
+.strip { clip-path: var(--px2); background: #2a2416; box-shadow: inset 0 2px 0 #4a3f25; }
+.deal { flex: none; padding: 1px 5px; clip-path: var(--px2); font: 800 .62rem 'Alegreya Sans'; color: #ff9a7a; background: #3a1712; }
+.was { font: 600 11px 'Alegreya Sans'; color: var(--dim); text-decoration: line-through; }
+.lifted { clip-path: var(--px3); background: var(--card); box-shadow: inset 0 2px 0 var(--card-hi), inset 0 -3px 0 var(--card-lo); }
+
+/* the restock key and the permanent shop under it, as now */
+.restock { flex: none; align-self: center; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; clip-path: var(--px2); background: var(--card); color: var(--ink); font: 600 11px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 2px 0 var(--card-hi), inset 0 -2px 0 var(--card-lo); }
+.restock .g { color: #7fd6e8; font: 800 13px 'Alegreya Sans'; letter-spacing: 0; }
+.grid { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tile { position: relative; border: 0; padding: 0; display: flex; flex-direction: column; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.tile .well { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+.tile .price { min-height: 24px; margin: 0 2px 2px; font-size: 13px; }
+
+/* A · rows, price key at the right */
+.a .list { display: flex; flex-direction: column; gap: 6px; }
+.a .row { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; text-align: left; border: 0; width: 100%; }
+.a .row .sock { width: 56px; height: 56px; }
+.a .row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.a .row .key { flex: none; width: 70px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.a .row.out { opacity: .6; filter: saturate(.3); }
+
+/* B · rows, price on the name line, stats full width */
+.b .list { display: flex; flex-direction: column; gap: 6px; }
+.b .row { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.b .top { display: flex; align-items: center; gap: 10px; }
+.b .top .sock { width: 48px; height: 48px; }
+.b .top .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.b .top .price { flex: none; min-width: 74px; min-height: 36px; padding: 0 8px; gap: 5px; }
+.b .body { display: flex; flex-direction: column; gap: 3px; padding: 6px 2px 0; border-top: 2px solid var(--card-lo); }
+
+/* C · 2x2 cards */
+.c .list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.c .cardx { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 6px; text-align: center; }
+.c .cardx .sock { width: 60px; height: 60px; margin-bottom: 2px; }
+.c .cardx .name { font-size: .92rem; }
+.c .cardx .chips { flex-direction: column; align-items: center; gap: 1px; font-size: .76rem; }
+.c .cardx .eff { font-size: .74rem; }
+.c .cardx .price { align-self: stretch; min-height: 28px; margin-top: auto; }
+.c .cardx .deal { position: absolute; top: 6px; right: 6px; }
+.c .cardx .gap { flex: 1; }
+
+/* D · one row each, stats beside the art, price strip under the art */
+.d .list { display: flex; flex-direction: column; gap: 6px; }
+.d .row { display: flex; gap: 10px; padding: 6px 8px 6px 6px; align-items: stretch; }
+.d .left { flex: none; width: 64px; display: flex; flex-direction: column; gap: 3px; }
+.d .left .sock { width: 64px; height: 56px; }
+.d .left .price { min-height: 24px; font-size: 13px; }
+.d .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+.d .nm { display: flex; align-items: baseline; gap: 6px; }
+.d .nm .rar { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Weekly shop stats</h1>
+  <p class="lede">The weekly four with their stats in view, no tap needed. Tapping still opens the sheet to buy. A level-12 hero with 400 gold; the Archmage's Rod is a 30% deal; the permanent shop below is unchanged.</p>
+  <div class="wrap" id="wrap"></div>
+</div>
+<script>
+const ICON = {"health":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","physical":"<path d=\"m11 19-6-6\"/><path d=\"m5 21-2-2\"/><path d=\"m8 16-4 4\"/><path d=\"M9.5 17.5 21 6V3h-3L6.5 14.5\"/>","magic":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","healing":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","crit":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>","armor":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>","lifesteal":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>"};
+const K = { health: '#c33a2e', physical: '#e86154', magic: '#c870d6', healing: '#4ac777', crit: '#d6a24f', armor: '#a8a092', lifesteal: '#b8433a' };
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="--k:${K[k]}">${ICON[k]}</svg>`;
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#8a7445" stroke-width="1.5"/></svg>';
+const GOLD = 400;
+const WEEK = [
+  { id: 'ember-heart', name: 'Ember Heart', r: 'relic', price: 2110, chips: [['health', '+20%', 'Max health'], ['healing', '+22%', 'Healing']], eff: 'Heal 5% of max HP each day.' },
+  { id: 'godslayer-greatblade', name: 'Godslayer Greatblade', r: 'epic', price: 1235, chips: [['physical', '+42%', 'Physical damage'], ['health', '+20%', 'Max health'], ['lifesteal', '+2%', 'Lifesteal']], eff: '+30% damage to bosses above 75% HP.' },
+  { id: 'stormcaller-staff', name: 'Stormcaller Staff', r: 'rare', price: 375, chips: [['magic', '+30%', 'Magic damage'], ['crit', '+10%', 'Crit chance']] },
+  { id: 'archmages-rod', name: "Archmage's Rod", r: 'uncommon', price: 70, was: 235, deal: 1, chips: [['magic', '+13%', 'Magic damage'], ['healing', '+5%', 'Healing']] },
+];
+const SHOP = [['dawnguard-helm', 'epic', 740], ['executioners-axe', 'rare', 225], ['void-crystal', 'rare', 225], ['warlords-greatsword', 'uncommon', 140], ['vampiric-fang', 'uncommon', 140], ['rusty-blade', 'common', 20], ['steel-sword', 'common', 20], ['arcane-staff', 'common', 20]];
+const SPOTS = [[12, 14], [87, 12], [88, 79], [13, 82], [50, 8]];
+let seed = 0;
+const sparks = (r) => { const s = seed++; return SPOTS.slice(0, { epic: 3, relic: 5 }[r] ?? 0).map(([x, y], n) => `<i class="spark ${n % 2 ? 'own' : ''}" style="left:${x}%;top:${y}%;animation-duration:${2.4 + (n % 3) * .55}s;animation-delay:${-(n * .97 + s * .63)}s"></i>`).join(''); };
+const sock = (i) => `<span class="sock">${sparks(i.r)}<img class="art" src="../../public/sprites/items/${i.id}.png" alt=""></span>`;
+const chips = (i) => `<div class="chips">${i.chips.map(([k, v, l]) => `<span class="chip ${v.startsWith('−') ? 'bad' : ''}">${svg(k)}<b>${v}</b> ${l}</span>`).join('')}</div>`;
+const eff = (i) => i.eff ? `<p class="eff">${i.eff}</p>` : '';
+const price = (i, cls = '') => `<span class="price ${cls} ${i.price > GOLD ? 'short' : ''}">${coin}${i.price.toLocaleString('en-US')}</span>`;
+const deal = (i) => i.deal ? '<span class="deal">30%</span>' : '';
+
+const LAYOUT = {
+  a: (i) => `<button class="row lifted ${i.r}"><span class="t"><span class="name">${i.name}</span>${chips(i)}${eff(i)}</span></button>`.replace('<span class="t">', sock(i) + '<span class="t">').replace('</button>', `<span class="key strip">${price(i)}${deal(i)}</span></button>`),
+  b: (i) => `<div class="row lifted ${i.r}"><div class="top">${sock(i)}<span class="t"><span class="name">${i.name}</span><span class="rar">${i.r}${i.deal ? ' · <span class="deal">30%</span>' : ''}</span></span>${price(i, 'strip')}</div><div class="body">${chips(i)}${eff(i)}</div></div>`,
+  c: (i) => `<div class="cardx lifted ${i.r}">${deal(i)}${sock(i)}<span class="name">${i.name}</span>${chips(i)}${eff(i)}<span class="gap"></span>${price(i, 'strip')}</div>`,
+  d: (i) => `<div class="row lifted ${i.r}"><div class="left">${sock(i)}${price(i, 'strip')}</div><div class="t"><span class="nm"><span class="name">${i.name}</span>${deal(i)}</span>${chips(i)}${eff(i)}</div></div>`,
+};
+const rest = () => `<button class="restock">Restock <span class="g">◆ 10</span></button><div class="head">Permanent shop<span>60%</span></div>
+  <div class="grid">${SHOP.map(([id, r, p]) => `<span class="tile ${r}"><span class="well">${sparks(r)}<img class="art" src="../../public/sprites/items/${id}.png" alt=""></span><span class="price strip ${p > GOLD ? 'short' : ''}">${coin}${p}</span></span>`).join('')}</div>`;
+const phone = (k) => `<div class="phone ${k}"><div class="head">Weekly shop<span>5d left</span></div><div class="list">${WEEK.map(LAYOUT[k]).join('')}</div>${rest()}</div>`;
+const OPTS = [
+  ['A · Rows, price at the right', 'One card per item: socket, name, stats and effect, the price on a brass key at the right edge.', 'a'],
+  ['B · Rows, price by the name', 'Name, rarity and price on the top line; the stats run the full width under a seam, so long ones never wrap.', 'b'],
+  ['C · Two by two', 'Four small cards, art on top, one stat a line, the price strip at the foot like the tiles below. Tallest.', 'c'],
+  ['D · Rows, the tile on the left', 'Each row is the permanent shop\'s tile (socket over its price strip) with the stats beside it. Ties the two shops together.', 'd'],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([h, p, k]) => `<div class="opt"><h2>${h}</h2><p>${p}</p>${phone(k)}</div>`).join('');
+</script>
+</body>
+</html>
