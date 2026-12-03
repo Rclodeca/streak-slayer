@@ -4276,8 +4276,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     box-shadow: inset 2px 2px 0 var(--sunk-hi);
   }
 
-  // The Items | Services | Vault switch (docs/mockups/shop-tab-3.html, A):
-  // three engraved keys in a sunk well; the side on show is lifted, the
+  // The Wares · Upgrades · Supplies · Looks switch (docs/mockups/shop-tab-3.html,
+  // A; shop-wares.html): four engraved keys, icon over label, in a sunk well; the side on show is lifted, the
   // Vault's a cold blue.
   .shop-switch {
     @include sunk-well;
@@ -4286,7 +4286,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .shop-switch .shop-side {
     font-family: var(--heading);
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -4305,7 +4305,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     box-shadow: inset 0 2px 0 var(--card-hi);
   }
 
-  .shop-switch :is(.side-items, .side-services).selected svg {
+  .shop-switch :is(.side-items, .side-services, .side-supplies).selected svg {
     color: var(--icon-gold);
   }
 

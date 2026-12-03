@@ -1,5 +1,6 @@
-// What the shop's "new" dots have been cleared for (see useShopNews): the day
-// whose stock the player last saw on Items, the day they first opened
+// What the shop's "new" dots have been cleared for (see useShopNews): the week
+// (its Monday) whose four the player last saw on Wares (an old saved itemsDay
+// is ignored, so the dot shows once), the day they first opened
 // Services (empty until then; the side has no rotation any more), and whether
 // they have opened Looks. A UI setting, not
 // game state: it lives in its own localStorage key (like hintStore's) so a
@@ -11,7 +12,7 @@ import { storage } from './storage';
 export const STORAGE_KEY = 'streak-slayer:shop-seen:v1';
 
 interface Seen {
-  itemsDay: string;
+  itemsWeek: string;
   servicesStart: string;
   looks: boolean;
 }
@@ -21,7 +22,7 @@ function loadSeen(): Seen | null {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null');
     if (!saved || typeof saved !== 'object') return null;
     return {
-      itemsDay: typeof saved.itemsDay === 'string' ? saved.itemsDay : '',
+      itemsWeek: typeof saved.itemsWeek === 'string' ? saved.itemsWeek : '',
       servicesStart: typeof saved.servicesStart === 'string' ? saved.servicesStart : '',
       looks: saved.looks === true,
     };
@@ -31,7 +32,7 @@ function loadSeen(): Seen | null {
 }
 
 export const useShopSeenStore = defineStore('shopSeen', {
-  state: () => ({ seen: loadSeen() ?? { itemsDay: '', servicesStart: '', looks: false } }),
+  state: () => ({ seen: loadSeen() ?? { itemsWeek: '', servicesStart: '', looks: false } }),
   actions: {
     /**
      * Called once on load. With nothing saved yet, a save that already has
@@ -43,9 +44,9 @@ export const useShopSeenStore = defineStore('shopSeen', {
       this.seen.looks = hasHabits;
       this.persist();
     },
-    seeItems(dayKey: string) {
-      if (this.seen.itemsDay === dayKey) return;
-      this.seen.itemsDay = dayKey;
+    seeItems(weekKey: string) {
+      if (this.seen.itemsWeek === weekKey) return;
+      this.seen.itemsWeek = weekKey;
       this.persist();
     },
     seeServices(startKey: string) {

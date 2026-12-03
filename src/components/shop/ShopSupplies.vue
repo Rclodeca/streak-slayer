@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { FlaskConical, Gem } from 'lucide-vue-next';
+import { FREEZE, TONIC_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, tonicEffect } from '../../game-engine';
+import type { TonicId } from '../../game-engine';
+import { useShop } from '../../composables/useShop';
+import { useVault } from '../../composables/useVault';
+import { useAccountStore } from '../../store/accountStore';
+import { useCharacterStore } from '../../store/characterStore';
+import { useHabitStore } from '../../store/habitStore';
+import SectionTitle from '../ui/SectionTitle.vue';
+import FreezePicker from './FreezePicker.vue';
+import ShopWareRow from './ShopWareRow.vue';
+
+// The Supplies side (docs/mockups/shop-wares.html): the potions, one of each
+// every 3 days and used at once (the EXP ones for gems, the rest for gold);
+// then the streak freeze and the Gold Pouch for gems, each with its round
+// seal (docs/mockups/services-art.html, B). Opens with the Shop itself.
+const accountStore = useAccountStore();
+const characterStore = useCharacterStore();
+const habitStore = useHabitStore();
+const shop = useShop();
+const vault = useVault();
+
+const potions = computed(() =>
+  TONIC_DEFS.map((def) => {
+    const state = shop.tonic(def.id);
+    const label =
+      state.status === 'active'
+        ? `${state.daysLeft}d left`
+        : state.status === 'out'
+          ? 'Out of stock'
+          : state.status === 'full'
+            ? 'Full health'
+            : undefined;
+    return { ...def, effect: tonicEffect(characterStore.character, def.id), price: state.price, currency: state.currency, buyable: state.status === 'buy', short: state.status === 'short', label };
+  }),
+);
+
+function buyPotion(id: TonicId) {
+  shop.buyTonic(id);
+}
+
+// The streak freeze: bought for one skill in a picker. The soonest freeze
+// ahead is shown under the row, e.g. "Read: Nov 20 – Nov 24 · +1 more".
+const freezeOpen = ref(false);
+const frozenAhead = computed(() => {
+  const runs = habitStore.habits.flatMap((habit) => {
+    const ahead = (habit.frozenDayKeys ?? []).filter((key) => daysBetweenDayKeys(vault.todayKey.value, key) >= 0);
+    if (ahead.length === 0) return [];
+    let end = ahead[0];
+    for (const key of ahead.slice(1)) {
+      if (key !== addDaysToDayKey(end, 1)) break;
+      end = key;
+    }
+    return [{ name: habit.name, start: ahead[0], end }];
+  });
+  if (runs.length === 0) return undefined;
+  const soonest = runs.reduce((a, b) => (b.start < a.start ? b : a));
+  const span = soonest.end === soonest.start ? formatDayKey(soonest.start) : `${formatDayKey(soonest.start)} – ${formatDayKey(soonest.end)}`;
+  return `${soonest.name}: ${span}${runs.length > 1 ? ` · +${runs.length - 1} more` : ''}`;
+});
+const freezeShort = computed(() => accountStore.account.gems < FREEZE.gemsPerDay);
+
+const pouch = computed(() => {
+  const state = vault.pouch.value;
+  return { ...state, text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Tomorrow' : undefined };
+});
+</script>
+
+<template>
+  <div class="shop-wares">
+    <SectionTitle title="Potions"><FlaskConical :size="20" class="section-icon" /></SectionTitle>
+    <div class="shop-rows">
+      <ShopWareRow
+        v-for="potion in potions"
+        :key="potion.id"
+        kind="tonic"
+        :name="potion.name"
+        :art="potion.art"
+        :text="potion.effect"
+        :price="potion.price"
+        :buyable="potion.buyable"
+        :short="potion.short"
+        :label="potion.label"
+        :currency="potion.currency"
+        @buy="buyPotion(potion.id)"
+      />
+    </div>
+    <p class="shop-note">One of each every 3 days.</p>
+
+    <SectionTitle title="For gems"><Gem :size="20" class="section-icon" /></SectionTitle>
+    <div class="shop-rows">
+      <ShopWareRow
+        kind="service"
+        name="Streak Freeze"
+        art="services/freeze"
+        text="One habit rests on the days you pick. Its streak holds, but doesn't grow."
+        :price="FREEZE.gemsPerDay"
+        :buyable="!freezeShort"
+        :short="freezeShort"
+        :warn="frozenAhead"
+        currency="gems"
+        @buy="freezeOpen = true"
+      />
+      <ShopWareRow
+        kind="service"
+        name="Gold Pouch"
+        art="services/pouch"
+        :text="pouch.text"
+        :price="pouch.gems"
+        :buyable="pouch.status === 'buy'"
+        :short="pouch.status === 'short'"
+        :label="pouch.label"
+        currency="gems"
+        @buy="vault.buyPouch()"
+      />
+    </div>
+    <FreezePicker v-if="freezeOpen" v-model="freezeOpen" />
+  </div>
+</template>
+
+<style scoped>
+/* Base layout only; the Pixel-cut look is in themes/ashen.scss. */
+.shop-wares,
+.shop-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-wares {
+  gap: 12px;
+}
+
+.shop-rows {
+  gap: 6px;
+}
+
+.shop-note {
+  margin: 0;
+  text-align: center;
+}
+</style>

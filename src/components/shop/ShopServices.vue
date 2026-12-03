@@ -1,29 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Gem, HandCoins } from 'lucide-vue-next';
-import { FREEZE, MAX_EQUIP_SLOTS, SERVICE_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, maxEquipSlots } from '../../game-engine';
+import { HandCoins } from 'lucide-vue-next';
+import { MAX_EQUIP_SLOTS, SERVICE_DEFS, maxEquipSlots } from '../../game-engine';
 import type { ServiceId } from '../../game-engine';
 import { useServices } from '../../composables/useServices';
-import { useVault } from '../../composables/useVault';
-import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
-import { useHabitStore } from '../../store/habitStore';
 import SectionTitle from '../ui/SectionTitle.vue';
-import FreezePicker from './FreezePicker.vue';
 import ShopServiceCard from './ShopServiceCard.vue';
 import ShopServicePicker from './ShopServicePicker.vue';
-import ShopWareRow from './ShopWareRow.vue';
 
 // The Upgrades side (docs/mockups/services-rotation.html): work done at once,
 // to a skill, a worn item or the hero. The four gold upgrades (Item slots,
 // Overdrive, Reroll, Enchant), always open, each on a card with its scene and
-// its next price; below, the streak freeze and the Gold Pouch for gems, each
-// with its round seal (docs/mockups/services-art.html, B).
-const accountStore = useAccountStore();
+// its next price. The streak freeze and the Gold Pouch are on Supplies.
 const characterStore = useCharacterStore();
-const habitStore = useHabitStore();
 const services = useServices();
-const vault = useVault();
 
 // A slot buys in one tap, the others ask for a target first.
 const SERVICE_LABELS = { none: { reroll: 'No habits', overdrive: 'No habits', enchant: 'Nothing worn', slot: '' }, maxed: 'Full' } as const;
@@ -50,31 +41,6 @@ function onService(id: ServiceId) {
   else pickerService.value = id;
 }
 
-// The streak freeze: bought for one skill in a picker. The soonest freeze
-// ahead is shown under the row, e.g. "Read: Nov 20 – Nov 24 · +1 more".
-const freezeOpen = ref(false);
-const frozenAhead = computed(() => {
-  const runs = habitStore.habits.flatMap((habit) => {
-    const ahead = (habit.frozenDayKeys ?? []).filter((key) => daysBetweenDayKeys(vault.todayKey.value, key) >= 0);
-    if (ahead.length === 0) return [];
-    let end = ahead[0];
-    for (const key of ahead.slice(1)) {
-      if (key !== addDaysToDayKey(end, 1)) break;
-      end = key;
-    }
-    return [{ name: habit.name, start: ahead[0], end }];
-  });
-  if (runs.length === 0) return undefined;
-  const soonest = runs.reduce((a, b) => (b.start < a.start ? b : a));
-  const span = soonest.end === soonest.start ? formatDayKey(soonest.start) : `${formatDayKey(soonest.start)} – ${formatDayKey(soonest.end)}`;
-  return `${soonest.name}: ${span}${runs.length > 1 ? ` · +${runs.length - 1} more` : ''}`;
-});
-const freezeShort = computed(() => accountStore.account.gems < FREEZE.gemsPerDay);
-
-const pouch = computed(() => {
-  const state = vault.pouch.value;
-  return { ...state, text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Tomorrow' : undefined };
-});
 </script>
 
 <template>
@@ -94,35 +60,7 @@ const pouch = computed(() => {
       @buy="onService(card.id)"
     />
 
-    <SectionTitle title="For gems"><Gem :size="20" class="section-icon" /></SectionTitle>
-    <div class="shop-rows">
-      <ShopWareRow
-        kind="service"
-        name="Streak Freeze"
-        art="services/freeze"
-        text="One habit rests on the days you pick. Its streak holds, but doesn't grow."
-        :price="FREEZE.gemsPerDay"
-        :buyable="!freezeShort"
-        :short="freezeShort"
-        :warn="frozenAhead"
-        currency="gems"
-        @buy="freezeOpen = true"
-      />
-      <ShopWareRow
-        kind="service"
-        name="Gold Pouch"
-        art="services/pouch"
-        :text="pouch.text"
-        :price="pouch.gems"
-        :buyable="pouch.status === 'buy'"
-        :short="pouch.status === 'short'"
-        :label="pouch.label"
-        currency="gems"
-        @buy="vault.buyPouch()"
-      />
-    </div>
     <ShopServicePicker v-if="pickerService" v-model="pickerOpen" :service="pickerService" />
-    <FreezePicker v-if="freezeOpen" v-model="freezeOpen" />
   </div>
 </template>
 

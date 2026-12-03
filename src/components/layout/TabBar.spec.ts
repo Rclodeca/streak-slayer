@@ -3,7 +3,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, createHabit, createRng, dailyPeriodKey, periodKeyFor, weekDayKeys } from '../../game-engine';
+import { addDaysToDayKey, createHabit, createRng, dailyPeriodKey, periodKeyFor, weekDayKeys, weekDaysLeft } from '../../game-engine';
 import type { TrialEntry } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
@@ -211,7 +211,7 @@ describe('TabBar', () => {
       characterStore.setCharacter({ ...characterStore.character, level: 10 });
     });
 
-    it('shows for a new player, and goes once Items, Services and Looks have been seen', async () => {
+    it('shows for a new player, and goes once Wares, Upgrades and Looks have been seen', async () => {
       const wrapper = mount(TabBar);
       expect(dot(wrapper).exists()).toBe(true);
       seeAll();
@@ -219,11 +219,16 @@ describe('TabBar', () => {
       expect(dot(wrapper).exists()).toBe(false);
     });
 
-    it('comes back when the day turns', async () => {
+    it('comes back when the week turns, not the day', async () => {
       const wrapper = mount(TabBar);
       seeAll();
       await wrapper.vm.$nextTick();
-      useDebugClockStore().skipToNextDay();
+      const clock = useDebugClockStore();
+      const daysLeft = weekDaysLeft(dailyPeriodKey(clock.now()));
+      for (let day = 1; day < daysLeft; day++) clock.skipToNextDay();
+      await wrapper.vm.$nextTick();
+      expect(dot(wrapper).exists()).toBe(false);
+      clock.skipToNextDay();
       await wrapper.vm.$nextTick();
       expect(dot(wrapper).exists()).toBe(true);
     });

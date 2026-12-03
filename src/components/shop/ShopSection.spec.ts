@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { SKIN_CATALOG, addDaysToDayKey, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCH, ITEM_CATALOG, ITEM_PRICES, maxEquipSlots, pouchGold, weekDaysLeft } from '../../game-engine';
+import { SKIN_CATALOG, addDaysToDayKey, applyCritBoostEffect, createCharacter, createHabit, createRng, dailyPeriodKey, heroArt, GOLD_POUCH, ITEM_CATALOG, ITEM_PRICES, maxEquipSlots, pouchGold, weekDaysLeft } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -42,23 +42,97 @@ describe('ShopSection', () => {
       hero(1000);
       const wrapper = mount(ShopSection);
       const dotted = () => wrapper.findAll('.shop-side').filter((side) => side.find('.side-new').exists()).map((side) => side.text());
-      // Items is showing, so it is already seen; Upgrades and Looks wait.
+      // Wares is showing, so it is already seen; Upgrades and Looks wait; Supplies never dots.
       expect(dotted()).toEqual(['Upgrades', 'Looks']);
 
       await wrapper.findAll('.shop-side')[1]!.trigger('click');
       expect(dotted()).toEqual(['Looks']);
-      await wrapper.findAll('.shop-side')[2]!.trigger('click');
+      await wrapper.findAll('.shop-side')[3]!.trigger('click');
       expect(dotted()).toEqual([]);
 
-      // A day on: Items is new again; Upgrades and Looks never come back.
-      useDebugClockStore().skipToNextDay();
+      // A new day alone lights nothing; a new week lights Wares.
+      const clock = useDebugClockStore();
+      const daysLeft = weekDaysLeft(dailyPeriodKey(clock.now()));
+      for (let day = 1; day < daysLeft; day++) clock.skipToNextDay();
       await wrapper.vm.$nextTick();
-      expect(dotted()).toEqual(['Items']);
+      expect(dotted()).toEqual([]);
+      clock.skipToNextDay();
+      await wrapper.vm.$nextTick();
+      expect(dotted()).toEqual(['Wares']);
       await wrapper.findAll('.shop-side')[0]!.trigger('click');
       expect(dotted()).toEqual([]);
     });
 
-    it("opens on Items: this week's four, the restock, then the catalog", () => {
+    it('has four sides: Wares, Upgrades, Supplies and Looks', () => {
+      hero(1000);
+      const wrapper = mount(ShopSection);
+      expect(wrapper.findAll('.shop-side').map((side) => side.text())).toEqual(['Wares', 'Upgrades', 'Supplies', 'Looks']);
+      expect(wrapper.find('.shop-switch').attributes('aria-label')).toBe('Wares, Upgrades, Supplies or Looks');
+    });
+
+    it('opens Supplies with the Shop at level 7, while Upgrades is still sealed', async () => {
+      hero(1000, { level: 7, servicesUnlocked: false, looksUnlocked: false });
+      const wrapper = mount(ShopSection);
+      expect(wrapper.find('.side-services').attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.side-supplies').attributes('disabled')).toBeUndefined();
+      await wrapper.find('.side-supplies').trigger('click');
+      expect(wrapper.findAll('.shop-ware-row.service').map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
+    });
+
+    describe('supplies', () => {
+      const open = async () => {
+        const wrapper = mount(ShopSection, { attachTo: document.body });
+        await wrapper.find('.side-supplies').trigger('click');
+        return wrapper;
+      };
+      const potion = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes(name))!;
+
+      it('lists the five potions, then the streak freeze and the Gold Pouch for gems', async () => {
+        hero(100000);
+        const wrapper = await open();
+        expect(wrapper.findAll('.shop-ware-row.tonic').map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP']);
+        expect(wrapper.findAll('.shop-ware-row.service').map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
+        expect(wrapper.findAll('.shop-ware-row.service').every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
+        const html = wrapper.html();
+        expect(html.indexOf('Double EXP')).toBeLessThan(html.indexOf('Streak Freeze'));
+      });
+
+      it('the EXP potions are priced in gems', async () => {
+        hero(100000);
+        const wrapper = await open();
+        expect(potion(wrapper, 'EXP Potion').find('.price').attributes('aria-label')).toBe('5 gems');
+        expect(potion(wrapper, 'Double EXP').find('.price').attributes('aria-label')).toBe('25 gems');
+      });
+
+      it('an active boost shows days left', async () => {
+        const today = dailyPeriodKey(useDebugClockStore().now());
+        const characterStore = hero(100000);
+        characterStore.setCharacter(applyCritBoostEffect(characterStore.character, today));
+        const wrapper = await open();
+        expect(potion(wrapper, 'Crit Potion').find('.shop-buy').text()).toBe('3d left');
+        expect(potion(wrapper, 'Crit Potion').find('.shop-buy').attributes('disabled')).toBeDefined();
+      });
+
+      it('a bought potion reads Out of stock', async () => {
+        const characterStore = hero(100000, { currentHealth: 1 });
+        const wrapper = await open();
+        await potion(wrapper, 'Health Potion').find('.shop-buy').trigger('click');
+        expect(characterStore.character.gold).toBe(100000 - 60);
+        expect(potion(wrapper, 'Health Potion').find('.shop-buy').text()).toBe('Out of stock');
+      });
+
+      it("the Gold Pouch adds gold and takes the pouch's gems", async () => {
+        const characterStore = hero(100);
+        useAccountStore().account.gems = GOLD_POUCH.gems + 2;
+        const wrapper = await open();
+        const pouch = wrapper.findAll('.shop-ware-row.service').find((row) => row.find('.shop-name').text() === 'Gold Pouch')!;
+        await pouch.find('.shop-buy').trigger('click');
+        expect(characterStore.character.gold).toBe(100 + pouchGold(useBossStore().boss.index));
+        expect(useAccountStore().account.gems).toBe(2);
+      });
+    });
+
+    it("opens on Wares: this week's four, the restock, then the catalog", () => {
       hero(1000);
       const wrapper = mount(ShopSection);
       expect(wrapper.findAll('.shop-week-tile')).toHaveLength(4);
@@ -103,7 +177,6 @@ describe('ShopSection', () => {
 
     describe('services', () => {
       const services = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.shop-ware-row.service');
-      const rowFor = (wrapper: ReturnType<typeof mount>, name: string) => services(wrapper).find((row) => row.find('.shop-name').text() === name)!;
       const cards = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.upgrade-card');
       const card = (wrapper: ReturnType<typeof mount>, name: string) => cards(wrapper).find((c) => c.find('.shop-name').text() === name)!;
       const worn = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 1).map((item) => item.id);
@@ -114,7 +187,7 @@ describe('ShopSection', () => {
         return wrapper;
       };
 
-      it('all four upgrades are open at once, each with its own price, the streak freeze and the Gold Pouch below', async () => {
+      it('all four upgrades are open at once, each with its own price, and nothing for gems', async () => {
         useHabitStore().setHabits([createHabit('Read', 'daily', 'easy', false, createRng(3))]);
         hero(100000, wearing);
         const wrapper = await open();
@@ -127,14 +200,12 @@ describe('ShopSection', () => {
         expect(wrapper.find('.upgrade-card .ribbon').exists()).toBe(false);
         expect(wrapper.find('.service-next').exists()).toBe(false);
         expect(wrapper.text()).not.toMatch(/\dd left/);
-        expect(services(wrapper).map((row) => row.find('.shop-name').text())).toEqual(['Streak Freeze', 'Gold Pouch']);
-        expect(rowFor(wrapper, 'Streak Freeze').find('.price').attributes('aria-label')).toMatch(/gems$/);
+        expect(services(wrapper)).toHaveLength(0);
       });
 
       it('is called Upgrades, its title above the four cards; no Services anywhere on the Shop tab', async () => {
         hero(100000);
         const wrapper = await open();
-        expect(wrapper.find('.shop-switch').attributes('aria-label')).toBe('Items, Upgrades or Looks');
         const titles = wrapper.findAll('.section-title').map((t) => t.text());
         expect(titles[0]).toBe('Upgrades');
         const html = wrapper.html();
@@ -180,15 +251,6 @@ describe('ShopSection', () => {
         expect(characterStore.character.gold).toBe(100000);
         expect(document.querySelector('.reroll-row')).not.toBeNull();
         wrapper.unmount();
-      });
-
-      it("the Gold Pouch adds gold and takes the pouch's gems", async () => {
-        const characterStore = hero(100);
-        useAccountStore().account.gems = GOLD_POUCH.gems + 2;
-        const wrapper = await open();
-        await rowFor(wrapper, 'Gold Pouch').find('.shop-buy').trigger('click');
-        expect(characterStore.character.gold).toBe(100 + pouchGold(useBossStore().boss.index));
-        expect(useAccountStore().account.gems).toBe(2);
       });
     });
 

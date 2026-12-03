@@ -17,7 +17,7 @@ const baseUrl = import.meta.env.BASE_URL;
 const ART_W = 432;
 const ART_H = 232;
 
-const LINES = { items: 'Back again? Still breathing, I see.', services: 'Something worth changing?', vault: 'New looks. Same you.' } as const;
+const LINES = { items: 'Back again? Still breathing, I see.', services: 'Something worth changing?', supplies: 'Something for the road?', vault: 'New looks. Same you.' } as const;
 
 const tabStore = useTabStore();
 const vaulted = computed(() => tabStore.shopSide === 'vault');
