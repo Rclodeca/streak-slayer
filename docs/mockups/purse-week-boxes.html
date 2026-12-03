@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Purse days</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Seven sunk day boxes in the daily purse, three layouts, Pixel-cut on Midnight. Each on day 3 and on day 7. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1180px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; }
+button { font: inherit; }
+svg { flex: none; }
+
+.opt { margin: 0 0 46px; }
+.opt h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+.opt .note { text-align: center; margin: 0 auto 16px; max-width: 660px; font-size: 14px; color: #8f8ca8; }
+.row { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; align-items: flex-start; }
+.col { width: 350px; max-width: 100%; }
+.col-head { text-align: center; margin: 0 0 8px; font: 700 12px 'Cinzel', serif; letter-spacing: .16em; color: #8f8ca8; text-transform: uppercase; }
+
+.screen {
+  --text: #d3d4e4; --text-h: #f4f4fa; --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --sunk-hi: #0f1018; --sunk-lo: #2c2c47;
+  --code-bg: #202030; --brass: #d2bb85; --dim: #8384a0; --coin: #f0c64e; --gem: #6fd6ea;
+  --button-fill: #cdcedf; --button-line: rgba(255,255,255,.4); --button-text: #20202e; --button-lip: #828398;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; min-height: 520px; padding: 22px 16px; display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(0deg, #161624 0 58px, #11121b 58px 70px); border-radius: 26px; border: 1px solid #000; overflow: hidden;
+}
+.screen::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+
+/* The purse popup as built (DailyPursePopup.vue). */
+.modal { position: relative; width: 100%; background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 0 16px 18px; color: var(--text); }
+.strip { position: relative; height: 116px; margin: 0 -16px 14px; background: #0e0e19 url('../../public/sprites/home/shop.png') center 60% / 432px auto no-repeat; image-rendering: pixelated; border-bottom: 3px solid var(--card-lip); }
+.strip::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(17,18,27,.45), rgba(17,18,27,.1) 60%, rgba(17,18,27,.6)); }
+.title { position: absolute; z-index: 1; top: 16px; left: 16px; margin: 0; font: 600 15px 'Cinzel', serif; letter-spacing: .24em; color: var(--text-h); text-transform: uppercase; }
+.sum { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 0 8px; }
+.sum svg { width: 30px; height: 30px; color: var(--coin); }
+.sum b { font: 700 38px/1 'Cinzel', serif; color: var(--coin); text-shadow: 0 2px 0 #000; }
+.sum .gem svg { color: var(--gem); width: 26px; height: 26px; }
+.sum .gem b { color: var(--gem); font-size: 30px; }
+.sum .pair { display: flex; align-items: center; gap: 8px; }
+.sum .sep { width: 3px; height: 30px; background: var(--card-hi); }
+.line { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--text); }
+.claim-wrap { padding-bottom: 3px; margin-top: 16px; }
+.claim { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; cursor: pointer; background: var(--button-fill); color: var(--button-text); clip-path: var(--px2);
+  box-shadow: inset 0 2px 0 var(--button-line), inset 0 -4px 0 var(--button-lip); font: 700 16px 'Alegreya Sans'; }
+.claim svg { width: 18px; height: 18px; color: #a07a12; }
+.claim .gem-ic { color: #2a8fa3; }
+
+/* A day box: sunk, its day on top, its reward under. Claimed days dim with a tick, today is lifted, day 7 is the gem. */
+.box { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 2px 5px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.box small { font: 700 9px 'Cinzel', serif; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+.box .ic { display: grid; place-items: center; height: 22px; color: #6b6a8e; }
+.box .ic svg { width: 17px; height: 17px; }
+.box .amt { font: 800 12px 'Alegreya Sans'; color: var(--dim); font-variant-numeric: tabular-nums; }
+.box .tick { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; color: var(--brass); }
+.box.got .ic, .box.got .amt { opacity: .4; }
+.box.today { background: var(--card); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.box.today small { color: var(--brass); }
+.box.today .ic { color: var(--coin); }
+.box.today .amt { color: var(--coin); }
+.box.gem .ic { color: #3f7f8c; }
+.box.gem .amt { color: #4f9fae; }
+.box.gem.today { background: #173944; box-shadow: inset 2px 2px 0 #3c8796, inset -2px -2px 0 #0b1d24; animation: glow 1.6s ease-in-out infinite; }
+.box.gem.today .ic, .box.gem.today .amt { color: var(--gem); }
+.box.gem.today small { color: var(--gem); }
+@keyframes glow { 50% { filter: brightness(1.3) drop-shadow(0 0 4px #6fd6ea); } }
+
+/* A · One row of seven. */
+.a-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
+
+/* B · Four over three, day 7 the wide box. */
+.b-week { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+.b-week .box { padding: 8px 2px 7px; }
+.b-week .box small { font-size: 10px; }
+.b-week .box .ic svg { width: 20px; height: 20px; }
+.b-week .box .amt { font-size: 13px; }
+.b-week .box.gem { grid-column: span 2; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; justify-content: center; }
+.b-week .box.gem small { grid-column: 1 / -1; }
+.b-week .box.gem .ic svg { width: 24px; height: 24px; }
+.b-week .box.gem .amt { font: 700 20px/1 'Cinzel', serif; align-self: center; }
+
+/* C · Six small, a tall day 7. */
+.c-week { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; grid-template-rows: auto auto; gap: 5px; margin-top: 4px; }
+.c-week .box.gem { grid-column: 4; grid-row: 1 / span 2; gap: 6px; }
+.c-week .box.gem .ic svg { width: 28px; height: 28px; }
+.c-week .box.gem .amt { font: 700 22px/1 'Cinzel', serif; }
+.c-week .box.gem small { font-size: 10px; }
+
+.legend { max-width: 700px; margin: 10px auto 0; padding: 0 0 0 18px; font-size: 14px; color: #8f8ca8; }
+.legend li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>PURSE DAYS</h1>
+  <p class="lede">Seven sunk boxes in the daily purse, one per day claimed: days 1 to 6 show the day's gold, day 7 the gems. Claimed days dim with a tick, today is lifted. Each layout on day 3 and on day 7. Gold is boss 6's purse, 45.</p>
+
+  <section class="opt">
+    <h2>A · One row of seven</h2>
+    <p class="note">The big gold number stays; the seven boxes sit in one row under it, small. Day 7 is a gem box in the same size. On the 7th the big row shows gold and gems together.</p>
+    <div class="row" data-opt="a"></div>
+  </section>
+
+  <section class="opt">
+    <h2>B · Four over three</h2>
+    <p class="note">Bigger boxes, four on top and three below, day 7 the wide one at the end. The boxes are the purse: no big number, the lit box says what today pays.</p>
+    <div class="row" data-opt="b"></div>
+  </section>
+
+  <section class="opt">
+    <h2>C · Six and a tall seventh</h2>
+    <p class="note">Days 1 to 6 in two rows of three, day 7 a tall gem box on the right, so the gems read as the goal. The big gold number stays above.</p>
+    <div class="row" data-opt="c"></div>
+  </section>
+
+  <ul class="legend">
+    <li>Days are days claimed, not calendar days: a missed day just doesn't move the boxes on. After day 7, day 1 starts again with every box empty.</li>
+    <li>Day 7 still pays the day's gold too; the Claim button pays both.</li>
+    <li>The gold amount follows the boss, so a box shows today's purse, not a fixed number (claimed days show what they paid).</li>
+  </ul>
+</div>
+
+<script>
+const ICONS = {
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const GOLD = 45;
+const strip = () => `<div class="strip"><h3 class="title">A new day</h3></div>`;
+const goldSum = () => `<p class="sum">${ic('coins')}<b>+${GOLD}</b></p>`;
+const bothSum = () => `<p class="sum"><span class="pair">${ic('coins')}<b>+${GOLD}</b></span><span class="sep"></span><span class="pair gem">${ic('gem')}<b>+2</b></span></p>`;
+const line = (day) => `<p class="line">${day === 7 ? 'A gem glints among the coins.' : 'The merchant leaves a purse at your door.'}</p>`;
+const claim = (day) => `<div class="claim-wrap"><button class="claim">${ic('coins')}${day === 7 ? ic('gem', 'gem-ic') : ''}Claim</button></div>`;
+const popup = (body) => `<div class="screen"><div class="modal">${body}</div></div>`;
+
+/** The seven boxes for `today` (1–7). */
+function boxes(today) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = i + 1;
+    const gem = day === 7;
+    const state = day < today ? 'got' : day === today ? 'today' : '';
+    return `<div class="box ${gem ? 'gem' : ''} ${state}"><small>Day ${day}</small><span class="ic">${ic(gem ? 'gem' : 'coins')}</span><span class="amt">+${gem ? 2 : GOLD}</span>${state === 'got' ? ic('check', 'tick') : ''}</div>`;
+  }).join('');
+}
+
+const RENDER = {
+  a: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="a-week">${boxes(day)}</div>` + line(day) + claim(day)),
+  b: (day) => popup(strip() + `<div class="b-week">${boxes(day)}</div>` + line(day) + claim(day)),
+  c: (day) => popup(strip() + (day === 7 ? bothSum() : goldSum()) + `<div class="c-week">${boxes(day)}</div>` + line(day) + claim(day)),
+};
+
+for (const row of document.querySelectorAll('.row')) {
+  const render = RENDER[row.dataset.opt];
+  row.innerHTML = [[3, 'Day 3'], [7, 'Day 7: gems']].map(([day, head]) => `<div class="col"><p class="col-head">${head}</p>${render(day)}</div>`).join('');
+}
+</script>
+</body>
+</html>
