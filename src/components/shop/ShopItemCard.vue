@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { characterGold } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
+import ItemSparks from '../ui/ItemSparks.vue';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
 import ShopItemLines from './ShopItemLines.vue';
@@ -28,7 +29,7 @@ const note = computed(() => {
 <template>
   <Modal :model-value="item !== null" sheet fit max-width="460px" @update:model-value="emit('close')">
     <div v-if="item" class="shop-card" :class="`rarity-${item.rarity}`">
-      <span class="shop-socket card-socket"><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
+      <span class="shop-socket card-socket"><ItemSparks :rarity="item.rarity" /><img class="card-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
       <strong class="shop-name">{{ item.name }}</strong>
       <span class="card-rarity">{{ item.rarity }}</span>
       <div class="card-lines"><ShopItemLines :item="item" /></div>
@@ -53,6 +54,7 @@ const note = computed(() => {
 }
 
 .card-socket {
+  position: relative;
   display: grid;
   place-items: center;
   width: 120px;
@@ -61,10 +63,17 @@ const note = computed(() => {
 }
 
 .card-art {
+  --rim: color-mix(in srgb, var(--rarity) 55%, #000);
   width: 96px;
   height: 96px;
   max-width: none;
   image-rendering: pixelated;
+  filter:
+    drop-shadow(2px 0 0 var(--rim))
+    drop-shadow(-2px 0 0 var(--rim))
+    drop-shadow(0 2px 0 var(--rim))
+    drop-shadow(0 -2px 0 var(--rim))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
 }
 
 .card-lines {

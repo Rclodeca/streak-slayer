@@ -6,6 +6,7 @@ import type { ItemDef, WeeklyWare } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
+import ItemSparks from '../ui/ItemSparks.vue';
 import SectionTitle from '../ui/SectionTitle.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import ShopItemCard from './ShopItemCard.vue';
@@ -80,7 +81,7 @@ function buyPicked() {
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-week catalog-grid">
       <button
-        v-for="tile in tiles"
+        v-for="(tile, index) in tiles"
         :key="tile.item.id"
         type="button"
         class="catalog-tile shop-week-tile"
@@ -90,7 +91,7 @@ function buyPicked() {
         @click="picked = { from: 'weekly', id: tile.item.id }"
       >
         <span v-if="tile.deal" class="deal-tag">30%</span>
-        <span class="catalog-art-well"><img class="catalog-art" :src="art(tile.item)" alt="" /></span>
+        <span class="catalog-art-well"><ItemSparks :rarity="tile.item.rarity" :seed="index" /><img class="catalog-art" :src="art(tile.item)" alt="" /></span>
         <span v-if="tile.label" class="catalog-price spent">{{ tile.label }}</span>
         <span v-else class="catalog-price" :aria-label="`${tile.price} gold`"><StatIcon name="gold" :size="11" />{{ tile.price.toLocaleString('en-US') }}</span>
       </button>
@@ -114,7 +115,7 @@ function buyPicked() {
     <SectionTitle id="catalog" title="Permanent shop" aside="60%"><BookOpen :size="20" class="section-icon" /></SectionTitle>
     <div class="catalog-grid">
       <button
-        v-for="icon in icons"
+        v-for="(icon, index) in icons"
         :key="icon.item.id"
         type="button"
         class="catalog-tile"
@@ -123,7 +124,7 @@ function buyPicked() {
         :aria-label="icon.item.name"
         @click="picked = { from: 'catalog', id: icon.item.id }"
       >
-        <span class="catalog-art-well"><img class="catalog-art" :src="art(icon.item)" alt="" /></span>
+        <span class="catalog-art-well"><ItemSparks :rarity="icon.item.rarity" :seed="index + 4" /><img class="catalog-art" :src="art(icon.item)" alt="" /></span>
         <span v-if="icon.owned" class="catalog-price spent">Owned</span>
         <span v-else class="catalog-price" :aria-label="`${icon.price} gold`"><StatIcon name="gold" :size="11" />{{ icon.price.toLocaleString('en-US') }}</span>
       </button>
@@ -186,16 +187,25 @@ function buyPicked() {
 }
 
 .catalog-art-well {
+  position: relative;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
 }
 
+/* A dark rarity rim round the silhouette and a soft rarity glow, as the Hero tab's rack. */
 .catalog-art {
+  --rim: color-mix(in srgb, var(--rarity) 55%, #000);
   width: var(--rack-art);
   height: var(--rack-art);
   max-width: none;
   image-rendering: pixelated;
+  filter:
+    drop-shadow(2px 0 0 var(--rim))
+    drop-shadow(-2px 0 0 var(--rim))
+    drop-shadow(0 2px 0 var(--rim))
+    drop-shadow(0 -2px 0 var(--rim))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
 }
 
 .catalog-price {
