@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { describeItemBonus, describeItemBonusParts, ITEM_CATALOG, itemDoubleFactor, sellPrice } from '../../game-engine';
+import type { ItemDef } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { useCharacterStore } from '../../store/characterStore';
@@ -37,6 +38,21 @@ const isCurrentEquipped = computed(
 // confirm; with every slot full it lists the slots to replace, and pays on
 // Replace. Closing it, or Cancel, costs nothing.
 const confirming = computed(() => offer.value !== null && !isFull.value);
+
+// The worn item the Sell button sells: the one tapped, else the worn item that
+// sells for least (the cheapest loss). A new front entry starts over, and a
+// pick that is no longer worn falls back the same way.
+const pickedId = ref<string | null>(null);
+watch(current, () => {
+  pickedId.value = null;
+});
+const selected = computed<ItemDef | null>(() => {
+  const picked = equippedItems.value.find((item) => item.id === pickedId.value);
+  if (picked) return picked;
+  return equippedItems.value.reduce<ItemDef | null>((low, item) => (!low || sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low), null);
+});
+const gain = (item: ItemDef) => sellPrice(item.rarity).toLocaleString('en-US');
+const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ? 'Make room' : 'Item found!'));
 </script>
 
 <template>
@@ -44,7 +60,7 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
     :model-value="current !== null && !celebrating"
     :dismissible="isCurrentEquipped || offer !== null"
     :scroll-key="current"
-    :title="offer ? 'Purchase Item' : 'Item found!'"
+    :title="title"
     max-width="460px"
     @update:model-value="dismiss"
   >
@@ -64,38 +80,41 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
         <p v-if="offer" class="offer-price">
           <StatIcon :name="offer.currency" :size="14" />{{ offer.price.toLocaleString('en-US') }}
         </p>
-        <p class="replace-label">Replace</p>
-        <ul class="replace-list">
-          <li
+        <p class="replace-label">Sell one to make room</p>
+        <div class="swap-sockets" role="group" aria-label="Worn items">
+          <button
             v-for="(item, index) in equippedItems"
             :key="item.id"
-            class="gear-row"
-            :class="[`rarity-${item.rarity}`, { enchanted: doubleFactor(item.id) > 1 }]"
+            type="button"
+            class="swap-socket"
+            :class="[`rarity-${item.rarity}`, { selected: item.id === selected?.id, enchanted: doubleFactor(item.id) > 1 }]"
+            :aria-pressed="item.id === selected?.id"
+            :aria-label="item.name"
+            @click="pickedId = item.id"
           >
             <span class="gear-icon">
               <ItemSparks :rarity="item.rarity" :seed="index" />
               <span class="gear-art">
-                <img :src="`${baseUrl}sprites/${item.icon}.png`" :alt="item.name" />
+                <img :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
               </span>
             </span>
-            <div class="gear-text">
-              <span class="gear-name">{{ item.name }}</span>
-              <span class="gear-tags">
-                <span class="gear-rarity">{{ item.rarity }}</span>
-                <span v-if="doubleFactor(item.id) > 1" class="gear-enchanted">Enchanted</span>
-              </span>
-              <span v-if="item.type === 'consumable'" class="gear-bonus">{{ describeItemBonus(item) }}</span>
-              <span v-else class="gear-bonuses">
-                <span v-for="part in describeItemBonusParts(item, doubleFactor(item.id))" :key="`${part.stat}${part.text}`" class="gear-bonus">
-                  <StatIcon :name="BOOST_STAT_ICON[part.stat]" /><span class="gear-bonus-value">{{ part.text }}</span> <span class="gear-bonus-label">{{ part.label }}</span>
-                </span>
-              </span>
-              <span v-if="item.effectText" class="gear-effect">{{ item.effectText }}</span>
-              <span class="gear-sell">Sells for {{ sellPrice(item.rarity).toLocaleString('en-US') }}</span>
-            </div>
-            <button type="button" class="replace-button" @click="replace(item.id)">Replace</button>
-          </li>
-        </ul>
+            <span class="swap-price"><StatIcon name="gold" :size="13" />{{ gain(item) }}</span>
+          </button>
+        </div>
+        <div v-if="selected" class="swap-detail" :class="[`rarity-${selected.rarity}`, { enchanted: doubleFactor(selected.id) > 1 }]">
+          <span class="gear-name">{{ selected.name }}</span>
+          <span class="gear-tags">
+            <span class="gear-rarity">{{ selected.rarity }}</span>
+            <span v-if="doubleFactor(selected.id) > 1" class="gear-enchanted">Enchanted</span>
+          </span>
+          <span v-if="selected.type === 'consumable'" class="gear-bonus">{{ describeItemBonus(selected) }}</span>
+          <span v-else class="gear-bonuses">
+            <span v-for="part in describeItemBonusParts(selected, doubleFactor(selected.id))" :key="`${part.stat}${part.text}`" class="gear-bonus">
+              <StatIcon :name="BOOST_STAT_ICON[part.stat]" /><span class="gear-bonus-value">{{ part.text }}</span> <span class="gear-bonus-label">{{ part.label }}</span>
+            </span>
+          </span>
+          <span v-if="selected.effectText" class="gear-effect">{{ selected.effectText }}</span>
+        </div>
       </template>
 
       <template v-else>
@@ -104,9 +123,17 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
       </template>
     </template>
 
-    <!-- Pinned below the list, so Drop is in reach without scrolling past every row. -->
-    <template v-if="current && !isCurrentEquipped && !confirming" #footer>
-      <button type="button" class="drop-button" @click="dismiss">{{ offer ? 'Cancel' : `Drop ${current.name}` }}</button>
+    <!-- Pinned below the sockets, so Sell and Drop are in reach without scrolling. -->
+    <template v-if="current && selected && !isCurrentEquipped && !confirming" #footer>
+      <div class="swap-acts">
+        <button type="button" class="swap-sell primary-button" @click="replace(selected.id)">
+          Sell {{ selected.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(selected) }}</span>
+        </button>
+        <button type="button" class="drop-button" @click="dismiss">
+          <template v-if="offer">Cancel</template>
+          <template v-else>Drop {{ current.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(current) }}</span></template>
+        </button>
+      </div>
     </template>
   </Modal>
 </template>
@@ -164,30 +191,9 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
   background: var(--border);
 }
 
-.replace-list {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
 
 /* The same rows as the character modal's equipment list. */
-.gear-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.3rem 0.6rem;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--rarity);
-  border-radius: 8px;
-}
 
-.gear-row.enchanted {
-  box-shadow: 0 0 12px -6px var(--accent-solid);
-}
 
 /* A recessed slot: rarity hairline, a dark inner bevel and a faint glow. */
 .gear-icon {
@@ -301,15 +307,7 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
   color: var(--text);
 }
 
-.gear-sell {
-  color: var(--text);
-  font-size: 0.75rem;
-}
 
-.replace-button {
-  padding: 0.35em 0.9em;
-  font-size: 0.85rem;
-}
 
 .equipped-note {
   margin: 0.75rem 0 0;
@@ -354,4 +352,64 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
   font-weight: 700;
 }
 
+
+/* The worn items: four sockets across, each with its sale price under it. */
+.swap-sockets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 0.5rem;
+}
+
+.swap-socket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 6px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.swap-socket.selected {
+  border-color: var(--text-h);
+}
+
+.swap-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.swap-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+}
+
+.swap-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.swap-acts > * {
+  width: 100%;
+  min-height: 44px;
+}
+
+.swap-gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+}
 </style>

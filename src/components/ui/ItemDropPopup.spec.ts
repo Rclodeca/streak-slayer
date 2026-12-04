@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { ITEM_CATALOG, sellPrice } from '../../game-engine';
+import { ITEM_CATALOG, characterGold, sellPrice } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemDropPopup from './ItemDropPopup.vue';
 
@@ -31,7 +31,8 @@ describe('ItemDropPopup', () => {
     const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 4 + count);
     const equipped = gear.slice(0, 4).map((item) => item.id);
     const characterStore = useCharacterStore();
-    characterStore.character = { ...characterStore.character, ownedItemIds: equipped, equippedItemIds: equipped };
+    // A boss drop is owned (characterStore.addDroppedItems) before it is queued.
+    characterStore.character = { ...characterStore.character, ownedItemIds: gear.map((item) => item.id), equippedItemIds: equipped };
     useItemDropQueue().enqueueDrops(gear.slice(4));
     return mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
   }
@@ -39,6 +40,7 @@ describe('ItemDropPopup', () => {
   it('pins Drop in the footer, outside the scrolling replace list', () => {
     mountWithDrops(1);
     expect(document.querySelector('.modal-footer .drop-button')).not.toBeNull();
+    expect(document.querySelector('.modal-footer .swap-sell')).not.toBeNull();
     expect(document.querySelector('.modal-scroll .drop-button')).toBeNull();
   });
 
@@ -54,12 +56,87 @@ describe('ItemDropPopup', () => {
     expect(scroller.scrollTop).toBe(0);
   });
 
-  it('each Replace row shows what the worn item sells for', () => {
+  const sockets = () => [...document.querySelectorAll<HTMLButtonElement>('.swap-socket')];
+  const gold = () => characterGold(useCharacterStore().character);
+  const worn = () => useCharacterStore().character.equippedItemIds.map((id) => ITEM_CATALOG.find((item) => item.id === id)!);
+  const amount = (price: number) => price.toLocaleString('en-US');
+
+  it('each socket shows what the worn item sells for', () => {
     mountWithDrops(1);
-    const rows = [...document.querySelectorAll('.replace-list .gear-row')];
-    const worn = useCharacterStore().character.equippedItemIds.map((id) => ITEM_CATALOG.find((item) => item.id === id)!);
-    expect(rows).toHaveLength(4);
-    rows.forEach((row, i) => expect(row.querySelector('.gear-sell')!.textContent).toBe(`Sells for ${sellPrice(worn[i].rarity)}`));
+    expect(sockets()).toHaveLength(4);
+    sockets().forEach((socket, i) => expect(socket.querySelector('.swap-price')!.textContent!.trim()).toBe(amount(sellPrice(worn()[i].rarity))));
+  });
+
+  it('starts on the worn item that sells for least, and Sell sells the picked one', async () => {
+    mountWithDrops(1);
+    const before = worn();
+    const dropped = ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
+    const cheapest = before.reduce((low, item) => (sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low));
+    expect(sockets().findIndex((s) => s.classList.contains('selected'))).toBe(before.indexOf(cheapest));
+    expect(document.querySelector('.swap-sell')!.textContent).toContain(`Sell ${cheapest.name}`);
+
+    sockets()[3].click();
+    await flushPromises();
+    expect(sockets().filter((s) => s.classList.contains('selected'))).toEqual([sockets()[3]]);
+    expect(document.querySelector('.swap-sell')!.textContent).toContain(`Sell ${before[3].name}`);
+
+    const start = gold();
+    document.querySelector<HTMLButtonElement>('.swap-sell')!.click();
+    await flushPromises();
+    expect(gold()).toBe(start + sellPrice(before[3].rarity));
+    expect(useCharacterStore().character.equippedItemIds).toContain(dropped.id);
+    expect(useCharacterStore().character.equippedItemIds).not.toContain(before[3].id);
+  });
+
+  it('Drop sells the new item and shows what it sells for', async () => {
+    mountWithDrops(1);
+    const dropped = ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
+    const button = document.querySelector<HTMLButtonElement>('.modal-footer .drop-button')!;
+    expect(button.textContent).toContain(`Drop ${dropped.name}`);
+    expect(button.querySelector('.swap-gain')!.textContent).toContain(`+${amount(sellPrice(dropped.rarity))}`);
+    const start = gold();
+    const equipped = [...useCharacterStore().character.equippedItemIds];
+    button.click();
+    await flushPromises();
+    expect(gold()).toBe(start + sellPrice(dropped.rarity));
+    expect(useCharacterStore().character.equippedItemIds).toEqual(equipped);
+  });
+
+  it('a second queued drop opens on the default selection, not the last pick', async () => {
+    mountWithDrops(2);
+    const first = sockets().findIndex((s) => s.classList.contains('selected'));
+    sockets()[3].click();
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('.modal-footer .drop-button')!.click();
+    await flushPromises();
+    expect(sockets().map((s) => s.classList.contains('selected')).indexOf(true)).toBe(first);
+  });
+
+  it('after the picked item is sold, the next drop has exactly one socket selected', async () => {
+    mountWithDrops(2);
+    sockets()[2].click();
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('.swap-sell')!.click();
+    await flushPromises();
+    expect(sockets()).toHaveLength(4);
+    expect(sockets().filter((s) => s.classList.contains('selected'))).toHaveLength(1);
+  });
+
+  it('the backdrop does not sell a boss drop', async () => {
+    mountWithDrops(1);
+    const start = gold();
+    document.querySelector<HTMLElement>('.modal-backdrop')!.click();
+    await flushPromises();
+    expect(gold()).toBe(start);
+    expect(useItemDropQueue().current.value).not.toBeNull();
+  });
+
+  it('an enchanted worn item keeps its enchant in the grid', async () => {
+    mountWithDrops(1);
+    const characterStore = useCharacterStore();
+    characterStore.character = { ...characterStore.character, doubledItemIds: [characterStore.character.equippedItemIds[1]] };
+    await flushPromises();
+    expect(sockets().map((s) => s.classList.contains('enchanted'))).toEqual([false, true, false, false]);
   });
 
   const offerOf = (price: number) => {
@@ -85,7 +162,7 @@ describe('ItemDropPopup', () => {
     expect(characterStore.character.equippedItemIds).toContain(item.id);
   });
 
-  it('a shop item with full slots pays on Replace, and Cancel pays nothing', async () => {
+  it('a shop item with full slots pays on Sell, and Cancel pays nothing', async () => {
     const wrapper = mountWithDrops(0);
     const item = ITEM_CATALOG.filter((i) => i.type === 'equipment')[5];
     // The shop's pay hands the item over; here it's owned up front.
@@ -94,14 +171,15 @@ describe('ItemDropPopup', () => {
     const first = offerOf(120);
     useItemDropQueue().offerItem(item, first.offer);
     await flushPromises();
-    expect(document.querySelector('.modal-footer .drop-button')!.textContent).toBe('Cancel');
+    expect(document.body.textContent).toContain('Make room');
+    expect(document.querySelector('.modal-footer .drop-button')!.textContent!.trim()).toBe('Cancel');
     document.querySelector<HTMLButtonElement>('.modal-footer .drop-button')!.click();
     await flushPromises();
     expect(first.paid()).toBe(0);
     const second = offerOf(120);
     useItemDropQueue().offerItem(item, second.offer);
     await flushPromises();
-    document.querySelector<HTMLButtonElement>('.replace-button')!.click();
+    document.querySelector<HTMLButtonElement>('.swap-sell')!.click();
     await flushPromises();
     expect(second.paid()).toBe(1);
     expect(useCharacterStore().character.equippedItemIds).toContain(item.id);
