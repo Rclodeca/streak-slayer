@@ -171,12 +171,34 @@ describe('useItemDropQueue', () => {
       expect(characterStore.character.equippedItemIds).toEqual(existing);
     });
 
-    it('a declined drop sells nothing', () => {
+    it('a declined boss drop sells for its rarity price and leaves the pool', () => {
       const characterStore = full(['rusty-blade']);
-      const { enqueueDrops, dismiss } = useItemDropQueue();
+      const { current, enqueueDrops, dismiss } = useItemDropQueue();
       enqueueDrops([makeItem({ id: 'rusty-blade' })]);
       dismiss();
+      expect(characterStore.character.gold).toBe(100 + sellPrice('common'));
+      expect(characterStore.character.ownedItemIds).toEqual(existing);
+      expect(current.value).toBeNull();
+    });
+
+    it('a declined shop offer sells nothing', () => {
+      const characterStore = full();
+      const { offerItem, dismiss } = useItemDropQueue();
+      offerItem(makeItem({ id: 'rusty-blade' }), { price: 30, currency: 'gold', pay: () => true });
+      dismiss();
       expect(characterStore.character.gold).toBe(100);
+      expect(characterStore.character.equippedItemIds).toEqual(existing);
+    });
+
+    it('replacing a worn relic pays the relic price and keeps it earned', () => {
+      const characterStore = useCharacterStore();
+      const worn = ['steel-sword', 'archmages-rod', 'padded-vest', 'first-blood'];
+      characterStore.character = { ...characterStore.character, gold: 100, ownedItemIds: [...worn, 'rusty-blade'], equippedItemIds: worn, earnedRelicIds: ['first-blood'] };
+      const { enqueueDrops, replace } = useItemDropQueue();
+      enqueueDrops([makeItem({ id: 'rusty-blade' })]);
+      replace('first-blood');
+      expect(characterStore.character.gold).toBe(100 + sellPrice('relic'));
+      expect(characterStore.character.earnedRelicIds).toEqual(['first-blood']);
     });
   });
 

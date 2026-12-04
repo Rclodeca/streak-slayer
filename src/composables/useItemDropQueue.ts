@@ -18,7 +18,7 @@
 // auto-equipped. With a slot open the popup asks to confirm, and `accept()`
 // pays and equips it; with every slot full, `replace(oldItemId)` pays and
 // swaps it in. Either way, the item swapped out sells (sellItem). Turning it down (`dismiss()`) costs nothing and leaves it in
-// the shop.
+// the shop. A boss drop turned down (`dismiss()`) sells too, as a swapped-out item does.
 
 import { computed, ref } from 'vue';
 import { maxEquipSlots } from '../game-engine';
@@ -84,10 +84,10 @@ export function useItemDropQueue() {
   function dismiss() {
     const front = current.value;
     // An unequipped front item was declined (no slot, player chose to drop
-    // it): it's gone, and goes back into the drop pool. An offer was never
-    // owned, so there's nothing to give back.
+    // it): it sells for its rarity's price, and goes back into the drop pool.
+    // An offer was never owned, so there's nothing to sell.
     if (front && !offer.value && !characterStore.character.equippedItemIds.includes(front.id)) {
-      characterStore.discardItem(front.id);
+      characterStore.sellItem(front.id);
     }
     next();
   }
