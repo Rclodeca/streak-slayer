@@ -2383,8 +2383,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   .primary-button,
   .submit,
   .restart-button,
-  .ok-button,
-  .replace-button {
+  .ok-button {
     @include plain-label($label-lg, 700);
     padding: 0.85rem 1rem;
     color: var(--button-text);
@@ -2439,16 +2438,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include soft-button;
   }
 
-  // The item popup: Replace is the silver choice on each row, tighter so the
-  // list keeps room for item names on a phone, level with the item's name;
-  // Drop is the stone way out.
-  .replace-button {
-    flex-shrink: 0;
-    min-height: 44px;
-    padding: 0 0.75rem;
-    font-size: $label-md;
-  }
-
+  // The item popup: Sell is the silver choice, Drop (or Cancel) the stone way out.
   .drop-button {
     padding: 0 0.8rem;
     @include stone-button;
@@ -3279,27 +3269,27 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // The tier climbs with the rarity: how much of its colour the slot, the
   // row and the reveal card take (docs/mockups/pixel-hero-tab.html).
-  :is(.gear-row, .hero, .rack-slot).rarity-common {
+  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-common {
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.gear-row, .hero, .rack-slot).rarity-uncommon {
+  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-uncommon {
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.gear-row, .hero, .rack-slot).rarity-rare {
+  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-rare {
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.gear-row, .hero, .rack-slot).rarity-epic {
+  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-epic {
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.gear-row, .hero, .rack-slot).rarity-relic {
+  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-relic {
     --tier: 68%;
     --tier-soft: 38%;
   }
@@ -3365,6 +3355,65 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .gear-row:not(.empty) .gear-icon {
     @include tier-socket;
+  }
+
+  // The item popup's replace screen (docs/mockups/pixel-sell.html, C): the worn items
+  // as lifted cells of tier sockets, each with its sale price under it; the one picked
+  // has a silver ring, and its card sits in a sunk well below.
+  .swap-socket {
+    @include lifted-card;
+    padding: 8px 0 6px;
+  }
+
+  .swap-socket .gear-icon {
+    @include tier-socket;
+  }
+
+  .swap-socket.enchanted .gear-icon {
+    @include tier-socket($glow: inset 0 0 18px rgba(170, 220, 240, 0.35));
+  }
+
+  .swap-socket.selected .gear-icon {
+    @include tier-socket(2px, 4px, inset 0 0 0 4px var(--moon-solid));
+  }
+
+  @media (hover: hover) {
+    .swap-socket:not(.selected):hover .gear-icon {
+      filter: brightness(1.25);
+    }
+  }
+
+  .swap-socket:focus-visible {
+    outline: 2px solid var(--moon-solid);
+    outline-offset: 2px;
+  }
+
+  .swap-price {
+    @include true-sans(0.8125rem, 700);
+    color: var(--icon-coin);
+  }
+
+  .swap-detail {
+    @include sunk-well;
+    padding: 8px 10px;
+  }
+
+  .swap-detail .gear-name {
+    @include name-serif;
+    color: var(--card-ink);
+  }
+
+  .swap-gain {
+    @include true-sans(0.875rem, 700);
+  }
+
+  // Dark gold on the pale Sell face; the Drop button keeps the coin's own gold.
+  .swap-sell .swap-gain {
+    color: color-mix(in srgb, var(--icon-coin) 40%, #000);
+  }
+
+  .swap-sell .swap-gain .stat-icon {
+    color: inherit;
   }
 
   // The Hero tab's rack (HeroDetails): a lifted card of eight sockets, two across,
