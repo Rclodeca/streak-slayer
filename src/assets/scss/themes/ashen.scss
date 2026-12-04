@@ -2213,7 +2213,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--spent-text);
   }
 
-  // The tabs' counts and pip (and the stage's Trials button below): crimson, the
+  // The tabs' counts (and the stage's Trials button below): crimson, the
   // count's pixel-cut corners ringed in the bar's own colour by a shadow on the
   // outer span (a shadow on the cut span itself would be clipped away).
   .tab .tab-count {
@@ -2230,13 +2230,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     font-size: 0.65rem;
   }
 
-  .tab .tab-pip {
-    background: #c8402f;
-    box-shadow: 0 0 0 2px var(--tab-bar-bg);
-  }
-
-  // The Shop's new dot, and the same dot on the switch's sides: a pixel-cut
-  // circle, ringed on the bar like the count.
+  // The new dot (the Shop's, Talents' new rune), and the same dot on the Shop
+  // switch's sides: a pixel-cut circle, ringed on the bar like the count.
   .tab .tab-new {
     margin-top: 2px;
     filter: drop-shadow(2px 0 0 var(--tab-bar-bg)) drop-shadow(-2px 0 0 var(--tab-bar-bg)) drop-shadow(0 2px 0 var(--tab-bar-bg)) drop-shadow(0 -2px 0 var(--tab-bar-bg));
@@ -5448,14 +5443,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     // screen's top-left (StagePurse, 26px) and any status bar's inset; the strip
     // runs out through the box's top and side padding (AppShell's talents-view) to
     // the screen's edges, so no gap shows above it. Talents C
-    // (docs/mockups/talents-top.html): the crest at the left, 8px in, and a plain
-    // title centred on the screen across the same row.
+    // (docs/mockups/talents-top.html): the crest at the left, 8px in, a plain
+    // title centred on the screen across the same row, and the runes just right
+    // of it (the title stays centred).
     .talent-header {
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-areas: 'row' 'sub';
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       min-height: 44px;
       margin: calc(-6px - env(safe-area-inset-top, 0px)) -0.75rem 0;
       padding: calc(32px + env(safe-area-inset-top, 0px)) 8px 0;
@@ -5463,18 +5458,20 @@ $label-lg: 0.95rem; // primary buttons, choice titles
       box-shadow: 0 12px 12px -6px var(--bg);
 
       > * {
-        grid-area: row;
+        grid-row: 1;
+        grid-column: 2;
       }
 
       .prestige-crest {
+        grid-column: 1 / -1;
         justify-self: start;
       }
 
-      // Points on a line of their own under the title.
       > .talent-points {
-        grid-area: sub;
-        justify-self: center;
-        margin-top: 2px;
+        grid-column: 3;
+        align-self: center;
+        justify-self: start;
+        margin-left: 10px;
       }
     }
 

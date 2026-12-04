@@ -15,7 +15,7 @@ import GainPopup from '../ui/GainPopup.vue';
 // shows under the stage. Quests counts what's due today or overdue. The Shop
 // took Trials' place; Trials, with its claim count,
 // is the stage's Trials button now (AppShell). The gain popup floats just above the bar. The Shop wears a pip while a side
-// of it has something new (useShopNews). Talents wears a pip
+// of it has something new (useShopNews). Talents wears the same dot
 // from a new rune until the player looks at Talents, bought or not (useRuneNews). Skills counts the good skills still to do today: the
 // dailies that are due and unchecked, and on a Sunday (the last day of the
 // Monday-start week) the unchecked weeklies too. Sealed (before their UNLOCK_LEVELS
@@ -90,7 +90,7 @@ const skillsLeft = computed(() => {
       <span v-else-if="tab.id === 'skills' && skillsLeft" class="tab-count" aria-label="Left to do today"><span>{{ skillsLeft }}</span></span>
       <span v-else-if="tab.id === 'quests' && dueCount" class="tab-count"><span>{{ dueCount }}</span></span>
       <span v-else-if="tab.id === 'shop' && shopNews.any.value" class="tab-new" role="img" aria-label="Something new in the shop"><span /></span>
-      <span v-else-if="tab.id === 'talents' && runeNews.isNew.value" class="tab-pip" role="img" aria-label="A new rune" />
+      <span v-else-if="tab.id === 'talents' && runeNews.isNew.value" class="tab-new" role="img" aria-label="A new rune"><span /></span>
     </button>
   </div>
 </template>
@@ -133,8 +133,7 @@ const skillsLeft = computed(() => {
 /* The badges ride the icon's top-right corner. */
 .tab-lock,
 .tab-count,
-.tab-new,
-.tab-pip {
+.tab-new {
   position: absolute;
   top: 6px;
   left: calc(50% + 7px);
@@ -145,12 +144,5 @@ const skillsLeft = computed(() => {
   font-size: 0.7rem;
   font-weight: 800;
   line-height: 16px;
-}
-
-.tab-pip {
-  width: 8px;
-  height: 8px;
-  margin-top: 2px;
-  background: var(--accent);
 }
 </style>

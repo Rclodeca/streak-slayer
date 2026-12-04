@@ -66,34 +66,34 @@ describe('TabBar', () => {
     expect(talents.find('.tab-count').exists()).toBe(false);
   });
 
-  it('puts a pip on Talents for a new rune, until Talents is looked at, bought or not', async () => {
+  it('puts the new dot on Talents for a new rune, until Talents is looked at, bought or not', async () => {
     const characterStore = useCharacterStore();
     characterStore.setCharacter({ ...characterStore.character, level: 5, talentPoints: 0 });
     const wrapper = mount(TabBar);
     expect(tab(wrapper, 'talents').classes()).not.toContain('sealed');
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(false);
 
     characterStore.setCharacter({ ...characterStore.character, level: 6, talentPoints: 1 });
     await wrapper.vm.$nextTick();
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(true);
     expect(tab(wrapper, 'talents').find('.tab-count').exists()).toBe(false);
 
     // Looking at Talents clears it, with nothing bought.
     useRuneNews().watchTalentsView();
     await tab(wrapper, 'talents').trigger('click');
     await wrapper.vm.$nextTick();
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(false);
 
-    // Away again, the rune still unspent: no pip until the next one.
+    // Away again, the rune still unspent: no dot until the next one.
     await tab(wrapper, 'skills').trigger('click');
     await wrapper.vm.$nextTick();
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(false);
     characterStore.setCharacter({ ...characterStore.character, level: 7, talentPoints: 2 });
     await wrapper.vm.$nextTick();
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(true);
   });
 
-  it('still lights the pip for the next rune after runes are spent', async () => {
+  it('still lights the dot for the next rune after runes are spent', async () => {
     const characterStore = useCharacterStore();
     useTalentSeenStore().see(3);
     characterStore.setCharacter({ ...characterStore.character, level: 9, gold: 1000, talentPoints: 3 });
@@ -102,7 +102,7 @@ describe('TabBar', () => {
     expect(useTalentSeenStore().runes).toBe(2);
     characterStore.setCharacter({ ...characterStore.character, level: 10, talentPoints: 3 });
     await wrapper.vm.$nextTick();
-    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
+    expect(tab(wrapper, 'talents').find('.tab-new').exists()).toBe(true);
   });
 
   it('greys Quests out under a lock while sealed, with no badges, and does not open it', async () => {
@@ -113,7 +113,7 @@ describe('TabBar', () => {
     expect(tab(wrapper, 'quests').classes()).toContain('sealed');
     expect(tab(wrapper, 'quests').find('.tab-lock').exists()).toBe(true);
     expect(wrapper.find('.tab-count').exists()).toBe(false);
-    expect(wrapper.find('.tab-pip').exists()).toBe(false);
+    expect(wrapper.find('.tab-new').exists()).toBe(false);
     expect(tab(wrapper, 'skills').classes()).not.toContain('sealed');
 
     await tab(wrapper, 'quests').trigger('click');
