@@ -44,6 +44,8 @@ import {
   ChevronsUp,
 } from 'lucide-vue-next';
 
+import RuneIcon from './RuneIcon';
+
 import type { BoostableStat, DamageType } from '../../game-engine';
 
 // Colours are CSS variables (defined in style.css, restyled per theme).
@@ -72,6 +74,8 @@ export const STAT_ICONS = {
   restock: { icon: RefreshCw, color: 'var(--icon-gold)' },
   // Not Ult's violet, which shares the Gem glyph.
   gems: { icon: Gem, color: 'var(--icon-gem)' },
+  // Talent runes: one a level, one a rank (with its gold).
+  runes: { icon: RuneIcon, color: 'var(--icon-rune)' },
   freeze: { icon: Snowflake, color: 'var(--icon-arcane)' },
   skins: { icon: Shirt, color: 'var(--icon-arcane)' },
   levelUp: { icon: ChevronsUp, color: 'var(--icon-exp)' },

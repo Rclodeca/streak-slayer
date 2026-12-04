@@ -54,11 +54,14 @@ describe('TalentSection', () => {
     expect(wrapper.find('.talent-header .currency').exists()).toBe(false);
   });
 
-  it('shows the talent points on the top row', () => {
+  it('shows the runes on the top row, the rune and its count', () => {
     heroAt(9, { might: 2 }, 250, 3, 3);
-    expect(mountSection().find('.talent-top .talent-points').text()).toBe('3 points');
+    const runes = mountSection().find('.talent-top .talent-points');
+    expect(runes.text()).toBe('3');
+    expect(runes.attributes('aria-label')).toBe('3 runes');
+    expect(runes.find('.lucide-rune').exists()).toBe(true);
     heroAt(9, { might: 2 }, 250, 3, 1);
-    expect(mountSection().find('.talent-top .talent-points').text()).toBe('1 point');
+    expect(mountSection().find('.talent-top .talent-points').attributes('aria-label')).toBe('1 rune');
   });
 
   it('shows each node’s gold under its name', () => {
@@ -163,7 +166,7 @@ describe('TalentSection', () => {
       expect(q('.talent-popup .plate.next')?.textContent).toContain('+2%');
     });
 
-    it('buys a rank with Learn for its gold and a point, and shows the new rank', async () => {
+    it('buys a rank with Learn for its gold and a rune, and shows the new rank', async () => {
       const store = heroAt(9, undefined, 150, 0, 3);
       const wrapper = mountSection();
       await node(wrapper, 'Might').find('button').trigger('click');
@@ -172,7 +175,7 @@ describe('TalentSection', () => {
       expect(talentRank(store.character, 'might')).toBe(1);
       expect(store.character.gold).toBe(125);
       expect(store.character.talentPoints).toBe(2);
-      expect(wrapper.find('.talent-points').text()).toBe('2 points');
+      expect(wrapper.find('.talent-points').text()).toBe('2');
       expect(q('.talent-popup .plate.now')?.textContent).toContain('Now · 1/3');
       expect(node(wrapper, 'Might').findAll('.pip.lit')).toHaveLength(1);
     });
@@ -197,7 +200,7 @@ describe('TalentSection', () => {
       expect(talentRank(store.character, 'precision')).toBe(0);
     });
 
-    it('reads the rank’s gold and one point on Learn, and no gems', async () => {
+    it('reads the rank’s gold and one rune on Learn, and no gems', async () => {
       heroAt(9, undefined, 1000, 50);
       const wrapper = mountSection();
       await node(wrapper, 'Might').find('button').trigger('click');
@@ -205,17 +208,38 @@ describe('TalentSection', () => {
       expect(learn.disabled).toBe(false);
       expect(learn.textContent).toContain('Learn');
       expect(learn.querySelector('.price.gold')?.textContent?.trim()).toBe('25');
-      expect(learn.querySelector('.price.points')?.textContent?.trim()).toBe('1 point');
+      expect(learn.querySelector('.price.runes')?.textContent?.trim()).toBe('1');
       expect(learn.querySelector('.price.gems')).toBeNull();
+      expect(learn.querySelector('.price.short')).toBeNull();
     });
 
-    it('greys Learn out with its price marked short with no point, whatever the gold', async () => {
+    it('shows the gold and runes in hand over Learn', async () => {
+      heroAt(9, undefined, 1000, 50, 3);
+      const wrapper = mountSection();
+      await node(wrapper, 'Might').find('button').trigger('click');
+      expect(q('.talent-popup .have')?.textContent).toContain('You have');
+      expect(q('.talent-popup .have')?.textContent).toContain('1,000');
+      expect(q('.talent-popup .have [aria-label="3 runes"]')).not.toBeNull();
+    });
+
+    it('marks only the gold short when the runes are there', async () => {
+      heroAt(9, undefined, 10, 0, 3);
+      const wrapper = mountSection();
+      await node(wrapper, 'Might').find('button').trigger('click');
+      const learn = q('.talent-popup .learn') as HTMLButtonElement;
+      expect(learn.disabled).toBe(true);
+      expect(learn.querySelector('.price.gold')?.classList).toContain('short');
+      expect(learn.querySelector('.price.runes')?.classList).not.toContain('short');
+    });
+
+    it('greys Learn out with only the rune marked short with no rune, whatever the gold', async () => {
       const store = heroAt(9, undefined, 100_000, 0, 0);
       const wrapper = mountSection();
       await node(wrapper, 'Might').find('button').trigger('click');
       const learn = q('.talent-popup .learn') as HTMLButtonElement;
       expect(learn.disabled).toBe(true);
-      expect(learn.classList).toContain('short');
+      expect(learn.querySelector('.price.runes')?.classList).toContain('short');
+      expect(learn.querySelector('.price.gold')?.classList).not.toContain('short');
       learn.click();
       expect(talentRank(store.character, 'might')).toBe(0);
       expect(store.character.gold).toBe(100_000);
@@ -270,9 +294,9 @@ describe('TalentSection on desktop', () => {
     expect(q('.talent-tree-view')).toBeNull();
   });
 
-  it('shows the talent points beside the gold and gems', () => {
+  it('shows the runes beside the gold and gems', () => {
     heroAt(9, { might: 2 }, 250, 0, 3);
-    expect(mountSection().find('.talent-header .talent-points').text()).toBe('3 points');
+    expect(mountSection().find('.talent-header .talent-points').attributes('aria-label')).toBe('3 runes');
   });
 
   it('greys an empty purse', () => {

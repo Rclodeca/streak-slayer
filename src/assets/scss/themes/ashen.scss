@@ -4227,12 +4227,17 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--spent-text);
   }
 
-  // Talent points, by the purse (and under the title on a phone).
+  // Runes to spend, by the purse (and under the title on a phone): the rune and
+  // its count in a small well.
   .talent-points {
-    @include plain-label(0.7rem, 700);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--brass, var(--accent));
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px 2px 6px;
+    @include sunk-well;
+    @include plain-label(0.8rem, 800);
+    color: var(--text-h);
+    font-variant-numeric: tabular-nums;
   }
 
   .talent-tree-view .pips {
@@ -5577,10 +5582,21 @@ $label-lg: 0.95rem; // primary buttons, choice titles
       color: var(--spent-text);
     }
 
-    // Learn is the Shop's buy key (.shop-buy); a gem price in the gems' cyan,
-    // as on a gem buy, beside the gold one.
-    .learn:not(.short) .price.gems {
-      color: var(--icon-gem);
+    // What the hero holds, over the key.
+    .have {
+      @include plain-label(0.8rem, 700);
+      color: var(--stat-color);
+    }
+
+    .have small {
+      @include engraved(0.6rem, 0.18em);
+      color: var(--spent-text);
+    }
+
+    // Learn is the Shop's buy key (.shop-buy): the gold, then the rune, each red
+    // when the hero is short of it.
+    .learn .price.short {
+      color: #b65a50;
     }
   }
 

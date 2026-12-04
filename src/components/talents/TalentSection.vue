@@ -3,12 +3,14 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { ChevronLeft, Lock } from 'lucide-vue-next';
 import { characterGold, TALENTS_UNLOCK_LEVEL, talentPointsOf, talentsOpen } from '../../game-engine';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
+import { useRuneNews } from '../../composables/useRuneNews';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useTabStore } from '../../store/tabStore';
 import CurrencyChips from '../ui/CurrencyChips.vue';
 import Modal from '../ui/Modal.vue';
 import SectionTitle from '../ui/SectionTitle.vue';
+import StatIcon from '../ui/StatIcon.vue';
 import PrestigeCrest from './PrestigeCrest.vue';
 import PrestigeLadder from './PrestigeLadder.vue';
 import TalentTree from './TalentTree.vue';
@@ -28,11 +30,12 @@ const isPhone = usePhoneLayout();
 const open = computed(() => talentsOpen(characterStore.character));
 const accountStore = useAccountStore();
 const gold = computed(() => characterGold(characterStore.character));
-// Talent points to spend: one per level gained, one a rank.
-const points = computed(() => {
-  const n = talentPointsOf(characterStore.character);
-  return `${n} ${n === 1 ? 'point' : 'points'}`;
-});
+// Runes (talent points) to spend: one per level gained, one a rank. Shown as the
+// rune and its count in a small well (docs/mockups/talent-points.html, Runes · Quiet).
+const runes = computed(() => talentPointsOf(characterStore.character));
+const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' : 'runes'}`);
+// Looking at the tab clears the Talents tab's new-rune dot.
+useRuneNews().watchTalentsView();
 const treeOpen = ref(false);
 const prestigeOpen = ref(false);
 const tabStore = useTabStore();
@@ -68,12 +71,12 @@ watch(prestigeOpen, () =>
       <div v-if="isPhone" class="talent-header talent-top">
         <PrestigeCrest @open="prestigeOpen = true" />
         <h2 class="talent-title">Talents</h2>
-        <span class="talent-points">{{ points }}</span>
+        <span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span>
       </div>
       <template v-else>
         <div class="talent-header">
           <SectionTitle title="Talents"><component :is="TALENTS_TAB_ICON" :size="18" class="section-icon" /></SectionTitle>
-          <span class="talent-purse"><span class="talent-points">{{ points }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></span>
+          <span class="talent-purse"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></span>
         </div>
         <div class="talent-band">
           <PrestigeCrest @open="prestigeOpen = true" />
@@ -83,7 +86,7 @@ watch(prestigeOpen, () =>
       <template v-else>
         <button type="button" class="open-tree primary-button" @click="treeOpen = true">Open tree</button>
         <Modal v-model="treeOpen" title="Talents" max-width="460px">
-          <div class="talent-modal-points"><span class="talent-points">{{ points }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
+          <div class="talent-modal-points"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
           <TalentTree />
         </Modal>
         <Modal v-model="prestigeOpen" title="Prestige" max-width="460px">

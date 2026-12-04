@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { Anvil, Lock, ScrollText, Store, Sword, UserRound } from 'lucide-vue-next';
-import { dailyPeriodKey, dayOfWeekIndex, isDueOn, periodKeyFor, questsOpen, shopGateOpen, TALENT_DEFS, talentsOpen } from '../../game-engine';
+import { dailyPeriodKey, dayOfWeekIndex, isDueOn, periodKeyFor, questsOpen, shopGateOpen, talentsOpen } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useQuestStore } from '../../store/questStore';
 import { useTabStore } from '../../store/tabStore';
 import { useShopNews } from '../../composables/useShopNews';
-import { useTalentPurchase } from '../../composables/useTalentPurchase';
+import { useRuneNews } from '../../composables/useRuneNews';
 import GainPopup from '../ui/GainPopup.vue';
 
 // The phone's bottom bar (docs/mockups/pixel-tabs-final.html): which list
@@ -16,7 +16,7 @@ import GainPopup from '../ui/GainPopup.vue';
 // took Trials' place; Trials, with its claim count,
 // is the stage's Trials button now (AppShell). The gain popup floats just above the bar. The Shop wears a pip while a side
 // of it has something new (useShopNews). Talents wears a pip
-// while the gold and gems in hand buy the next rank on some open node. Skills counts the good skills still to do today: the
+// from a new rune until the player looks at Talents, bought or not (useRuneNews). Skills counts the good skills still to do today: the
 // dailies that are due and unchecked, and on a Sunday (the last day of the
 // Monday-start week) the unchecked weeklies too. Sealed (before their UNLOCK_LEVELS
 // level) Quests, Shop and Talents each
@@ -26,7 +26,7 @@ const characterStore = useCharacterStore();
 const questStore = useQuestStore();
 const habitStore = useHabitStore();
 const debugClockStore = useDebugClockStore();
-const talentPurchase = useTalentPurchase();
+const runeNews = useRuneNews();
 const shopNews = useShopNews();
 
 const TABS = [
@@ -68,7 +68,6 @@ const skillsLeft = computed(() => {
       habit.lastCompletedPeriodKey !== periodKeyFor(habit.period, now),
   ).length;
 });
-const talentToBuy = computed(() => TALENT_DEFS.some((def) => talentPurchase.canBuy(def.id)));
 </script>
 
 <template>
@@ -91,7 +90,7 @@ const talentToBuy = computed(() => TALENT_DEFS.some((def) => talentPurchase.canB
       <span v-else-if="tab.id === 'skills' && skillsLeft" class="tab-count" aria-label="Left to do today"><span>{{ skillsLeft }}</span></span>
       <span v-else-if="tab.id === 'quests' && dueCount" class="tab-count"><span>{{ dueCount }}</span></span>
       <span v-else-if="tab.id === 'shop' && shopNews.any.value" class="tab-new" role="img" aria-label="Something new in the shop"><span /></span>
-      <span v-else-if="tab.id === 'talents' && talentToBuy" class="tab-pip" role="img" aria-label="A talent to learn" />
+      <span v-else-if="tab.id === 'talents' && runeNews.isNew.value" class="tab-pip" role="img" aria-label="A new rune" />
     </button>
   </div>
 </template>

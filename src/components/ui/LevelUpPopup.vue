@@ -13,6 +13,7 @@ import {
   prestigeRank,
   questUnlockPending,
   shopGatePending,
+  TALENTS_UNLOCK_LEVEL,
   talentUnlockPending,
   UNLOCK_LEVELS,
 } from '../../game-engine';
@@ -96,6 +97,13 @@ const unlocks = computed<Unlock[]>(() => {
   return (Object.keys(UNLOCK_LEVELS) as UnlockId[]).flatMap((id) => all[id] ?? []);
 });
 
+// The runes the climb gave, one a level, on the heal's line (docs/mockups/
+// talent-points.html, Runes · Quiet); only once the level opens Talents.
+const runesGained = computed(() => {
+  const news = current.value;
+  return news && news.toLevel >= TALENTS_UNLOCK_LEVEL ? news.toLevel - news.fromLevel : 0;
+});
+
 const accountStore = useAccountStore();
 const prestigeNews = computed(() => {
   const news = current.value;
@@ -141,7 +149,10 @@ function onward() {
           <span class="gain">+{{ tile.gain }}</span>
         </li>
       </ul>
-      <p v-if="current.healed > 0" class="level-heal">Healed <span class="gain">+{{ formatCompact(current.healed) }}</span></p>
+      <p v-if="current.healed > 0 || runesGained > 0" class="level-heal">
+        <template v-if="current.healed > 0">Healed <span class="gain">+{{ formatCompact(current.healed) }}</span></template>
+        <span v-if="runesGained > 0" class="level-runes" :class="{ split: current.healed > 0 }"><StatIcon name="runes" :size="15" />+{{ runesGained }} {{ runesGained === 1 ? 'rune' : 'runes' }}</span>
+      </p>
 
       <div v-if="prestigeNews" class="level-prestige" :class="prestigeNews.mark.rarity">
         <span class="ladder-rays" aria-hidden="true" />
@@ -391,6 +402,21 @@ function onward() {
 
 .level-heal .gain {
   font-size: inherit;
+}
+
+.level-runes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+  font-weight: 800;
+  color: var(--icon-rune);
+}
+
+.level-runes.split {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
 }
 
 .level-unlocks {

@@ -15,7 +15,7 @@ const characterStore = useCharacterStore();
 const RULES: Rule[] = [
   { icon: InfinityIcon, tone: 'accent', title: 'Keep', text: 'Permanently upgrade your hero.' },
   { icon: Split, tone: 'solid', title: 'Choose', text: 'Three paths: damage, defense, healing.' },
-  { icon: ChevronsUp, tone: 'solid', title: 'Rank up', text: 'A point each level. Spend it with gold.' },
+  { icon: ChevronsUp, tone: 'solid', title: 'Rank up', text: 'A rune each level. Spend it with gold.' },
 ];
 
 function onward() {

@@ -11,6 +11,9 @@ import { useHabitStore } from '../../store/habitStore';
 import { useQuestStore } from '../../store/questStore';
 import { useTabStore } from '../../store/tabStore';
 import { useShopNews } from '../../composables/useShopNews';
+import { useRuneNews } from '../../composables/useRuneNews';
+import { useTalentPurchase } from '../../composables/useTalentPurchase';
+import { useTalentSeenStore } from '../../store/talentSeenStore';
 import TabBar from './TabBar.vue';
 
 enableAutoUnmount(afterEach);
@@ -63,22 +66,43 @@ describe('TabBar', () => {
     expect(talents.find('.tab-count').exists()).toBe(false);
   });
 
-  it('puts a pip on Talents while a point and the gold cover an open node, with no number', async () => {
+  it('puts a pip on Talents for a new rune, until Talents is looked at, bought or not', async () => {
     const characterStore = useCharacterStore();
-    characterStore.setCharacter({ ...characterStore.character, level: 5, gold: 24, talentPoints: 1 });
+    characterStore.setCharacter({ ...characterStore.character, level: 5, talentPoints: 0 });
     const wrapper = mount(TabBar);
     expect(tab(wrapper, 'talents').classes()).not.toContain('sealed');
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
 
-    characterStore.setCharacter({ ...characterStore.character, gold: 25 }); // Might, at the foot
+    characterStore.setCharacter({ ...characterStore.character, level: 6, talentPoints: 1 });
     await wrapper.vm.$nextTick();
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
     expect(tab(wrapper, 'talents').find('.tab-count').exists()).toBe(false);
 
-    // Gold to spare but no point.
-    characterStore.setCharacter({ ...characterStore.character, gold: 5000, talentPoints: 0 });
+    // Looking at Talents clears it, with nothing bought.
+    useRuneNews().watchTalentsView();
+    await tab(wrapper, 'talents').trigger('click');
     await wrapper.vm.$nextTick();
     expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
+
+    // Away again, the rune still unspent: no pip until the next one.
+    await tab(wrapper, 'skills').trigger('click');
+    await wrapper.vm.$nextTick();
+    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(false);
+    characterStore.setCharacter({ ...characterStore.character, level: 7, talentPoints: 2 });
+    await wrapper.vm.$nextTick();
+    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
+  });
+
+  it('still lights the pip for the next rune after runes are spent', async () => {
+    const characterStore = useCharacterStore();
+    useTalentSeenStore().see(3);
+    characterStore.setCharacter({ ...characterStore.character, level: 9, gold: 1000, talentPoints: 3 });
+    const wrapper = mount(TabBar);
+    expect(useTalentPurchase().buy('might')).toBe(true);
+    expect(useTalentSeenStore().runes).toBe(2);
+    characterStore.setCharacter({ ...characterStore.character, level: 10, talentPoints: 3 });
+    await wrapper.vm.$nextTick();
+    expect(tab(wrapper, 'talents').find('.tab-pip').exists()).toBe(true);
   });
 
   it('greys Quests out under a lock while sealed, with no badges, and does not open it', async () => {

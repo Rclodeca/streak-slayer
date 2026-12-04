@@ -53,6 +53,28 @@ describe('LevelUpPopup', () => {
     expect(levelUp.current.value).toEqual({ fromLevel: 6, toLevel: 8, healed: 150 });
   });
 
+  it('gives the runes on the heal line, one a level, once Talents open', () => {
+    reachLevel(8);
+    useLevelUp().record(6, 8, 120);
+    mount(LevelUpPopup, { attachTo: document.body });
+    expect(q('.level-heal .level-runes')?.textContent).toBe('+2 runes');
+  });
+
+  it('gives the runes even without a heal', () => {
+    reachLevel(7);
+    useLevelUp().record(6, 7, 0);
+    mount(LevelUpPopup, { attachTo: document.body });
+    expect(q('.level-heal')?.textContent).not.toContain('Healed');
+    expect(q('.level-runes')?.textContent).toBe('+1 rune');
+  });
+
+  it('gives no runes before the level that opens Talents', () => {
+    reachLevel(3);
+    useLevelUp().record(2, 3, 50);
+    mount(LevelUpPopup, { attachTo: document.body });
+    expect(q('.level-runes')).toBeNull();
+  });
+
   it('lists the Special and Ult handed out, side by side', () => {
     reachLevel(8);
     const levelUp = useLevelUp();
