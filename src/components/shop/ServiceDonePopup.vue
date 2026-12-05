@@ -69,7 +69,7 @@ const DAMAGE_TYPES: Record<DamageType, { label: string; icon: StatIconName }> = 
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .service-done-type {

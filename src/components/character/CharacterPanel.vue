@@ -324,7 +324,7 @@ const { mark } = usePrestige();
   text-align: center;
   color: var(--accent);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;

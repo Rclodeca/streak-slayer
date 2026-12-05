@@ -53,7 +53,7 @@ defineProps<{ mark: PrestigeMark; small?: boolean; large?: boolean }>();
   height: 52px;
   padding: 0;
   font-size: 1.25rem;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow:
     inset 3px 3px 0 var(--tier),
     inset -3px -3px 0 var(--tier-dark);

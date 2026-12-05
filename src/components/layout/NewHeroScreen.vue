@@ -403,7 +403,7 @@ function begin() {
 .rank-line {
   margin: 0;
   color: var(--rank);
-  font: 700 11px 'Cinzel', serif;
+  font: 700 11px var(--heading);
   letter-spacing: 0.24em;
   text-indent: 0.24em;
   text-transform: uppercase;
@@ -412,7 +412,7 @@ function begin() {
 .retired-line {
   margin: 2px 0 0;
   color: var(--text-h);
-  font: 700 24px/1.15 'Alegreya', Georgia, serif;
+  font: 700 24px/1.15 var(--serif);
 }
 
 .carry {
@@ -438,7 +438,7 @@ function begin() {
   height: 28px;
   padding: 0 10px;
   color: var(--text-h);
-  font: 700 13.5px 'Alegreya Sans', sans-serif;
+  font: 700 13.5px var(--sans);
   background: var(--code-bg);
   box-shadow: inset 0 0 0 1px var(--border);
   clip-path: var(--px2);
@@ -452,7 +452,7 @@ function begin() {
 .rank-begin {
   min-height: 48px;
   color: #0f1020;
-  font: 700 15px 'Cinzel', serif;
+  font: 700 15px var(--heading);
   letter-spacing: 0.18em;
   text-indent: 0.18em;
   text-transform: uppercase;

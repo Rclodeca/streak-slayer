@@ -99,7 +99,7 @@ const gems = computed(() => accountStore.account.gems);
   color: #dfe0f0;
   font-family: var(--sans);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   pointer-events: auto;
 }

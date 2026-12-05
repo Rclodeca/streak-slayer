@@ -181,7 +181,7 @@ const offset = useCenteredArt(strip, ART_W);
 
 .purse-day small {
   font-family: var(--heading);
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -198,7 +198,7 @@ const offset = useCenteredArt(strip, ART_W);
 
 .purse-day .amt {
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 

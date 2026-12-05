@@ -99,7 +99,7 @@ function confirm() {
       </div>
     </template>
 
-    <button type="button" class="ok primary-button" :disabled="!picked || cost === 0 || short" @click="confirm">
+    <button type="button" class="ok primary-button purchase" :disabled="!picked || cost === 0 || short" @click="confirm">
       <template v-if="!picked">Pick a habit</template>
       <template v-else-if="cost === 0">Already frozen</template>
       <template v-else-if="short">Not enough gems</template>

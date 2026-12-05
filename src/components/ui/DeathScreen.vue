@@ -204,7 +204,7 @@ onBeforeUnmount(unlock);
   margin: -26px 0 0;
   text-align: center;
   color: #e46a5a;
-  font: 700 24px 'Cinzel', serif;
+  font: 700 24px var(--heading);
   letter-spacing: 0.16em;
   text-indent: 0.16em;
   text-shadow: 0 2px 0 #3a0e0a;
@@ -233,7 +233,7 @@ onBeforeUnmount(unlock);
 .cost-label {
   margin: 0 0 -2px;
   color: #9a9ab8;
-  font: 700 11px 'Alegreya Sans', sans-serif;
+  font: 700 11px var(--sans);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -257,14 +257,16 @@ onBeforeUnmount(unlock);
   width: 100%;
   min-height: 50px;
   padding: 0 1rem;
-  color: #231c0c;
-  font: 800 16px 'Alegreya Sans', sans-serif;
+  /* Both spend gems: the midnight key every purchase in a popup has (ashen.scss, midnight-key). */
+  color: #f2f6ff;
+  font: 700 16px var(--sans);
   letter-spacing: 0.04em;
-  background: #c7a560;
+  background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
   border: 0;
+  border-bottom: 3px solid #0c1530;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -3px 0 #6e5a2f;
+    inset 0 2px 0 rgba(200, 220, 255, 0.2),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
   clip-path: var(--px2);
   -webkit-tap-highlight-color: transparent;
 }
@@ -273,12 +275,13 @@ onBeforeUnmount(unlock);
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: #13505e;
-  font-weight: 800;
+  font-family: var(--serif);
+  color: #6fd6ea;
+  font-weight: 700;
 }
 
 .revive-price :deep(.stat-icon) {
-  color: #13505e;
+  color: #6fd6ea;
 }
 
 .short {
@@ -301,7 +304,7 @@ onBeforeUnmount(unlock);
   align-items: center;
   gap: 4px;
   color: var(--icon-gem);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -327,11 +330,13 @@ onBeforeUnmount(unlock);
   display: block;
   width: 100%;
   min-height: 48px;
+  /* The second choice: dark stone on its lip, as every Cancel. */
   color: #dfe0f0;
-  font: 700 16px 'Alegreya Sans', sans-serif;
-  background: transparent;
+  font: 700 16px var(--sans);
+  background: #38385c;
   border: 0;
-  box-shadow: inset 0 0 0 2px #4a4a70;
+  border-bottom: 3px solid #161622;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
   clip-path: var(--px2);
 }
 
@@ -367,19 +372,19 @@ onBeforeUnmount(unlock);
 
 .drop-rarity {
   color: var(--rarity);
-  font: 600 12.5px 'Alegreya Sans', sans-serif;
+  font: 600 12.5px var(--sans);
 }
 
 .drop-name {
   color: var(--text-h);
-  font: 700 17px/1.15 'Alegreya', Georgia, serif;
+  font: 700 17px/1.15 var(--serif);
   overflow-wrap: anywhere;
 }
 
 .drop-tag {
   margin-top: 3px;
   color: #ef8a7c;
-  font: 800 12px 'Alegreya Sans', sans-serif;
+  font: 700 12px var(--sans);
 }
 
 .losses {
@@ -397,7 +402,7 @@ onBeforeUnmount(unlock);
   gap: 5px;
   padding: 8px 10px;
   color: #ef8a7c;
-  font: 800 16px 'Alegreya Sans', sans-serif;
+  font: 700 16px var(--sans);
   font-variant-numeric: tabular-nums;
   background: #12131c;
   box-shadow:

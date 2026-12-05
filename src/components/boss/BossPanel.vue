@@ -693,7 +693,7 @@ const skillTiles = computed<StatTile[]>(() => [
 .slain-word {
   color: var(--text-h);
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0.3em;
   text-transform: uppercase;

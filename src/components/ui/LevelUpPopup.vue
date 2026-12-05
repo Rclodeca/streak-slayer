@@ -381,14 +381,14 @@ function onward() {
 
 .level-stat b {
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-h);
   font-variant-numeric: tabular-nums;
 }
 
 .gain {
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--heal-color);
   font-variant-numeric: tabular-nums;
 }
@@ -409,7 +409,7 @@ function onward() {
   align-items: center;
   gap: 4px;
   vertical-align: bottom;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--icon-rune);
 }
 
@@ -496,7 +496,7 @@ function onward() {
 .unlock-new {
   display: block;
   font-family: var(--heading);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;

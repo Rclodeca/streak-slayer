@@ -140,7 +140,7 @@ const skillsLeft = computed(() => {
 .tab-count {
   min-width: 16px;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 16px;
 }
 </style>

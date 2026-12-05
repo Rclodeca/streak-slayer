@@ -178,7 +178,7 @@ onBeforeUnmount(stopTyping);
   clip-path: var(--px2);
   background: #c8d0dd;
   color: #20202e;
-  font: 600 10px 'Cinzel', serif;
+  font: 600 11px var(--heading);
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
@@ -187,7 +187,7 @@ onBeforeUnmount(stopTyping);
   display: block;
   min-height: 54px;
   margin-top: 4px;
-  font: 600 20px/1.35 'Alegreya', Georgia, serif;
+  font: 600 20px/1.35 var(--serif);
 }
 
 /* Hidden, but still read aloud. */

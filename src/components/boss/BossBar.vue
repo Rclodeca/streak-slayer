@@ -250,7 +250,7 @@ const { popups: heroPopups, isHit: heroHit } = useDamagePopup(() => props.heroCu
   flex-shrink: 0;
   color: var(--text-h);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   text-shadow: 0 0 10px var(--accent);

@@ -6,6 +6,7 @@ import { applyTheme, useThemeStore } from './store/themeStore';
 // Ashen's typefaces, bundled so the installed PWA doesn't depend on a font CDN.
 import '@fontsource/cinzel/500.css';
 import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
 import '@fontsource/alegreya/500.css';
 import '@fontsource/alegreya/600.css';
 import '@fontsource/alegreya/700.css';

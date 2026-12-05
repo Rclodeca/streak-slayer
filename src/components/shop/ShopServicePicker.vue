@@ -90,7 +90,7 @@ function confirm() {
       </li>
     </ul>
 
-    <button type="button" class="ok primary-button" :disabled="!picked || state.status === 'short'" @click="confirm">
+    <button type="button" class="ok primary-button purchase" :disabled="!picked || state.status === 'short'" @click="confirm">
       <template v-if="!picked">{{ service === 'enchant' ? 'Pick an item' : 'Pick a habit' }}</template>
       <template v-else-if="state.status === 'short'">Not enough gold</template>
       <template v-else>

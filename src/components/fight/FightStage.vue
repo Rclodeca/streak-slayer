@@ -569,7 +569,7 @@ onBeforeUnmount(() => {
   position: absolute;
   color: var(--c);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;

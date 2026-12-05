@@ -114,7 +114,7 @@ const offset = useCenteredArt(frame, ART_W);
   top: 6px;
   right: 11px;
   font-family: var(--heading);
-  font-size: 0.56rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
