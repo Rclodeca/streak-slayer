@@ -4436,7 +4436,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // A permanent shop item's sheet (docs/mockups/shop-permanent.html, C).
   .shop-card .card-rarity {
-    @include true-sans(0.78125rem, 600);
+    @include true-sans(0.875rem, 600);
     color: var(--rarity);
     text-transform: capitalize;
   }
@@ -4450,7 +4450,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .shop-card .card-note {
-    @include true-sans(0.75rem);
+    @include true-sans(0.875rem);
     color: var(--spent-text);
   }
 
@@ -4474,14 +4474,27 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--card-ink);
   }
 
-  :is(.shop-featured, .shop-card) .shop-name {
+  .shop-featured .shop-name {
     font-size: 1.2rem;
+  }
+
+  // The sheet has the room, so its text is the item reveal card's size (.hero, above).
+  .shop-card .shop-name {
+    font-size: 1.375rem;
   }
 
   :is(.shop-ware-row, .shop-featured, .shop-card) :is(.shop-text, .shop-effect, .shop-bonus) {
     @include true-sans(0.8rem);
     line-height: 1.25;
     color: var(--text);
+  }
+
+  .shop-card :is(.shop-effect, .shop-bonus) {
+    @include true-sans(0.875rem);
+  }
+
+  .shop-card .shop-effect {
+    @include true-sans(0.875rem, 600);
   }
 
   :is(.shop-ware-row, .shop-featured, .shop-card) .shop-bonus b {
