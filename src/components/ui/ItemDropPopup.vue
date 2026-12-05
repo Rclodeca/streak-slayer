@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { describeItemBonus, describeItemBonusParts, ITEM_CATALOG, itemDoubleFactor, sellPrice } from '../../game-engine';
+import { ITEM_CATALOG, itemDoubleFactor, sellPrice } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemHero from './ItemHero.vue';
+import ItemLines from './ItemLines.vue';
 import ItemSparks from './ItemSparks.vue';
 import ShopBuyButton from '../shop/ShopBuyButton.vue';
 import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
-import { BOOST_STAT_ICON } from './statIcons';
 
 const { current, droppedBy, offer, isFull, accept, dismiss, replace } = useItemDropQueue();
 // A kill's drops wait until the boss has fallen on screen.
@@ -38,6 +38,9 @@ const isCurrentEquipped = computed(
 // confirm; with every slot full it lists the slots to replace, and pays on
 // Replace. Closing it, or Cancel, costs nothing.
 const confirming = computed(() => offer.value !== null && !isFull.value);
+// The screen that asks what to sell. It shows the new item as one compact row, not the big
+// card, so the whole screen fits a phone without scrolling.
+const replacing = computed(() => current.value !== null && !isCurrentEquipped.value && !confirming.value);
 
 // The worn item the Sell button sells: the one tapped, else the worn item that
 // sells for least (the cheapest loss). A new front entry starts over, and a
@@ -68,7 +71,17 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
       <!-- The find itself; Light sets it on a night-sky banner. -->
       <div class="found" :class="`rarity-${current.rarity}`">
         <p v-if="droppedBy" class="dropped-by">Spoils of the <span class="dropped-by-name">{{ droppedBy }}</span></p>
-        <ItemHero :item="current" />
+        <div v-if="replacing" class="gear-row found-row">
+          <span class="gear-icon">
+            <ItemSparks :rarity="current.rarity" />
+            <span class="gear-art">
+              <img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" />
+            </span>
+          </span>
+          <ItemLines :item="current" />
+          <span v-if="offer" class="offer-price"><StatIcon :name="offer.currency" :size="14" />{{ offer.price.toLocaleString('en-US') }}</span>
+        </div>
+        <ItemHero v-else :item="current" />
       </div>
 
       <div v-if="confirming && offer" class="offer-acts">
@@ -77,9 +90,6 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
       </div>
 
       <template v-else-if="!isCurrentEquipped">
-        <p v-if="offer" class="offer-price">
-          <StatIcon :name="offer.currency" :size="14" />{{ offer.price.toLocaleString('en-US') }}
-        </p>
         <p class="replace-label">Sell one to make room</p>
         <div class="swap-sockets" role="group" aria-label="Worn items">
           <button
@@ -101,19 +111,8 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
             <span class="swap-price"><StatIcon name="gold" :size="13" />{{ gain(item) }}</span>
           </button>
         </div>
-        <div v-if="selected" class="swap-detail" :class="[`rarity-${selected.rarity}`, { enchanted: doubleFactor(selected.id) > 1 }]">
-          <span class="gear-name">{{ selected.name }}</span>
-          <span class="gear-tags">
-            <span class="gear-rarity">{{ selected.rarity }}</span>
-            <span v-if="doubleFactor(selected.id) > 1" class="gear-enchanted">Enchanted</span>
-          </span>
-          <span v-if="selected.type === 'consumable'" class="gear-bonus">{{ describeItemBonus(selected) }}</span>
-          <span v-else class="gear-bonuses">
-            <span v-for="part in describeItemBonusParts(selected, doubleFactor(selected.id))" :key="`${part.stat}${part.text}`" class="gear-bonus">
-              <StatIcon :name="BOOST_STAT_ICON[part.stat]" /><span class="gear-bonus-value">{{ part.text }}</span> <span class="gear-bonus-label">{{ part.label }}</span>
-            </span>
-          </span>
-          <span v-if="selected.effectText" class="gear-effect">{{ selected.effectText }}</span>
+        <div v-if="selected" class="swap-detail" :class="`rarity-${selected.rarity}`">
+          <ItemLines :item="selected" :factor="doubleFactor(selected.id)" />
         </div>
       </template>
 
@@ -192,9 +191,6 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
 }
 
 
-/* The same rows as the character modal's equipment list. */
-
-
 /* A recessed slot: rarity hairline, a dark inner bevel and a faint glow. */
 .gear-icon {
   position: relative;
@@ -239,76 +235,6 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
     drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
 }
 
-.gear-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.gear-name {
-  color: var(--text-h);
-  font-weight: 600;
-}
-
-/* The rarity (and Enchanted) on a line of their own under the name. */
-.gear-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.4rem;
-}
-
-.gear-rarity {
-  color: var(--rarity);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.gear-enchanted {
-  margin-left: 0.4rem;
-  padding: 0 0.4rem;
-  background: rgba(167, 139, 250, 0.14);
-  border: 1px solid rgba(167, 139, 250, 0.5);
-  border-radius: 999px;
-  color: var(--accent-solid);
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.gear-effect {
-  color: var(--rarity);
-  font-size: 0.75rem;
-  font-style: italic;
-}
-
-.gear-bonuses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.75rem;
-}
-
-.gear-bonus {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--text-h);
-  font-size: 0.8rem;
-}
-
-.enchanted .gear-bonuses .gear-bonus {
-  color: var(--accent-solid);
-}
-
-.gear-bonus-label {
-  color: var(--text);
-}
-
-
-
 .equipped-note {
   margin: 0.75rem 0 0;
   text-align: center;
@@ -342,12 +268,19 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
   min-height: 44px;
 }
 
-.offer-price {
+/* The new item as one row, as the character modal's equipment rows. Base layout only; the card look is the theme's (.gear-row, .swap-socket, .swap-detail in themes/ashen.scss). */
+.found-row {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.offer-price {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
-  margin: 0.75rem 0 0;
+  flex-shrink: 0;
   color: var(--text-h);
   font-weight: 700;
 }
@@ -367,14 +300,8 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
   align-items: center;
   gap: 4px;
   padding: 8px 0 6px;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
   color: var(--text-h);
   cursor: pointer;
-}
-
-.swap-socket.selected {
-  border-color: var(--text-h);
 }
 
 .swap-price {
@@ -391,8 +318,6 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
   gap: 3px;
   margin-top: 8px;
   padding: 8px 10px;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
 }
 
 .swap-acts {

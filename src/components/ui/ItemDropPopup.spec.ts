@@ -122,6 +122,24 @@ describe('ItemDropPopup', () => {
     expect(sockets().filter((s) => s.classList.contains('selected'))).toHaveLength(1);
   });
 
+  it('shows the new item as a compact row on the replace screen so it fits without scrolling', () => {
+    mountWithDrops(1);
+    const dropped = ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
+    expect(document.querySelector('.found-row')!.textContent).toContain(dropped.name);
+    expect(document.querySelector('.hero')).toBeNull();
+  });
+
+  it('keeps the big item card where nothing needs choosing', () => {
+    const item = ITEM_CATALOG.find((i) => i.type === 'equipment')!;
+    const characterStore = useCharacterStore();
+    characterStore.character = { ...characterStore.character, ownedItemIds: [item.id], equippedItemIds: [] };
+    useItemDropQueue().enqueueDrops([item]); // a slot is open, so it equips and only announces itself
+    mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
+    expect(characterStore.character.equippedItemIds).toContain(item.id);
+    expect(document.querySelector('.hero')).not.toBeNull();
+    expect(document.querySelector('.found-row')).toBeNull();
+  });
+
   it('the backdrop does not sell a boss drop', async () => {
     mountWithDrops(1);
     const start = gold();
