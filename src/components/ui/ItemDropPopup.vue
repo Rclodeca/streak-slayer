@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { ITEM_CATALOG, itemDoubleFactor, sellPrice } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
+import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemHero from './ItemHero.vue';
@@ -12,9 +13,15 @@ import ShopBuyButton from '../shop/ShopBuyButton.vue';
 import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
 
-const { current, droppedBy, offer, isFull, accept, dismiss, replace } = useItemDropQueue();
+const { current, droppedBy, offer, isFull, accept, dismiss, replace, settle } = useItemDropQueue();
 // A kill's drops wait until the boss has fallen on screen.
 const { celebrating } = useCelebration();
+// A kill and a death can land in one pass, so the drop waits (hidden) while the hero is down.
+// Rising again can leave a slot free (the setback takes an item): wear it then, not ask what to sell.
+const { isDead } = useDeathScreen();
+watch(isDead, (dead) => {
+  if (!dead) settle();
+});
 const characterStore = useCharacterStore();
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -71,7 +78,7 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
       <!-- The find itself; Light sets it on a night-sky banner. -->
       <div class="found" :class="`rarity-${current.rarity}`">
         <p v-if="droppedBy" class="dropped-by">Spoils of the <span class="dropped-by-name">{{ droppedBy }}</span></p>
-        <div v-if="replacing" class="gear-row found-row">
+        <div v-if="replacing" class="gear-row found-row" :class="`rarity-${current.rarity}`">
           <span class="gear-icon">
             <ItemSparks :rarity="current.rarity" />
             <span class="gear-art">

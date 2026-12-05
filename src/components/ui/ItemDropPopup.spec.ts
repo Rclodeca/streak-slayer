@@ -3,6 +3,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { ITEM_CATALOG, characterGold, sellPrice } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
@@ -127,6 +128,31 @@ describe('ItemDropPopup', () => {
     const dropped = ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
     expect(document.querySelector('.found-row')!.textContent).toContain(dropped.name);
     expect(document.querySelector('.hero')).toBeNull();
+  });
+
+  it('puts the item row in its rarity so the theme can tint its card and socket', () => {
+    mountWithDrops(1);
+    const dropped = ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
+    expect(document.querySelector('.found-row')!.classList.contains(`rarity-${dropped.rarity}`)).toBe(true);
+  });
+
+  it('wears a drop that waited out a death once a slot is free, instead of asking what to sell', async () => {
+    const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 5);
+    const worn = gear.slice(0, 4).map((item) => item.id);
+    const characterStore = useCharacterStore();
+    characterStore.character = { ...characterStore.character, ownedItemIds: gear.map((item) => item.id), equippedItemIds: worn };
+    const { triggerDeath, dismiss } = useDeathScreen();
+    triggerDeath(); // the kill and the fall land in one pass: nothing equips while the hero is down
+    useItemDropQueue().enqueueDrops([gear[4]]);
+    mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
+    // Rise again: the death's setback takes one worn item, freeing a slot.
+    characterStore.character = { ...characterStore.character, ownedItemIds: gear.map((item) => item.id).filter((id) => id !== worn[3]), equippedItemIds: worn.slice(0, 3) };
+    const start = gold();
+    dismiss();
+    await flushPromises();
+    expect(characterStore.character.equippedItemIds).toContain(gear[4].id);
+    expect(gold()).toBe(start);
+    expect(document.querySelector('.swap-sockets')).toBeNull();
   });
 
   it('keeps the big item card where nothing needs choosing', () => {

@@ -109,5 +109,5 @@ export function useItemDropQueue() {
     queue.value = [];
   }
 
-  return { current, droppedBy, offer, isFull, enqueueDrops, offerItem, accept, dismiss, replace, clear };
+  return { current, droppedBy, offer, isFull, enqueueDrops, offerItem, accept, dismiss, replace, clear, settle: processFront };
 }
