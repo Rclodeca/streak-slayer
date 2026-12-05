@@ -126,8 +126,17 @@ function choose() {
             <span v-else class="swap-price"><StatIcon name="gold" :size="13" />{{ gain(item) }}</span>
           </button>
         </div>
-        <div v-if="selected" class="swap-detail" :class="`rarity-${selected.rarity}`">
-          <ItemLines :item="selected" :factor="doubleFactor(selected.id)" />
+        <!-- Every candidate's stats share one cell and only the picked one shows, so the plate is
+             as tall as the tallest and the screen doesn't shift as the pick changes. -->
+        <div v-if="selected" class="swap-detail">
+          <ItemLines
+            v-for="item in candidates"
+            :key="item.id"
+            :item="item"
+            :factor="doubleFactor(item.id)"
+            :class="[`rarity-${item.rarity}`, { shown: item.id === selected.id }]"
+            :aria-hidden="item.id !== selected.id"
+          />
         </div>
       </template>
 
@@ -333,10 +342,18 @@ function choose() {
 }
 
 .swap-detail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   margin-top: 8px;
   padding: 8px 10px;
+}
+
+.swap-detail > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.swap-detail > .shown {
+  visibility: visible;
 }
 
 .swap-cta {

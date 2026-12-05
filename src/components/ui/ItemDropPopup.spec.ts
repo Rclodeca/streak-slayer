@@ -134,6 +134,21 @@ describe('ItemDropPopup', () => {
     expect(sockets().filter((s) => s.classList.contains('selected'))).toHaveLength(1);
   });
 
+  it('keeps every item in the stats plate and shows only the picked one, so the plate never changes size', async () => {
+    mountWithDrops(1);
+    const lines = () => [...document.querySelectorAll('.swap-detail > .gear-text')];
+    const shown = () => lines().filter((el) => el.classList.contains('shown'));
+    expect(lines()).toHaveLength(5);
+    expect(shown()).toHaveLength(1);
+    expect(shown()[0].textContent).toContain(cheapest().name);
+    lines().filter((el) => !el.classList.contains('shown')).forEach((el) => expect(el.getAttribute('aria-hidden')).toBe('true'));
+
+    sockets()[0].click();
+    await flushPromises();
+    expect(shown()).toHaveLength(1);
+    expect(shown()[0].textContent).toContain(dropped().name);
+  });
+
   it('puts the sockets in their rarity so the theme can tint them', () => {
     mountWithDrops(1);
     expect(sockets()[0].classList.contains(`rarity-${dropped().rarity}`)).toBe(true);
