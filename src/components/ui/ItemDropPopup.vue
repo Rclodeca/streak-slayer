@@ -48,19 +48,21 @@ const confirming = computed(() => offer.value !== null && !isFull.value);
 // The screen that asks what to drop: every slot full and nothing to confirm.
 const replacing = computed(() => current.value !== null && !isCurrentEquipped.value && !confirming.value);
 
-// What can leave: the new item first, then the worn ones. The pick is the one tapped, else the
-// worn item that sells for least (the cheapest loss). A new front entry starts over, and a pick
-// that is no longer there falls back the same way.
+// What can leave: the new item first, then the worn ones. The pick is the one tapped, else
+// the item that sells for least (the cheapest loss). A boss drop weighs all of them, and the
+// new item wins a tie (dropping it loses nothing); a purchase weighs only the worn ones, as
+// buying it was already chosen. A new front entry starts over, and a pick that is no longer
+// there falls back the same way.
 const candidates = computed<ItemDef[]>(() => (current.value ? [current.value, ...equippedItems.value] : []));
 const pickedId = ref<string | null>(null);
 watch(current, () => {
   pickedId.value = null;
 });
+const cheapest = (items: ItemDef[]) => items.reduce<ItemDef | null>((low, item) => (!low || sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low), null);
 const selected = computed<ItemDef | null>(() => {
   const picked = candidates.value.find((item) => item.id === pickedId.value);
   if (picked) return picked;
-  const cheapestWorn = equippedItems.value.reduce<ItemDef | null>((low, item) => (!low || sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low), null);
-  return cheapestWorn ?? current.value;
+  return cheapest(offer.value ? equippedItems.value : candidates.value) ?? current.value;
 });
 const isNew = (item: ItemDef) => item.id === current.value?.id;
 const gain = (item: ItemDef) => sellPrice(item.rarity).toLocaleString('en-US');

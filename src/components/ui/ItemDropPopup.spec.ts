@@ -76,11 +76,40 @@ describe('ItemDropPopup', () => {
     sockets().forEach((socket, i) => expect(socket.querySelector('.swap-price')!.textContent!.trim()).toBe(amount(sellPrice(items[i].rarity))));
   });
 
-  it('starts on the worn item that sells for least, never the new item', () => {
+  it('starts on the worn item that sells for least when the new item is dearer', () => {
     mountWithDrops(1);
     expect(selectedIndex()).toBe(1 + worn().indexOf(cheapest()));
     expect(cta().textContent).toContain(`Drop ${cheapest().name}`);
     expect(document.querySelector('.swap-detail')!.textContent).toContain(cheapest().name);
+  });
+
+  // Full slots with named gear, then one queued boss drop or shop offer.
+  function mountWith(wornIds: string[], newId: string, price?: number) {
+    const characterStore = useCharacterStore();
+    characterStore.character = { ...characterStore.character, ownedItemIds: [...wornIds, newId], equippedItemIds: wornIds };
+    const item = ITEM_CATALOG.find((i) => i.id === newId)!;
+    if (price === undefined) useItemDropQueue().enqueueDrops([item]);
+    else useItemDropQueue().offerItem(item, offerOf(price).offer);
+    return mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
+  }
+  const UPPER = ['warlords-greatsword', 'runed-warblade', 'vampiric-fang', 'executioners-axe']; // uncommon and rare
+
+  it('a boss drop that is cheaper than all the gear starts picked: dropping it loses nothing', () => {
+    mountWith(UPPER, 'rusty-blade');
+    expect(selectedIndex()).toBe(0);
+    expect(cta().textContent).toContain('Drop Rusty Hatchet');
+    expect(cta().classList.contains('drop-button')).toBe(true);
+  });
+
+  it('a boss drop that ties the cheapest worn item starts on the new item', () => {
+    mountWith(['rusty-blade', 'warlords-greatsword', 'runed-warblade', 'vampiric-fang'], 'steel-sword');
+    expect(selectedIndex()).toBe(0);
+  });
+
+  it('a purchase starts on the cheapest worn item even when the new item is cheaper', () => {
+    mountWith(UPPER, 'rusty-blade', 120);
+    expect(selectedIndex()).toBe(1);
+    expect(cta().textContent).toContain('Drop Warlord');
   });
 
   it('Drop on a picked worn item sells it and wears the new one', async () => {

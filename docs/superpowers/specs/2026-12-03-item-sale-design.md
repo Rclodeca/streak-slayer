@@ -57,7 +57,7 @@ Which socket is selected first (my call: the worn item with the lowest sale pric
 The replace screen was too tall to fit a phone without scrolling, so it is now "five sockets, one panel, one button":
 
 - The new item is the first socket, marked **New**; the worn items follow (5 across, rack-size sockets). Every socket shows its sale price; on a purchase the new item's socket shows the price being paid.
-- Label: "Drop one to make room". One panel below shows the picked item (name, rarity, bonuses, effect). The first pick is the worn item that sells for least.
+- Label: "Drop one to make room". One panel below shows the picked item (name, rarity, bonuses, effect). The first pick is the item that sells for least: for a boss drop among all five (the new item wins a tie, since dropping it loses nothing), for a purchase among the worn ones only (buying was already chosen).
 - One CTA in the footer follows the pick: **Drop <full name> +N** for any worn item (sells it, wears the new item) and for the new boss drop (sells it); on a purchase, picking the new item turns it into **Don't buy**. There is no second button.
 - A purchase's screen is titled "Make room" and has an X that cancels the purchase, as the backdrop does. A boss drop has neither (still no way out without choosing).
 - The compact new-item row and the "Sell …" wording are gone. The engine, the queue and the shop sheet are unchanged.
