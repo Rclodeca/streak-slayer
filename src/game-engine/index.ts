@@ -221,6 +221,7 @@ export { TONIC_DEFS, buyTonic, potionWindowKey, tonicEffect, tonicState } from '
 export { buyPouch, pouchState } from './vault';
 export {
   SERVICE_DEFS,
+  SERVICE_GATE,
   buyEnchant,
   buyOverdrive,
   buyReroll,

@@ -50,7 +50,9 @@ export function createCharacter(rng: Rng, heroClass?: HeroClass): Character {
     talentsUnlocked: false,
     shopUnlocked: false,
     servicesUnlocked: false,
+    skillworkUnlocked: false,
     looksUnlocked: false,
+    enchantUnlocked: false,
     heroPending: true,
     // Already at the post-rebalance baseline (BASE_STATS is already the
     // reduced value) — must be set here, not left undefined, or this fresh

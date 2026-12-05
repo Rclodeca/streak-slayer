@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { dailyPeriodKey, shopGateOpen, weekStartOf } from '../game-engine';
+import type { ShopGate } from '../game-engine';
 import { useCharacterStore } from '../store/characterStore';
 import { useDebugClockStore } from '../store/debugClockStore';
 import { useShopSeenStore } from '../store/shopSeenStore';
@@ -23,7 +24,7 @@ export function useShopNews() {
     return dailyPeriodKey(debugClockStore.now());
   });
 
-  const open = (gate: 'shop' | 'services' | 'looks') => shopGateOpen(characterStore.character, gate);
+  const open = (gate: ShopGate) => shopGateOpen(characterStore.character, gate);
   const weekKey = computed(() => weekStartOf(todayKey.value));
   const items = computed(() => open('shop') && seenStore.seen.itemsWeek !== weekKey.value);
   const services = computed(() => open('services') && seenStore.seen.servicesStart === '');

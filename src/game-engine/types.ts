@@ -142,14 +142,18 @@ export interface Character {
   // (prestigeRun carries it). Undefined only on a save from before the lock;
   // migrateQuestUnlock settles it.
   questsUnlocked?: boolean;
-  // Whether the Shop tab and its Services and Looks sides are open (see
+  // Whether the Shop tab and its Upgrades and Looks sides are open (see
   // shopUnlocks.ts). A new hero starts sealed (false) until each gate's
   // UNLOCK_LEVELS level, when the level-up popup's Onward sets it; kept through
   // death and prestige. Undefined only on a save from before the gates;
   // migrateShopGates settles them.
   shopUnlocked?: boolean;
   servicesUnlocked?: boolean;
+  // Inside the Upgrades side: Reroll and Overdrive, and Enchant, each open at
+  // their own level (UNLOCK_LEVELS.skillwork, .enchant), kept the same way.
+  skillworkUnlocked?: boolean;
   looksUnlocked?: boolean;
+  enchantUnlocked?: boolean;
   // Whether the Talents tab is open (see talentsOpen in talents.ts). It opens
   // at TALENTS_UNLOCK_LEVEL when the "Talents unlocked" popup is dismissed and
   // stays open through death (resolvePlayerDeathIfDead carries it). A save

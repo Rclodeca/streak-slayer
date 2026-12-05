@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Locked upgrades</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The Upgrades side at level 10: Item slots open, Reroll, Overdrive and Enchant still sealed.
+   Three ways to show a sealed card. Pixel-cut Moonlit only; scenes from public/sprites/services/. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 22px; max-width: 780px; }
+.grid { display: flex; flex-wrap: wrap; gap: 40px 26px; justify-content: center; align-items: flex-start; }
+.col { width: 390px; max-width: 100%; flex: none; }
+.col h2 { font: 600 12px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 3px; text-transform: uppercase; }
+.col > p { margin: 0 0 12px; min-height: 66px; font-size: 15px; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #7d8190; --brass: #d2bb85;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --gold: #f0c64e;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  width: 100%; height: 844px; background: var(--bg); border: 1px solid #000; border-radius: 34px; overflow: hidden; color: var(--text);
+  box-shadow: 0 18px 44px rgba(0,0,0,.5); display: flex; flex-direction: column;
+}
+svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c-gold { color: var(--gold); }
+
+.home { flex: none; background: #07080c; border-bottom: 3px solid #05060a; box-shadow: 0 10px 18px -8px rgba(0,0,0,.7); }
+.crop { height: 150px; overflow: hidden; position: relative; }
+.crop img { position: absolute; left: 50%; top: -20px; width: 432px; height: 232px; margin-left: -216px; image-rendering: pixelated; }
+.switch { display: flex; gap: 4px; margin: 10px 12px; padding: 3px; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #040508; }
+.switch span { flex: 1; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 5px; font: 600 10px 'Cinzel', serif; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); clip-path: var(--px2); }
+.switch span .i { font-size: 14px; }
+.switch .on { background: var(--card); color: var(--ink); box-shadow: inset 0 2px 0 var(--hi); }
+.switch .on .i { color: var(--gold); }
+.switch .sealed { opacity: .6; }
+
+.scroll { flex: 1; overflow: hidden; padding: 4px 12px 0; display: flex; flex-direction: column; gap: 10px; }
+.title { font: 600 13px 'Cinzel', serif; letter-spacing: .24em; color: var(--ink); text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.panel { background: var(--card); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.name { font: 700 19px/1.15 'Alegreya', serif; color: var(--ink); }
+.eff { font-size: 12.5px; color: #cdbf9a; line-height: 1.25; }
+
+.card .velvet { position: relative; height: 128px; overflow: hidden; background: #07080c; }
+.card .velvet img { position: absolute; left: calc(50% - 216px); top: 0; width: 432px; height: 128px; image-rendering: pixelated; }
+.card .body { padding: 10px 12px 12px; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; row-gap: 5px; border-top: 2px solid var(--brass); }
+.card .body .name { grid-column: 1 / -1; }
+.card .body .eff { grid-column: 1; }
+.card .foot { grid-column: 2; grid-row: 2 / span 2; align-self: center; }
+
+.buy { border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; min-width: 76px; padding: 0 12px; background: #2a3348; color: var(--ink); clip-path: var(--px2);
+  box-shadow: inset 2px 2px 0 #4a5672, inset -2px -4px 0 #10141e; font: 700 15px/1 'Alegreya', serif; }
+.buy .i { font-size: 13px; }
+.buy.no { background: #1a1d27; color: var(--dim); box-shadow: inset 2px 2px 0 #262b38, inset -2px -2px 0 #0b0d13; font: 700 13px 'Alegreya Sans'; }
+
+/* A: same card, scene dimmed and greyed, a padlock over it, the button reads the level */
+.a .velvet img { filter: grayscale(1) brightness(.35); }
+.a .velvet .pad { position: absolute; inset: 0; display: grid; place-items: center; }
+.a .velvet .pad .i { font-size: 34px; color: #cdd2dd; stroke-width: 1.8; filter: drop-shadow(0 2px 0 rgba(0,0,0,.7)); }
+.a .sealed-card .name, .a .sealed-card .eff { opacity: .55; }
+.a .sealed-card .body { border-top-color: #3a4256; }
+
+/* B: no scene, a short row — the name, "Opens at level N" and a padlock; opens into the full card when the level lands */
+.b .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; }
+.b .row .lockbox { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #040508; }
+.b .row .lockbox .i { font-size: 20px; color: var(--dim); }
+.b .row .mid { flex: 1; min-width: 0; }
+.b .row .name { font-size: 16px; color: #8f94a2; }
+.b .row .when { font: 700 11px 'Alegreya Sans'; letter-spacing: .1em; text-transform: uppercase; color: var(--brass); margin-top: 2px; }
+
+/* C: the full card, scene kept in colour behind a dark veil with the level in big letters; the effect line stays readable so players know what they're working toward */
+.c .velvet::after { content: ''; position: absolute; inset: 0; background: rgba(5,6,10,.72); }
+.c .velvet .big { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.c .velvet .big .i { font-size: 26px; color: var(--brass); }
+.c .velvet .big b { font: 600 13px 'Cinzel', serif; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); }
+.c .sealed-card .body { border-top-color: #3a4256; }
+
+.tabbar { flex: none; display: flex; justify-content: space-around; padding: 8px 0 22px; border-top: 2px solid #141824; background: #07080c; font-size: 11px; color: var(--dim); }
+.tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tabbar .i { font-size: 20px; }
+.tabbar .lit { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Upgrades — locked cards</h1>
+  <p class="lede">The Upgrades side at level 10: Item slots is open, Reroll, Overdrive and Enchant are sealed. Three ways to show a sealed card. Numbers are stand-ins.</p>
+  <div class="grid">
+    <div class="col"><h2>A · Dimmed card</h2><p>The same four cards in the same order. A sealed one has its scene greyed and dark, a padlock over it, and a button that reads the level. This is what's built now, minus the padlock.</p><div class="phone a" id="PA"></div></div>
+    <div class="col"><h2>B · Short rows</h2><p>A sealed upgrade collapses to a short row with a padlock and "Opens at level 12". Compact, but its scene art and effect text stay hidden until it opens.</p><div class="phone b" id="PB"></div></div>
+    <div class="col"><h2>C · Veiled card</h2><p>The full card, with the scene under a dark veil and the level across it in the brass heading style. The effect line stays readable, so the player sees what they're working toward.</p><div class="phone c" id="PC"></div></div>
+  </div>
+</div>
+<script>
+const ICONS = {
+  coins: '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>',
+  sword: '<path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/>',
+  flask: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+  handcoins: '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  swords: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>',
+  scroll: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  store: '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+  chevrons: '<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const SCENE = (id) => `../../public/sprites/services/${id}-scene.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+
+const DEFS = {
+  slot: ['Item slots', 'Increase item slots by one.'],
+  overdrive: ['Overdrive', 'One habit can be used 2 extra times a period.'],
+  reroll: ['Reroll', "Reroll one habit's damage type."],
+  enchant: ['Enchant', "Greatly increase one item's power."],
+};
+const LEVEL = { slot: 10, overdrive: 12, reroll: 12, enchant: 18 };
+const ORDER = ['slot', 'overdrive', 'reroll', 'enchant'];
+const PRICE = { slot: 255, overdrive: 385, reroll: 145, enchant: 1370 };
+
+const open = (id) => `<article class="panel card"><div class="velvet"><img src="${SCENE(id)}" alt=""></div>
+<div class="body"><div class="name">${DEFS[id][0]}</div><div class="eff">${DEFS[id][1]}</div>
+<div class="foot"><button class="buy">${ic('coins', 'c-gold')}${fmt(PRICE[id])}</button></div></div></article>`;
+
+const shell = (body) => `<div class="home"><div class="crop"><img src="../../public/sprites/home/shop.png" alt=""></div>
+<div class="switch"><span>${ic('sword')}Wares</span><span>${ic('flask')}Supplies</span><span class="on">${ic('handcoins')}Upgrades</span><span class="sealed">${ic('lock')}Looks</span></div></div>
+<div class="scroll"><div class="title">Upgrades</div>${body}</div>
+<div class="tabbar"><span>${ic('swords')}Skills</span><span>${ic('scroll')}Quests</span><span class="lit">${ic('store')}Shop</span><span>${ic('chevrons')}Talents</span><span>${ic('shield')}Hero</span></div>`;
+
+const sealedA = (id) => `<article class="panel card sealed-card"><div class="velvet"><img src="${SCENE(id)}" alt=""><div class="pad">${ic('lock')}</div></div>
+<div class="body"><div class="name">${DEFS[id][0]}</div><div class="eff">${DEFS[id][1]}</div>
+<div class="foot"><button class="buy no" disabled>Level ${LEVEL[id]}</button></div></div></article>`;
+
+const sealedB = (id) => `<article class="panel row"><span class="lockbox">${ic('lock')}</span>
+<div class="mid"><div class="name">${DEFS[id][0]}</div><div class="when">Opens at level ${LEVEL[id]}</div></div></article>`;
+
+const sealedC = (id) => `<article class="panel card sealed-card"><div class="velvet"><img src="${SCENE(id)}" alt=""><div class="big">${ic('lock')}<b>Level ${LEVEL[id]}</b></div></div>
+<div class="body"><div class="name">${DEFS[id][0]}</div><div class="eff">${DEFS[id][1]}</div>
+<div class="foot"><button class="buy no" disabled>Sealed</button></div></div></article>`;
+
+const lay = (sealed) => ORDER.map((id) => (LEVEL[id] <= 10 ? open(id) : sealed(id))).join('');
+document.getElementById('PA').innerHTML = shell(lay(sealedA));
+document.getElementById('PB').innerHTML = shell(lay(sealedB));
+document.getElementById('PC').innerHTML = shell(lay(sealedC));
+</script>
+</body>
+</html>

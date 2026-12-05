@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Crown, HandCoins, ScrollText, Shirt, Sparkle, Store } from 'lucide-vue-next';
+import { Crown, Dices, HandCoins, ScrollText, Shirt, Sparkle, Sparkles, Store } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import {
   effectiveStat,
@@ -92,7 +92,9 @@ const unlocks = computed<Unlock[]>(() => {
     ult: news.ult ? { id: 'ult', name: 'Ultimate', icon: Crown, line: `${news.ult} now strikes ×${TUNING.ULT_MULTIPLIER}.` } : null,
     shop: shopGatePending(character, 'shop') ? { id: 'shop', name: 'Shop', icon: Store, line: 'Gold finds a use.' } : null,
     services: shopGatePending(character, 'services') ? { id: 'services', name: 'Upgrades', icon: HandCoins, line: 'The shopkeeper takes work.' } : null,
+    skillwork: shopGatePending(character, 'skillwork') ? { id: 'skillwork', name: 'Reroll & Overdrive', icon: Dices, line: 'Bend a skill to your will.' } : null,
     looks: shopGatePending(character, 'looks') ? { id: 'looks', name: 'Looks', icon: Shirt, line: 'Wear your victories.' } : null,
+    enchant: shopGatePending(character, 'enchant') ? { id: 'enchant', name: 'Enchant', icon: Sparkles, line: 'Wake the power in your gear.' } : null,
   };
   return (Object.keys(UNLOCK_LEVELS) as UnlockId[]).flatMap((id) => all[id] ?? []);
 });

@@ -1,7 +1,7 @@
 // The shop's Upgrades (the economy rework, §8): more item slots, a skill's
 // damage-type reroll, Overdrive and enchanting an item. Each is bought with
-// gold and used at once on a target the player picks. All four are always
-// open. Each climbs a fixed price ladder (constants/economy.ts): the nth buy
+// gold and used at once on a target the player picks. Each opens at its own
+// level (SERVICE_GATE); once open it stays open. Each climbs a fixed price ladder (constants/economy.ts): the nth buy
 // this run takes the nth step, counted on the character (slotUpgrades,
 // upgradesBought), so a death keeps the count and a prestige starts it over.
 // Pure; composables/useServices.ts runs them against the stores.
@@ -15,6 +15,8 @@ import type { ItemDef } from './items';
 import { TUNING } from './constants/tuning';
 import type { Rng } from './rng';
 import { standing } from './shop';
+import { shopGateOpen } from './shopUnlocks';
+import type { ShopGate } from './shopUnlocks';
 import type { Character, Habit } from './types';
 
 export type ServiceId = 'reroll' | 'overdrive' | 'enchant' | 'slot';
@@ -26,6 +28,9 @@ export const SERVICE_DEFS: readonly { id: ServiceId; name: string; effect: strin
   { id: 'reroll', name: 'Reroll', effect: "Reroll one habit's damage type." },
   { id: 'enchant', name: 'Enchant', effect: "Greatly increase one item's power." },
 ];
+
+/** The gate each upgrade opens with (see shopUnlocks.ts). */
+export const SERVICE_GATE: Record<ServiceId, ShopGate> = { slot: 'services', reroll: 'skillwork', overdrive: 'skillwork', enchant: 'enchant' };
 
 /** Every skill can be rerolled. */
 export function rerollTargets(habits: Habit[]): Habit[] {
@@ -64,22 +69,19 @@ function boughtOf(character: Character, id: ServiceId): number {
 
 /**
  * What a service's card shows: buyable, too dear, nothing to pick a target
- * from (`none`) or every slot step bought (`maxed`, slot only). `bought` is
- * what sets the price (see boughtOf).
+ * from (`none`), every slot step bought (`maxed`, slot only) or not open yet
+ * (`sealed`). `bought` is what sets the price (see boughtOf).
  */
 export function serviceState(
   character: Character,
   habits: Habit[],
   id: ServiceId,
-): { price: number; status: 'buy' | 'short' | 'none' | 'maxed'; bought: number } {
+): { price: number; status: 'buy' | 'short' | 'none' | 'maxed' | 'sealed'; bought: number } {
   const bought = boughtOf(character, id);
-  if (id === 'slot') {
-    const price = slotPrice(bought);
-    if (price === null) return { price: 0, status: 'maxed', bought };
-    return { price, status: characterGold(character) >= price ? 'buy' : 'short', bought };
-  }
-  const price = servicePrice(id, bought);
-  if (!usable(character, habits, id)) return { price, status: 'none', bought };
+  const price = id === 'slot' ? slotPrice(bought) : servicePrice(id, bought);
+  if (price === null) return { price: 0, status: 'maxed', bought };
+  if (!shopGateOpen(character, SERVICE_GATE[id])) return { price, status: 'sealed', bought };
+  if (id !== 'slot' && !usable(character, habits, id)) return { price, status: 'none', bought };
   return { price, status: characterGold(character) >= price ? 'buy' : 'short', bought };
 }
 

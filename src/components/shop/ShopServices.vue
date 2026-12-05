@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { HandCoins } from 'lucide-vue-next';
-import { MAX_EQUIP_SLOTS, SERVICE_DEFS, maxEquipSlots } from '../../game-engine';
+import { MAX_EQUIP_SLOTS, SERVICE_DEFS, SERVICE_GATE, UNLOCK_LEVELS, maxEquipSlots } from '../../game-engine';
 import type { ServiceId } from '../../game-engine';
 import { useServices } from '../../composables/useServices';
 import { useCharacterStore } from '../../store/characterStore';
@@ -11,8 +11,9 @@ import ShopServicePicker from './ShopServicePicker.vue';
 
 // The Upgrades side (docs/mockups/services-rotation.html): work done at once,
 // to a skill, a worn item or the hero. The four gold upgrades (Item slots,
-// Overdrive, Reroll, Enchant), always open, each on a card with its scene and
-// its next price. The streak freeze and the Gold Pouch are on Supplies.
+// Overdrive, Reroll, Enchant), each on a card with its scene and its next
+// price. A card whose upgrade isn't open yet is sealed, its button reading the
+// level it opens at (SERVICE_GATE). The streak freeze and the Gold Pouch are on Supplies.
 const characterStore = useCharacterStore();
 const services = useServices();
 
@@ -26,13 +27,18 @@ const pickerOpen = computed({
   },
 });
 
+/** A sealed upgrade's button: the level it opens at. */
+function sealedLabel(status: string, id: ServiceId): string | undefined {
+  return status === 'sealed' ? `Level ${UNLOCK_LEVELS[SERVICE_GATE[id]]}` : undefined;
+}
+
 const cards = computed(() =>
   SERVICE_DEFS.map((def) => {
     const state = services.state(def.id);
-    const label = state.status === 'none' ? SERVICE_LABELS.none[def.id] : state.status === 'maxed' ? SERVICE_LABELS.maxed : undefined;
+    const label = sealedLabel(state.status, def.id) ?? (state.status === 'none' ? SERVICE_LABELS.none[def.id] : state.status === 'maxed' ? SERVICE_LABELS.maxed : undefined);
     const slots = maxEquipSlots(characterStore.character);
     const change = def.id === 'slot' && slots < MAX_EQUIP_SLOTS ? `${slots} → ${slots + 1} slots` : undefined;
-    return { ...def, price: state.price, buyable: state.status === 'buy', short: state.status === 'short', label, change };
+    return { ...def, price: state.price, buyable: state.status === 'buy', short: state.status === 'short', sealed: state.status === 'sealed', label, change };
   }),
 );
 
@@ -55,6 +61,7 @@ function onService(id: ServiceId) {
       :price="card.price"
       :buyable="card.buyable"
       :short="card.short"
+      :sealed="card.sealed"
       :label="card.label"
       :change="card.change"
       @buy="onService(card.id)"

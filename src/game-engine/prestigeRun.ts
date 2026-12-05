@@ -39,7 +39,9 @@ export function prestigeRun(
     talentsUnlocked: character.talentsUnlocked,
     shopUnlocked: character.shopUnlocked,
     servicesUnlocked: character.servicesUnlocked,
+    skillworkUnlocked: character.skillworkUnlocked,
     looksUnlocked: character.looksUnlocked,
+    enchantUnlocked: character.enchantUnlocked,
     trials: character.trials,
     prestige: rank + 1,
   };

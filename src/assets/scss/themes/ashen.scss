@@ -4781,6 +4781,22 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     border-top: 0;
   }
 
+  // A sealed upgrade (docs/mockups/upgrades-locked.html, A): the scene greyed
+  // and dark under a padlock, the name and text dimmed.
+  .shop-featured.upgrade-card.sealed .service-scene {
+    filter: grayscale(1) brightness(0.35);
+  }
+
+  .shop-featured.upgrade-card.sealed .sealed-lock {
+    color: #cdd2dd;
+    stroke-width: 1.8;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.7));
+  }
+
+  .shop-featured.upgrade-card.sealed :is(.shop-name, .shop-text) {
+    opacity: 0.55;
+  }
+
   // The weekly shop's four: permanent shop tiles, a deal tagged in ember
   // red, a sold one dimmed.
   .shop-week-tile.out {
