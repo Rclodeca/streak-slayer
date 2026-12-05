@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { characterGold } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
-import { useCharacterStore } from '../../store/characterStore';
 import ItemSparks from '../ui/ItemSparks.vue';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
@@ -15,13 +13,11 @@ import ShopItemLines from './ShopItemLines.vue';
 // popup's Replace) and closes it.
 const props = defineProps<{ item: ItemDef | null; price: number; state: 'buy' | 'short' | 'owned' | 'sold' }>();
 const emit = defineEmits<{ buy: []; close: [] }>();
-const characterStore = useCharacterStore();
 const baseUrl = import.meta.env.BASE_URL;
 
 const LABELS = { owned: 'Owned', sold: 'Out of stock' } as const;
 const note = computed(() => {
   if (props.state === 'owned') return 'You wear this.';
-  if (props.state === 'short') return `${(props.price - characterGold(characterStore.character)).toLocaleString('en-US')} gold short.`;
   return undefined;
 });
 </script>
