@@ -3413,6 +3413,21 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--card-ink);
   }
 
+  // Drop and Cancel purchase swap places in one spot: the same height and type size, whatever
+  // the face (pale or stone) or whether a coin sits in the line, so nothing shifts.
+  .swap-cta {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 1rem;
+    font-size: $label-lg;
+    line-height: 1.2;
+  }
+
   .swap-gain {
     @include true-sans(0.875rem, 700);
   }
