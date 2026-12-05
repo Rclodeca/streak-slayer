@@ -3547,7 +3547,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // The Hero tab's rack (HeroDetails): a lifted card of eight sockets, two across,
   // beside the picked item's card. A worn item's socket is lit by its rarity as in its
-  // card; the one picked has a silver ring and the card's pointer is level with it. An
+  // card; the one picked has brass corners round it and the card's pointer is level with it. An
   // unlocked empty slot is a dim socket, a locked one a darker one with a lock.
   .rack {
     @include lifted-card;
@@ -3565,8 +3565,27 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include tier-socket($glow: inset 0 0 18px rgba(170, 220, 240, 0.35));
   }
 
-  .rack-slot.selected .gear-icon {
-    @include tier-socket(2px, 4px, inset 0 0 0 4px var(--moon-solid));
+  // The picked socket wears brass corners just outside it (docs/mockups/rack-selector.html, D).
+  // They sit in the rack's 8px gaps and don't move.
+  .rack-slot.selected {
+    position: relative;
+  }
+
+  .rack-slot.selected::after {
+    $corner: linear-gradient(var(--brass), var(--brass));
+    content: '';
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    background:
+      $corner 0 0 / 11px 3px no-repeat,
+      $corner 0 0 / 3px 11px no-repeat,
+      $corner 100% 0 / 11px 3px no-repeat,
+      $corner 100% 0 / 3px 11px no-repeat,
+      $corner 0 100% / 11px 3px no-repeat,
+      $corner 0 100% / 3px 11px no-repeat,
+      $corner 100% 100% / 11px 3px no-repeat,
+      $corner 100% 100% / 3px 11px no-repeat;
   }
 
   .rack-slot.empty {

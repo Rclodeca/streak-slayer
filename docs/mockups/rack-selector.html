@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Hero rack selector</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The Hero tab's gear bay: the rack beside the card of the picked item. Today the picked socket
+   only gets a thin silver ring inside it (and a small pointer on the card). Four ways to put a
+   selector round it. Pixel-cut on Moonlit; sizes are the 2x phone's (58px socket, 48px art). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #d3d4e4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1500px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #f4f4fa; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 700px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 32px 26px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #f4f4fa; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 366px; font-size: 14px; text-align: center; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --ink: #f4f4fa; --dim: #7b7c96; --moon: #b0b1cb; --brass: #d2bb85;
+  --card: #2d2c50; --hi: #4d4c7e; --lo: #191a28; --lip: #0e0e19;
+  --phys: #e86154; --good: #4ac777; --crit: #d6a24f; --health: #d9566a;
+  --common: #9d9382; --uncommon: #6cc47f; --rare: #5f95e6; --epic: #b57be8; --relic: #f58a35;
+  --px: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --slot: 58px;
+  width: 390px; padding: 16px 12px 20px; background: var(--bg); border: 1px solid #000; border-radius: 30px; box-shadow: 0 18px 44px rgba(0,0,0,.5);
+}
+.head { margin: 0 2px 10px; font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #9c9dac; }
+
+.bay { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: stretch; }
+
+/* the rack: a lifted card of sockets */
+.rack { display: grid; grid-template-columns: repeat(2, var(--slot)); grid-auto-rows: var(--slot); gap: 8px; align-content: start; padding: 8px;
+  background: var(--card); clip-path: var(--px); border-bottom: 3px solid var(--lip); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.rack .slot { position: relative; width: var(--slot); height: var(--slot); }
+.rarity-common { --r: var(--common); --tier: 10%; }
+.rarity-uncommon { --r: var(--uncommon); --tier: 24%; }
+.rarity-rare { --r: var(--rare); --tier: 38%; }
+.rarity-epic { --r: var(--epic); --tier: 52%; }
+.rarity-relic { --r: var(--relic); --tier: 68%; }
+.sock { position: absolute; inset: 0; overflow: hidden; clip-path: var(--px);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--tier), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--tier) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--tier), #000); }
+.sock img { --rim: color-mix(in srgb, var(--r) 55%, #000); position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; transform: translate(-50%, -50%);
+  filter: drop-shadow(1.5px 0 0 var(--rim)) drop-shadow(-1.5px 0 0 var(--rim)) drop-shadow(0 1.5px 0 var(--rim)) drop-shadow(0 -1.5px 0 var(--rim)); }
+.slot.empty .sock, .slot.locked .sock { --r: #414163; --tier: 0%; opacity: .7; }
+.slot.locked .sock { --r: #2a2a40; display: grid; place-items: center; color: #6a6a88; }
+.slot.locked svg { width: 18px; height: 18px; }
+
+/* the picked item's card */
+.card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-content: start; align-items: center; padding: 8px 10px 10px 8px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--r) 28%, var(--lo)) 0, var(--card) 70%); clip-path: var(--px); border-bottom: 3px solid color-mix(in srgb, var(--r) 28%, var(--lip));
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--r) 52%, var(--hi)), inset 2px 0 0 color-mix(in srgb, var(--r) 28%, var(--hi)), inset -2px -2px 0 var(--lo); }
+.card .slot { grid-row: 1 / span 2; }
+.card .name { align-self: end; font: 600 16px 'Alegreya', Georgia, serif; color: var(--ink); line-height: 1.15; }
+.card .rar { align-self: start; font: 600 12.5px 'Alegreya Sans', sans-serif; color: var(--r); text-transform: capitalize; }
+.card .bons { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; font: 700 13px 'Alegreya Sans', sans-serif; color: var(--ink); }
+.card .bons span { display: inline-flex; align-items: center; gap: 5px; }
+.card .bons small { font-weight: 500; font-size: 13px; color: var(--text); }
+.card .fx { grid-column: 1 / -1; font-size: 13px; font-style: italic; color: var(--r); }
+svg.i { width: 14px; height: 14px; flex: none; }
+.wrapcard { position: relative; display: flex; }
+.wrapcard > .card { flex: 1; }
+/* pointer on the card's left edge, level with the picked socket's row (as built today) */
+.wrapcard::before { content: ''; position: absolute; z-index: 2; left: -8px; top: calc(8px + var(--row, 0) * (var(--slot) + 8px) + var(--slot) / 2 - 6px); border: 6px solid transparent; border-left: 0; border-right-color: var(--r); }
+
+/* ---------- selectors (on .slot.picked) ---------- */
+/* 0 — today: a silver ring inside the socket */
+.now .slot.picked .sock { box-shadow: inset 0 0 0 2px #b0b1cb, inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--tier), #000); }
+
+/* A — corner brackets, silver, just outside the socket */
+.a .slot.picked::after { content: ''; position: absolute; inset: -5px; pointer-events: none;
+  --c: var(--moon); --l: 9px; --t: 2px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l) no-repeat; }
+
+/* B — a full pixel-cut frame in silver with a gap, and the frame's lower edge runs to the card as a tab */
+.b .slot.picked::after { content: ''; position: absolute; inset: -5px; pointer-events: none; clip-path: var(--px2);
+  background: var(--moon); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding: 2px; }
+.b .slot.picked::before { content: ''; position: absolute; z-index: 1; left: calc(100% + 5px); top: 50%; width: 7px; height: 2px; margin-top: -1px; background: var(--moon); }
+.b .slot.picked.right::before { display: none; }
+
+/* C — the picked socket lifts: rarity-bright frame and glow, the rest of the rack dims */
+.c .rack:has(.picked) .slot:not(.picked) .sock { filter: brightness(.55) saturate(.7); }
+.c .slot.picked::after { content: ''; position: absolute; inset: -4px; pointer-events: none; clip-path: var(--px2);
+  background: var(--r); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding: 2px; }
+.c .slot.picked { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--r) 70%, transparent)); }
+
+/* D — a game-menu cursor: thick brass corners, no motion */
+.d .slot.picked::after { content: ''; position: absolute; inset: -5px; pointer-events: none;
+  --c: var(--brass); --l: 11px; --t: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l) no-repeat; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Rack selector</h1>
+  <p class="lede">The Hero tab's gear bay. The socket whose card is showing needs to read as picked at a glance. Today it only has a thin silver ring inside the socket, which blends into the rarity rim. Four ways to put a selector round it.</p>
+  <div class="wrap" id="wrap"></div>
+</div>
+
+<script>
+const ICON = {
+  sword: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  crit: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+};
+const svg = (n, color) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="${color || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+
+// Real items from src/game-engine/constants/itemCatalog.ts
+const ITEMS = [
+  { icon: 'bloodthorn-blade', name: 'Bloodcrystal Blade', rarity: 'epic', bons: [['sword', 'var(--phys)', '+45%', 'Physical'], ['heart', 'var(--health)', '+10%', 'Health'], ['crit', 'var(--crit)', '+8%', 'Crit chance']], fx: 'Crits heal 5% of max HP.' },
+  { icon: 'dawnguard-helm', name: 'Dawnguard Helm', rarity: 'epic', bons: [['heart', 'var(--health)', '+20%', 'Health']], fx: 'First hit each day deals half damage.' },
+  { icon: 'duelists-signet', name: "Duelist's Signet", rarity: 'rare' },
+  { icon: 'bulwark-plate', name: 'Bulwark Plate', rarity: 'rare' },
+  { icon: 'ember-heart', name: 'Ember Heart', rarity: 'relic' },
+  { icon: 'archmages-rod', name: "Archmage's Rod", rarity: 'uncommon' },
+  { state: 'empty' },
+  { state: 'locked' },
+];
+const sprite = (i) => `../../public/sprites/items/${i}.png`;
+const slot = (it, picked) => it.state
+  ? `<div class="slot ${it.state}"><div class="sock">${it.state === 'locked' ? svg('lock') : ''}</div></div>`
+  : `<div class="slot rarity-${it.rarity}${picked ? ' picked' : ''}"><div class="sock"><img src="${sprite(it.icon)}" alt="" /></div></div>`;
+
+function phone(cls, pickedIdx) {
+  const p = ITEMS[pickedIdx];
+  const rack = ITEMS.map((it, k) => slot(it, k === pickedIdx)).join('');
+  const bons = p.bons.map(([ic, col, v, l]) => `<span>${svg(ic, col)}${v} <small>${l}</small></span>`).join('');
+  return `<div class="phone ${cls}">
+    <div class="head">Equipment · 6 / 6</div>
+    <div class="bay">
+      <div class="rack">${rack}</div>
+      <div class="wrapcard rarity-${p.rarity}" style="--row:${Math.floor(pickedIdx / 2)}">
+        <div class="card rarity-${p.rarity}">
+          ${slot(p, false)}
+          <span class="name">${p.name}</span><span class="rar">${p.rarity}</span>
+          <div class="bons">${bons}</div>
+          <span class="fx">${p.fx}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const OPTS = [
+  ['now', 'Today', 'A thin silver ring inside the socket. On an epic or relic it nearly vanishes into the rarity rim.'],
+  ['a', 'A · Corner brackets', 'Silver targeting corners just outside the socket. Light, and the socket art stays clear.'],
+  ['b', 'B · Silver frame', 'A full pixel-cut silver frame with a gap, and a short tab linking it toward the card.'],
+  ['c', 'C · Lift and dim', 'The picked socket gets a rarity-coloured frame and glow, and the other sockets dim back.'],
+  ['d', 'D · Game cursor', 'Brass corners, thicker than A, like a menu cursor. Still, no motion.'],
+];
+document.getElementById('wrap').innerHTML = OPTS.map(([c, h, t]) => `<div class="opt"><h2>${h}</h2>${phone(c, 0)}<p>${t}</p></div>`).join('');
+</script>
+</body>
+</html>
