@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import { Lock, TriangleAlert } from 'lucide-vue-next';
-import { ITEM_CATALOG, characterGold, itemDoubleFactor, maxEquipSlots, sellPrice } from '../../game-engine';
+import { computed, nextTick, ref, watch } from 'vue';
+import { Lock } from 'lucide-vue-next';
+import { ITEM_CATALOG, characterGold, itemDoubleFactor, sellPrice } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { useDeathScreen } from '../../composables/useDeathScreen';
@@ -10,7 +10,6 @@ import { useServices } from '../../composables/useServices';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemHero from './ItemHero.vue';
 import ItemLines from './ItemLines.vue';
-import ItemSparks from './ItemSparks.vue';
 import ShopBuyButton from '../shop/ShopBuyButton.vue';
 import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
@@ -46,21 +45,19 @@ const isCurrentEquipped = computed(
 );
 
 // A shop's item for sale (see useItemDropQueue): with a slot open it asks to
-// confirm; with every slot full it asks which worn item to sell, and pays when
-// one is. Closing it, or Cancel, costs nothing.
+// confirm; with every slot full it asks which worn item to scrap, and pays when
+// one is. Closing it costs nothing.
 const confirming = computed(() => offer.value !== null && !isFull.value);
-// The screen that asks what to sell: every slot full and nothing to confirm.
+// The screen that asks what to scrap: every slot full and nothing to confirm.
 const replacing = computed(() => current.value !== null && !isCurrentEquipped.value && !confirming.value);
 const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ? 'Purchase' : 'Item found!'));
 
-const slotCount = computed(() => maxEquipSlots(characterStore.character));
 const gain = (item: ItemDef) => sellPrice(item.rarity).toLocaleString('en-US');
 const amount = (price: number) => price.toLocaleString('en-US');
 
-// Unlock a slot (docs/mockups/make-room-list.html, W2): offered only when the shop
-// would sell one now (open at this level, slots left to buy) and the hero can pay
-// for it, plus the item when it is a purchase in gold. One tap buys the slot and
-// wears the new item in it.
+// Unlock a slot: offered only when the shop would sell one now (open at this level,
+// slots left to buy) and the hero can pay for it, plus the item when it is a purchase
+// in gold. Picked like a row; the key buys the slot and wears the new item in it.
 const slot = computed(() => services.state('slot'));
 const canUnlock = computed(() => {
   if (slot.value.status !== 'buy') return false;
@@ -68,7 +65,7 @@ const canUnlock = computed(() => {
   return characterGold(characterStore.character) >= slot.value.price + itemGold;
 });
 function unlock() {
-  if (!services.buySlot()) return;
+  if (!current.value || !services.buySlot(current.value)) return;
   if (offer.value) {
     accept();
     return;
@@ -76,6 +73,58 @@ function unlock() {
   settle(); // wears the boss drop in the new slot
   dismiss();
 }
+
+// The pick (docs/mockups/make-room-fixes.html): a worn item's id, NEW (a boss drop's
+// "Keep my gear") or SLOT (Unlock a slot). One key does what the pick says.
+const NEW = 'new';
+const SLOT = 'slot';
+const pick = ref<string>(NEW);
+const picked = computed(() => (pick.value === NEW ? current.value : equippedItems.value.find((item) => item.id === pick.value) ?? null));
+
+// It opens on the item that sells for least, the first in slot order on a tie, never an
+// enchanted one; a boss drop weighs the new item too, and it wins a tie.
+function firstPick(): string {
+  const plain = equippedItems.value.filter((item) => doubleFactor(item.id) === 1);
+  const pool = plain.length > 0 ? plain : equippedItems.value;
+  const low = pool.reduce<ItemDef | null>((least, item) => (least === null || sellPrice(item.rarity) < sellPrice(least.rarity) ? item : least), null);
+  if (!offer.value && current.value && (low === null || sellPrice(current.value.rarity) <= sellPrice(low.rarity))) return NEW;
+  return low?.id ?? NEW;
+}
+
+function choose() {
+  if (pick.value === SLOT) unlock();
+  else if (pick.value === NEW) dismiss();
+  else replace(pick.value);
+}
+
+// Only the list scrolls; its foot (and its head, once scrolled) fades into the well.
+const listEl = ref<HTMLElement | null>(null);
+const scrolled = ref(false);
+const atEnd = ref(false);
+function drawFade() {
+  const list = listEl.value;
+  if (!list) return;
+  scrolled.value = list.scrollTop > 2;
+  atEnd.value = list.scrollTop >= list.scrollHeight - list.clientHeight - 2;
+}
+
+watch(
+  () => (replacing.value && !celebrating.value ? current.value : null),
+  async (item) => {
+    if (!item) return;
+    pick.value = firstPick();
+    await nextTick();
+    // The list opens at its top, or as far down as puts the first pick in view.
+    const list = listEl.value;
+    if (list) list.scrollTop = 0;
+    requestAnimationFrame(() => {
+      const row = list?.querySelector<HTMLElement>('[aria-checked="true"]');
+      if (list && row && row.offsetTop + row.offsetHeight > list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight + 6;
+      drawFade();
+    });
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -88,37 +137,71 @@ function unlock() {
     @update:model-value="dismiss"
   >
     <template v-if="current">
-      <!-- The choice (docs/mockups/make-room-list.html): the new item as the big card, a
-           Gear full banner, then each worn item with its stats and its own Sell. -->
-      <template v-if="replacing">
-        <div class="swap-card" :class="`rarity-${current.rarity}`">
-          <span v-if="offer" class="swap-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="15" />{{ amount(offer.price) }}</span>
-          <ItemHero :item="current" :factor="doubleFactor(current.id)" tag="New" short />
+      <!-- Make room (docs/mockups/make-room-fixes.html): the new item on its side card,
+           then every worn item in one well with a radio; the key at the foot scraps the pick. -->
+      <div v-if="replacing" class="make-room">
+        <div class="room-card" :class="[`rarity-${current.rarity}`, { priced: offer }]">
+          <span v-if="offer" class="room-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="15" />{{ amount(offer.price) }}</span>
+          <span class="room-socket">
+            <span class="room-art"><img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" /></span>
+          </span>
+          <ItemLines :item="current" :factor="doubleFactor(current.id)" tag="New" short />
         </div>
-        <p class="full-banner" role="status"><TriangleAlert :size="16" aria-hidden="true" />Gear full! <b>{{ slotCount }}/{{ slotCount }}</b></p>
-        <p class="replace-label">Sell one to make room</p>
-        <ul class="swap-list">
-          <li v-for="(item, index) in equippedItems" :key="item.id" class="swap-row" :class="[`rarity-${item.rarity}`, { enchanted: doubleFactor(item.id) > 1 }]">
-            <span class="gear-icon">
-              <ItemSparks :rarity="item.rarity" :seed="index" />
-              <span class="gear-art">
-                <img :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
+        <p id="room-label" class="room-label">Scrap one to make room</p>
+        <div class="room-well" :class="{ scrolled, 'at-end': atEnd }">
+          <ul ref="listEl" class="room-list" role="radiogroup" aria-labelledby="room-label" @scroll="drawFade">
+            <li
+              v-if="!offer"
+              class="room-row room-new"
+              :class="[`rarity-${current.rarity}`, { sel: pick === NEW }]"
+              role="radio"
+              :aria-checked="pick === NEW"
+              tabindex="0"
+              @click="pick = NEW"
+              @keydown.enter.space.prevent="pick = NEW"
+            >
+              <span class="room-slot">
+                <span class="room-art"><img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" /></span>
               </span>
-            </span>
-            <ItemLines :item="item" :factor="doubleFactor(item.id)" short :class="`rarity-${item.rarity}`" />
-            <button type="button" class="swap-sell primary-button" :aria-label="`Sell ${item.name} for ${gain(item)} gold`" @click="replace(item.id)">
-              <span>Sell</span><span class="swap-gain"><StatIcon name="gold" :size="13" />+{{ gain(item) }}</span>
-            </button>
-          </li>
-          <li v-if="canUnlock" class="swap-row swap-unlock">
-            <span class="gear-icon"><Lock :size="18" aria-hidden="true" /></span>
-            <span class="swap-unlock-text">Unlock a slot</span>
-            <button type="button" class="swap-sell drop-button" :aria-label="`Unlock a slot for ${amount(slot.price)} gold`" @click="unlock">
-              <span class="swap-gain"><StatIcon name="gold" :size="13" />{{ amount(slot.price) }}</span>
-            </button>
-          </li>
-        </ul>
-      </template>
+              <span class="gear-text">
+                <span class="gear-name">{{ current.name }}<span class="item-tag">New</span></span>
+                <span class="room-keep">Keep my gear</span>
+              </span>
+              <span class="room-radio" aria-hidden="true" />
+            </li>
+            <li
+              v-for="item in equippedItems"
+              :key="item.id"
+              class="room-row"
+              :class="[`rarity-${item.rarity}`, { sel: pick === item.id, enchanted: doubleFactor(item.id) > 1 }]"
+              role="radio"
+              :aria-checked="pick === item.id"
+              tabindex="0"
+              @click="pick = item.id"
+              @keydown.enter.space.prevent="pick = item.id"
+            >
+              <span class="room-slot">
+                <span class="room-art"><img :src="`${baseUrl}sprites/${item.icon}.png`" alt="" /></span>
+              </span>
+              <ItemLines :item="item" :factor="doubleFactor(item.id)" short />
+              <span class="room-radio" aria-hidden="true" />
+            </li>
+            <li
+              v-if="canUnlock"
+              class="room-unlock"
+              :class="{ on: pick === SLOT }"
+              role="radio"
+              :aria-checked="pick === SLOT"
+              :aria-label="`Unlock a slot for ${amount(slot.price)} gold`"
+              tabindex="0"
+              @click="pick = SLOT"
+              @keydown.enter.space.prevent="pick = SLOT"
+            >
+              <Lock :size="14" aria-hidden="true" />Unlock a slot for <span class="room-gain"><StatIcon name="gold" :size="13" />{{ amount(slot.price) }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
 
       <template v-else>
         <!-- The find itself; Light sets it on a night-sky banner. -->
@@ -139,12 +222,12 @@ function unlock() {
       </template>
     </template>
 
-    <!-- Pinned to the foot, so the way out is in reach however long the list. -->
+    <!-- Pinned to the foot, so the key is in reach however long the list. Stone when
+         the gear stays (the new item is scrapped), pale when it changes. -->
     <template v-if="replacing && current" #footer>
-      <p v-if="!offer" class="swap-or">Or</p>
-      <button v-if="offer" type="button" class="swap-cta drop-button" @click="dismiss">Cancel</button>
-      <button v-else type="button" class="swap-cta drop-button" @click="dismiss">
-        Drop {{ current.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(current) }}</span>
+      <button type="button" class="room-key" :class="pick === NEW ? 'drop-button' : 'primary-button'" @click="choose">
+        <template v-if="pick === SLOT">Unlock a slot <span class="room-gain"><StatIcon name="gold" :size="13" />{{ amount(slot.price) }}</span></template>
+        <template v-else-if="picked">Scrap {{ picked.name }} <span class="room-gain"><StatIcon name="gold" :size="13" />+{{ gain(picked) }}</span></template>
       </button>
     </template>
   </Modal>
@@ -183,59 +266,6 @@ function unlock() {
   font-weight: 600;
 }
 
-.replace-label {
-  margin: 0.9rem 0 0;
-  color: var(--text);
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-
-/* A recessed slot: rarity hairline, a dark inner bevel and a faint glow. */
-.gear-icon {
-  position: relative;
-  flex-shrink: 0;
-  width: var(--item-slot);
-  height: var(--item-slot);
-  border: 1px solid color-mix(in srgb, var(--rarity) 55%, transparent);
-  border-radius: 4px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--rarity) 22%, transparent), rgba(0, 0, 0, 0.55) 72%);
-  box-shadow:
-    inset 0 0 0 3px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 4px color-mix(in srgb, var(--rarity) 22%, transparent),
-    0 0 14px -6px var(--rarity);
-}
-
-/* Clips the art's transparent padding, which overflows the slot. */
-.gear-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-}
-
-/* Sized for the icons' grid, as on the character modal's gear rows (see
-   main.scss), so every art pixel is a whole number of device pixels. The rim
-   is a dark rarity tone around the silhouette, which thickens thin items. */
-.gear-art img {
-  --rim: color-mix(in srgb, var(--rarity) 55%, #000);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--item-art);
-  height: var(--item-art);
-  transform: translate(-50%, -50%);
-  image-rendering: pixelated;
-  pointer-events: none;
-  filter:
-    drop-shadow(2px 0 0 var(--rim))
-    drop-shadow(-2px 0 0 var(--rim))
-    drop-shadow(0 2px 0 var(--rim))
-    drop-shadow(0 -2px 0 var(--rim))
-    drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
-}
-
 .equipped-note {
   margin: 0.75rem 0 0;
   text-align: center;
@@ -269,19 +299,62 @@ function unlock() {
   min-height: 44px;
 }
 
-
-/* The choice (docs/mockups/make-room-list.html) is a long list, so its popup takes
-   the screen's height, clear of the notch and the home bar, before it scrolls. */
-:global(.modal-content:has(.swap-list)) {
-  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+/* Make room (docs/mockups/make-room-fixes.html): the popup takes the screen's height,
+   clear of the notch and the home bar, and only the well's list scrolls. */
+:global(.modal-backdrop:has(.make-room)) {
+  padding: 10px;
 }
 
-/* The new item's card, its price (a purchase) on the card's corner so it adds no height. */
-.swap-card {
+:global(.modal-content:has(.make-room)) {
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+:global(.modal-content:has(.make-room) .modal-scroll) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1rem 12px 0;
+}
+
+:global(.modal-content:has(.make-room) .modal-header) {
+  flex-shrink: 0;
+}
+
+:global(.modal-content:has(.make-room) .modal-body) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:global(.modal-content:has(.make-room) .modal-footer) {
+  padding: 12px 12px 14px;
+  border-top: 0;
+}
+
+.make-room {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The new item on its side: the art left, its lines right, a purchase's price on the corner. */
+.room-card {
   position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
 }
 
-.swap-cost {
+.room-socket {
+  position: relative;
+  flex: none;
+  width: 108px;
+  height: 108px;
+}
+
+.room-cost {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -289,91 +362,167 @@ function unlock() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
-  font-weight: 700;
+  padding: 3px 10px;
 }
 
-.full-banner {
+.room-card.priced :deep(.gear-name) {
+  padding-right: 84px;
+}
+
+/* Clips the art's transparent padding, which overflows the slot. */
+.room-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The rim is a dark rarity tone around the silhouette, as on the gear rows. */
+.room-art img {
+  --rim: color-mix(in srgb, var(--rarity) 55%, #000);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+  filter:
+    drop-shadow(2px 0 0 var(--rim))
+    drop-shadow(-2px 0 0 var(--rim))
+    drop-shadow(0 2px 0 var(--rim))
+    drop-shadow(0 -2px 0 var(--rim))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
+}
+
+.room-label {
+  flex-shrink: 0;
+  margin: 12px 2px 6px;
+}
+
+.room-well {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 34px;
-  margin: 12px 0 0;
+  min-height: 0;
 }
 
-.full-banner b {
-  margin-left: 2px;
-}
-
-/* Every worn item in one panel, split by rules, each with its own Sell. */
-.swap-list {
+.room-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 4px;
   list-style: none;
-  margin: 6px 0 0;
-  padding: 2px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
-.swap-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 4px 9px 0;
+.room-list::-webkit-scrollbar {
+  display: none;
 }
 
-.swap-row .gear-icon {
+/* The fades: the foot until the end is in view, the head once scrolled. */
+.room-well::before,
+.room-well::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.room-well::after {
+  bottom: 0;
+  height: 36px;
+}
+
+.room-well::before {
+  top: 0;
+  height: 20px;
+  opacity: 0;
+}
+
+.room-well.scrolled::before {
+  opacity: 1;
+}
+
+.room-well.at-end::after {
+  opacity: 0;
+}
+
+/* The 32x32 art at a whole number of device px per art pixel, a socket round it. */
+.room-row {
   display: grid;
-  place-items: center;
-  width: var(--rack-slot);
-  height: var(--rack-slot);
+  grid-template-columns: calc(var(--rack-art) + 8px) 1fr auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 9px 4px;
+  cursor: pointer;
 }
 
-.swap-row .gear-art img {
+.room-row.sel {
+  position: relative;
+  z-index: 1;
+  margin: 0 -2px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.room-slot {
+  position: relative;
+  width: calc(var(--rack-art) + 8px);
+  height: calc(var(--rack-art) + 8px);
+}
+
+.room-slot .room-art img {
   width: var(--rack-art);
   height: var(--rack-art);
 }
 
-.swap-unlock-text {
-  flex: 1;
+.room-row .gear-text {
+  gap: 2px;
 }
 
-.swap-sell {
-  flex-shrink: 0;
+/* The new item's row: its name over "Keep my gear". */
+.room-new .gear-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 84px;
-  min-height: 44px;
-  padding: 0;
-  line-height: 1.1;
 }
 
-/* "Or", between two rules, over Drop or Cancel. */
-.swap-or {
+.room-radio {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin: 0 6px 0 4px;
+  border-radius: 50%;
+}
+
+.room-unlock {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 10px;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  margin: 6px 2px;
+  cursor: pointer;
 }
 
-.swap-or::before,
-.swap-or::after {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: var(--border);
-}
-
-.swap-cta {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-}
-
-.swap-gain {
+.room-gain {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-left: 4px;
+}
+
+.room-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
 }
 </style>

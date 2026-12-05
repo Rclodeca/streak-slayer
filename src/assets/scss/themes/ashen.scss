@@ -508,8 +508,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // Square by default, so diamonds stay sharp, apart from the few things that
   // are round by nature (the hit effects' rings, bolts, motes and pulses among
-  // them). Pixel-cut corners come from clip-path, not radii.
-  *:not(.ring, .seal, .stone, .level-ring, .fx-ring, .fx-orb, .fx-mote, .fx-pulse) {
+  // them, and Make room's radios). Pixel-cut corners come from clip-path, not radii.
+  *:not(.ring, .seal, .stone, .level-ring, .fx-ring, .fx-orb, .fx-mote, .fx-pulse, .room-radio) {
     border-radius: 0;
   }
 
@@ -2895,16 +2895,6 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include plain-label($label-md);
   }
 
-  .replace-label {
-    @include engraved($caps-xs, 0.26em);
-    margin-top: 18px;
-  }
-
-  .replace-label::before,
-  .replace-label::after {
-    content: none;
-  }
-
   // Daily update + missed deadlines (docs/mockups/pixel-turnover.html, C
   // Ledger): every row in one sunk well, split by hairlines instead of cards;
   // the outcome is plain tone-coloured text and "I did this" a tick socket.
@@ -3355,27 +3345,27 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // The tier climbs with the rarity: how much of its colour the slot, the
   // row and the reveal card take (docs/mockups/pixel-hero-tab.html).
-  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-common {
+  :is(.gear-row, .hero, .rack-slot).rarity-common {
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-uncommon {
+  :is(.gear-row, .hero, .rack-slot).rarity-uncommon {
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-rare {
+  :is(.gear-row, .hero, .rack-slot).rarity-rare {
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-epic {
+  :is(.gear-row, .hero, .rack-slot).rarity-epic {
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-relic {
+  :is(.gear-row, .hero, .rack-slot).rarity-relic {
     --tier: 68%;
     --tier-soft: 38%;
   }
@@ -3443,94 +3433,234 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include tier-socket;
   }
 
-  // The item popup's choice (docs/mockups/make-room-list.html): the new item as the
-  // big card on a lifted card, a red Gear full banner, then the worn items in one sunk
-  // well split by rules, each with its sale on a pale Sell; Unlock a slot is the stone row.
-  .swap-card {
+  // Make room (docs/mockups/make-room-fixes.html): the new item on its side card, then
+  // every worn item in one sunk well, each with a radio; the picked one's art greys under
+  // the given-in bad habit's red pixel cross, which breathes. Unlock a slot is a short
+  // dashed row at the foot of the list, picked like the rest. One key scraps the pick.
+  .room-card {
     @include lifted-card;
-    padding: 14px 12px 12px;
   }
 
-  // A purchase's price, on the card's corner: the gold-tinted price plate of the
-  // reveal card (docs/mockups/make-room-list.html).
-  .swap-cost {
+  // Rarity light in a socket, as the mock's (a 3px rim, a 6px bevel).
+  .room-socket {
+    @include pixel-corners(3px);
+    background: radial-gradient(circle, color-mix(in srgb, var(--rarity) 22%, #07090d), #05060a 72%);
+    box-shadow:
+      inset 0 0 0 3px color-mix(in srgb, var(--rarity) 65%, #000),
+      inset 6px 6px 0 #020305,
+      inset -6px -6px 0 color-mix(in srgb, var(--rarity) 32%, #0b0d12);
+  }
+
+  .room-slot {
+    @include pixel-corners(3px);
+    background: radial-gradient(circle, color-mix(in srgb, var(--rarity) 20%, #07090d), #05060a 72%);
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--rarity) 60%, #000),
+      inset 3px 3px 0 #020305,
+      inset -3px -3px 0 color-mix(in srgb, var(--rarity) 30%, #0b0d12);
+  }
+
+  .room-row.enchanted .room-slot {
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--rarity) 60%, #000),
+      inset 3px 3px 0 #020305,
+      inset -3px -3px 0 color-mix(in srgb, var(--rarity) 30%, #0b0d12),
+      inset 0 0 14px rgba(170, 220, 240, 0.35);
+  }
+
+  // A purchase's price: the gold-tinted plate on the card's corner.
+  .room-cost {
     @include true-sans(1rem, 700);
     @include pixel-corners(2px);
-    padding: 3px 10px;
     color: var(--icon-coin);
     background: color-mix(in srgb, var(--icon-coin) 12%, transparent);
   }
 
-  // A red banner with stepped ends (docs/mockups/make-room-list.html, L3).
-  .full-banner {
-    @include engraved($caps-sm, 0.22em);
-    margin: 12px 6px 0;
-    color: #ffe6e0;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
-    background: linear-gradient(#b8433a, #8a2a24);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 200, 190, 0.3),
-      inset 0 -3px 0 rgba(0, 0, 0, 0.3);
-    clip-path: polygon(0 50%, 8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%);
-  }
-
-  .full-banner b {
-    @include true-sans(1rem, 800);
-  }
-
-  .full-banner + .replace-label {
-    margin-top: 14px;
-  }
-
-  .swap-list {
-    @include sunk-well;
-  }
-
-  .swap-row + .swap-row {
-    border-top: 2px solid $line;
-  }
-
-  .swap-row .gear-icon {
-    @include tier-socket(2px, 3px);
-  }
-
-  .swap-row.enchanted .gear-icon {
-    @include tier-socket(2px, 3px, inset 0 0 14px rgba(170, 220, 240, 0.35));
-  }
-
-  .swap-row .gear-name {
+  .make-room .gear-name {
     @include name-serif;
-    font-size: 0.97rem;
+    font-size: 0.96875rem;
     font-size-adjust: none;
     line-height: 1.2;
     color: var(--card-ink);
   }
 
-  // The slot to unlock: an empty socket with a lock in it.
-  .swap-unlock .gear-icon {
-    @include socket(#414163, 2px, 3px);
-    color: var(--spent-text);
+  .make-room .gear-rarity {
+    @include true-sans(0.75rem, 600);
   }
 
-  .swap-unlock-text {
-    @include name-serif;
-    font-size: 1rem;
+  .make-room .gear-enchanted {
+    @include true-sans(0.78125rem, 700);
+  }
+
+  .make-room .gear-bonuses {
+    gap: 0 9px;
+    margin-top: 1px;
+  }
+
+  .make-room .gear-bonus {
+    @include true-sans(0.8125rem, 700);
+    gap: 3px;
+  }
+
+  .make-room .gear-effect {
+    @include true-sans(0.78125rem);
+    line-height: 1.25;
+    font-style: normal;
+    color: var(--rarity);
+  }
+
+  .room-card .gear-name {
+    font-size: 1.125rem;
+    line-height: 1.15;
+  }
+
+  .room-card .gear-rarity {
+    font-size: 0.84375rem;
+  }
+
+  .room-card .gear-bonuses {
+    gap: 2px 10px;
+    margin-top: 4px;
+  }
+
+  .room-card .gear-bonus {
+    font-size: 0.875rem;
+  }
+
+  .room-card .gear-effect {
+    font-size: 0.8125rem;
+    line-height: normal;
+  }
+
+  .room-new .gear-name {
+    font-size: 0.9375rem;
+  }
+
+  .room-keep {
+    @include true-sans(0.75rem, 600);
     color: var(--text);
   }
 
-  // A 42px face on its 3px lip, as the mock: the pale and stone buttons' own padding
-  // would make the two-line key far taller.
-  .swap-sell {
-    @include plain-label($label-md, 700);
+  .room-label {
+    @include engraved(0.625rem, 0.24em);
+    color: var(--text);
+  }
+
+  .room-well {
+    @include sunk-well;
+  }
+
+  .room-well::after {
+    background: linear-gradient(color-mix(in srgb, var(--well) 0%, transparent), color-mix(in srgb, var(--well) 70%, transparent));
+  }
+
+  .room-well::before {
+    background: linear-gradient(color-mix(in srgb, var(--well) 60%, transparent), color-mix(in srgb, var(--well) 0%, transparent));
+  }
+
+  .room-row + .room-row {
+    border-top: 2px solid $line;
+  }
+
+  .room-row.sel {
+    @include pixel-corners(3px);
+    background: #232a3c;
+    box-shadow: inset 0 0 0 2px $brass;
+  }
+
+  .room-row.sel + .room-row,
+  .room-row + .room-row.sel {
+    border-top-color: transparent;
+  }
+
+  .room-row:focus-visible,
+  .room-unlock:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+
+  // The pick: its art greyed and dimmed, the red pixel cross of a given-in bad habit
+  // (StrikeButton) over it, 7 art px at 3.5px (7 device px each on 2x screens).
+  .room-row.sel .room-art {
+    filter: grayscale(0.75) brightness(0.6);
+  }
+
+  .room-row.sel .room-slot::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: 24.5px;
+    height: 24.5px;
+    transform: translate(-50%, -50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d36659' d='M2 2h2v1h1v1h1V3h1V2h2v2H8v1H7v1h1v1h1v2H7V8H6V7H5v1H4v1H2V7h1V6h1V5H3V4H2z'/%3E%3C/svg%3E")
+      center / 24.5px no-repeat;
+    filter:
+      drop-shadow(1px 0 0 rgba(0, 0, 0, 0.7))
+      drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.7))
+      drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7))
+      drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.7));
+    // Breathing: it swells a little and brightens, then settles.
+    animation: ashen-scrap-breathe 2.2s ease-in-out infinite;
+  }
+
+  // A sunk ring, lit brass with a brass dot when picked.
+  .room-radio {
+    background: #07090d;
+    box-shadow:
+      inset 0 0 0 2px #3a4560,
+      inset 2px 2px 0 2px #020305;
+  }
+
+  .room-row.sel .room-radio {
+    box-shadow:
+      inset 0 0 0 2px $brass,
+      inset 2px 2px 0 2px #020305;
+  }
+
+  .room-row.sel .room-radio::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: $brass;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.5);
+  }
+
+  .room-unlock {
+    @include true-sans(0.875rem, 700);
+    color: var(--accent);
+    border: 1px dashed rgba(219, 226, 238, 0.25);
+  }
+
+  .room-unlock.on {
+    color: var(--card-ink);
+    background: #232a3c;
+    border: 2px solid $brass;
+  }
+
+  .room-gain {
+    @include true-sans(0.84375rem, 700);
+    color: var(--icon-coin);
+  }
+
+  // A 42px face on its 3px lip, as the mock.
+  .room-key {
+    @include true-sans(0.9375rem, 700);
     box-sizing: border-box;
     height: 45px;
     min-height: 0;
-    padding: 0;
+    padding: 0 1rem;
   }
 
-  // Moonlit: the popup in the mock's darker, bluer stone (docs/mockups/make-room-list.html),
-  // a step darker than the other popups' frame. Light keeps its Dusk popups.
-  &[data-theme='moonlit'] .modal-content:has(.swap-list) {
+  .room-key.primary-button .room-gain {
+    color: #6b4a0c;
+  }
+
+  // Moonlit: the popup in the mock's darker, bluer stone, a step darker than the other
+  // popups' frame. Light keeps its Dusk popups.
+  &[data-theme='moonlit'] .modal-content:has(.make-room) {
     --frame: #141720;
     --panel-hi: #2a3142;
     --panel-lo: #0a0c11;
@@ -3538,84 +3668,43 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     --card-hi: #333c52;
     --card-lo: #0c0f15;
     --card-lip: #05060a;
+    --card-ink: #f0f3f7;
     --well: #0d1017;
     --sunk-hi: #05070a;
     --sunk-lo: #1a1f2b;
     --stone-face: #232a3a;
     --stone-lip: #0a0c11;
+    --button-fill: #c8d0dd;
+    --button-lip: #7d8595;
+    --button-text: #12141a;
     --text: #a9adb6;
 
-    .swap-card {
+    .room-card {
       background: #1d2540;
     }
 
-    .swap-row + .swap-row {
+    .room-row + .room-row {
       border-top-color: #1a1f2b;
     }
 
-    .modal-footer {
-      border-top-color: #1a1f2b;
+    .room-row.sel + .room-row,
+    .room-row + .room-row.sel {
+      border-top-color: transparent;
     }
-  }
-
-  .swap-sell .swap-gain {
-    font-size: 0.8125rem;
-  }
-
-  .swap-sell.drop-button .swap-gain {
-    color: var(--icon-coin);
-  }
-
-  .swap-or {
-    @include engraved($caps-xs, 0.24em);
-    color: var(--spent-text);
-  }
-
-  .swap-or::before,
-  .swap-or::after {
-    background: $line;
-  }
-
-  // Drop and Cancel swap places in one spot: the same height and type size, whether
-  // or not a coin sits in the line, so nothing shifts.
-  .swap-cta {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    height: 52px;
-    min-height: 52px;
-    padding: 0 1rem;
-    font-size: $label-lg;
-    line-height: 1.2;
-  }
-
-  .swap-gain {
-    @include name-serif(700);
-    font-size: 0.875rem;
-    font-size-adjust: none;
-    line-height: normal;
   }
 
   // The "New" tag on the item being offered: a small brass plate by its name.
   .item-tag {
-    @include plain-label($label-sm, 700);
     @include pixel-corners(2px);
-    padding: 0 4px;
-    font-size: 0.55rem;
-    line-height: 13px;
+    margin-left: 6px;
+    padding: 0 6px;
+    font: 700 10px/16px var(--heading);
+    font-size-adjust: none;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    vertical-align: 2px;
     color: #1b1608;
     background: $brass;
-  }
-
-  // Dark gold on the pale Sell face.
-  .swap-sell.primary-button .swap-gain {
-    color: color-mix(in srgb, var(--icon-coin) 40%, #000);
-  }
-
-  .swap-sell.primary-button .swap-gain .stat-icon {
-    color: inherit;
   }
 
   // The Hero tab's rack (HeroDetails): a lifted card of eight sockets, two across,
@@ -4649,6 +4738,12 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   .shop-card .card-note {
     @include true-sans(0.875rem);
     color: var(--spent-text);
+  }
+
+  // Every slot full: Buy leads to Make room (docs/mockups/make-room-fixes.html, 3).
+  .shop-card .gear-full-note {
+    @include true-sans(0.8125rem, 600);
+    color: #ef9f93;
   }
 
   // A service's seal (docs/mockups/services-art.html, B) sits bare on the card,
@@ -5997,6 +6092,19 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 }
 
+// Make room's scrap cross: it swells a little and brightens, then settles.
+@keyframes ashen-scrap-breathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #{$ashen} .hero-sprite:has(> .sprite)::before,
   #{$ashen} .new-hero .bonfire::before {
@@ -6006,6 +6114,10 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   #{$ashen} .boss-plat,
   #{$ashen} .hero-plat {
     transition: none;
+  }
+
+  #{$ashen} .room-row.sel .room-slot::after {
+    animation: none;
   }
 
   // Still opal, without the light.

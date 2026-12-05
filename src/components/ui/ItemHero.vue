@@ -6,9 +6,7 @@ import ItemSparks from './ItemSparks.vue';
 import StatIcon from './StatIcon.vue';
 import { BOOST_STAT_ICON } from './statIcons';
 
-// `tag` is a small plate beside the name (the drop popup's "New"). `short`
-// shows a bonus as its icon and amount only; its name stays for screen readers.
-const props = withDefaults(defineProps<{ item: ItemDef; factor?: number; tag?: string; short?: boolean }>(), { factor: 1, tag: undefined });
+const props = withDefaults(defineProps<{ item: ItemDef; factor?: number }>(), { factor: 1 });
 
 const baseUrl = import.meta.env.BASE_URL;
 const chips = computed(() => describeItemBonusParts(props.item, props.factor));
@@ -16,13 +14,13 @@ const enchanted = computed(() => props.factor > 1);
 </script>
 
 <template>
-  <div class="hero" :class="[`rarity-${item.rarity}`, { enchanted, short }]">
+  <div class="hero" :class="[`rarity-${item.rarity}`, { enchanted }]">
     <div class="icon-frame">
       <ItemSparks :rarity="item.rarity" />
       <img class="icon" :src="`${baseUrl}sprites/${item.icon}.png`" :alt="item.name" />
     </div>
     <span class="rarity">{{ item.rarity }}</span>
-    <strong class="name">{{ item.name }}<span v-if="tag" class="item-tag">{{ tag }}</span></strong>
+    <strong class="name">{{ item.name }}</strong>
     <div v-if="chips.length" class="bonuses">
       <span v-for="chip in chips" :key="`${chip.stat}${chip.text}`" class="bonus" :class="{ enchanted, drawback: chip.text.startsWith('\u2212') }">
         <StatIcon :name="BOOST_STAT_ICON[chip.stat]" /><span class="bonus-value">{{ chip.text }}</span> <span class="bonus-label">{{ chip.label }}</span>
@@ -140,20 +138,6 @@ const enchanted = computed(() => props.factor > 1);
 .bonus-label {
   color: var(--text);
   font-weight: 500;
-}
-
-.short .bonus-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.item-tag {
-  margin-left: 6px;
-  vertical-align: 3px;
 }
 
 .consumable {

@@ -97,7 +97,9 @@ export function useServices() {
     return true;
   }
 
-  function buySlot(): boolean {
+  // `wearing`: the item the new slot is bought for (the drop popup's Unlock a slot),
+  // which the toast names instead of the slot count.
+  function buySlot(wearing?: ItemDef): boolean {
     const since = Date.now() - lastSlotAt;
     if (since >= 0 && since < SLOT_GUARD_MS) return false;
     const price = priceOf('slot');
@@ -106,7 +108,8 @@ export function useServices() {
     lastSlotAt = Date.now();
     characterStore.setCharacter(result.character);
     activityLogStore.addEntry({ kind: 'item-slots-gained', slots: result.slots, gold: price });
-    toast.show({ art: 'services/slot', title: 'Item slots', text: `${result.slots - 1} → ${result.slots} slots`, tone: 'var(--brass-solid)' });
+    if (wearing) toast.show({ art: 'services/slot', title: 'Slot unlocked', text: `Wearing ${wearing.name}`, tone: 'var(--brass-solid)' });
+    else toast.show({ art: 'services/slot', title: 'Item slots', text: `${result.slots - 1} → ${result.slots} slots`, tone: 'var(--brass-solid)' });
     return true;
   }
 

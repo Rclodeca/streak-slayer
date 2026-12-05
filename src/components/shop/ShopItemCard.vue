@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { TriangleAlert } from 'lucide-vue-next';
+import { maxEquipSlots } from '../../game-engine';
 import type { ItemDef } from '../../game-engine';
+import { useCharacterStore } from '../../store/characterStore';
 import ItemSparks from '../ui/ItemSparks.vue';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
@@ -20,6 +23,13 @@ const note = computed(() => {
   if (props.state === 'owned') return 'You wear this.';
   return undefined;
 });
+
+// With every slot full, Buy leads to Make room (docs/mockups/make-room-fixes.html, 3):
+// say so before the tap.
+const characterStore = useCharacterStore();
+const gearFull = computed(
+  () => (props.state === 'buy' || props.state === 'short') && characterStore.character.equippedItemIds.length >= maxEquipSlots(characterStore.character),
+);
 </script>
 
 <template>
@@ -30,6 +40,7 @@ const note = computed(() => {
       <span class="card-rarity">{{ item.rarity }}</span>
       <div class="card-lines"><ShopItemLines :item="item" /></div>
       <p v-if="note" class="card-note">{{ note }}</p>
+      <p v-if="gearFull" class="gear-full-note"><TriangleAlert :size="13" aria-hidden="true" />Gear full · scrap an item after buying</p>
       <div class="offer-acts">
         <ShopBuyButton verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" :label="state === 'owned' || state === 'sold' ? LABELS[state] : undefined" @buy="emit('buy')" />
         <button type="button" class="drop-button offer-cancel" @click="emit('close')">Cancel</button>
@@ -107,5 +118,17 @@ const note = computed(() => {
 
 .card-note {
   margin: 6px 0 0;
+}
+
+.gear-full-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.gear-full-note + .offer-acts {
+  margin-top: 8px;
 }
 </style>
