@@ -299,14 +299,14 @@ watch(
   min-height: 44px;
 }
 
-/* Make room (docs/mockups/make-room-fixes.html): the popup takes the screen's height,
-   clear of the notch and the home bar, and only the well's list scrolls. */
+/* Make room (docs/mockups/make-room-fixes.html): as tall as the other popups at most,
+   and only the well's list scrolls. */
 :global(.modal-backdrop:has(.make-room)) {
   padding: 10px;
 }
 
 :global(.modal-content:has(.make-room)) {
-  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: 80dvh;
 }
 
 :global(.modal-content:has(.make-room) .modal-scroll) {
