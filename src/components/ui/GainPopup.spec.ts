@@ -52,7 +52,6 @@ describe('GainPopup', () => {
     await wrapper.vm.$nextTick();
     const text = wrapper.find('.gain-popup.show').text();
     expect(text).toContain(`+${expToNextLevel(3) - 80 + 20}`);
-    expect(text).toContain('EXP');
   });
 
   it('counts the whole of every level a big gain passes', async () => {
@@ -72,7 +71,21 @@ describe('GainPopup', () => {
     vi.advanceTimersByTime(400);
     await wrapper.vm.$nextTick();
     const parts = wrapper.findAll('.gain-popup.show .gain-part').map((p) => p.text());
-    expect(parts).toEqual(['+10 EXP', '+60', '+2']);
+    expect(parts).toEqual(['+10', '+60', '+2']);
+    expect(wrapper.findAll('.gain-popup.show .gain-part svg')).toHaveLength(3);
+  });
+
+  it('stays up 3s', async () => {
+    const wrapper = mount(GainPopup);
+    patch({ gold: 1600 });
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(2999);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.gain-popup.show').exists()).toBe(true);
+    vi.advanceTimersByTime(1);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.gain-popup.show').exists()).toBe(false);
   });
 
   it('ignores spending and losses', async () => {
@@ -82,18 +95,6 @@ describe('GainPopup', () => {
     patch({ level: 2 });
     await wrapper.vm.$nextTick();
     vi.advanceTimersByTime(2000);
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('.gain-popup.show').exists()).toBe(false);
-  });
-
-  it('hides 1.9s after showing', async () => {
-    const wrapper = mount(GainPopup);
-    patch({ gold: 1600 });
-    await wrapper.vm.$nextTick();
-    vi.advanceTimersByTime(400);
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find('.gain-popup.show').exists()).toBe(true);
-    vi.advanceTimersByTime(1900);
     await wrapper.vm.$nextTick();
     expect(wrapper.find('.gain-popup.show').exists()).toBe(false);
   });

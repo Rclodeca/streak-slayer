@@ -6,11 +6,11 @@ import { useCharacterStore } from '../../store/characterStore';
 import StatIcon from './StatIcon.vue';
 
 // One plate above the tab bar for what a check, a kill or a claim just paid out
-// (app-ui-pass.html, gainPopup): EXP, then gold, then gems. Gains that land close
-// together (a kill pays EXP and gold at once) wait 400ms and show as one. A loss
-// (spending, a death's toll, a prestige reset) adds nothing.
+// (banners-review.html): EXP, then gold, then gems, each its icon and number.
+// Gains that land close together (a kill pays EXP and gold at once) wait 400ms
+// and show as one. A loss (spending, a death's toll, a prestige reset) adds nothing.
 const FLUSH_MS = 400;
-const SHOW_MS = 1900;
+const SHOW_MS = 3000;
 
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
@@ -70,24 +70,18 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
 <template>
   <div class="gain-popup" :class="{ show: shown }" role="status">
-    <span v-for="part in parts" :key="part.kind" class="gain-part" :class="{ exp: part.kind === 'exp' }">
-      <template v-if="part.kind === 'exp'">+{{ fmt(part.amount) }} <small>EXP</small></template>
-      <template v-else><StatIcon :name="part.kind" :size="15" />+{{ fmt(part.amount) }}</template>
-    </span>
+    <span v-for="part in parts" :key="part.kind" class="gain-part"><StatIcon :name="part.kind" :size="15" />+{{ fmt(part.amount) }}</span>
   </div>
 </template>
 
 <style scoped>
-/* Always night, like the stage's plates, so it keeps the bright coin and gem and its
-   fixed colours in every theme. It floats just above the tab bar (the bar is its
-   positioned parent) and never takes a tap. */
+/* Always night, like the stage's plates, so it keeps the bright EXP, coin and gem
+   and its fixed colours in every theme. GameToast's dock places it, just above the
+   tab bar or a note; it never takes a tap. */
 .gain-popup {
+  --icon-exp: #d8b46a;
   --icon-coin: #f0c64e;
   --icon-gem: #6fd6ea;
-  position: absolute;
-  bottom: calc(100% + 14px);
-  left: 50%;
-  z-index: 70;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -104,7 +98,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
   font-size: 14px;
   font-weight: 700;
   opacity: 0;
-  transform: translate(-50%, 10px);
+  transform: translateY(10px);
   transition:
     opacity 0.2s,
     transform 0.2s;
@@ -112,7 +106,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
 .gain-popup.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 
 .gain-part {
@@ -121,20 +115,10 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
   gap: 4px;
 }
 
-.gain-part.exp {
-  color: var(--exp-color, #e3c26a);
-}
-
-.gain-part small {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gain-popup,
   .gain-popup.show {
-    transform: translate(-50%, 0);
+    transform: none;
     transition: opacity 0.2s;
   }
 }

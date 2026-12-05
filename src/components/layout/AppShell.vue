@@ -38,6 +38,7 @@ import QuestUnlockPopup from '../quests/QuestUnlockPopup.vue';
 import LevelUpPopup from '../ui/LevelUpPopup.vue';
 import EnchantReveal from '../shop/EnchantReveal.vue';
 import ServiceDonePopup from '../shop/ServiceDonePopup.vue';
+import GainPopup from '../ui/GainPopup.vue';
 import GameToast from '../ui/GameToast.vue';
 import ReviveNotice from '../ui/ReviveNotice.vue';
 import BossSkillPopup from '../boss/BossSkillPopup.vue';
@@ -138,7 +139,7 @@ watch(
     <MissedSkillsPopup />
     <EnchantReveal />
     <ServiceDonePopup />
-    <GameToast />
+    <GameToast><GainPopup v-if="isPhone" /></GameToast>
     <QuestMissPopup />
     <BossSkillPopup />
     <LevelUpPopup />

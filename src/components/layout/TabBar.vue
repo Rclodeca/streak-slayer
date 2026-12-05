@@ -9,7 +9,6 @@ import { useQuestStore } from '../../store/questStore';
 import { useTabStore } from '../../store/tabStore';
 import { useShopNews } from '../../composables/useShopNews';
 import { useRuneNews } from '../../composables/useRuneNews';
-import GainPopup from '../ui/GainPopup.vue';
 
 // The phone's bottom bar (docs/mockups/pixel-tabs-final.html): which list
 // shows under the stage. Quests counts what's due today or overdue. The Shop
@@ -72,7 +71,6 @@ const skillsLeft = computed(() => {
 
 <template>
   <div class="tab-bar" role="tablist" aria-label="Lists">
-    <GainPopup />
     <button
       v-for="tab in TABS"
       :key="tab.id"
