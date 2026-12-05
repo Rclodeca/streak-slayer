@@ -4598,6 +4598,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include true-sans(0.875rem);
   }
 
+  // An item's effect line is in its rarity's colour, as on the Hero tab and the drop popup.
+  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-effect {
+    color: var(--rarity);
+  }
+
   .shop-card .shop-effect {
     @include true-sans(0.875rem, 600);
   }
