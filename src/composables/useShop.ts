@@ -1,7 +1,7 @@
 // The shop run against the stores (rules in game-engine/shop.ts and
 // supplies.ts): draws this week's four onto the account, buys from them or
 // from the permanent shop with the character's gold, restocks the four for
-// gems, and buys potions.
+// gold once a week and gems after, and buys potions.
 // An item, weekly or permanent, is bought from its card (ShopItemCard): with
 // a slot open at once, else offered in the drop popup and paid for there on
 // Replace (there's no inventory).
@@ -21,7 +21,6 @@ import {
   ITEM_CATALOG,
   maxEquipSlots,
   restockState,
-  RESTOCK_GEMS,
   TONIC_DEFS,
   tonicState,
   weekDaysLeft,
@@ -77,7 +76,7 @@ export function useShop() {
     return stock && stock.weekKey === weekStartOf(todayKey.value) ? stock : null;
   });
   const daysLeft = computed(() => weekDaysLeft(todayKey.value));
-  const restockRow = computed(() => restockState(accountStore.account, todayKey.value));
+  const restockRow = computed(() => restockState(accountStore.account, characterStore.character, todayKey.value));
 
   /** Draws this week's four if the account has none for this week (first look, a new Monday). */
   function ensureStock(): void {
@@ -129,10 +128,12 @@ export function useShop() {
     return true;
   }
 
-  /** Spends the restock's gems and redraws the week's four. False (nothing spent) once used today, too few gems, or a fallen hero. */
+  /** Pays the restock key (gold once a week, else gems) and redraws the week's four. False (nothing spent) once used, too dear, or a fallen hero. */
   function restock(): boolean {
-    if (!accountStore.restockWeek(characterStore.character, today(), rng)) return false;
-    activityLogStore.addEntry({ kind: 'shop-restocked', gems: RESTOCK_GEMS });
+    const result = accountStore.restockWeek(characterStore.character, today(), rng);
+    if (!result) return false;
+    characterStore.setCharacter(result.character);
+    activityLogStore.addEntry(result.currency === 'gold' ? { kind: 'shop-restocked', gold: result.price } : { kind: 'shop-restocked', gems: result.price });
     return true;
   }
 

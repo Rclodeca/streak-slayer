@@ -112,11 +112,16 @@ describe('useShop', () => {
     expect(characterStore.character.gold).toBe(1000);
   });
 
-  it('restock spends 15 gems, redraws the four and logs it, once a day', () => {
-    const { shop } = stocked();
+  it('the first restock takes 250 gold, then 15 gems once a day, each redrawn and logged', () => {
+    const { characterStore, shop } = stocked(300);
     const accountStore = useAccountStore();
     accountStore.account.gems = 30;
-    expect(shop.restockRow.value.status).toBe('buy');
+    expect(shop.restockRow.value).toMatchObject({ currency: 'gold', status: 'buy' });
+    expect(shop.restock()).toBe(true);
+    expect(characterStore.character.gold).toBe(50);
+    expect(accountStore.account.gems).toBe(30);
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-restocked', gold: 250 });
+    expect(shop.restockRow.value).toMatchObject({ currency: 'gems', status: 'buy' });
     expect(shop.restock()).toBe(true);
     expect(accountStore.account.gems).toBe(15);
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-restocked', gems: 15 });

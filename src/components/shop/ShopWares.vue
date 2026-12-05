@@ -13,7 +13,8 @@ import ShopItemCard from './ShopItemCard.vue';
 
 // The Wares side (docs/mockups/shop-wares.html, C): the weekly shop's four as
 // permanent shop tiles, items never found at full price and deals (found
-// before) at 30%, with the gem restock under them; then the permanent
+// before) at 30%, with the restock under them (gold once a week, then
+// gems); then the permanent
 // shop (#catalog) as one icon grid, best rarity first, every common and every
 // item found, each priced at 60% on a strip under its art. Tapping an item,
 // weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
@@ -107,7 +108,7 @@ function buyPicked() {
         <template v-if="restockLabel">{{ restockLabel }}</template>
         <template v-else>
           <RefreshCw :size="14" aria-hidden="true" />Restock
-          <span class="price" :aria-label="`${shop.restockRow.value.gems} gems`"><StatIcon name="gems" :size="13" />{{ shop.restockRow.value.gems }}</span>
+          <span class="price" :aria-label="`${shop.restockRow.value.price} ${shop.restockRow.value.currency}`"><StatIcon :name="shop.restockRow.value.currency" :size="13" />{{ shop.restockRow.value.price }}</span>
         </template>
       </button>
     </div>

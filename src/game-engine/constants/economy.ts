@@ -92,6 +92,8 @@ export const WEEKLY_STOCK: StockRules = {
 /** A restock of the week's four: gems, and how many a day. */
 export const RESTOCK_GEMS = 15;
 export const RESTOCK_CAP = 1;
+/** The week's first restock, once a week: gold (about a day's gold in climbs I–II). */
+export const RESTOCK_GOLD = 250;
 
 /** The 5th, 6th, 7th and 8th item slots. */
 export const SLOT_PRICES = [255, 535, 780, 1040] as const;

@@ -229,31 +229,53 @@ describe('the weekly stock', () => {
   describe('restocking', () => {
     const rich = (gems: number) => ({ ...stocked(12), gems });
 
-    it('reads buy with 15 gems, short with 14, used after one restock that day, and buy again the next day', () => {
-      expect(restockState(rich(15), WED)).toEqual({ gems: 15, status: 'buy' });
-      expect(restockState(rich(14), WED).status).toBe('short');
-      const once = restockWeek(rich(30), makeCharacter({ level: 12 }), WED, createRng(4))!;
-      expect(restockState(once, WED).status).toBe('used');
-      expect(restockState(once, '2026-12-03').status).toBe('buy');
+    const poor = makeCharacter({ level: 12, gold: 249 });
+    const flush = makeCharacter({ level: 12, gold: 300 });
+    const goldSpent = (account: Account) => ({ ...account, weeklyStock: { ...account.weeklyStock!, goldRestocked: true } });
+
+    it('the week\'s first restock costs 250 gold, once a week', () => {
+      expect(restockState(rich(30), flush, WED)).toEqual({ currency: 'gold', price: 250, status: 'buy' });
+      const after = restockWeek(rich(30), flush, WED, createRng(4))!;
+      expect(after).toMatchObject({ currency: 'gold', price: 250 });
+      expect(after.character.gold).toBe(50);
+      expect(after.account.gems).toBe(30);
+      expect(after.account.weeklyStock).toMatchObject({ weekKey: MON, goldRestocked: true });
+      expect(after.account.weeklyStock!.restocks).toBeUndefined();
+      expect(ids(after.account)).not.toEqual(ids(rich(30)));
+      expect(restockState(after.account, flush, WED)).toEqual({ currency: 'gems', price: 15, status: 'buy' });
+      expect(restockState(after.account, flush, '2026-12-06').currency).toBe('gems');
+    });
+
+    it('shows the gem key while the hero is short of the gold one, and the gold one when both are short', () => {
+      expect(restockState(rich(30), poor, WED)).toEqual({ currency: 'gems', price: 15, status: 'buy' });
+      expect(restockState(rich(14), poor, WED)).toEqual({ currency: 'gold', price: 250, status: 'short' });
+    });
+
+    it('then reads buy with 15 gems, short with 14, used after one restock that day, and buy again the next day', () => {
+      expect(restockState(goldSpent(rich(15)), flush, WED)).toEqual({ currency: 'gems', price: 15, status: 'buy' });
+      expect(restockState(goldSpent(rich(14)), flush, WED).status).toBe('short');
+      const once = restockWeek(goldSpent(rich(30)), flush, WED, createRng(4))!.account;
+      expect(restockState(once, flush, WED).status).toBe('used');
+      expect(restockState(once, flush, '2026-12-03').status).toBe('buy');
     });
 
     it('takes 15 gems and redraws the four, keeping the week and its dry count', () => {
-      const before = { ...rich(30), weeklyStock: { ...rich(30).weeklyStock!, dryStocks: 1 } };
-      const after = restockWeek(before, makeCharacter({ level: 12 }), WED, createRng(4))!;
-      expect(after.gems).toBe(15);
-      expect(after.weeklyStock).toMatchObject({ weekKey: MON, dryStocks: 1, restockDayKey: WED, restocks: 1 });
-      expect(after.weeklyStock!.wares).toHaveLength(4);
-      expect(ids(after)).not.toEqual(ids(before));
+      const before = { ...rich(30), weeklyStock: { ...rich(30).weeklyStock!, dryStocks: 1, goldRestocked: true } };
+      const after = restockWeek(before, flush, WED, createRng(4))!;
+      expect(after.account.gems).toBe(15);
+      expect(after.character.gold).toBe(300);
+      expect(after.account.weeklyStock).toMatchObject({ weekKey: MON, dryStocks: 1, restockDayKey: WED, restocks: 1 });
+      expect(after.account.weeklyStock!.wares).toHaveLength(4);
+      expect(ids(after.account)).not.toEqual(ids(before));
     });
 
     it('restocks nothing when used, short, without this week\'s stock, or for a fallen hero', () => {
-      const hero = makeCharacter({ level: 12 });
-      const once = restockWeek(rich(30), hero, WED, createRng(4))!;
-      expect(restockWeek(once, hero, WED, createRng(5))).toBeNull();
-      expect(restockWeek(rich(14), hero, WED, createRng(5))).toBeNull();
-      expect(restockWeek({ ...createAccount(), gems: 30 }, hero, WED, createRng(5))).toBeNull();
-      expect(restockWeek(rich(30), hero, '2026-12-07', createRng(5))).toBeNull();
-      expect(restockWeek(rich(30), { ...hero, currentHealth: 0 }, WED, createRng(5))).toBeNull();
+      const once = restockWeek(goldSpent(rich(30)), poor, WED, createRng(4))!.account;
+      expect(restockWeek(once, poor, WED, createRng(5))).toBeNull();
+      expect(restockWeek(rich(14), poor, WED, createRng(5))).toBeNull();
+      expect(restockWeek({ ...createAccount(), gems: 30 }, flush, WED, createRng(5))).toBeNull();
+      expect(restockWeek(rich(30), flush, '2026-12-07', createRng(5))).toBeNull();
+      expect(restockWeek(rich(30), { ...flush, currentHealth: 0 }, WED, createRng(5))).toBeNull();
     });
   });
 });

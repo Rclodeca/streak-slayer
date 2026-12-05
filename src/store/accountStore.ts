@@ -34,12 +34,12 @@ export const useAccountStore = defineStore('account', {
       if (account !== this.account) this.account = account;
     },
 
-    /** Spends the restock's gems and redraws the week's four; false (nothing spent) unless the key reads buy (see restockWeek). */
-    restockWeek(character: Character, dayKey: string, rng: Rng): boolean {
-      const account = restockWeek(this.account, character, dayKey, rng);
-      if (!account) return false;
-      this.account = account;
-      return true;
+    /** Pays the restock key and redraws the week's four; the hero to keep (gold taken for a gold restock), or null (nothing spent) unless the key reads buy (see restockWeek). */
+    restockWeek(character: Character, dayKey: string, rng: Rng): { character: Character; currency: 'gold' | 'gems'; price: number } | null {
+      const result = restockWeek(this.account, character, dayKey, rng);
+      if (!result) return null;
+      this.account = result.account;
+      return { character: result.character, currency: result.currency, price: result.price };
     },
 
     /** Replaces the week's stock (a ware bought). */

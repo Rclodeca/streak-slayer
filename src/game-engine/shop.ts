@@ -1,13 +1,14 @@
 // The shop's Wares side (the economy rework, stage 2; spec §7): this week's
 // four, items the account never found (deals when none fit), on the account
-// so a death or a prestige keeps them, redrawn for gems once a day; and the
+// so a death or a prestige keeps them, redrawn for gold once a week and for
+// gems once a day; and the
 // permanent shop at 60%, every common and every item found.
 // Selling a swapped-out item too. The potions are in supplies.ts. Everything
 // here is pure; composables/useShop.ts runs it against the stores.
 
 import { foundOf, spendGems } from './account';
 import type { Account } from './account';
-import { CATALOG_ALL, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, WEEKLY_STOCK, catalogPrice, dealPrice, sellPrice } from './constants/economy';
+import { CATALOG_ALL, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, RESTOCK_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, sellPrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
 import { characterGold } from './gold';
 import { ITEM_CATALOG, availableRelics, recordRelicEarned } from './items';
@@ -144,22 +145,36 @@ export function buyWeekly(account: Account, character: Character, itemId: string
   return { account: { ...account, weeklyStock: { ...week, wares } }, character: recordRelicEarned(bought, itemId), item, price };
 }
 
-/** The restock key on `dayKey`: its gems, and whether it can be bought, is too dear, or has been used RESTOCK_CAP times today. */
-export function restockState(account: Account, dayKey: string): { gems: number; status: 'buy' | 'short' | 'used' } {
+type RestockStatus = 'buy' | 'short' | 'used';
+
+/**
+ * The restock key on `dayKey`: the week's first restock costs RESTOCK_GOLD
+ * once a week, every other RESTOCK_GEMS, RESTOCK_CAP times a day. The gold
+ * key shows while it's unused, unless the hero is short of its gold and the
+ * gem key can be bought.
+ */
+export function restockState(account: Account, character: Character, dayKey: string): { currency: 'gold' | 'gems'; price: number; status: RestockStatus } {
   const week = account.weeklyStock;
   const used = week?.restockDayKey === dayKey ? (week.restocks ?? 0) : 0;
-  const status = used >= RESTOCK_CAP ? 'used' : account.gems < RESTOCK_GEMS ? 'short' : 'buy';
-  return { gems: RESTOCK_GEMS, status };
+  const gems: RestockStatus = used >= RESTOCK_CAP ? 'used' : account.gems < RESTOCK_GEMS ? 'short' : 'buy';
+  const gold: RestockStatus = week?.goldRestocked ? 'used' : characterGold(character) < RESTOCK_GOLD ? 'short' : 'buy';
+  if (gold === 'buy' || (gold === 'short' && gems !== 'buy')) return { currency: 'gold', price: RESTOCK_GOLD, status: gold };
+  return { currency: 'gems', price: RESTOCK_GEMS, status: gems };
 }
 
-/** Spends RESTOCK_GEMS and redraws this week's four (no forced relic, the dry count kept). Null unless the key reads `buy`, without this week's stock, or for a fallen hero. */
-export function restockWeek(account: Account, character: Character, dayKey: string, rng: Rng): Account | null {
+/** Pays the restock key's price and redraws this week's four (no forced relic, the dry count kept). Null unless the key reads `buy`, without this week's stock, or for a fallen hero. */
+export function restockWeek(account: Account, character: Character, dayKey: string, rng: Rng): { account: Account; character: Character; currency: 'gold' | 'gems'; price: number } | null {
   const week = account.weeklyStock;
-  if (!week || week.weekKey !== weekStartOf(dayKey) || !standing(character) || restockState(account, dayKey).status !== 'buy') return null;
-  const paid = spendGems(account, RESTOCK_GEMS)!;
-  const restocks = (week.restockDayKey === dayKey ? (week.restocks ?? 0) : 0) + 1;
-  const stock: WeeklyStock = { ...week, wares: drawWeek(paid, character, rng, false, week.dryStocks).wares, restockDayKey: dayKey, restocks };
-  return { ...paid, weeklyStock: stock };
+  const key = restockState(account, character, dayKey);
+  if (!week || week.weekKey !== weekStartOf(dayKey) || !standing(character) || key.status !== 'buy') return null;
+  const byGold = key.currency === 'gold';
+  const paid = byGold ? account : spendGems(account, RESTOCK_GEMS)!;
+  const wares = drawWeek(paid, character, rng, false, week.dryStocks).wares;
+  const stock: WeeklyStock = byGold
+    ? { ...week, wares, goldRestocked: true }
+    : { ...week, wares, restockDayKey: dayKey, restocks: (week.restockDayKey === dayKey ? (week.restocks ?? 0) : 0) + 1 };
+  const hero = byGold ? { ...character, gold: characterGold(character) - RESTOCK_GOLD } : character;
+  return { account: { ...paid, weeklyStock: stock }, character: hero, currency: key.currency, price: key.price };
 }
 
 /** Whether the permanent shop sells `item`: every common, and every item the account found. */

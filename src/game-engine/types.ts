@@ -250,6 +250,8 @@ export interface WeeklyStock {
   dryStocks: number;
   restockDayKey?: string;
   restocks?: number;
+  /** The week's gold restock has been used. */
+  goldRestocked?: boolean;
 }
 
 /** A potion on the Supplies side (see supplies.ts). */

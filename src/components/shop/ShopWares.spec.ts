@@ -98,11 +98,15 @@ describe('ShopWares', () => {
     expect(document.body.querySelector('.card-note')?.textContent).toBe('You wear this.');
   });
 
-  it('greys the restock key once it has been used today', async () => {
+  it('prices the restock key in gold first, then gems, and greys it once both are used', async () => {
     const accountStore = useAccountStore();
     accountStore.account.gems = 30;
     const wrapper = mount(ShopWares);
     const key = () => wrapper.find('.shop-restock-key');
+    expect(key().find('.price').attributes('aria-label')).toBe('250 gold');
+    await key().trigger('click');
+    expect(useCharacterStore().character.gold).toBe(99750);
+    expect(key().find('.price').attributes('aria-label')).toBe('15 gems');
     expect(key().attributes('disabled')).toBeUndefined();
     await key().trigger('click');
     expect(accountStore.account.gems).toBe(15);

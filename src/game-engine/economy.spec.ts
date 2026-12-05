@@ -12,6 +12,7 @@ import {
   LEVEL_GEM_MILESTONES,
   RESTOCK_CAP,
   RESTOCK_GEMS,
+  RESTOCK_GOLD,
   REVIVE_GEMS,
   SKIN_PRICES,
   SLOT_PRICES,
@@ -159,7 +160,7 @@ describe('the weekly stock and the permanent shop', () => {
     expect(CATALOG_ALL).toEqual(['common']);
   });
 
-  it('stocks 4 a week by level band, and restocks for 15 gems once a day', () => {
+  it('stocks 4 a week by level band, and restocks for 250 gold once a week and 15 gems once a day', () => {
     expect(WEEKLY_STOCK).toEqual({
       size: 4,
       bands: [
@@ -170,6 +171,6 @@ describe('the weekly stock and the permanent shop', () => {
       relicAfterDry: 2,
       unfoundOnly: true,
     });
-    expect([RESTOCK_GEMS, RESTOCK_CAP]).toEqual([15, 1]);
+    expect([RESTOCK_GOLD, RESTOCK_GEMS, RESTOCK_CAP]).toEqual([250, 15, 1]);
   });
 });
