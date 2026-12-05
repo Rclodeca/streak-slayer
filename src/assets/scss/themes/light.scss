@@ -307,13 +307,20 @@ $light: ":root[data-theme='light']";
   top: -1px;
 }
 
-// ---------- Trials: white cards, a brass tile for the icon ----------
-// The dark sockets are Moonlit's; here the icon sits on a brass tile with a
+// ---------- Trials: white cards, a sun-gold tile for the icon ----------
+// Moonlit's sun gold is too pale for white cards, so it goes deeper here.
+#{$light} .trial {
+  --sun: #b38600;
+  --sun-solid: #c29100;
+  --on-sun: #fff;
+}
+
+// The dark sockets are Moonlit's; here the icon sits on a gold tile with a
 // white glyph, as the level-up's side card did.
 #{$light} .trial .trial-socket {
   color: #fff;
-  background: var(--brass-solid);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brass-solid) 70%, #000);
+  background: var(--sun-solid);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sun-solid) 70%, #000);
 }
 
 // The count sits on a light well, so no black halo.
@@ -323,5 +330,5 @@ $light: ":root[data-theme='light']";
 }
 
 #{$light} .trial .trial-pay {
-  color: var(--brass);
+  color: var(--sun);
 }

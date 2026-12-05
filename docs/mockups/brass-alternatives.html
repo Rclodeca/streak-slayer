@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Brass alternatives</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* "Brass" (Moonlit #d2bb85) is the pale yellow on the Challenges modal. It is also
+   the game's whole "earned" colour: rank pips, purse plates, quest boxes, talent
+   nodes, level-up, How to Play. So the pick changes all of them. Each column shows
+   the Challenges modal in one candidate, plus the other places it lands. Pixel-cut, Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1500px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; text-transform: uppercase; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+.row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.opt { width: 340px; max-width: 100%; }
+.opt h2 { font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 4px; text-transform: uppercase; text-align: center; }
+.opt > p { margin: 0 0 12px; font-size: 14px; text-align: center; min-height: 40px; }
+.sw { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.sw i { width: 46px; height: 18px; display: block; }
+.sw code { font: 700 11px monospace; color: #8a8aa6; align-self: center; margin-left: 6px; }
+
+.modal {
+  --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --moon-solid: #b0b1cb;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --gem: #6fd6ea; --coin: #e9b949;
+  --field: #0e0e19; --sunk-hi: #050509; --sunk-lo: #2a2a44;
+  --struck-card: #1d1d30; --struck-hi: #2a2a42; --struck-lo: #121220; --struck-ink: #7c7c94;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; color: var(--text);
+}
+.modal svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.m-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 2px solid #0e0e19; }
+.m-head .medal { width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.m-head .ttl { flex: 1; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #f0f3f7; }
+.m-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.card { display: flex; gap: 12px; padding: 10px 12px 10px 10px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.card.ready { box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo), inset 0 0 0 3px color-mix(in srgb, var(--brass) 55%, #000); }
+.card.done { background: var(--struck-card); box-shadow: inset 2px 2px 0 var(--struck-hi), inset -2px -2px 0 var(--struck-lo); }
+.card.done .nm { color: var(--struck-ink); text-decoration: line-through; text-decoration-color: rgba(223,224,240,.3); }
+.card.done .sock { opacity: .45; }
+.sock { width: 42px; height: 42px; flex: none; display: grid; place-items: center; color: var(--moon-solid); background: #1c1c33; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #0b0b16, inset -2px -2px 0 var(--card-hi); }
+.sock svg { width: 22px; height: 22px; }
+.mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nmrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nm { font: 700 17px/1.2 'Alegreya', serif; color: var(--text-h); }
+.deed { font-size: 13.5px; line-height: 1.3; }
+.pay { display: inline-flex; align-items: center; gap: 8px; font: 700 15px 'Alegreya', serif; color: var(--brass); white-space: nowrap; }
+.pay span { display: inline-flex; align-items: center; gap: 3px; }
+.pay svg { width: 15px; height: 15px; }
+.pay .m svg { color: var(--gem); } .pay .g svg { color: var(--coin); }
+.well { position: relative; display: block; height: 14px; background: var(--field); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.well i { position: absolute; left: 2px; top: 2px; bottom: 2px; background: var(--brass); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--brass) 60%, #fff), inset 0 -2px 0 var(--brass-solid); }
+.well b { position: absolute; right: 5px; top: 0; bottom: 0; display: flex; align-items: center; font: 800 11px 'Alegreya Sans'; color: var(--text-h); text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.st { font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); }
+.rung { font: 800 11px 'Alegreya Sans'; letter-spacing: .1em; text-transform: uppercase; color: #9a9ab8; }
+.row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pips { display: flex; gap: 3px; }
+.pips i { width: 9px; height: 9px; background: #14142a; box-shadow: inset 1px 1px 0 #050509, inset -1px -1px 0 #34345a; }
+.pips i.paid { background: var(--brass); box-shadow: inset 0 -2px 0 var(--brass-solid); }
+.pips i.waiting { background: transparent; box-shadow: inset 0 0 0 2px var(--brass); }
+/* Claim is the silver key in the app (not brass) */
+.claim { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; background: #cfd0e2; color: #1d1d2c; clip-path: var(--px2); box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.18); font: 800 14px 'Alegreya Sans'; letter-spacing: .04em; }
+.ladder { list-style: none; margin: 4px 0 0; padding: 8px 0 0; display: flex; flex-direction: column; border-top: 2px solid #1f1f38; }
+.ladder li { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--text-h); }
+.ladder .dd { flex: 1; }
+.mk { width: 20px; height: 20px; display: grid; place-items: center; color: var(--on-brass); clip-path: var(--px2); }
+.mk svg { width: 13px; height: 13px; stroke-width: 3; }
+li.paid .mk { background: var(--brass); }
+li.paid .dd { color: var(--struck-ink); text-decoration: line-through; text-decoration-color: rgba(223,224,240,.3); }
+li.paid .pay { color: var(--struck-ink); }
+li.waiting .mk { box-shadow: inset 0 0 0 2px var(--brass); }
+li.todo .mk { box-shadow: inset 0 0 0 2px #3a3a5e; }
+li.todo .dd { color: #a6a6c4; }
+.ladder .pay { font-size: 14px; }
+
+/* Other places the colour lands */
+.also { margin-top: 10px; padding: 10px 12px 12px; background: #11121b; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #232337, inset -2px -2px 0 #07080c; }
+.also h3 { margin: 0 0 8px; font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #9a9ab8; }
+.also .it { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; font-size: 13px; color: #a6a6c4; }
+.also .it > span:last-child { display: inline-flex; align-items: center; gap: 6px; }
+.cnt { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--brass); color: var(--on-brass); clip-path: var(--px2); font: 800 11px 'Alegreya Sans'; }
+.rp { display: flex; gap: 2px; } .rp i { width: 7px; height: 7px; background: var(--brass); } .rp i.off { background: #2a2a44; }
+.qbox { width: 20px; height: 20px; box-shadow: inset 0 0 0 2px var(--brass); clip-path: var(--px2); }
+.node { width: 28px; height: 28px; display: grid; place-items: center; color: var(--brass); background: radial-gradient(circle, color-mix(in srgb, var(--brass) 22%, #0a0a14), #0a0a14 80%); box-shadow: inset 0 0 0 2px var(--brass); clip-path: var(--px2); }
+.node svg { width: 16px; height: 16px; }
+.lvl { font: 700 13px 'Cinzel', serif; letter-spacing: .14em; color: var(--brass); }
+.ico { color: var(--brass); display: inline-flex; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Brass alternatives</h1>
+  <p class="lede">The pale yellow is "brass" (<b>#d2bb85</b>), the colour of everything you've <i>earned</i>: Challenges, rank pips, purse plates, quest boxes, talent nodes, level-up, How to Play. Whichever you pick replaces it everywhere. The coin icon (<span style="color:#e9b949">#e9b949</span>) and the gem icon stay as they are.</p>
+  <div class="row" id="opts"></div>
+</div>
+<script>
+const I = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+const ICON = {
+  gem: I('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'),
+  coin: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5h4.5a1.75 1.75 0 0 1 0 3.5h-3a1.75 1.75 0 0 0 0 3.5H15"/>'),
+  check: I('<path d="M20 6 9 17l-5-5"/>'),
+  gift: I('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'),
+  trophy: I('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+  flame: I('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+  foot: I('<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>'),
+  star: I('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
+};
+const pay = (m, g) => `<span class="pay"><span class="m">${ICON.gem}${m}</span>${g ? `<span class="g">${ICON.coin}${g}</span>` : ''}</span>`;
+
+const OPTS = [
+  { key: 'Now', name: 'Current: Brass', note: 'The pale, dusty gold you have now.', brass: '#d2bb85', solid: '#b39a66', on: '#222330' },
+  { key: 'A', name: 'A · Amber', note: 'Warm, saturated gold-orange. Reads rich on the dark blue; clearly apart from the coin yellow.', brass: '#f5b83a', solid: '#c98a12', on: '#2a1c04' },
+  { key: 'B', name: 'B · Saffron', note: 'Bolder and more orange: loud, glowing, very "reward".', brass: '#ff9d2e', solid: '#cc6f0a', on: '#2a1403' },
+  { key: 'C', name: 'C · Sun gold', note: 'Bright true yellow. Most vibrant, but closest to the coin icon.', brass: '#ffd447', solid: '#d6a915', on: '#2a2204' },
+  { key: 'D', name: 'D · Jade', note: 'Off the yellow family: a vivid green, "earned" and fresh against the blue-violet. Bigger change.', brass: '#4fd6a0', solid: '#2ba577', on: '#06241a' },
+];
+
+const card = (cls, ico, name, deed, right, body) => `
+  <div class="card ${cls}"><div class="sock">${ICON[ico]}</div><div class="mid">
+    <div class="nmrow"><span class="nm">${name}</span>${right || ''}</div>${deed ? `<div class="deed">${deed}</div>` : ''}${body || ''}</div></div>`;
+
+const ladder = `<ul class="ladder">
+  <li class="paid"><span class="mk">${ICON.check}</span><span class="dd">Slay 1 boss</span>${pay(4, 0)}</li>
+  <li class="paid"><span class="mk">${ICON.check}</span><span class="dd">Slay 5 bosses</span>${pay(4, 0)}</li>
+  <li class="waiting"><span class="mk"></span><span class="dd">Slay 10 bosses</span>${pay(5, 0)}</li>
+  <li class="todo"><span class="mk"></span><span class="dd">Slay 25 bosses</span>${pay(6, 0)}</li></ul>`;
+const pips = (paid, wait, total) => `<span class="pips">${Array.from({ length: total }, (_, i) => `<i class="${i < paid ? 'paid' : i === paid && wait ? 'waiting' : ''}"></i>`).join('')}</span>`;
+
+document.getElementById('opts').innerHTML = OPTS.map((o) => `
+<div class="opt" style="--brass:${o.brass}; --brass-solid:${o.solid}; --on-brass:${o.on}">
+  <h2>${o.name}</h2>
+  <div class="sw"><i style="background:${o.brass}"></i><i style="background:${o.solid}"></i><code>${o.brass}</code></div>
+  <p>${o.note}</p>
+  <div class="modal">
+    <div class="m-head"><span class="medal">${ICON.gift}</span><span class="ttl">Challenges</span></div>
+    <div class="m-body">
+      ${card('ready', 'trophy', 'Bosses slain', 'Slay 10 bosses', pay(5, 0), `<div class="row2"><span class="rung">Rung 3 of 7</span>${pips(2, true, 7)}</div><div class="row2"><span class="st">Ready</span><button class="claim">${ICON.gift} Claim</button></div>`)}
+      ${card('', 'flame', 'Longest streak', 'Keep a skill on a 14-day streak', pay(6, 0), `<span class="well"><i style="width:64%"></i><b>9 / 14</b></span><div class="row2"><span class="rung">Rung 3 of 6</span>${pips(2, false, 6)}</div>`)}
+      ${card('', 'trophy', 'Bosses slain · ladder', '', '', ladder)}
+      ${card('done', 'foot', 'First steps', '', '<span class="st">Done</span>')}
+    </div>
+  </div>
+  <div class="also">
+    <h3>Same colour, elsewhere</h3>
+    <div class="it"><span>Stage count badge · Quests tab</span><span><span class="cnt">3</span></span></div>
+    <div class="it"><span>Skill rank pips</span><span class="rp"><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span></div>
+    <div class="it"><span>Quest check box rim</span><span class="qbox"></span></div>
+    <div class="it"><span>Talent node (ranked)</span><span class="node">${ICON.star}</span></div>
+    <div class="it"><span>Level-up popup label</span><span class="lvl">LEVEL 21</span></div>
+    <div class="it"><span>How to Play · Keep a streak</span><span class="ico">${ICON.flame}</span></div>
+  </div>
+</div>`).join('');
+</script>
+</body>
+</html>

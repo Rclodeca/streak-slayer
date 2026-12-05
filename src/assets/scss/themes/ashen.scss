@@ -2008,7 +2008,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // ---------- Trials ----------
   // The trial sets as ledger cards in the Trials modal, cut like the quest
   // cards (docs/mockups/trial-sets-2.html, A1): name and prize, the deed, a
-  // brass bar or Claim, pips for the ladder; a card folds its ladder out.
+  // sun-gold bar or Claim, pips for the ladder; a card folds its ladder out.
 
   // A small brass count, as on the Quests tab.
   @mixin brass-count {
@@ -2025,7 +2025,12 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     line-height: 1;
   }
 
+  // The Challenges' own yellow: a bright sun gold, not the brass of everything
+  // else the hero has earned. The light theme darkens it for white cards.
   .trial {
+    --sun: #ffd447;
+    --sun-solid: #d6a915;
+    --on-sun: #2a2204;
     gap: 12px;
     padding: 10px 12px 10px 10px;
     border-radius: 0;
@@ -2059,10 +2064,10 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   .trial .trial-pay {
     @include name-serif(700);
     font-size: 0.95rem;
-    color: $brass;
+    color: var(--sun);
   }
 
-  // The counted rungs: a brass bar sunk in a well, "cur / max" on it.
+  // The counted rungs: a sun-gold bar sunk in a well, "cur / max" on it.
   .trial .trial-progress {
     position: relative;
     display: block;
@@ -2080,10 +2085,10 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .trial .trial-bar i {
-    background: $brass;
+    background: var(--sun);
     box-shadow:
-      inset 0 2px 0 color-mix(in srgb, #{$brass} 60%, #fff),
-      inset 0 -2px 0 $brass-solid;
+      inset 0 2px 0 color-mix(in srgb, var(--sun) 60%, #fff),
+      inset 0 -2px 0 var(--sun-solid);
   }
 
   .trial .trial-count {
@@ -2099,26 +2104,26 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     text-shadow: 0 0 3px #000, 0 0 2px #000;
   }
 
-  // The marked rungs and finished sets: one brass line.
+  // The marked rungs and finished sets: one sun-gold line.
   .trial .trial-status {
     @include plain-label($label-sm, 700);
-    color: $brass;
+    color: var(--sun);
   }
 
-  // The ladder in pips: brass for paid, a glowing brass ring for waiting, sunk dark ahead.
+  // The ladder in pips: sun gold for paid, a glowing ring for waiting, sunk dark ahead.
   .trial .trial-pips i {
     background: var(--field);
     box-shadow: inset 1px 1px 0 var(--sunk-hi), inset -1px -1px 0 var(--sunk-lo);
   }
 
   .trial .trial-pips i.paid {
-    background: $brass;
-    box-shadow: inset 0 -2px 0 $brass-solid;
+    background: var(--sun);
+    box-shadow: inset 0 -2px 0 var(--sun-solid);
   }
 
   .trial .trial-pips i.waiting {
     background: transparent;
-    box-shadow: inset 0 0 0 2px $brass;
+    box-shadow: inset 0 0 0 2px var(--sun);
     animation: trial-glow 1.2s ease-in-out infinite;
   }
 
@@ -2143,25 +2148,25 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--moon-solid);
   }
 
-  // The folded-out ladder: a check on a brass tile for paid (struck), a brass
-  // ring for the one waiting, a quiet ring ahead.
+  // The folded-out ladder: a check on a sun-gold tile for paid (struck), a ring
+  // for the one waiting, a quiet ring ahead.
   .trial .trial-ladder {
     border-top: 2px solid var(--card-lo);
   }
 
   .trial .trial-mark {
     @include pixel-corners(2px);
-    color: var(--on-brass);
+    color: var(--on-sun);
     box-shadow: inset 0 0 0 2px var(--card-hi);
   }
 
   .trial .trial-ladder li.paid .trial-mark {
-    background: $brass;
+    background: var(--sun);
     box-shadow: none;
   }
 
   .trial .trial-ladder li.waiting .trial-mark {
-    box-shadow: inset 0 0 0 2px $brass;
+    box-shadow: inset 0 0 0 2px var(--sun);
   }
 
   .trial .trial-ladder li.paid :is(.trial-ladder-deed, .trial-pay) {
@@ -2190,15 +2195,6 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .trial.done .trial-socket {
     opacity: 0.45;
-  }
-
-  // A rung waiting: a brass rim round the card, as on the level-up's side
-  // card, and a yellow (brass) Claim button in the bar's place.
-  .trial.ready {
-    box-shadow:
-      inset 2px 2px 0 var(--card-hi),
-      inset -2px -2px 0 var(--card-lo),
-      inset 0 0 0 3px color-mix(in srgb, #{$brass} 55%, #000);
   }
 
   // Claim is a free main action, so it's the silver key; the gift takes its dark ink.
