@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Restock count</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Where to show the restock allowance (1 a day, the week's first for 250 gold). Pixel-cut on Moonlit; only the restock area, under the weekly four. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1500px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+.grid { display: grid; grid-template-columns: 130px 320px; gap: 14px; align-items: center; max-width: 480px; margin: 0 auto; }
+.grid h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; text-align: center; }
+.grid .lab { font: 600 12px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: #8f8b80; }
+.grid .why { grid-column: 2 / -1; margin: -6px 0 6px; font-size: 13.5px; color: #8f8b80; }
+button { font: inherit; }
+svg { flex: none; }
+
+.cell {
+  --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --gem: #7fd6e8;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --bg: #07080c;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  background: var(--bg); border: 1px solid #000; padding: 16px 12px; min-height: 108px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text);
+}
+.key { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; cursor: pointer; clip-path: var(--px2); white-space: nowrap;
+  background: var(--card); color: var(--ink); font: 600 11px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.key svg { width: 14px; height: 14px; }
+.key .p { display: inline-flex; align-items: center; gap: 4px; font: 800 13px 'Alegreya Sans'; letter-spacing: 0; }
+.key .p.g { color: var(--gem); }
+.key .p.c { color: var(--brass); }
+.key:disabled { cursor: default; background: #0a0c12; color: var(--dim); box-shadow: inset 2px 2px 0 #040508; }
+.key.short .p { color: #b65a50; }
+.note { margin: 0; font-size: 13px; color: var(--dim); text-align: center; }
+.note.none { color: #4a4f5a; }
+.note b { color: var(--text); font-weight: 700; }
+.note .g { color: var(--gem); font-weight: 800; }
+.note .c { color: var(--brass); font-weight: 800; }
+
+/* B: a count chip on the key */
+.chip { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 5px; clip-path: var(--px2); background: #0a0c12; color: var(--ink); font: 800 12px 'Alegreya Sans'; letter-spacing: 0; box-shadow: inset 0 2px 0 #040508; }
+.chip.zero { color: var(--dim); }
+
+/* C: pips under the key, one per restock of the day */
+.pips { display: flex; gap: 5px; }
+.pip { width: 10px; height: 10px; clip-path: var(--px2); background: var(--gem); }
+.pip.off { background: #1a1f2b; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Restock count</h1>
+  <p class="lede">The allowance today: <b>1 restock a day</b> for 15 gems, and the week's first one costs <b>250 gold</b> instead (once a week). So the key can't say "x of y" alone, since it changes currency. The pick: one plain line under the key, in the four states the key can be in.</p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v-5"/></svg>';
+const GEM = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>';
+const COIN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d2bb85"/><circle cx="8" cy="8" r="4" fill="none" stroke="#8a7445" stroke-width="1.5"/></svg>';
+const price = (cur, n) => `<span class="p ${cur === 'gold' ? 'c' : 'g'}">${cur === 'gold' ? COIN : GEM}${n}</span>`;
+
+// The four states the key can be in.
+const STATES = [
+  { name: 'Gold ready', why: 'First look of the week.', cur: 'gold', n: 250, left: 1, kind: 'buy' },
+  { name: 'Gems ready', why: 'Gold one used this week.', cur: 'gems', n: 15, left: 1, kind: 'buy' },
+  { name: 'Too poor', why: '10 gems in the purse.', cur: 'gems', n: 15, left: 1, kind: 'short' },
+  { name: 'Used today', why: 'Back tomorrow.', cur: 'gems', n: 15, left: 0, kind: 'used' },
+];
+
+// A: as built today, key only.
+const A = (s) => s.kind === 'used'
+  ? `<button class="key" disabled>Restocked today</button>`
+  : `<button class="key ${s.kind}">${ICON}Restock${price(s.cur, s.n)}</button>`;
+
+// B: a count chip on the key, plus one line for the gold one.
+const B = (s) => s.kind === 'used'
+  ? `<button class="key" disabled>Restock<span class="chip zero">0</span></button><p class="note">Back tomorrow.</p>`
+  : `<button class="key ${s.kind}">${ICON}Restock<span class="chip">${s.left}</span>${price(s.cur, s.n)}</button>${s.cur === 'gold' ? '<p class="note"><span class="c">Gold</span> once this week, then <span class="g">gems</span>.</p>' : ''}`;
+
+// C: one plain line under the key; greyed when none are left.
+const C = (s) => s.kind === 'used'
+  ? `<button class="key" disabled>${ICON}Restock</button><p class="note none">None left today.</p>`
+  : `<button class="key ${s.kind}">${ICON}Restock${price(s.cur, s.n)}</button><p class="note"><b>1 left today.</b></p>`;
+
+const OPTS = [['C · Line', '', C]];
+let html = `<span></span>${OPTS.map(([h]) => `<h2>${h}</h2>`).join('')}`;
+for (const s of STATES) {
+  html += `<div class="lab">${s.name}<br><span style="color:#6a6f7a;font:500 12px 'Alegreya Sans';letter-spacing:0;text-transform:none">${s.why}</span></div>`;
+  html += OPTS.map(([, , f]) => `<div class="cell">${f(s)}</div>`).join('');
+}
+document.getElementById('grid').innerHTML = html;
+</script>
+</body>
+</html>
