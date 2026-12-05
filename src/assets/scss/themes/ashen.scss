@@ -2061,10 +2061,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--text);
   }
 
+  // The gem and gold numbers stay plain white; only their icons carry a colour.
   .trial .trial-pay {
     @include name-serif(700);
     font-size: 0.95rem;
-    color: var(--sun);
+    color: var(--card-ink);
   }
 
   // The counted rungs: a sun-gold bar sunk in a well, "cur / max" on it.

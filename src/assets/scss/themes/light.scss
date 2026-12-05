@@ -328,7 +328,3 @@ $light: ":root[data-theme='light']";
   color: var(--card-ink);
   text-shadow: none;
 }
-
-#{$light} .trial .trial-pay {
-  color: var(--sun);
-}
