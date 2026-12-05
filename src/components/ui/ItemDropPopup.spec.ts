@@ -268,14 +268,14 @@ describe('ItemDropPopup', () => {
     wrapper.unmount();
   });
 
-  it('picking the item being bought makes the button Cancel purchase, which pays and sells nothing', async () => {
+  it("picking the item being bought makes the button Don't buy, which pays and sells nothing", async () => {
     const { wrapper, paid } = mountWithOffer(120);
     await flushPromises();
     const equipped = [...useCharacterStore().character.equippedItemIds];
     const start = gold();
     sockets()[0].click();
     await flushPromises();
-    expect(cta().textContent!.trim()).toBe('Cancel purchase');
+    expect(cta().textContent!.trim()).toBe("Don't buy");
     cta().click();
     await flushPromises();
     expect(paid()).toBe(0);

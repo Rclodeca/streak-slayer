@@ -3413,7 +3413,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--card-ink);
   }
 
-  // Drop and Cancel purchase swap places in one spot: the same height and type size, whatever
+  // Drop and Don't buy swap places in one spot: the same height and type size, whatever
   // the face (pale or stone) or whether a coin sits in the line, so nothing shifts.
   .swap-cta {
     box-sizing: border-box;
@@ -3444,7 +3444,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     background: $brass;
   }
 
-  // Dark gold on the pale Drop face; Cancel purchase is the stone button.
+  // Dark gold on the pale Drop face; Don't buy is the stone button.
   .swap-cta.primary-button .swap-gain {
     color: color-mix(in srgb, var(--icon-coin) 40%, #000);
   }
