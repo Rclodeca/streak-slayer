@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Make room, scrap badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Item frames + the character popup in Pixel-cut (Moonlit). Each option is
+   the whole popup plus the item reveal card. Item art at the 2x sizes:
+   63px item in a 76px slot, 105px on the reveal card. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 640px; }
+.grid { display: flex; flex-wrap: wrap; gap: 40px 26px; justify-content: center; align-items: flex-start; }
+.col { width: 390px; flex: none; }
+.col .tag { font: 600 10px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; margin-bottom: 3px; }
+.col h2 { font: 600 12px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 3px; }
+.col > p { margin: 0 0 12px; min-height: 64px; font-size: 15px; }
+
+.phone {
+  --bg: #07080c; --frame: #141720; --well: #0d1017; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --touch: #dbe2ee;
+  --brass: #d2bb85; --exp: #d9a93c; --bad: #d4574a; --good: #7fc17a;
+  --phys: #e5705c; --magic: #a98be0; --heal: #7fc17a; --true: #f1e9d6; --crit: #d6a24f; --steel: #a8a092; --arcane: #8d9bd1; --blood: #d0475a; --health: #e0604f;
+  --common: #8d8475; --uncommon: #86b08b; --rare: #7f9fd1; --epic: #ae8bd6; --relic: #ec8338;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --lip: #05060a;
+  --px: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  /* two-step staircase corners, an RPG inventory slot */
+  --px6: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  position: relative; width: 390px; padding: 54px 10px 28px; background: radial-gradient(70% 30% at 50% 6%, #1c2230, transparent 70%), var(--bg);
+  border: 1px solid #000; border-radius: 34px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); color: var(--text);
+}
+.phone::before { content: ''; position: absolute; inset: 0; background: rgba(3,4,6,.6); pointer-events: none; }
+.phone > * { position: relative; }
+.phone + .phone { margin-top: 18px; }
+svg.i { width: 14px; height: 14px; flex: none; }
+
+/* Popup chrome: a lifted Pixel-cut panel */
+.modal { clip-path: var(--px); background: var(--frame); box-shadow: inset 2px 2px 0 #2a3142, inset -2px -2px 0 #0a0c11; border-bottom: 3px solid var(--lip); padding: 0 12px 14px; }
+.mhead { position: relative; display: flex; align-items: center; min-height: 52px; }
+.mhead h3 { margin: 0; flex: 1; font: 600 13px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--ink); }
+.close { width: 40px; height: 40px; margin-right: -4px; display: grid; place-items: center; clip-path: var(--px2); background: rgba(219,226,238,.06); border: 1px solid rgba(219,226,238,.25); color: var(--touch); }
+.close svg { width: 16px; height: 16px; }
+.lbl { margin: 16px 2px 8px; font: 600 10px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--text); }
+
+/* Hero well */
+.herow { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 4px; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.herow img { width: 112px; height: 112px; image-rendering: pixelated; flex: none; filter: drop-shadow(0 0 14px rgba(0,0,0,.9)); }
+.herow .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lvl { font: 600 12px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--brass); }
+.bar { position: relative; height: 15px; background: rgba(0,0,0,.5); border: 1px solid rgba(0,0,0,.6); overflow: hidden; }
+.bar b { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#c4402a, #8c2616); }
+.bar span { position: absolute; right: 5px; top: 0; font: 700 10.5px/13px 'Alegreya Sans', sans-serif; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.7); }
+.xbar { height: 4px; background: rgba(0,0,0,.5); }
+.xbar b { display: block; height: 100%; background: var(--exp); }
+
+/* Effects */
+.fx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ef { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; clip-path: var(--px2); font: 700 12.5px 'Alegreya Sans', sans-serif; background: rgba(255,255,255,.05); color: var(--text); }
+.ef.bane { background: rgba(212,87,74,.12); color: #e7a198; }
+.ef.boon { background: rgba(127,193,122,.1); color: #a9d6a5; }
+
+/* Gear rows (shared bones; each option dresses the slot and the row) */
+.gear { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.gr { --r: var(--common); display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px 8px 8px; }
+.slot { position: relative; flex: none; width: 72px; height: 72px; }
+.slot .art { position: absolute; inset: 0; overflow: hidden; }
+.slot img, .card-art img { --rim: color-mix(in srgb, var(--r) 55%, #000); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated;
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.slot img { width: 64px; height: 64px; }
+.gt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 3px; }
+.gn { font: 600 16px 'Alegreya', Georgia, serif; color: var(--ink); line-height: 1.2; }
+.rar { font: 600 12.5px 'Alegreya Sans', sans-serif; color: var(--r); text-transform: capitalize; }
+.ench { font: 700 12.5px 'Alegreya Sans', sans-serif; }
+.bons { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 700 13px 'Alegreya Sans', sans-serif; color: var(--ink); }
+.bons span { display: inline-flex; align-items: center; gap: 3px; }
+.bons small { font-weight: 500; font-size: 13px; color: var(--text); }
+.gfx { font-size: 13.5px; color: var(--text); }
+.gr.empty { align-items: center; color: var(--dim); font-size: 14px; }
+.gr.empty .slot { opacity: .9; }
+
+/* Opal, as in the app */
+.opal { background: linear-gradient(90deg, transparent 30%, #8ff5ea 40%, #fff 50%, #f0b0ff 60%, transparent 70%) 0 0 / 300% 100% no-repeat, linear-gradient(90deg, #8eeee4, #c8a8ff 55%, #ffaccc);
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: opal 5.5s linear infinite; }
+@keyframes opal { from { background-position: 100% 0, 0 0; } to { background-position: -200% 0, 0 0; } }
+
+/* Stat tiles (shared bones) */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; }
+.tl { display: flex; align-items: center; gap: 5px; font: 600 12.5px 'Alegreya Sans', sans-serif; color: var(--text); }
+.tv { font: 700 18px 'Alegreya Sans', sans-serif; color: var(--ink); }
+.tv em { font-style: normal; font-size: 12.5px; color: var(--good); margin-left: 4px; }
+.tn { font-size: 12px; color: var(--dim); }
+
+/* Reveal card (shared bones) */
+.reveal .modal { padding-bottom: 18px; }
+.rv { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 12px 16px; }
+.card-art { position: relative; width: 144px; height: 144px; margin-bottom: 14px; }
+.card-art .art { position: absolute; inset: 0; overflow: hidden; }
+.card-art img { width: 128px; height: 128px; }
+.rv .gn { font-size: 22px; }
+.rv .rar { font-size: 14px; margin-top: 2px; }
+.rv .bons { justify-content: center; margin-top: 10px; font-size: 14px; }
+.rv .gfx { margin-top: 6px; max-width: 280px; }
+.btns { display: flex; gap: 8px; margin-top: 16px; width: 100%; }
+.btn { --lip: 3px; flex: 1; position: relative; height: calc(42px + var(--lip)); padding-bottom: var(--lip); border: 0; background: none; font: 700 15px 'Alegreya Sans', sans-serif; color: #12141a; }
+.btn::before, .btn::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.btn::before { top: var(--lip); bottom: 0; background: #7d8595; }
+.btn::after { top: 0; bottom: var(--lip); background: #c8d0dd; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); }
+.btn span { position: relative; z-index: 1; }
+.btn.soft { color: var(--touch); }
+.btn.soft::before { background: #0a0c11; }
+.btn.soft::after { background: #232a3a; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); }
+
+/* ====================== A · Socket ====================== */
+/* The slot is cut into the stone: dark well, bevel flipped (shadow top-left,
+   rarity light bottom-right), a 2px rarity edge. Rows are lifted cards. */
+.o-a .slot { clip-path: var(--px); background: radial-gradient(circle, color-mix(in srgb, var(--r) 20%, #07090d), #05060a 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #000), inset 4px 4px 0 #020305, inset -4px -4px 0 color-mix(in srgb, var(--r) 30%, #0b0d12); }
+.o-a .card-art { clip-path: var(--px); background: radial-gradient(circle, color-mix(in srgb, var(--r) 22%, #07090d), #05060a 72%);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--r) 65%, #000), inset 6px 6px 0 #020305, inset -6px -6px 0 color-mix(in srgb, var(--r) 32%, #0b0d12); }
+.o-a .gr:not(.empty) { clip-path: var(--px); background: var(--card); border-bottom: 3px solid var(--lip); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.o-a .gr.empty { clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.o-a .gr.empty .slot { --r: #2a3140; }
+.o-a .gr.ench .slot { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #000), inset 4px 4px 0 #020305, inset -4px -4px 0 color-mix(in srgb, var(--r) 30%, #0b0d12), inset 0 0 18px rgba(170,220,240,.35); }
+.o-a .tile { clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+/* ---- sell mock: shared additions ---- */
+.o-a .phone { --coin: #e0b64a; }
+.gold { display: inline-flex; align-items: center; gap: 3px; font: 700 13.5px 'Alegreya Sans', sans-serif; color: var(--coin); white-space: nowrap; }
+.gold svg.i { width: 13px; height: 13px; }
+.pill { display: inline-block; margin-left: 6px; padding: 0 6px; font: 700 10px/16px 'Cinzel', serif; letter-spacing: .16em; color: #1b1608; background: var(--brass); vertical-align: 2px; clip-path: var(--px2); }
+.from { margin: 2px 0 10px; text-align: center; font-size: 15px; } .from b { color: var(--ink); font-weight: 600; }
+.note { margin: 6px 2px 0; font-size: 14px; color: var(--text); }
+.price { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 3px 10px; clip-path: var(--px2); background: rgba(224,182,74,.12); font: 700 17px 'Alegreya Sans', sans-serif; color: var(--coin); }
+.price svg.i { width: 16px; height: 16px; }
+.o-a .rv.compact { padding: 6px 10px 8px; } .o-a .rv.compact .card-art { margin-bottom: 8px; }
+.o-a .rv.compact .gn { font-size: 20px; }
+.o-a .rv .well { margin-top: 0; }
+.sells { font-size: 13px; color: var(--text); display: inline-flex; align-items: center; gap: 4px; }
+.sbtn { --lip: 3px; flex: none; width: 88px; position: relative; align-self: center; height: calc(54px + var(--lip)); padding: 0 0 var(--lip); border: 0; background: none; font: 700 14px 'Alegreya Sans', sans-serif; color: #12141a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sbtn::before, .sbtn::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.sbtn::before { top: var(--lip); bottom: 0; background: #7d8595; }
+.sbtn::after { top: 0; bottom: var(--lip); background: #c8d0dd; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); }
+.sbtn > * { position: relative; z-index: 1; }
+.sbtn .gold, .btn .gold { color: #6b4a0c; }
+.sbtn.coin::before { background: #8a6a1f; } .sbtn.coin::after { background: #e8c25e; }
+.btn span { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.coin::before { background: #8a6a1f; } .btn.coin::after { background: #e8c25e; }
+.btn.soft .gold { color: var(--coin); }
+.btns.col { flex-direction: column; } .btns.col .btn { flex: none; width: 100%; }
+.gr { align-items: center; } .gr .gt { padding-top: 0; }
+.gr.sel { box-shadow: inset 0 0 0 2px var(--brass), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo) !important; background: #232a3c !important; }
+.stamp { flex: none; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 12px 'Cinzel', serif; letter-spacing: .16em; color: var(--brass); text-transform: uppercase; }
+.ticket { margin-top: 12px; padding: 10px 12px; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.tk { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; font: 600 15px 'Alegreya Sans', sans-serif; color: var(--text); } .tk b { color: var(--ink); font-weight: 600; }
+.tk.rule { margin-top: 4px; padding-top: 8px; border-top: 2px solid #1a1f2b; font-size: 17px; } .tk.rule b { font-weight: 700; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sk { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 0 7px; clip-path: var(--px); background: var(--card); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); border-bottom: 3px solid var(--lip); }
+.sk.sel { background: #232a3c; box-shadow: inset 0 0 0 2px var(--brass), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo); }
+.detail { margin-top: 8px; padding: 8px 10px; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; display: flex; flex-direction: column; gap: 3px; }
+.detail .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.o-a .phone .footer { margin-top: 12px; }
+.empty-slot-note { display: none; }
+.cap { margin: 8px 0 0; text-align: center; font-size: 13px; color: #8f8b80; }
+.col { width: 390px; }
+.col > p { min-height: 96px; }
+
+/* bottom sheet, as the shop item card (Modal sheet fit) */
+.phone.sh { height: 600px; padding: 0; display: flex; align-items: flex-end; }
+.phone.sh .modal { width: 100%; clip-path: none; padding-bottom: 22px; border-bottom: 0; box-shadow: inset 0 2px 0 #2a3142; }
+.grab { width: 44px; height: 5px; margin: 8px auto 4px; background: #3a4256; }
+.shopbg { position: absolute !important; inset: 54px 10px auto; text-align: center; font: 600 11px 'Cinzel', serif; letter-spacing: .3em; color: #2f3646; }
+
+/* ---- condensed options ---- */
+.slot.s58 { width: 58px; height: 58px; } .slot.s58 img { width: 48px; height: 48px; }
+.vs { display: grid; grid-template-columns: 1fr 22px 1fr; gap: 2px; align-items: center; }
+.vc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 6px 8px; text-align: center; clip-path: var(--px); background: var(--card); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); border-bottom: 3px solid var(--lip); }
+.vc .bons { flex-direction: column; align-items: center; gap: 1px; } .vc .gn { font-size: 15px; } .vc .gfx { font-size: 12.5px; }
+.vc .tagt { font: 700 9.5px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.vc.out { background: #151a26; }
+.arrow { display: grid; place-items: center; } .arrow svg.i { width: 20px; height: 20px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.grid5 .sk { padding: 6px 0 5px; gap: 3px; position: relative; } .grid5 .sk .gold { font-size: 12.5px; }
+.grid5 .sk .pill { position: absolute; top: -1px; left: -1px; margin: 0; padding: 0 4px; font-size: 8.5px; line-height: 13px; }
+.sk.new { background: #1d2540; }
+.rows .gr { padding: 6px 8px 6px 6px; } .rows .gn { font-size: 15px; } .rows .bons { font-size: 12.5px; gap: 0 8px; }
+.sbtn.soft { color: var(--touch); } .sbtn.soft::before { background: #0a0c11; } .sbtn.soft::after { background: #232a3c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); } .sbtn.soft .gold { color: var(--coin); }
+.sbtn { width: 80px; height: calc(48px + var(--lip)); }
+.price.sm { margin: 0; padding: 0 6px; font-size: 14px; }
+.cap b { color: #ece8de; }
+.col { width: 390px; } .col > p { min-height: 64px; }
+.btns.col { width: auto; }
+.lbl { margin: 12px 2px 6px; }
+.slot.s52 { width: 52px; height: 52px; } .slot.s52 img { width: 44px; height: 44px; }
+.slot.s44 { width: 44px; height: 44px; } .slot.s44 img { width: 36px; height: 36px; }
+.o-a .slot.s52, .o-a .slot.s44 { clip-path: var(--px); background: radial-gradient(circle, color-mix(in srgb, var(--r) 20%, #07090d), #05060a 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #000), inset 3px 3px 0 #020305, inset -3px -3px 0 color-mix(in srgb, var(--r) 30%, #0b0d12); }
+.o-a .ench .slot { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, #000), inset 3px 3px 0 #020305, inset -3px -3px 0 color-mix(in srgb, var(--r) 30%, #0b0d12), inset 0 0 14px rgba(170,220,240,.35); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.r { --r: var(--common); display: grid; grid-template-columns: 52px 1fr auto; column-gap: 10px; align-items: center; padding: 7px 8px 7px 7px; }
+.body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nm { font: 600 15.5px/1.2 'Alegreya', Georgia, serif; color: var(--ink); }
+.rr { font: 600 12px 'Alegreya Sans', sans-serif; color: var(--r); text-transform: capitalize; }
+.r .bons { font-size: 13px; gap: 0 9px; margin-top: 1px; }
+.r .gfx { font-size: 12.5px; line-height: 1.25; color: var(--r); }
+.sell { --lip: 3px; position: relative; width: 84px; height: calc(42px + var(--lip)); padding: 0 0 var(--lip); border: 0; background: none; font: 700 14px 'Alegreya Sans', sans-serif; color: #12141a; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+.sell::before, .sell::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.sell::before { top: var(--lip); bottom: 0; background: #7d8595; }
+.sell::after { top: 0; bottom: var(--lip); background: #c8d0dd; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); }
+.sell > * { position: relative; z-index: 1; }
+.sell .gold { color: #6b4a0c; font-size: 12.5px; }
+.sell.wide { width: auto; padding: 0 12px var(--lip); flex-direction: row; gap: 6px; }
+.paid { display: inline-flex; align-items: center; gap: 4px; font: 700 13px 'Alegreya Sans', sans-serif; color: var(--coin); }
+.paid svg.i { width: 13px; height: 13px; }
+
+/* A · Cards: every item its own lifted card, the new one rimmed in brass */
+.oa .r { clip-path: var(--px); background: var(--card); border-bottom: 3px solid var(--lip); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.oa .r.nw { background: #1d2540; box-shadow: inset 0 0 0 2px var(--brass), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo); }
+
+/* B · Compact: name and Sell share the top line, stats run the full width under */
+.ob .r { grid-template-columns: 44px 1fr auto; grid-template-areas: 'art head btn' 'art stats stats'; row-gap: 3px; align-items: start; padding: 7px 7px 8px; clip-path: var(--px); background: var(--card); border-bottom: 3px solid var(--lip); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.ob .r .slot { grid-area: art; }
+.ob .r .head { grid-area: head; display: flex; flex-direction: column; gap: 1px; align-self: center; }
+.ob .r .sell { grid-area: btn; }
+.ob .r .stats { grid-area: stats; display: flex; flex-direction: column; gap: 2px; }
+.ob .r.nw { background: #1d2540; box-shadow: inset 0 0 0 2px var(--brass), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo); grid-template-areas: 'art head head' 'art stats stats'; }
+
+/* C · One panel: the worn items share a single well, split by thin rules */
+.oc .r.nw { clip-path: var(--px); background: #1d2540; border-bottom: 3px solid var(--lip); box-shadow: inset 0 0 0 2px var(--brass), inset 3px 3px 0 var(--hi), inset -3px -3px 0 var(--lo); }
+.oc .list.well { gap: 0; padding: 2px 4px; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.oc .list.well .r { padding: 9px 4px 9px 4px; }
+.oc .list.well .r + .r { border-top: 2px solid #1a1f2b; }
+/* C's new item: the reveal card, big art centred */
+.oc .hero { --r: var(--common); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 14px 12px 12px; clip-path: var(--px); background: #1d2540; border-bottom: 3px solid var(--lip); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.oc .hero .card-art { width: 120px; height: 120px; margin-bottom: 8px; }
+.oc .hero .card-art img { width: 104px; height: 104px; }
+.oc .hero .nm { font-size: 20px; }
+.oc .hero .rr { font-size: 13.5px; }
+.oc .hero .bons { justify-content: center; margin-top: 6px; font-size: 14px; }
+.oc .hero .gfx { color: var(--r); font-size: 13.5px; max-width: 280px; }
+/* "Or" between the Sell rows and the Drop button */
+.or { display: flex; align-items: center; gap: 10px; margin: 12px 2px 0; font: 600 10px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
+.or::before, .or::after { content: ''; flex: 1; height: 2px; background: #2a3142; }
+.o-a .phone .or + .footer { margin-top: 10px; }
+/* Why you are choosing: the gear is full */
+.lbl.full { color: var(--text); }
+.lbl.full em { font-style: normal; color: var(--dim); }
+.full-plate { margin: 10px 0 8px; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; clip-path: var(--px); background: rgba(212,87,74,.06); box-shadow: inset 0 0 0 1px rgba(212,87,74,.22); }
+.full-plate b { font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #c98a82; }
+.full-plate span { font-size: 13.5px; color: var(--text); }
+/* Notice options */
+.n-strip { margin: 10px 0 8px; padding: 8px 10px 8px 12px; display: flex; align-items: baseline; gap: 8px; clip-path: var(--px2); background: rgba(212,87,74,.06); box-shadow: inset 3px 0 0 #b9534a; }
+.n-strip b { font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #c98a82; }
+.n-strip span { font-size: 13.5px; color: var(--text); }
+.n-rule { display: flex; align-items: center; gap: 10px; margin: 14px 2px 2px; }
+.n-rule::before, .n-rule::after { content: ''; flex: 1; height: 2px; background: rgba(212,87,74,.3); }
+.n-rule b { font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #c98a82; }
+.n-sub { margin: 0 0 8px; text-align: center; font-size: 13.5px; color: var(--text); }
+.n-icon { margin: 12px 2px 7px; display: flex; align-items: center; gap: 6px; }
+.n-icon svg.i { width: 14px; height: 14px; }
+.n-icon b { font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #c98a82; }
+.n-icon span { font-size: 13.5px; color: var(--text); }
+.n-full { margin: 10px 0 0; padding: 9px 10px; text-align: center; clip-path: var(--px); background: rgba(212,87,74,.06); box-shadow: inset 0 0 0 1px rgba(212,87,74,.22); font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #c98a82; }
+.n-full.ic { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.n-full.ic svg.i { width: 15px; height: 15px; }
+.n-full.edge { text-align: left; padding-left: 14px; clip-path: var(--px2); box-shadow: inset 3px 0 0 #b9534a; }
+/* Louder notices */
+.nl { margin: 10px 0 0; padding: 8px 12px; display: flex; align-items: center; gap: 10px; clip-path: var(--px); background: rgba(212,87,74,.16); box-shadow: inset 0 0 0 2px rgba(212,87,74,.55), inset 0 2px 0 rgba(255,160,140,.12); }
+.nl .w { flex: 1; display: inline-flex; align-items: center; gap: 8px; font: 700 13px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: #ff9d8f; }
+.nl .w svg.i { width: 17px; height: 17px; }
+.cnt { font: 800 20px 'Alegreya Sans', sans-serif; color: #ffd9d2; letter-spacing: .02em; }
+.cnt.sm { font-size: 16px; }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 14px; height: 14px; clip-path: var(--px2); background: color-mix(in srgb, var(--r) 70%, #000); box-shadow: inset 0 0 0 2px var(--r); }
+.nl3 { margin: 12px 6px 0; position: relative; height: 34px; display: grid; place-items: center;
+  clip-path: polygon(0 50%, 8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%); background: linear-gradient(#b8433a, #8a2a24); box-shadow: inset 0 2px 0 rgba(255,200,190,.3), inset 0 -3px 0 rgba(0,0,0,.3); }
+.nl3 span { display: inline-flex; align-items: center; gap: 8px; font: 700 13px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase; color: #ffe6e0; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.nl3 b { font: 800 16px 'Alegreya Sans', sans-serif; letter-spacing: 0; margin-left: 4px; }
+.nl3 svg.i { width: 16px; height: 16px; }
+.nl4 { animation: nlglow 2.4s ease-in-out infinite; }
+.seal { flex: none; width: 46px; height: 30px; display: grid; place-items: center; clip-path: var(--px); background: linear-gradient(#c24a40, #8a2a24); box-shadow: inset 0 2px 0 rgba(255,200,190,.35), inset 0 -2px 0 rgba(0,0,0,.3); font: 800 16px 'Alegreya Sans', sans-serif; color: #ffe6e0; }
+@keyframes nlglow { 50% { background: rgba(212,87,74,.26); } }
+/* Buy a slot: the popup purchase button (midnight-key) */
+.mid { --lip: 3px; position: relative; flex: none; min-width: 76px; height: calc(42px + var(--lip)); padding: 0 12px var(--lip); border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 14.5px 'Alegreya Sans', sans-serif; color: #f2f6ff; }
+.mid::before, .mid::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.mid::before { top: var(--lip); bottom: 0; background: #0c1530; }
+.mid::after { top: 0; bottom: var(--lip); background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%); box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -2px 0 rgba(0,0,0,.22); }
+.mid > * { position: relative; z-index: 1; }
+.mp { display: inline-flex; align-items: center; gap: 4px; }
+.mp svg.i { width: 13px; height: 13px; }
+.btns.col .mid { width: 100%; }
+.upg { margin-top: 6px; padding: 6px 6px 6px 12px; display: flex; align-items: center; gap: 10px; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.ut { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.ut b { font: 600 15px 'Alegreya', serif; color: var(--ink); }
+.ut small { font-size: 13px; color: var(--text); }
+.banrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.banrow .nl3 { flex: 1; margin: 0 0 3px; }
+.banrow .mid { padding: 0 10px var(--lip); }
+/* Quiet slot buttons */
+.stone { --lip: 3px; position: relative; flex: none; height: calc(40px + var(--lip)); padding: 0 12px var(--lip); border: 0; background: none; font: 700 14px 'Alegreya Sans', sans-serif; color: var(--touch); }
+.stone::before, .stone::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.stone::before { top: var(--lip); bottom: 0; background: #0a0c11; }
+.stone::after { top: 0; bottom: var(--lip); background: #232a3a; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); }
+.stone > * { position: relative; z-index: 1; }
+.ghostrow { display: flex; justify-content: flex-end; margin-top: 6px; }
+.ghost { height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; clip-path: var(--px2); background: rgba(219,226,238,.04); border: 1px solid rgba(219,226,238,.22); font: 700 14px 'Alegreya Sans', sans-serif; color: var(--touch); }
+.ghost svg.i { width: 14px; height: 14px; }
+.ghostrow + .lbl { margin-top: 4px; }
+/* The purchase popup */
+.scene { margin: 2px -2px 0; clip-path: var(--px); overflow: hidden; } .scene img { display: block; width: 100%; image-rendering: pixelated; }
+.svc { margin: 12px 0 2px; text-align: center; font-size: 15px; color: var(--ink); }
+.chg { margin: 0; text-align: center; font: 700 14px 'Alegreya Sans', sans-serif; color: var(--brass); }
+.mid.wide { flex: 1; }
+/* Slot in the list */
+.o-a .slot.empty-sock { --r: #2a3140; display: grid; place-items: center; background: #07090d; box-shadow: inset 0 0 0 2px #232a38, inset 3px 3px 0 #020305; }
+.empty-sock svg.i { width: 20px; height: 20px; }
+.dimnm { color: var(--text); } .dimr { color: var(--dim); text-transform: none; }
+.mid.add { width: 84px; }
+.addrow .gold { margin-left: 4px; }
+.addrow { margin: 6px 0 4px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(219,226,238,.25); font: 700 14px 'Alegreya Sans', sans-serif; color: var(--touch); list-style: none; }
+.addrow svg.i { width: 14px; height: 14px; } .addrow small { font-weight: 500; color: var(--dim); font-size: 13px; }
+.oc .list.well .r + .addrow { border-top: 1px dashed rgba(219,226,238,.25); }
+.stone.gb { width: 84px; } .stone.gb .gold { color: var(--coin); font-size: 14px; } .stone.gb .gold svg.i { width: 14px; height: 14px; }
+.addrow .gold { margin-left: 0; }
+.oc .hero .paid { margin-top: 6px; padding: 3px 10px; clip-path: var(--px2); background: rgba(224,182,74,.12); font-size: 16px; }
+.oc .hero .paid svg.i { width: 15px; height: 15px; }
+/* The price in the card's corner */
+.oc .hero { position: relative; }
+.cost { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; clip-path: var(--px2); background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(224,182,74,.35); font: 700 14.5px 'Alegreya Sans', sans-serif; color: var(--coin); }
+.cost svg.i { width: 14px; height: 14px; }
+/* A phone-height frame whose popup scrolls */
+.phone.tall { height: 844px; display: flex; flex-direction: column; }
+.phone.tall .modal { flex: 1; min-height: 0; clip-path: none; }
+.notch-note { position: absolute !important; top: 18px; left: 0; right: 0; text-align: center; font: 600 10px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: #5a6070; }
+/* Or + Drop/Cancel stay pinned to the popup's foot while the list scrolls under them */
+.phone.tall .modal { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 14px; }
+.phone.tall .mbody { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -12px; padding: 0 12px 10px; scrollbar-width: thin; }
+.phone.tall .foot { flex: none; position: relative; box-shadow: 0 -12px 14px -8px rgba(0,0,0,.7); }
+/* ---- Inner scroll: only the worn items' well scrolls ---- */
+.phone.inner { height: 844px; display: flex; flex-direction: column; }
+.phone.inner .modal { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 14px; }
+.phone.inner .mbody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.wellwrap { position: relative; flex: 1; min-height: 0; display: flex; clip-path: var(--px); background: var(--well); box-shadow: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b; }
+.wellwrap > .sc { flex: 1; min-height: 0; margin: 0; padding: 2px 26px 2px 4px; list-style: none; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.wellwrap > .sc::-webkit-scrollbar { display: none; }
+.wellwrap > .sc .r { padding: 9px 4px 9px 4px; }
+.wellwrap > .sc .r + .r { border-top: 2px solid #1a1f2b; }
+.sbar { position: absolute; top: 6px; bottom: 6px; right: 6px; width: 14px; touch-action: none; }
+.sbar .track { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.sbar .thumb { position: absolute; left: 0; right: 0; cursor: grab; }
+.sbar .cap { position: absolute; left: 0; right: 0; height: 16px; display: grid; place-items: center; cursor: pointer; }
+.sbar .cap.up { top: 0; } .sbar .cap.dn { bottom: 0; }
+/* S1 · Stone rail: a sunk rail, the pale key's silver as the thumb */
+.s1 .track { clip-path: var(--px2); background: #07090d; box-shadow: inset 2px 2px 0 #020305, inset -2px -2px 0 #1a1f2b; }
+.s1 .thumb { clip-path: var(--px2); background: #c8d0dd; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 #7d8595; }
+/* S2 · Brass grip: a thin dark line, a brass thumb with three grip notches */
+.s2 .track { left: 5px; right: 5px; background: #05060a; box-shadow: inset 0 0 0 1px #1a1f2b; }
+.s2 .thumb { clip-path: var(--px2); background: linear-gradient(90deg, #8a6a1f, #e0c27a 45%, #b39a66); box-shadow: inset 0 2px 0 rgba(255,240,200,.45), inset 0 -2px 0 #5a4210; }
+.s2 .thumb::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 10px; margin-top: -5px; background: repeating-linear-gradient(#5a4210 0 2px, transparent 2px 4px); }
+/* S3 · Arrow caps: an old inventory bar, stone up and down keys round a stone thumb */
+.s3 .track { top: 18px; bottom: 18px; clip-path: var(--px2); background: #07090d; box-shadow: inset 2px 2px 0 #020305, inset -2px -2px 0 #1a1f2b; }
+.s3 .cap { clip-path: var(--px2); background: #2a3246; box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -2px 0 #0a0c11; color: var(--touch); }
+.s3 .cap svg { width: 10px; height: 10px; }
+.s3 .thumb { clip-path: var(--px2); background: #3a4560; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), inset 0 -3px 0 #0a0c11, inset 0 0 0 1px #4a5672; }
+.s3 .thumb::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 8px; margin-top: -4px; background: repeating-linear-gradient(#1a2030 0 2px, #5a6888 2px 4px); }
+.thumb.drag { cursor: grabbing; filter: brightness(1.12); }
+/* ---- Fade: the list's foot (and its head, once scrolled) melts into the well ---- */
+.wellwrap::before, .wellwrap::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; transition: opacity .2s; }
+.wellwrap::after { bottom: 0; height: 36px; background: linear-gradient(rgba(13,16,23,0), rgba(13,16,23,.7)); }
+.wellwrap::before { top: 0; height: 20px; background: linear-gradient(rgba(13,16,23,.6), rgba(13,16,23,0)); opacity: 0; }
+.wellwrap.scrolled::before { opacity: 1; }
+.wellwrap.at-end::after { opacity: 0; }
+.wellwrap.fade > .sc { padding-right: 4px; }
+/* F2: a thin position line, not a handle */
+.pos { position: absolute; top: 8px; bottom: 8px; right: 3px; width: 3px; z-index: 3; pointer-events: none; }
+.pos i { position: absolute; left: 0; right: 0; background: rgba(219,226,238,.35); }
+.wellwrap.pos-on > .sc { padding-right: 10px; }
+/* F3: how many are below, in the fade */
+.more { position: absolute; left: 50%; bottom: 8px; z-index: 3; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; clip-path: var(--px2); background: #1b2030; box-shadow: inset 0 0 0 1px #2a3142; font: 700 12.5px 'Alegreya Sans', sans-serif; color: var(--text); pointer-events: none; transition: opacity .2s; }
+.more svg { width: 10px; height: 10px; }
+.wellwrap.at-end .more { opacity: 0; }
+/* The new item's card on its side: art left, text right */
+.oc .hero.side { flex-direction: row; align-items: center; gap: 12px; text-align: left; padding: 10px 12px 10px 10px; }
+.oc .hero.side .card-art { flex: none; width: var(--fr); height: var(--fr); margin: 0; }
+.oc .hero.side .card-art img { width: var(--art); height: var(--art); }
+.oc .hero.side .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.oc .hero.side .nm { font-size: 18px; line-height: 1.15; }
+.oc .hero.side .bons { justify-content: flex-start; margin-top: 4px; font-size: 14px; }
+.oc .hero.side .gfx { max-width: none; font-size: 13px; }
+.oc .hero.side.a96 { --fr: 108px; --art: 96px; }
+.oc .hero.side.a64 { --fr: 76px; --art: 64px; }
+.oc .hero .cost { padding: 3px 10px; background: rgba(224,182,74,.12); box-shadow: none; font-size: 16px; }
+.oc .hero .cost svg.i { width: 15px; height: 15px; }
+.oc .hero.side .cost { top: 8px; right: 8px; }
+.oc .hero.side.priced .nm { padding-right: 84px; }
+.step-tag { font: 600 10px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; margin-bottom: 3px; }
+.btns.col .btn + .btn { margin-top: 0; }
+.oc .hero .cost { padding: 3px 10px; background: rgba(224,182,74,.12); box-shadow: none; font-size: 16px; }
+/* A quieter Gear full: a flat red tag, centred, not a full-width bar, so it does not read as a button */
+.gfull { display: flex; justify-content: center; margin: 12px 0 0; }
+.gfull span { display: inline-flex; align-items: center; gap: 7px; padding: 5px 16px; clip-path: polygon(0 50%, 6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%); background: rgba(212,87,74,.16); font: 600 11px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase; color: #ef9f93; }
+.gfull svg.i { width: 13px; height: 13px; }
+.gfull b { font: 800 14px 'Alegreya Sans', sans-serif; letter-spacing: 0; color: #ffd2ca; }
+/* The shop's drag-up item sheet, for reference */
+.shc { --r: var(--common); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 4px 4px 0; }
+.shc .card-art { width: 120px; height: 120px; margin-bottom: 8px; }
+.shc .card-art img { width: 96px; height: 96px; }
+.shc .nm { font-size: 20px; } .shc .rr { font-size: 13.5px; }
+.shc .bons { justify-content: center; margin-top: 6px; font-size: 14px; }
+.shc .gfx { color: var(--r); font-size: 13.5px; margin-top: 4px; }
+.shc .btns { width: 100%; }
+/* Tap to pick: the row is the target, its sale price on the right */
+.wellwrap > .sc .r.pick { cursor: pointer; }
+.wellwrap > .sc .r.sel { position: relative; z-index: 1; margin: 0 -2px; padding-left: 6px; padding-right: 6px; clip-path: var(--px); background: #232a3c; box-shadow: inset 0 0 0 2px var(--brass); }
+.wellwrap > .sc .r.sel + .r, .wellwrap > .sc .r + .r.sel { border-top-color: transparent; }
+.sp { flex: none; align-self: center; min-width: 58px; text-align: right; }
+.sp .gold { font-size: 14px; }
+.utag { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; clip-path: var(--px2); box-shadow: inset 0 0 0 1px rgba(210,187,133,.45); font: 700 13px 'Alegreya Sans', sans-serif; color: var(--brass); }
+.utag .gold { font-size: 13px; }
+.r.dim { opacity: .45; cursor: default; }
+.r.dim .utag { box-shadow: inset 0 0 0 1px rgba(219,226,238,.2); color: var(--dim); }
+.r.dim .utag .gold { color: var(--dim); }
+.r.dim .utag .gold svg { stroke: var(--dim) !important; }
+.btn.pale .gold { color: #6b4a0c; }
+/* B: Undo after a sale, a foot card over the app */
+.app-behind { position: relative; height: 560px; clip-path: var(--px); background: radial-gradient(70% 40% at 50% 20%, #1c2230, transparent 70%), #0b0d13; display: grid; place-items: center; color: #3a4256; font: 600 11px 'Cinzel', serif; letter-spacing: .3em; }
+.undo { position: absolute; left: 10px; right: 10px; bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; clip-path: var(--px); background: #1b2030; box-shadow: inset 2px 2px 0 #333c52, inset -2px -2px 0 #0c0f15; border-bottom: 3px solid #05060a; color: var(--ink); font: 600 14px 'Alegreya Sans', sans-serif; letter-spacing: 0; text-transform: none; }
+.undo .t { flex: 1; } .undo .t small { display: block; color: var(--text); font-weight: 500; font-size: 12.5px; }
+.undo .stone { width: 84px; }
+.undo .timer { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; background: rgba(219,226,238,.15); } .undo .timer i { display: block; width: 62%; height: 100%; background: var(--brass); }
+.btn.two { height: auto; min-height: 45px; padding: 7px 0 10px; }
+.btn.two > span { flex-direction: column; gap: 1px; }
+.btn.two > span > span { display: inline-flex; align-items: center; gap: 6px; }
+.btn.two small { font: 500 12.5px 'Alegreya Sans', sans-serif; color: #3d4250; }
+.sum { margin: 0 2px 8px; display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 13.5px 'Alegreya Sans', sans-serif; color: var(--text); }
+.sum b { color: var(--ink); }
+.neg { display: inline-flex; align-items: center; gap: 3px; font: 700 14px 'Alegreya Sans', sans-serif; color: #6b4a0c; }
+.neg svg.i { width: 13px; height: 13px; }
+/* A radio on each row: a sunk ring, lit brass with a brass dot when picked */
+.rad { flex: none; align-self: center; position: relative; width: 24px; height: 24px; margin: 0 6px 0 4px; border-radius: 50%; background: #07090d; box-shadow: inset 0 0 0 2px #3a4560, inset 2px 2px 0 2px #020305; }
+.r.sel .rad { box-shadow: inset 0 0 0 2px var(--brass), inset 2px 2px 0 2px #020305; }
+.r.sel .rad::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--brass); box-shadow: inset 0 1px 0 rgba(255,240,200,.5); }
+.r.dim .rad { opacity: .6; }
+/* The swap key before a pick: flat and grey, not pressable */
+.btn.off { color: #6a6f7a; cursor: default; }
+.btn.off::before { background: transparent; }
+.btn.off::after { top: 3px; background: #1b2030; box-shadow: inset 0 0 0 1px #2a3142; }
+.btns.col.two-keys { gap: 8px; }
+.btn.soft.two small { color: var(--text); }
+.btn.soft.two .gold { color: var(--coin); }
+.newrow .nm { font-size: 15px; }
+.newrow .dimr { color: var(--text); }
+/* The blue buy key, two lines */
+.mid.two { flex-direction: column; gap: 1px; height: auto; min-height: 45px; padding: 7px 0 10px; width: 100%; }
+.mid.two > span { display: inline-flex; align-items: center; gap: 6px; }
+.mid.two small { position: relative; z-index: 1; font: 500 12.5px 'Alegreya Sans', sans-serif; color: #c9d6f5; }
+.mid.two .gold { color: #e0b64a; }
+/* A: corner badge, art dimmed and greyed */
+.mk-badge .r.sel .slot .art { filter: grayscale(.75) brightness(.6); }
+.mk-badge .r.sel .slot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 24.5px; height: 24.5px; transform: translate(-50%, -50%); z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d36659' d='M2 2h2v1h1v1h1V3h1V2h2v2H8v1H7v1h1v1h1v2H7V8H6V7H5v1H4v1H2V7h1V6h1V5H3V4H2z'/%3E%3C/svg%3E") center / 24.5px no-repeat; filter: drop-shadow(1px 0 0 rgba(0,0,0,.7)) drop-shadow(-1px 0 0 rgba(0,0,0,.7)) drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 -1px 0 rgba(0,0,0,.7)); animation: scrap-breathe 2.2s ease-in-out infinite; }
+/* Breathing: the cross swells a little and brightens, then settles */
+@keyframes scrap-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .85; } 50% { transform: translate(-50%, -50%) scale(1.14); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mk-badge .r.sel .slot::after { animation: none; } }
+/* B: a big red X across the art */
+.mk-big .r.sel .slot::after { content: ''; position: absolute; inset: 7px; z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3l14 14M17 3L3 17' stroke='%23050608' stroke-width='5' stroke-linecap='square'/%3E%3Cpath d='M3 3l14 14M17 3L3 17' stroke='%23e0503f' stroke-width='3' stroke-linecap='square'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Unlock a slot: a short dashed row, its price in it; a key, not a choice */
+.wellwrap > .sc .addrow { margin: 6px 2px 6px; height: 44px; cursor: pointer; }
+.wellwrap > .sc .r + .addrow { border-top: 1px dashed rgba(219,226,238,.25); }
+.addrow svg.i { width: 14px; height: 14px; }
+.addrow .gold { margin-left: 2px; }
+.addrow.done { border-style: solid; color: var(--good); cursor: default; }
+/* After Unlock a slot: the popup has closed; the game's foot toast (GameToast) says what happened */
+.after { position: relative; height: 560px; clip-path: var(--px); background: radial-gradient(70% 40% at 50% 20%, #1c2230, transparent 70%), #0b0d13; }
+.after .appnote { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font: 600 11px 'Cinzel', serif; letter-spacing: .3em; color: #3a4256; }
+.gtoast { position: absolute; left: 12px; right: 12px; bottom: 74px; display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px 8px; clip-path: var(--px); background: color-mix(in srgb, #2d2c50 85%, #3b4560); box-shadow: inset 2px 2px 0 #4d4c7e, inset -2px -2px 0 #191a28; animation: toast-up .25s ease-out; }
+.gtoast img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+.gtoast .w { display: flex; flex-direction: column; }
+.gtoast b { font: 700 15px/1.15 'Alegreya', serif; color: #f4f4fa; }
+.gtoast span { font: 700 12.8px 'Alegreya Sans', sans-serif; color: var(--brass); }
+.gtoast i { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 2px; background: var(--brass); transform-origin: left; animation: toast-drain 3.2s linear forwards; }
+@keyframes toast-up { from { transform: translateY(14px); opacity: 0; } }
+@keyframes toast-drain { to { transform: scaleX(0); } }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: #12131c; box-shadow: inset 0 2px 0 #232337; }
+.replay { position: absolute; top: 12px; right: 12px; height: 36px; padding: 0 12px; clip-path: var(--px2); background: #232a3a; border: 0; color: var(--touch); font: 700 13px 'Alegreya Sans', sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>MAKE ROOM · SCRAP BADGE</h1>
+<p class="lede">The picked item's art greys and dims, with the bad habit's red pixel cross centred over it. Unlock a slot is a short dashed row with its price, not a choice in the list: one tap buys it, the popup closes and a toast says Slot unlocked · Wearing the new item. Click around.</p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const SHIELD = '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>';
+const LU = {
+  health: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  physical: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
+  magic: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+  true: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  healing: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  crit: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+  armor: SHIELD,
+  lifesteal: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  blind: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  critBoost: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+const COLOR = { health: 'var(--health)', physical: 'var(--phys)', magic: 'var(--magic)', true: 'var(--true)', healing: 'var(--heal)', crit: 'var(--crit)', armor: 'var(--steel)', lifesteal: 'var(--blood)', blind: 'var(--crit)', critBoost: 'var(--crit)', x: 'currentColor' };
+const icon = (n, c = COLOR[n]) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:${c}">${LU[n]}</svg>`;
+LU.coin = '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>';
+COLOR.coin = 'currentColor';
+const SPR = '../../public/sprites/';
+const fmt = (n) => n.toLocaleString('en-US');
+// sellPrice(rarity) at SELL_SHARE 0.2 of ITEM_PRICES, rounded to 5 (economy.ts)
+const SELL = { common: 5, uncommon: 45, rare: 75, epic: 245, relic: 420 };
+const mk = (n, ic, r, b, fx, ench) => ({ n, ic, r, b, fx, ench, sell: SELL[r] });
+const worn = [
+  mk('Godslayer Greatblade', 'godslayer-greatblade', 'epic', [['physical', '+84%', 'physical'], ['health', '+40%', 'max health'], ['lifesteal', '+4%', 'lifesteal']], '+30% damage to bosses above 75% HP.', true),
+  mk("Executioner's Axe", 'executioners-axe', 'rare', [['physical', '+26%', 'physical'], ['armor', '+150', 'armor']]),
+  mk('Vampiric Fang', 'vampiric-fang', 'uncommon', [['physical', '+6%', 'physical'], ['lifesteal', '+3%', 'lifesteal']]),
+  mk('Rusty Hatchet', 'rusty-blade', 'common', [['physical', '+3%', 'physical']]),
+];
+const found = mk('Stormcaller Staff', 'stormcaller-staff', 'rare', [['magic', '+30%', 'magic'], ['crit', '+10%', 'crit chance']]);
+const shop = mk("Voidcaller's Scepter", 'voidcallers-scepter', 'epic', [['magic', '+55%', 'magic'], ['crit', '+8%', 'crit chance']], 'Magic crits deal 3× damage.'); shop.price = 1235;
+const SEL = 1; // Executioner's Axe is the one being sold in the "picked" states
+const net = (x, o) => x.price - o.sell;
+
+const gold = (v, sign = '+') => `<span class="gold">${icon('coin')}${sign}${fmt(v)}</span>`;
+const goldPlain = (v) => `<span class="gold">${icon('coin')}${fmt(v)}</span>`;
+const bons = (it, opal) => `<span class="bons">${it.b.map(([s, v, l]) => `<span>${icon(s)}<span class="${opal ? 'opal' : ''}">${v}</span></span>`).join('')}</span>`;
+const slot = (x) => `<span class="slot"><span class="art"><img src="${SPR}items/${x.ic}.png" alt=""></span></span>`;
+const info = (x, pill) => `<div class="gt"><span class="gn">${x.n}${pill ? '<span class="pill">New</span>' : ''}</span><span><span class="rar">${x.r}</span>${x.ench ? ' <span class="ench opal">· Enchanted</span>' : ''}</span>${bons(x, x.ench)}${x.fx ? `<span class="gfx">${x.fx}</span>` : ''}</div>`;
+const row = (x, extra = '', o = {}) => `<li class="gr${x.ench ? ' ench' : ''}${o.sel ? ' sel' : ''}" style="--r:var(--${x.r})">${slot(x)}${info(x, o.pill)}${extra}</li>`;
+const card = (x, compact) => `<div class="rv${compact ? ' compact' : ''}" style="--r:var(--${x.r})"><span class="card-art"><span class="art"><img src="${SPR}items/${x.ic}.png" alt=""></span></span><span class="gn">${x.n}</span><span class="rar">${x.r}</span>${bons(x)}${x.fx ? `<span class="gfx">${x.fx}</span>` : ''}${x.price ? `<span class="price">${icon('coin')}${fmt(x.price)}</span>` : ''}</div>`;
+const head = (t) => `<div class="mhead"><h3>${t}</h3></div>`;
+const from = '<p class="from">Spoils of the <b>Ashen Warden</b></p>';
+const btn = (label, cls = '') => `<button class="btn ${cls}"><span>${label}</span></button>`;
+const sbtn = (t, sub, cls = '') => `<button class="sbtn ${cls}"><span>${t}</span>${sub}</button>`;
+const sheet = (inner, label) => `<div class="phone sh"><div class="shopbg">SHOP</div><div class="modal"><div class="grab"></div>${inner}</div></div><div class="cap">${label}</div>`;
+const phone = (inner, label) => `<div class="phone"><div class="modal">${inner}</div></div><div class="cap">${label}</div>`;
+LU.ban = '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>';
+LU.alert = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>';
+LU.plus = '<path d="M5 12h14"/><path d="M12 5v14"/>';
+LU.lock = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+const sk = (x, size) => `<span class="slot ${size}"><span class="art"><img src="${SPR}items/${x.ic}.png" alt=""></span></span>`;
+const ench = (x) => (x.ench ? ' <span class="ench opal">· Enchanted</span>' : '');
+const isNew = (x) => x === found || x === shop;
+const nm = (x) => `<span class="nm">${x.n}${isNew(x) ? '<span class="pill">New</span>' : ''}</span>`;
+const rr = (x) => `<span class="rr">${x.r}${ench(x)}</span>`;
+const fx = (x) => (x.fx ? `<span class="gfx">${x.fx}</span>` : '');
+const paid = (x) => (x.price ? `<span class="paid">${icon('coin')}${fmt(x.price)}</span>` : '');
+const sellBtn = (w, wide) => `<button class="sell${wide ? ' wide' : ''}"><span>Sell</span>${gold(w.sell)}</button>`;
+const cls = (x) => `r${isNew(x) ? ' nw' : ''}${x.ench ? ' ench' : ''}`;
+const st = (x) => `style="--r:var(--${x.r})"`;
+
+const rowA = (x, size = 's52') => `<li class="${cls(x)}" ${st(x)}>${sk(x, size)}<div class="body">${nm(x)}${rr(x)}${bons(x, x.ench)}${fx(x)}${paid(x)}</div>${isNew(x) ? '' : sellBtn(x)}</li>`;
+const rowB = (x) => `<li class="${cls(x)}" ${st(x)}>${sk(x, 's44')}<div class="head">${nm(x)}${rr(x)}</div>${isNew(x) ? '' : sellBtn(x, true)}<div class="stats">${bons(x, x.ench)}${fx(x)}${paid(x)}</div></li>`;
+
+const heroNew = (x) => `<li class="hero" ${st(x)}>${x.price ? `<span class="cost">${icon('coin')}${fmt(x.price)}</span>` : ''}<span class="card-art"><span class="art"><img src="${SPR}items/${x.ic}.png" alt=""></span></span><span class="nm">${x.n}<span class="pill">New</span></span>${rr(x)}${bons(x, x.ench)}${fx(x)}</li>`;
+const screen = (nu, top, rows, wrap = 'list', o = {}) => phone(`${nu.price ? `<div class="mhead"><h3>Purchase</h3><span class="close">${icon('x')}</span></div>` : head(o.title || 'Item found!')}<div class="mbody">
+  <ul class="list">${top}</ul>${o.label || '<div class="lbl">Sell one to make room</div>'}<ul class="${wrap}">${rows}</ul></div>
+  <div class="foot"><div class="or">Or</div><div class="btns col footer">${o.footer || ''}${nu.price ? btn('Cancel', 'soft') : btn(`Drop ${nu.n} ${gold(nu.sell)}`, 'soft')}</div></div>`, nu.price ? 'Purchase' : 'Boss drop');
+
+const slotRow = () => `<li class="r slotrow"><span class="slot s52 empty-sock">${icon('plus', '#6a6f7a')}</span><div class="body"><span class="nm dimnm">Add a slot</span></div><button class="mid add"><span class="mp">${icon('coin', '#e0b64a')}255</span></button></li>`;
+const goldBtn = () => `<button class="stone gb"><span>${gold(255, '')}</span></button>`;
+const slotRowW = (ic, text, b) => `<li class="r slotrow"><span class="slot s52 empty-sock">${icon(ic, '#6a6f7a')}</span><div class="body"><span class="nm dimnm">${text}</span></div>${b}</li>`;
+const buyPopup = () => phone(`${head('Item slots')}<div class="scene"><img src="${SPR}services/slot-scene.png" alt=""></div>
+  <p class="svc">Increase item slots by one.</p><p class="chg">4 → 5 slots</p>
+  <div class="btns">${btn('Cancel', 'soft')}<button class="mid wide"><span>Buy</span><span class="mp">${icon('coin', '#e0b64a')}255</span></button></div>`, 'Opens over the Make room popup');
+const worn8 = [...worn,
+  mk('Dawnguard Helm', 'dawnguard-helm', 'epic', [['health', '+20%', 'max health'], ['armor', '+300', 'armor']], 'First hit each day deals half damage.'),
+  mk('Bulwark Plate', 'bulwark-plate', 'rare', [['health', '+25%', 'max health'], ['healing', '+10%', 'healing']]),
+  mk('Sacred Chalice', 'sacred-chalice', 'uncommon', [['healing', '+18%', 'healing']]),
+  mk('First Blood', 'first-blood', 'relic', [['physical', '+36%', 'physical'], ['lifesteal', '+3%', 'lifesteal']], 'First hit on each boss always crits.'),
+];
+const ban = (n) => `<div class="nl3"><span>${icon('alert', '#ffd9d2')}Gear full! <b>${n}/${n}</b></span></div><div class="lbl">Sell one to make room</div>`;
+const scroller = (html) => html.replace('<div class="phone">', '<div class="phone tall"><div class="notch-note">scrolls</div>');
+const caret = '<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 8 1 3h8z"/></svg>';
+const inner = (v, nu, items, n) => phone(`${nu.price ? `<div class="mhead"><h3>Purchase</h3><span class="close">${icon('x')}</span></div>` : head('Item found!')}<div class="mbody">
+  <ul class="list">${heroNew(nu)}</ul>${ban(n)}<div class="wellwrap fade${v === 'f2' ? ' pos-on' : ''}"><ul class="sc">${items.map((w) => rowA(w)).join('')}</ul>${v === 'f2' ? '<div class="pos"><i></i></div>' : ''}${v === 'f3' ? `<span class="more">${caret}<b></b> more</span>` : ''}</div></div>
+  <div class="foot">${nu.price ? '' : '<div class="or">Or</div>'}<div class="btns col footer">${nu.price ? btn('Cancel', 'soft') : btn(`Drop ${nu.n} ${gold(nu.sell)}`, 'soft')}</div></div>`, 'Eight slots').replace('<div class="phone">', '<div class="phone inner">');
+const heroSide = (x, size) => `<li class="hero side ${size}${x.price ? ' priced' : ''}" ${st(x)}>${x.price ? `<span class="cost">${icon('coin')}${fmt(x.price)}</span>` : ''}<span class="card-art"><span class="art"><img src="${SPR}items/${x.ic}.png" alt=""></span></span><span class="txt"><span class="nm">${x.n}<span class="pill">New</span></span>${rr(x)}${bons(x, x.ench)}${fx(x)}</span></li>`;
+const rowS = (x, sel, k) => `<li class="r pick${sel ? ' sel' : ''}${x.ench ? ' ench' : ''}" data-k="${k}" ${st(x)}>${sk(x, 's52')}<div class="body">${nm(x)}${rr(x)}${bons(x, x.ench)}${fx(x)}</div><span class="rad" aria-hidden="true"></span></li>`;
+const unlockRow = (sel, dim) => `<li class="r slotrow pick${sel ? ' sel' : ''}${dim ? ' dim' : ''}" data-k="slot"><span class="slot s52 empty-sock">${icon('lock', '#6a6f7a')}</span><div class="body"><span class="nm dimnm">Unlock a slot</span></div><span class="rad" aria-hidden="true"></span></li>`;
+const SLOT = 255;
+const two = (cls, top, sub) => `<button class="btn ${cls} two"><span><span>${top}</span><small>${sub}</small></span></button>`;
+const sells = (x) => `Sells ${x.n} +${x.sell}`;
+// Option 1: both keys say what happens; the second line says what leaves.
+const keys1 = (nu, pick) => {
+  const slot = pick === 'slot';
+  if (nu.price) return two('pale', `Buy for ${goldPlain(slot ? nu.price + SLOT : nu.price - pick.sell)}`, slot ? `Unlocks a slot · ${fmt(SLOT)}` : sells(pick)) + btn('Cancel', 'soft');
+  return two('pale', `Wear ${nu.n}`, slot ? `Unlocks a slot · ${fmt(SLOT)}` : sells(pick)) + two('soft', 'Keep my gear', sells(nu));
+};
+// Option 2: one key for the pick; stone when your gear stays, pale when it changes.
+const blue = (nu, pick) => { const slot = pick === 'slot'; return `<button class="mid two"><span>Buy for ${goldPlain(slot ? nu.price + SLOT : nu.price - pick.sell)}</span><small>${slot ? `Unlocks a slot · ${fmt(SLOT)}` : sells(pick)}</small></button>`; };
+const keys2 = (nu, pick) => (pick === 'new' ? btn(`Scrap ${nu.n} ${gold(nu.sell)}`, 'soft') : pick === 'slot' ? btn(`Unlock a slot · ${gold(SLOT, '')}`, 'pale') : btn(`Scrap ${pick.n} ${gold(pick.sell)}`, 'pale'));
+const newRow = (nu, sel) => `<li class="r pick newrow${sel ? ' sel' : ''}" data-k="new" ${st(nu)}>${sk(nu, 's52')}<div class="body"><span class="nm">${nu.n}<span class="pill">New</span></span><span class="rr dimr">Keep my gear</span></div><span class="rad" aria-hidden="true"></span></li>`;
+const screen2 = (ph) => {
+  const rows = (ph.v === 'o2' ? newRow(ph.nu, ph.pick === 'new') : '') + ph.items.map((w, k) => rowS(w, ph.pick === w, k)).join('') + `<li class="addrow" data-add>${icon('lock', 'currentColor')}Unlock a slot for ${gold(SLOT, '')}</li>`;
+  const keys = ph.v === 'o2' ? keys2(ph.nu, ph.pick) : ph.v === 'buyc' ? blue(ph.nu, ph.pick) + btn('Cancel', 'soft') : ph.v === 'buy' ? (ph.pick === 'slot' ? btn(`Unlock a slot · ${gold(SLOT, '')}`, 'pale') : btn(`Scrap ${ph.pick.n} ${gold(ph.pick.sell)}`, 'pale')) : keys1(ph.nu, ph.pick);
+  return phone(`${ph.nu.price ? `<div class="mhead"><h3>Purchase</h3><span class="close">${icon('x')}</span></div>` : head('Item found!')}<div class="mbody">
+  <ul class="list">${heroSide(ph.nu, 'a96')}</ul><div class="lbl">Scrap one to make room</div><div class="wellwrap fade"><ul class="sc">${rows}</ul></div></div>
+  <div class="foot"><div class="btns col footer two-keys">${keys}</div></div>`, ph.cap);
+};
+const phones = [
+  { v: 'o2', mk: 'mk-badge', nu: found, items: worn, tag: 'Boss drop', h: 'Scrap badge', p: 'The picked item greys and dims under the badge; pick the new item\'s row and the badge moves there. The dashed row buys a slot at once and wears the Stormcaller Staff.', cap: 'Boss drop · click around' },
+  { v: 'buy', mk: 'mk-badge', nu: shop, items: worn, tag: 'Purchase', h: 'Scrap badge', p: 'The same on a purchase. The dashed row buys the slot and the Scepter goes in it; nothing is scrapped.', cap: 'Purchase · click around' },
+];
+
+function fade(root) {
+  root.querySelectorAll('.wellwrap').forEach((wrap) => {
+    const list = wrap.querySelector('.sc');
+    const draw = () => { const max = list.scrollHeight - list.clientHeight; wrap.classList.toggle('scrolled', list.scrollTop > 2); wrap.classList.toggle('at-end', list.scrollTop >= max - 2); };
+    list.addEventListener('scroll', draw); requestAnimationFrame(draw);
+  });
+}
+
+// Each opens on the item that sells for least, the first in slot order on a tie (option 2 weighs the new item too, and it wins a tie).
+phones.forEach((ph) => {
+  const low = ph.items.reduce((l, w) => (w.sell < l.sell ? w : l));
+  ph.pick = ph.v === 'o2' && ph.nu.sell <= low.sell ? 'new' : low;
+});
+document.getElementById('grid').innerHTML = phones.map((ph, i) => `<div class="col o-a oc"><div class="step-tag">${ph.tag.toUpperCase()}</div><h2>${ph.h}</h2><p>${ph.p}</p><div class="slot-ph ${ph.mk}" data-i="${i}">${screen2(ph)}</div></div>`).join('');
+document.querySelectorAll('.slot-ph').forEach((box) => {
+  fade(box);
+  box.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) { const ph = phones[+box.dataset.i]; box.innerHTML = `<div class="phone"><div class="after"><div class="appnote">THE POPUP HAS CLOSED</div><button class="replay" data-replay>Replay</button><div class="gtoast"><img src="${SPR}services/slot.png" alt=""><span class="w"><b>Slot unlocked</b><span>Wearing ${ph.nu.n}</span></span><i></i></div><div class="tabbar"></div></div></div><div class="cap">After Unlock a slot · the toast at the foot</div>`; return; }
+    if (e.target.closest('[data-replay]')) { box.innerHTML = screen2(phones[+box.dataset.i]); fade(box); return; }
+    const row = e.target.closest('.r.pick');
+    if (!row) return;
+    const ph = phones[+box.dataset.i];
+    const k = row.dataset.k;
+    ph.pick = k === 'slot' || k === 'new' ? k : ph.items[+k];
+    const top = box.querySelector('.sc').scrollTop;
+    box.innerHTML = screen2(ph);
+    box.querySelector('.sc').scrollTop = top;
+    fade(box);
+  });
+});
+</script>
+</body>
+</html>
