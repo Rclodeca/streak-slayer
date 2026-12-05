@@ -42,27 +42,40 @@ const isCurrentEquipped = computed(
 );
 
 // A shop's item for sale (see useItemDropQueue): with a slot open it asks to
-// confirm; with every slot full it lists the slots to replace, and pays on
-// Replace. Closing it, or Cancel, costs nothing.
+// confirm; with every slot full it asks which worn item to drop, and pays when
+// one is. Closing it, or picking the new item and cancelling, costs nothing.
 const confirming = computed(() => offer.value !== null && !isFull.value);
-// The screen that asks what to sell. It shows the new item as one compact row, not the big
-// card, so the whole screen fits a phone without scrolling.
+// The screen that asks what to drop: every slot full and nothing to confirm.
 const replacing = computed(() => current.value !== null && !isCurrentEquipped.value && !confirming.value);
 
-// The worn item the Sell button sells: the one tapped, else the worn item that
-// sells for least (the cheapest loss). A new front entry starts over, and a
-// pick that is no longer worn falls back the same way.
+// What can leave: the new item first, then the worn ones. The pick is the one tapped, else the
+// worn item that sells for least (the cheapest loss). A new front entry starts over, and a pick
+// that is no longer there falls back the same way.
+const candidates = computed<ItemDef[]>(() => (current.value ? [current.value, ...equippedItems.value] : []));
 const pickedId = ref<string | null>(null);
 watch(current, () => {
   pickedId.value = null;
 });
 const selected = computed<ItemDef | null>(() => {
-  const picked = equippedItems.value.find((item) => item.id === pickedId.value);
+  const picked = candidates.value.find((item) => item.id === pickedId.value);
   if (picked) return picked;
-  return equippedItems.value.reduce<ItemDef | null>((low, item) => (!low || sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low), null);
+  const cheapestWorn = equippedItems.value.reduce<ItemDef | null>((low, item) => (!low || sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low), null);
+  return cheapestWorn ?? current.value;
 });
+const isNew = (item: ItemDef) => item.id === current.value?.id;
 const gain = (item: ItemDef) => sellPrice(item.rarity).toLocaleString('en-US');
+// A socket's price: what a worn or dropped item sells for, and what the new item costs when it is bought.
+const socketLabel = (item: ItemDef) => (isNew(item) && offer.value ? `${item.name}, new, costs ${offer.value.price.toLocaleString('en-US')}` : `${item.name}${isNew(item) ? ', new' : ''}, sells for ${gain(item)}`);
 const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ? 'Make room' : 'Item found!'));
+
+// The button follows the pick: a worn item is dropped for the new one; the new item is
+// dropped (a boss drop sells) or, bought from the shop, cancelled.
+const cancelsPurchase = computed(() => offer.value !== null && selected.value !== null && isNew(selected.value));
+function choose() {
+  if (!selected.value) return;
+  if (isNew(selected.value)) dismiss();
+  else replace(selected.value.id);
+}
 </script>
 
 <template>
@@ -75,20 +88,12 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
     @update:model-value="dismiss"
   >
     <template v-if="current">
-      <!-- The find itself; Light sets it on a night-sky banner. -->
-      <div class="found" :class="`rarity-${current.rarity}`">
+      <!-- The find itself; Light sets it on a night-sky banner. Where a choice is
+           asked, the new item is the first socket below, so only the boss's name stays. -->
+      <p v-if="replacing && droppedBy" class="dropped-by">Spoils of the <span class="dropped-by-name">{{ droppedBy }}</span></p>
+      <div v-else-if="!replacing" class="found" :class="`rarity-${current.rarity}`">
         <p v-if="droppedBy" class="dropped-by">Spoils of the <span class="dropped-by-name">{{ droppedBy }}</span></p>
-        <div v-if="replacing" class="gear-row found-row" :class="`rarity-${current.rarity}`">
-          <span class="gear-icon">
-            <ItemSparks :rarity="current.rarity" />
-            <span class="gear-art">
-              <img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" />
-            </span>
-          </span>
-          <ItemLines :item="current" />
-          <span v-if="offer" class="offer-price"><StatIcon :name="offer.currency" :size="14" />{{ offer.price.toLocaleString('en-US') }}</span>
-        </div>
-        <ItemHero v-else :item="current" />
+        <ItemHero :item="current" />
       </div>
 
       <div v-if="confirming && offer" class="offer-acts">
@@ -97,25 +102,28 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
       </div>
 
       <template v-else-if="!isCurrentEquipped">
-        <p class="replace-label">Sell one to make room</p>
-        <div class="swap-sockets" role="group" aria-label="Worn items">
+        <p class="replace-label">Drop one to make room</p>
+        <div class="swap-sockets" role="radiogroup" aria-label="Items to drop">
           <button
-            v-for="(item, index) in equippedItems"
+            v-for="(item, index) in candidates"
             :key="item.id"
             type="button"
+            role="radio"
             class="swap-socket"
-            :class="[`rarity-${item.rarity}`, { selected: item.id === selected?.id, enchanted: doubleFactor(item.id) > 1 }]"
-            :aria-pressed="item.id === selected?.id"
-            :aria-label="item.name"
+            :class="[`rarity-${item.rarity}`, { selected: item.id === selected?.id, enchanted: doubleFactor(item.id) > 1, new: isNew(item) }]"
+            :aria-checked="item.id === selected?.id"
+            :aria-label="socketLabel(item)"
             @click="pickedId = item.id"
           >
+            <span v-if="isNew(item)" class="swap-new">New</span>
             <span class="gear-icon">
               <ItemSparks :rarity="item.rarity" :seed="index" />
               <span class="gear-art">
                 <img :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
               </span>
             </span>
-            <span class="swap-price"><StatIcon name="gold" :size="13" />{{ gain(item) }}</span>
+            <span v-if="isNew(item) && offer" class="swap-price"><StatIcon :name="offer.currency" :size="13" />{{ offer.price.toLocaleString('en-US') }}</span>
+            <span v-else class="swap-price"><StatIcon name="gold" :size="13" />{{ gain(item) }}</span>
           </button>
         </div>
         <div v-if="selected" class="swap-detail" :class="`rarity-${selected.rarity}`">
@@ -129,17 +137,12 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
       </template>
     </template>
 
-    <!-- Pinned below the sockets, so Sell and Drop are in reach without scrolling. -->
-    <template v-if="current && selected && !isCurrentEquipped && !confirming" #footer>
-      <div class="swap-acts">
-        <button type="button" class="swap-sell primary-button" @click="replace(selected.id)">
-          Sell {{ selected.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(selected) }}</span>
-        </button>
-        <button type="button" class="drop-button" @click="dismiss">
-          <template v-if="offer">Cancel</template>
-          <template v-else>Drop {{ current.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(current) }}</span></template>
-        </button>
-      </div>
+    <!-- Pinned below the sockets, so the choice is in reach without scrolling. -->
+    <template v-if="replacing && selected" #footer>
+      <button v-if="cancelsPurchase" type="button" class="swap-cta drop-button" @click="choose">Cancel purchase</button>
+      <button v-else type="button" class="swap-cta primary-button" @click="choose">
+        Drop {{ selected.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(selected) }}</span>
+      </button>
     </template>
   </Modal>
 </template>
@@ -275,65 +278,69 @@ const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ?
   min-height: 44px;
 }
 
-/* The new item as one row, as the character modal's equipment rows. Base layout only; the card look is the theme's (.gear-row, .swap-socket, .swap-detail in themes/ashen.scss). */
-.found-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.3rem 0.6rem;
-}
 
-.offer-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  color: var(--text-h);
-  font-weight: 700;
-}
-
-
-/* The worn items: four sockets across, each with its sale price under it. */
+/* The items that can leave: five sockets across, each with its price under it. The new
+   item is the first and wears a "New" tag. Sockets at the rack's size, as the Hero tab's. */
 .swap-sockets {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
   margin-top: 0.5rem;
 }
 
 .swap-socket {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 0 6px;
+  gap: 3px;
+  padding: 6px 0 5px;
   color: var(--text-h);
   cursor: pointer;
+}
+
+.swap-socket .gear-icon {
+  display: grid;
+  place-items: center;
+  width: var(--rack-slot);
+  height: var(--rack-slot);
+}
+
+.swap-socket .gear-art img {
+  width: var(--rack-art);
+  height: var(--rack-art);
+}
+
+.swap-new {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0 4px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .swap-price {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .swap-detail {
   display: flex;
   flex-direction: column;
-  gap: 3px;
   margin-top: 8px;
   padding: 8px 10px;
 }
 
-.swap-acts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.swap-acts > * {
+.swap-cta {
+  display: block;
   width: 100%;
   min-height: 44px;
 }

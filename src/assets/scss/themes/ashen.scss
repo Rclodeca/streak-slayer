@@ -3417,12 +3417,23 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include true-sans(0.875rem, 700);
   }
 
-  // Dark gold on the pale Sell face; the Drop button keeps the coin's own gold.
-  .swap-sell .swap-gain {
+  // The "New" tag on the item being offered: a small brass plate on the cell's corner.
+  .swap-new {
+    @include plain-label($label-sm, 700);
+    @include pixel-corners(2px);
+    padding: 0 4px;
+    font-size: 0.55rem;
+    line-height: 13px;
+    color: #1b1608;
+    background: $brass;
+  }
+
+  // Dark gold on the pale Drop face; Cancel purchase is the stone button.
+  .swap-cta.primary-button .swap-gain {
     color: color-mix(in srgb, var(--icon-coin) 40%, #000);
   }
 
-  .swap-sell .swap-gain .stat-icon {
+  .swap-cta.primary-button .swap-gain .stat-icon {
     color: inherit;
   }
 
