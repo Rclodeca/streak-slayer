@@ -3451,13 +3451,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     padding: 14px 12px 12px;
   }
 
-  // A purchase's price, on the card's corner.
+  // A purchase's price, on the card's corner: the gold-tinted price plate of the
+  // reveal card (docs/mockups/make-room-list.html).
   .swap-cost {
-    @include true-sans(0.9rem, 700);
+    @include true-sans(1rem, 700);
     @include pixel-corners(2px);
+    padding: 3px 10px;
     color: var(--icon-coin);
-    background: rgba(0, 0, 0, 0.35);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--icon-coin) 35%, transparent);
+    background: color-mix(in srgb, var(--icon-coin) 12%, transparent);
   }
 
   // A red banner with stepped ends (docs/mockups/make-room-list.html, L3).

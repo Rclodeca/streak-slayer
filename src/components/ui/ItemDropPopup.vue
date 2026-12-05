@@ -92,7 +92,7 @@ function unlock() {
            Gear full banner, then each worn item with its stats and its own Sell. -->
       <template v-if="replacing">
         <div class="swap-card" :class="`rarity-${current.rarity}`">
-          <span v-if="offer" class="swap-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="14" />{{ amount(offer.price) }}</span>
+          <span v-if="offer" class="swap-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="15" />{{ amount(offer.price) }}</span>
           <ItemHero :item="current" :factor="doubleFactor(current.id)" tag="New" short />
         </div>
         <p class="full-banner" role="status"><TriangleAlert :size="16" aria-hidden="true" />Gear full! <b>{{ slotCount }}/{{ slotCount }}</b></p>
@@ -317,7 +317,7 @@ function unlock() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 0;
+  padding: 9px 4px 9px 0;
 }
 
 .swap-row .gear-icon {
