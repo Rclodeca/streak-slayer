@@ -177,6 +177,40 @@ function buyPicked() {
   gap: 6px;
 }
 
+/* Wider phones (docs/mockups/shop-wares-final.html). 440 to 479: the 390 phone's 85px
+   tile, four across, spaced out with a margin at the sides. 480 up: five across, and
+   from 640 six; the week's four stay a centred row of four, the same tile size. The
+   desktop's modal is 460px at any window width, so these stop at the phone layout. */
+@media (min-width: 440px) and (max-width: 479px) {
+  .catalog-grid {
+    grid-template-columns: repeat(4, 85px);
+    justify-content: space-between;
+    gap: 10px 6px;
+    padding: 0 10px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 820px) {
+  .catalog-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .shop-week {
+    grid-template-columns: repeat(4, calc((100% - 24px) / 5));
+    justify-content: center;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 820px) {
+  .catalog-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .shop-week {
+    grid-template-columns: repeat(4, calc((100% - 30px) / 6));
+  }
+}
+
 .catalog-tile {
   display: flex;
   flex-direction: column;

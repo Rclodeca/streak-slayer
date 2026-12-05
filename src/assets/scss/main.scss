@@ -155,4 +155,24 @@ body {
     --rack-slot: calc(128px / 3 + 10px);
     --shop-art: calc(160px / 3);
   }
+
+  // The shop's tiles on wide phones and small tablets (ShopWares picks five, then six
+  // across): the art steps up with them, always a whole number of device px per art
+  // pixel. 64px is 2 CSS px per art pixel on any screen; from 640 it is 80px (5 device
+  // px on 2x), or 224/3 on 3x (7), and 64px on 1x, which 80 would not divide.
+  @media (min-width: 480px) and (max-width: 820px) {
+    --shop-art: 64px;
+  }
+
+  @media (min-width: 640px) and (max-width: 820px) {
+    --shop-art: 80px;
+  }
+
+  @media (min-width: 640px) and (max-width: 820px) and (min-resolution: 3dppx), (min-width: 640px) and (max-width: 820px) and (-webkit-min-device-pixel-ratio: 3) {
+    --shop-art: calc(224px / 3);
+  }
+
+  @media (min-width: 640px) and (max-width: 820px) and (max-resolution: 1.5dppx) {
+    --shop-art: 64px;
+  }
 }
