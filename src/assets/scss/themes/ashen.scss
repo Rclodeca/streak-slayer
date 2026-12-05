@@ -3355,27 +3355,27 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // The tier climbs with the rarity: how much of its colour the slot, the
   // row and the reveal card take (docs/mockups/pixel-hero-tab.html).
-  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-common {
+  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-common {
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-uncommon {
+  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-uncommon {
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-rare {
+  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-rare {
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-epic {
+  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-epic {
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.gear-row, .hero, .rack-slot, .swap-socket).rarity-relic {
+  :is(.gear-row, .hero, .rack-slot, .swap-row).rarity-relic {
     --tier: 68%;
     --tier-soft: 38%;
   }
@@ -3443,67 +3443,101 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include tier-socket;
   }
 
-  // The item popup's replace screen (docs/mockups/pixel-sell.html, C): the worn items
-  // as lifted cells of tier sockets, each with its sale price under it; the one picked
-  // has a silver ring, and its card sits in a sunk well below.
-  .swap-socket {
+  // The item popup's choice (docs/mockups/make-room-list.html): the new item as the
+  // big card on a lifted card, a red Gear full banner, then the worn items in one sunk
+  // well split by rules, each with its sale on a pale Sell; Unlock a slot is the stone row.
+  .swap-card {
     @include lifted-card;
-    padding: 8px 0 6px;
+    padding: 14px 12px 12px;
   }
 
-  // The picked cell: a silver ring round the whole card on a lighter face, so it reads
-  // at a glance (the socket's own ring below is easy to miss).
-  .swap-socket.selected {
-    background: color-mix(in srgb, var(--card) 78%, var(--moon-solid));
-    box-shadow:
-      inset 0 0 0 2px var(--moon-solid),
-      inset 3px 3px 0 var(--card-hi),
-      inset -3px -3px 0 var(--card-lo);
-  }
-
-  .swap-socket .gear-icon {
-    @include tier-socket;
-  }
-
-  .swap-socket.enchanted .gear-icon {
-    @include tier-socket($glow: inset 0 0 18px rgba(170, 220, 240, 0.35));
-  }
-
-  .swap-socket.selected .gear-icon {
-    @include tier-socket(2px, 4px, inset 0 0 0 4px var(--moon-solid));
-  }
-
-  @media (hover: hover) {
-    .swap-socket:not(.selected):hover .gear-icon {
-      filter: brightness(1.25);
-    }
-  }
-
-  .swap-socket:focus-visible {
-    outline: 2px solid var(--moon-solid);
-    outline-offset: 2px;
-  }
-
-  .swap-price {
-    @include name-serif(700);
-    font-size: 0.8125rem;
-    font-size-adjust: none;
-    line-height: normal;
+  // A purchase's price, on the card's corner.
+  .swap-cost {
+    @include true-sans(0.9rem, 700);
+    @include pixel-corners(2px);
     color: var(--icon-coin);
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--icon-coin) 35%, transparent);
   }
 
-  .swap-detail {
+  // A red banner with stepped ends (docs/mockups/make-room-list.html, L3).
+  .full-banner {
+    @include engraved($caps-sm, 0.22em);
+    margin: 12px 6px 0;
+    color: #ffe6e0;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+    background: linear-gradient(#b8433a, #8a2a24);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 200, 190, 0.3),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+    clip-path: polygon(0 50%, 8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%);
+  }
+
+  .full-banner b {
+    @include true-sans(1rem, 800);
+  }
+
+  .full-banner + .replace-label {
+    margin-top: 14px;
+  }
+
+  .swap-list {
     @include sunk-well;
-    padding: 8px 10px;
   }
 
-  .swap-detail .gear-name {
+  .swap-row + .swap-row {
+    border-top: 2px solid $line;
+  }
+
+  .swap-row .gear-icon {
+    @include tier-socket(2px, 3px);
+  }
+
+  .swap-row.enchanted .gear-icon {
+    @include tier-socket(2px, 3px, inset 0 0 14px rgba(170, 220, 240, 0.35));
+  }
+
+  .swap-row .gear-name {
     @include name-serif;
     color: var(--card-ink);
   }
 
-  // Drop and Don't buy swap places in one spot: the same height and type size, whatever
-  // the face (pale or stone) or whether a coin sits in the line, so nothing shifts.
+  // The slot to unlock: an empty socket with a lock in it.
+  .swap-unlock .gear-icon {
+    @include socket(#414163, 2px, 3px);
+    color: var(--spent-text);
+  }
+
+  .swap-unlock-text {
+    @include name-serif;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .swap-sell {
+    @include plain-label($label-md, 700);
+  }
+
+  .swap-sell .swap-gain {
+    font-size: 0.8125rem;
+  }
+
+  .swap-sell.drop-button .swap-gain {
+    color: var(--icon-coin);
+  }
+
+  .swap-or {
+    @include engraved($caps-xs, 0.24em);
+    color: var(--spent-text);
+  }
+
+  .swap-or::before,
+  .swap-or::after {
+    background: $line;
+  }
+
+  // Drop and Cancel swap places in one spot: the same height and type size, whether
+  // or not a coin sits in the line, so nothing shifts.
   .swap-cta {
     box-sizing: border-box;
     display: flex;
@@ -3524,8 +3558,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     line-height: normal;
   }
 
-  // The "New" tag on the item being offered: a small brass plate on the cell's corner.
-  .swap-new,
+  // The "New" tag on the item being offered: a small brass plate by its name.
   .item-tag {
     @include plain-label($label-sm, 700);
     @include pixel-corners(2px);
@@ -3536,12 +3569,12 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     background: $brass;
   }
 
-  // Dark gold on the pale Drop face; Don't buy is the stone button.
-  .swap-cta.primary-button .swap-gain {
+  // Dark gold on the pale Sell face.
+  .swap-sell.primary-button .swap-gain {
     color: color-mix(in srgb, var(--icon-coin) 40%, #000);
   }
 
-  .swap-cta.primary-button .swap-gain .stat-icon {
+  .swap-sell.primary-button .swap-gain .stat-icon {
     color: inherit;
   }
 

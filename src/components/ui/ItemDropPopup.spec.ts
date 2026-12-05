@@ -2,10 +2,10 @@
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { ITEM_CATALOG, characterGold, sellPrice } from '../../game-engine';
+import { ITEM_CATALOG, MAX_EQUIP_SLOTS, characterGold, sellPrice, slotPrice } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemDropPopup from './ItemDropPopup.vue';
 
@@ -25,7 +25,7 @@ describe('ItemDropPopup', () => {
     while (current.value) dismiss();
   });
 
-  // Every slot full, so each drop waits on Drop or Replace. The real Teleport
+  // Every slot full, so each drop waits on Drop or Sell. The real Teleport
   // is kept (not stubbed) so the popup's elements survive re-renders and keep
   // their scroll position, as in the app.
   function mountWithDrops(count: number) {
@@ -38,19 +38,21 @@ describe('ItemDropPopup', () => {
     return mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
   }
 
-  const sockets = () => [...document.querySelectorAll<HTMLButtonElement>('.swap-socket')];
+  const rows = () => [...document.querySelectorAll<HTMLLIElement>('.swap-list > .swap-row:not(.swap-unlock)')];
+  const sellOf = (row: HTMLLIElement) => row.querySelector<HTMLButtonElement>('.swap-sell')!;
+  const unlockRow = () => document.querySelector<HTMLLIElement>('.swap-unlock');
   const cta = () => document.querySelector<HTMLButtonElement>('.modal-footer .swap-cta')!;
   const gold = () => characterGold(useCharacterStore().character);
   const worn = () => useCharacterStore().character.equippedItemIds.map((id) => ITEM_CATALOG.find((item) => item.id === id)!);
   const amount = (price: number) => price.toLocaleString('en-US');
   const dropped = () => ITEM_CATALOG.filter((item) => item.type === 'equipment')[4];
-  const cheapest = () => worn().reduce((low, item) => (sellPrice(item.rarity) < sellPrice(low.rarity) ? item : low));
-  const selectedIndex = () => sockets().findIndex((s) => s.classList.contains('selected'));
+  const rowOf = (itemId: string) => rows().find((row) => row.textContent!.includes(ITEM_CATALOG.find((item) => item.id === itemId)!.name))!;
 
-  it('pins the choice in the footer, outside the scrolling area', () => {
+  it('pins Or and the Drop button in the footer, outside the scrolling area', () => {
     mountWithDrops(1);
     expect(cta()).not.toBeNull();
     expect(document.querySelector('.modal-scroll .swap-cta')).toBeNull();
+    expect(document.querySelector('.modal-footer .swap-or')!.textContent).toBe('Or');
     expect(document.querySelectorAll('.modal-footer button')).toHaveLength(1);
   });
 
@@ -66,74 +68,41 @@ describe('ItemDropPopup', () => {
     expect(scroller.scrollTop).toBe(0);
   });
 
-  it('asks what to drop, with the new item as the first socket and every socket showing its sale price', () => {
+  it('shows the new item as the big card with a New tag, then Gear full and the slot count', () => {
     mountWithDrops(1);
-    expect(document.querySelector('.replace-label')!.textContent).toBe('Drop one to make room');
-    expect(sockets()).toHaveLength(5);
-    expect(sockets()[0].classList.contains('new')).toBe(true);
-    expect(sockets()[0].textContent).toContain('New');
-    const items = [dropped(), ...worn()];
-    sockets().forEach((socket, i) => expect(socket.querySelector('.swap-price')!.textContent!.trim()).toBe(amount(sellPrice(items[i].rarity))));
+    expect(document.querySelector('.swap-card .hero')!.textContent).toContain(dropped().name);
+    expect(document.querySelector('.swap-card .item-tag')!.textContent).toBe('New');
+    expect(document.querySelector('.full-banner')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Gear full! 4/4');
+    expect(document.querySelector('.replace-label')!.textContent).toBe('Sell one to make room');
+    expect(document.querySelector('.dropped-by')).toBeNull();
   });
 
-  it('starts on the worn item that sells for least when the new item is dearer', () => {
+  it('lists every worn item with its stats and a Sell button showing its sale price', () => {
     mountWithDrops(1);
-    expect(selectedIndex()).toBe(1 + worn().indexOf(cheapest()));
-    expect(cta().textContent).toContain(`Drop ${cheapest().name}`);
-    expect(document.querySelector('.swap-detail')!.textContent).toContain(cheapest().name);
+    expect(rows()).toHaveLength(4);
+    worn().forEach((item) => {
+      const row = rowOf(item.id);
+      expect(row.querySelector('.gear-text.short')).not.toBeNull();
+      expect(row.classList.contains(`rarity-${item.rarity}`)).toBe(true);
+      expect(sellOf(row).textContent).toContain(`Sell`);
+      expect(sellOf(row).textContent).toContain(`+${amount(sellPrice(item.rarity))}`);
+    });
   });
 
-  // Full slots with named gear, then one queued boss drop or shop offer.
-  function mountWith(wornIds: string[], newId: string, price?: number) {
-    const characterStore = useCharacterStore();
-    characterStore.character = { ...characterStore.character, ownedItemIds: [...wornIds, newId], equippedItemIds: wornIds };
-    const item = ITEM_CATALOG.find((i) => i.id === newId)!;
-    if (price === undefined) useItemDropQueue().enqueueDrops([item]);
-    else useItemDropQueue().offerItem(item, offerOf(price).offer);
-    return mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
-  }
-  const UPPER = ['warlords-greatsword', 'runed-warblade', 'vampiric-fang', 'executioners-axe']; // uncommon and rare
-
-  it('a boss drop that is cheaper than all the gear starts picked: dropping it loses nothing', () => {
-    mountWith(UPPER, 'rusty-blade');
-    expect(selectedIndex()).toBe(0);
-    expect(cta().textContent).toContain('Drop Rusty Hatchet');
-    expect(cta().classList.contains('drop-button')).toBe(true);
-  });
-
-  it('a boss drop that ties the cheapest worn item starts on the new item', () => {
-    mountWith(['rusty-blade', 'warlords-greatsword', 'runed-warblade', 'vampiric-fang'], 'steel-sword');
-    expect(selectedIndex()).toBe(0);
-  });
-
-  it('a purchase starts on the cheapest worn item even when the new item is cheaper', () => {
-    mountWith(UPPER, 'rusty-blade', 120);
-    expect(selectedIndex()).toBe(1);
-    expect(cta().textContent).toContain('Drop Warlord');
-  });
-
-  it('Drop on a picked worn item sells it and wears the new one', async () => {
+  it('Sell on a worn item sells it and wears the new one', async () => {
     mountWithDrops(1);
-    const before = worn();
-    sockets()[4].click();
-    await flushPromises();
-    expect(selectedIndex()).toBe(4);
-    expect(cta().textContent).toContain(`Drop ${before[3].name}`);
-    expect(cta().querySelector('.swap-gain')!.textContent).toContain(`+${amount(sellPrice(before[3].rarity))}`);
-
+    const sold = worn()[3];
     const start = gold();
-    cta().click();
+    sellOf(rowOf(sold.id)).click();
     await flushPromises();
-    expect(gold()).toBe(start + sellPrice(before[3].rarity));
+    expect(gold()).toBe(start + sellPrice(sold.rarity));
     expect(useCharacterStore().character.equippedItemIds).toContain(dropped().id);
-    expect(useCharacterStore().character.equippedItemIds).not.toContain(before[3].id);
+    expect(useCharacterStore().character.equippedItemIds).not.toContain(sold.id);
   });
 
-  it('picking the new item makes the button Drop it: it sells and the gear stays', async () => {
+  it('Drop sells the new item and the gear stays', async () => {
     mountWithDrops(1);
     const equipped = [...useCharacterStore().character.equippedItemIds];
-    sockets()[0].click();
-    await flushPromises();
     expect(cta().textContent).toContain(`Drop ${dropped().name}`);
     expect(cta().querySelector('.swap-gain')!.textContent).toContain(`+${amount(sellPrice(dropped().rarity))}`);
     const start = gold();
@@ -143,59 +112,14 @@ describe('ItemDropPopup', () => {
     expect(useCharacterStore().character.equippedItemIds).toEqual(equipped);
   });
 
-  it('a second queued drop opens on the default selection, not the last pick', async () => {
+  it('after a sale the next drop lists the gear as it is now', async () => {
     mountWithDrops(2);
-    const first = selectedIndex();
-    sockets()[0].click();
+    const sold = worn()[0];
+    sellOf(rowOf(sold.id)).click();
     await flushPromises();
-    cta().click(); // drops the first new item
-    await flushPromises();
-    expect(selectedIndex()).toBe(first);
-  });
-
-  it('after the picked item is sold, the next drop has exactly one socket selected', async () => {
-    mountWithDrops(2);
-    sockets()[3].click();
-    await flushPromises();
-    cta().click();
-    await flushPromises();
-    expect(sockets()).toHaveLength(5);
-    expect(sockets().filter((s) => s.classList.contains('selected'))).toHaveLength(1);
-  });
-
-  it('keeps every item in the stats plate and shows only the picked one, so the plate never changes size', async () => {
-    mountWithDrops(1);
-    const lines = () => [...document.querySelectorAll('.swap-detail > .gear-text')];
-    const shown = () => lines().filter((el) => el.classList.contains('shown'));
-    expect(lines()).toHaveLength(5);
-    expect(shown()).toHaveLength(1);
-    expect(shown()[0].textContent).toContain(cheapest().name);
-    lines().filter((el) => !el.classList.contains('shown')).forEach((el) => expect(el.getAttribute('aria-hidden')).toBe('true'));
-
-    sockets()[0].click();
-    await flushPromises();
-    expect(shown()).toHaveLength(1);
-    expect(shown()[0].textContent).toContain(dropped().name);
-  });
-
-  it('tells the new item from a worn one: stone button and a New tag on the plate when the new item is picked', async () => {
-    mountWithDrops(1);
-    const shownLines = () => document.querySelector('.swap-detail > .shown')!;
-    // A worn item picked: your gear changes, so the pale button and no New tag.
-    expect(cta().classList.contains('primary-button')).toBe(true);
-    expect(cta().classList.contains('drop-button')).toBe(false);
-    expect(shownLines().querySelector('.item-tag')).toBeNull();
-    // The new item picked: nothing about your gear changes, so the stone button and a New tag.
-    sockets()[0].click();
-    await flushPromises();
-    expect(cta().classList.contains('drop-button')).toBe(true);
-    expect(cta().classList.contains('primary-button')).toBe(false);
-    expect(shownLines().querySelector('.item-tag')!.textContent).toBe('New');
-  });
-
-  it('puts the sockets in their rarity so the theme can tint them', () => {
-    mountWithDrops(1);
-    expect(sockets()[0].classList.contains(`rarity-${dropped().rarity}`)).toBe(true);
+    expect(rows()).toHaveLength(4);
+    expect(rows().some((row) => row.textContent!.includes(sold.name))).toBe(false);
+    expect(rows().some((row) => row.textContent!.includes(dropped().name))).toBe(true);
   });
 
   it('the backdrop does not sell a boss drop', async () => {
@@ -208,15 +132,16 @@ describe('ItemDropPopup', () => {
     expect(document.querySelector('.modal-close')).toBeNull();
   });
 
-  it('an enchanted worn item keeps its enchant in the grid', async () => {
+  it('an enchanted worn item keeps its enchant in the list', async () => {
     mountWithDrops(1);
     const characterStore = useCharacterStore();
-    characterStore.character = { ...characterStore.character, doubledItemIds: [characterStore.character.equippedItemIds[1]] };
+    const enchanted = characterStore.character.equippedItemIds[1];
+    characterStore.character = { ...characterStore.character, doubledItemIds: [enchanted] };
     await flushPromises();
-    expect(sockets().map((s) => s.classList.contains('enchanted'))).toEqual([false, false, true, false, false]);
+    expect(rows().map((row) => row.classList.contains('enchanted'))).toEqual(worn().map((item) => item.id === enchanted));
   });
 
-  it('wears a drop that waited out a death once a slot is free, instead of asking what to drop', async () => {
+  it('wears a drop that waited out a death once a slot is free, instead of asking what to sell', async () => {
     const gear = ITEM_CATALOG.filter((item) => item.type === 'equipment').slice(0, 5);
     const wornIds = gear.slice(0, 4).map((item) => item.id);
     const characterStore = useCharacterStore();
@@ -232,7 +157,7 @@ describe('ItemDropPopup', () => {
     await flushPromises();
     expect(characterStore.character.equippedItemIds).toContain(gear[4].id);
     expect(gold()).toBe(start);
-    expect(document.querySelector('.swap-sockets')).toBeNull();
+    expect(document.querySelector('.swap-list')).toBeNull();
   });
 
   it('keeps the big item card where nothing needs choosing', () => {
@@ -243,7 +168,7 @@ describe('ItemDropPopup', () => {
     mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
     expect(characterStore.character.equippedItemIds).toContain(item.id);
     expect(document.querySelector('.hero')).not.toBeNull();
-    expect(document.querySelector('.swap-sockets')).toBeNull();
+    expect(document.querySelector('.swap-list')).toBeNull();
   });
 
   const offerOf = (price: number) => {
@@ -281,30 +206,27 @@ describe('ItemDropPopup', () => {
     return { wrapper, item, ...made };
   }
 
-  it('a shop item with full slots is Make room: the new socket shows its price, and the button drops a worn item and pays', async () => {
+  it('a shop item with full slots is a Purchase: the price on the card, and Sell pays and swaps it in', async () => {
     const { wrapper, item, paid } = mountWithOffer(120);
     await flushPromises();
-    expect(document.body.textContent).toContain('Make room');
-    expect(sockets()[0].classList.contains('new')).toBe(true);
-    expect(sockets()[0].querySelector('.swap-price')!.textContent!.trim()).toBe('120');
-    expect(selectedIndex()).toBeGreaterThan(0);
-    expect(cta().textContent).toContain(`Drop ${cheapest().name}`);
+    expect(document.querySelector('.modal-header h3')!.textContent).toBe('Purchase');
+    expect(document.querySelector('.swap-card .swap-cost')!.textContent!.trim()).toBe('120');
+    const sold = worn()[2];
     expect(paid()).toBe(0);
-    cta().click();
+    sellOf(rowOf(sold.id)).click();
     await flushPromises();
     expect(paid()).toBe(1);
     expect(useCharacterStore().character.equippedItemIds).toContain(item.id);
+    expect(useCharacterStore().character.equippedItemIds).not.toContain(sold.id);
     wrapper.unmount();
   });
 
-  it("picking the item being bought makes the button Don't buy, which pays and sells nothing", async () => {
+  it('Cancel on a purchase pays and sells nothing', async () => {
     const { wrapper, paid } = mountWithOffer(120);
     await flushPromises();
     const equipped = [...useCharacterStore().character.equippedItemIds];
     const start = gold();
-    sockets()[0].click();
-    await flushPromises();
-    expect(cta().textContent!.trim()).toBe("Don't buy");
+    expect(cta().textContent!.trim()).toBe('Cancel');
     cta().click();
     await flushPromises();
     expect(paid()).toBe(0);
@@ -324,5 +246,84 @@ describe('ItemDropPopup', () => {
     expect(gold()).toBe(start);
     expect(useItemDropQueue().current.value).toBeNull();
     wrapper.unmount();
+  });
+
+  describe('Unlock a slot', () => {
+    // A buy within half a second of the last is a double tap (useServices), so each test starts later.
+    let day = 1;
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2027, 0, day++));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    // A hero whose level has opened Item slots, with `gold` to spend.
+    function richHero(gold: number) {
+      const characterStore = useCharacterStore();
+      characterStore.character = { ...characterStore.character, level: 30, gold };
+    }
+
+    it('shows when the hero can afford a slot, at its price', () => {
+      mountWithDrops(1);
+      richHero(1000);
+      return flushPromises().then(() => {
+        expect(unlockRow()!.textContent).toContain('Unlock a slot');
+        expect(unlockRow()!.querySelector('.swap-sell')!.textContent!.trim()).toBe(amount(slotPrice(0)!));
+      });
+    });
+
+    it('is hidden when the hero cannot afford it', async () => {
+      mountWithDrops(1);
+      richHero(slotPrice(0)! - 1);
+      await flushPromises();
+      expect(unlockRow()).toBeNull();
+    });
+
+    it('is hidden when every slot is bought', async () => {
+      mountWithDrops(1);
+      richHero(100000);
+      const characterStore = useCharacterStore();
+      characterStore.character = { ...characterStore.character, slotUpgrades: MAX_EQUIP_SLOTS - 4 };
+      await flushPromises();
+      expect(unlockRow()).toBeNull();
+    });
+
+    it('buys a slot and wears the boss drop in it, keeping all the gear', async () => {
+      mountWithDrops(1);
+      richHero(1000);
+      await flushPromises();
+      const equipped = [...useCharacterStore().character.equippedItemIds];
+      unlockRow()!.querySelector<HTMLButtonElement>('.swap-sell')!.click();
+      await flushPromises();
+      expect(gold()).toBe(1000 - slotPrice(0)!);
+      expect(useCharacterStore().character.equippedItemIds).toEqual([...equipped, dropped().id]);
+      expect(useItemDropQueue().current.value).toBeNull();
+    });
+
+    it('on a purchase needs the slot and the item together', async () => {
+      const { wrapper } = mountWithOffer(500);
+      richHero(slotPrice(0)! + 499);
+      await flushPromises();
+      expect(unlockRow()).toBeNull();
+      richHero(slotPrice(0)! + 500);
+      await flushPromises();
+      expect(unlockRow()).not.toBeNull();
+      wrapper.unmount();
+    });
+
+    it('on a purchase buys the slot, then the item, and wears it', async () => {
+      const { wrapper, item, paid } = mountWithOffer(500);
+      richHero(2000);
+      await flushPromises();
+      unlockRow()!.querySelector<HTMLButtonElement>('.swap-sell')!.click();
+      await flushPromises();
+      expect(paid()).toBe(1);
+      expect(gold()).toBe(2000 - slotPrice(0)!);
+      expect(useCharacterStore().character.equippedItemIds).toContain(item.id);
+      expect(useItemDropQueue().current.value).toBeNull();
+      wrapper.unmount();
+    });
   });
 });
