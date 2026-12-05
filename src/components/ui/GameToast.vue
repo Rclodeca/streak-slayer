@@ -4,20 +4,23 @@ import StatIcon from './StatIcon.vue';
 
 // The foot-of-screen note (useToast): the art, a name and what it did, a line
 // draining along its foot, gone after a few seconds. On phones it sits just
-// above the tab bar, clear of the home bar; it never takes a tap.
+// above the tab bar, clear of the home bar; it never takes a tap. The dock is
+// the one banner layer, over every window: the gain strip (the slot) rides
+// just above the note.
 const { current } = useToast();
 const baseUrl = import.meta.env.BASE_URL;
 </script>
 
 <template>
   <div class="game-toast-dock" aria-live="polite">
-    <Transition name="game-toast">
+    <slot />
+    <Transition name="game-toast" mode="out-in">
       <div v-if="current" :key="current.key" class="game-toast" :style="{ '--tone': current.tone, '--toast-ms': `${TOAST_MS}ms` }">
         <img v-if="current.art" class="game-toast-art" :src="`${baseUrl}sprites/${current.art}.png`" alt="" />
         <StatIcon v-else-if="current.icon" class="game-toast-art game-toast-icon" :name="current.icon" :size="28" />
         <div class="game-toast-words">
           <strong class="game-toast-title">{{ current.title }}</strong>
-          <span class="game-toast-text">{{ current.text }}</span>
+          <span v-if="current.text" class="game-toast-text">{{ current.text }}</span>
         </div>
         <i class="game-toast-bar" />
       </div>
@@ -28,15 +31,17 @@ const baseUrl = import.meta.env.BASE_URL;
 <style scoped>
 /* Base layout only; the Pixel-cut look is in themes/ashen.scss. Above the tab
    bar on phones (its 58px tabs, its foot padding and border), low and centred
-   on wider screens. */
+   on wider screens. Over every window (Modal's top layer is 1200). */
 .game-toast-dock {
   position: fixed;
   left: 12px;
   right: 12px;
   bottom: calc(58px + max(14px, env(safe-area-inset-bottom, 0px)) + 1px + 12px);
-  z-index: 60;
+  z-index: 1300;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   pointer-events: none;
 }
 

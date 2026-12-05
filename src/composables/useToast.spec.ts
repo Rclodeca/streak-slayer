@@ -20,17 +20,28 @@ describe('useToast', () => {
     expect(current.value).toBeNull();
   });
 
-  it('a new note replaces the one up and restarts its time', () => {
+  it('a second note waits for the first', () => {
     const { current, show } = useToast();
     show(note);
-    const first = current.value!.key;
-    vi.advanceTimersByTime(TOAST_MS - 500);
     show({ ...note, title: 'Crit Potion' });
+    expect(current.value).toMatchObject({ title: 'Health Potion' });
+    vi.advanceTimersByTime(TOAST_MS);
     expect(current.value).toMatchObject({ title: 'Crit Potion' });
-    expect(current.value!.key).not.toBe(first);
-    vi.advanceTimersByTime(TOAST_MS - 1);
-    expect(current.value).not.toBeNull();
-    vi.advanceTimersByTime(1);
+    vi.advanceTimersByTime(TOAST_MS);
+    expect(current.value).toBeNull();
+  });
+
+  it('stays up 4.5s', () => {
+    expect(TOAST_MS).toBe(4500);
+  });
+
+  it('dismiss clears the queue', () => {
+    const { current, show, dismiss } = useToast();
+    show(note);
+    show({ ...note, title: 'Crit Potion' });
+    dismiss();
+    expect(current.value).toBeNull();
+    vi.advanceTimersByTime(TOAST_MS * 2);
     expect(current.value).toBeNull();
   });
 });
