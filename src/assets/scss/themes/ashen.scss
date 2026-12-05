@@ -4821,6 +4821,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .shop-restock-key:disabled {
     cursor: default;
+    color: var(--spent-text);
     background: $well;
     border-bottom-color: transparent;
     box-shadow: inset 2px 2px 0 var(--sunk-hi);

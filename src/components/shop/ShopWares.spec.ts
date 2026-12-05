@@ -111,6 +111,6 @@ describe('ShopWares', () => {
     await key().trigger('click');
     expect(accountStore.account.gems).toBe(15);
     expect(key().attributes('disabled')).toBeDefined();
-    expect(key().text()).toBe('Restocked today');
+    expect(key().text()).toBe('Restock');
   });
 });
