@@ -4698,17 +4698,33 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   // An upgrade's card (docs/mockups/services-rotation.html): its scene in
-  // place of the velvet and a brass seam.
+  // place of the velvet, sunk into the card as a socket so the dark art has
+  // an edge (docs/mockups/upgrade-card-border.html, B).
   .shop-featured.upgrade-card {
     --rarity: var(--brass-solid);
   }
 
   .shop-featured.upgrade-card .velvet {
+    margin: 8px 8px 0;
     background: #07080c;
+    @include pixel-corners(2px);
   }
 
   .shop-featured.upgrade-card .velvet::after {
-    content: none;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    pointer-events: none;
+    background: none;
+    box-shadow:
+      inset 3px 3px 0 #000,
+      inset -3px -3px 0 var(--card-hi),
+      inset 0 0 22px rgba(0, 0, 0, 0.65);
+  }
+
+  .shop-featured.upgrade-card .featured-body {
+    border-top: 0;
   }
 
   // The weekly shop's four: permanent shop tiles, a deal tagged in ember

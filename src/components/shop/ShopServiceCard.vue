@@ -63,19 +63,28 @@ const offset = useCenteredArt(frame, ART_W);
 }
 
 .featured-body {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 5px;
   padding: 10px 12px 12px;
 }
 
+/* The name runs across; the text sits left with the buy button to its right. */
+.shop-name {
+  grid-column: 1 / -1;
+}
+
 .shop-text {
+  grid-column: 1;
   margin: 0;
 }
 
 .featured-foot {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
   display: flex;
   justify-content: flex-end;
-  margin-top: 4px;
 }
 </style>
