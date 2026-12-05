@@ -100,8 +100,7 @@ import { useHoodedFigure } from './useHoodedFigure';
 import { useBossSkillCard } from './useBossSkillCard';
 import { playHit } from './useHitFeed';
 import { useItemDropQueue } from './useItemDropQueue';
-import { useQuestDone } from './useQuestDone';
-import { useReviveNotice } from './useReviveNotice';
+import { useToast } from './useToast';
 import { useUndoCheck } from './useUndoCheck';
 
 /** What a reward resolved to: any boss-kill drops, and the name of the boss that dropped them. */
@@ -132,9 +131,8 @@ export function useCombatActions() {
   const { triggerDeath, dismiss: dismissDeathScreen } = useDeathScreen();
   const { recordRetired, clearRetired } = useRetiredHero();
   const { startScene } = useHoodedFigure();
-  const { showReviveNotice } = useReviveNotice();
+  const toast = useToast();
   const { clear: clearItemDrops } = useItemDropQueue();
-  const { showQuestDone } = useQuestDone();
   const { celebrateBossKill, celebrateLevelUp, clear: clearCelebration } = useCelebration();
   const { record: recordLevelUp, noteReward, dismiss: clearLevelUp } = useLevelUp();
   const { showBossSkill, clear: clearBossSkills } = useBossSkillCard();
@@ -217,7 +215,6 @@ export function useCombatActions() {
 
     const name = `${getTrialSet(setId).name}: ${rung.deed}`;
     activityLogStore.addEntry({ kind: 'challenge-completed', name, amount, gems: rung.gems, ...(gold > 0 && { gold }) });
-    showQuestDone({ description: rung.deed, amount });
   }
 
   /**
@@ -620,7 +617,7 @@ export function useCombatActions() {
     if (!result || !accountStore.spendGems(result.gemsSpent)) return false;
     characterStore.setCharacter(result.character);
     dismissDeathScreen();
-    showReviveNotice();
+    toast.show({ icon: 'health', title: 'Revived', text: 'Half health', tone: 'var(--icon-health)' });
     activityLogStore.addEntry({ kind: 'revived', gems: result.gemsSpent });
     return true;
   }

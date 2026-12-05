@@ -4,7 +4,6 @@ import { Lock, Pencil, Plus, ScrollText } from 'lucide-vue-next';
 import { dailyPeriodKey, questsOpen, QUESTS_UNLOCK_LEVEL, TASK_GROUPS, taskGroupName } from '../../game-engine';
 import type { Difficulty, Quest, TaskGroup } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
-import { useQuestDone } from '../../composables/useQuestDone';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
@@ -26,7 +25,6 @@ const debugClockStore = useDebugClockStore();
 // Sealed until QUESTS_UNLOCK_LEVEL each run, unless quests carried over (see questsOpen).
 const open = computed(() => questsOpen(characterStore.character));
 const { completeQuest, addQuest } = useCombatActions();
-const { showQuestDone } = useQuestDone();
 
 const MS_PER_DAY = 86_400_000;
 const LAND_MS = 650;
@@ -95,10 +93,7 @@ function onCheckOff(quest: Quest) {
   setTimeout(() => {
     if (landingId.value === quest.id) landingId.value = null;
   }, LAND_MS);
-  const result = completeQuest(quest.id);
-  if (result && result.amount > 0) {
-    showQuestDone({ description: quest.description, amount: result.amount });
-  }
+  completeQuest(quest.id);
 }
 </script>
 

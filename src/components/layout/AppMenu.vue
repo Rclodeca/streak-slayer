@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { BookOpen, Check, Download, Focus, Gift, ScrollText, Settings, SlidersHorizontal, Trophy, Undo2, Upload } from 'lucide-vue-next';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { exportSaveFile } from '../../composables/useSaveFileTransfer';
+import { useToast } from '../../composables/useToast';
 import { useTrialsBadge } from '../../composables/useTrialsBadge';
 import { useUndoCheck } from '../../composables/useUndoCheck';
 import { useFocusModeStore } from '../../store/focusModeStore';
@@ -100,16 +101,10 @@ function pickTheme(preference: ThemePreference) {
 // Export/import: export hands the file to the share sheet; import reads a
 // picked file and asks before replacing the run, then reloads so every store
 // rehydrates from it.
-const TOAST_LIFETIME_MS = 2500;
-const toast = ref<{ text: string; bad: boolean } | null>(null);
-let toastTimeout: ReturnType<typeof setTimeout> | undefined;
+const toast = useToast();
 
-function showToast(text: string, bad = false) {
-  toast.value = { text, bad };
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.value = null;
-  }, TOAST_LIFETIME_MS);
+function showToast(title: string, bad = false) {
+  toast.show({ icon: 'save', title, tone: bad ? 'var(--damage-color)' : 'var(--brass-solid)' });
 }
 
 async function exportSave() {
@@ -183,7 +178,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', closeOnEscape);
   window.removeEventListener('resize', placePanel);
   window.removeEventListener('scroll', placePanel);
-  clearTimeout(toastTimeout);
 });
 </script>
 
@@ -247,10 +241,6 @@ onBeforeUnmount(() => {
       <button type="button" class="ok-button" @click="replaceRun">Replace</button>
     </div>
   </Modal>
-
-  <Teleport to="body">
-    <div v-if="toast" class="save-toast" :class="{ bad: toast.bad }" role="status">{{ toast.text }}</div>
-  </Teleport>
 </template>
 
 <style scoped>
@@ -364,27 +354,5 @@ onBeforeUnmount(() => {
   border-color: color-mix(in srgb, var(--damage-color) 50%, transparent);
   color: var(--text-h);
   font-weight: 600;
-}
-
-.save-toast {
-  position: fixed;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  /* Centred by its own width: left: 50% alone caps it at half the screen. */
-  width: max-content;
-  max-width: calc(100vw - 2rem);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.6rem 1rem;
-  box-shadow: var(--shadow);
-  font-weight: 600;
-  z-index: 1000;
-  pointer-events: none;
-}
-
-.save-toast.bad {
-  border-color: var(--damage-color);
 }
 </style>

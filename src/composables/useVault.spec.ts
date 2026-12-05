@@ -41,7 +41,8 @@ describe('useVault', () => {
     expect(vault.pouches.value.large.status).toBe('cooldown');
     expect(vault.pouches.value.small.status).toBe('buy');
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Large Gold Pouch', gems: GOLD_POUCHES.large.gems, gold });
-    expect(useToast().current.value).toMatchObject({ art: 'supplies/pouch-large', title: 'Large Gold Pouch', text: `+${gold.toLocaleString('en-US')} gold` });
+    // The gain strip says the gold; no note on top.
+    expect(useToast().current.value).toBeNull();
   });
 
   it('buyFreeze freezes one skill for gems and logs it', () => {

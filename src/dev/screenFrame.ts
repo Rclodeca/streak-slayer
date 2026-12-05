@@ -50,7 +50,7 @@ async function boot() {
   const { useDeathScreen } = await import('../composables/useDeathScreen');
   const { useHoodedFigure } = await import('../composables/useHoodedFigure');
   const { useRetiredHero } = await import('../composables/useRetiredHero');
-  const { useReviveNotice } = await import('../composables/useReviveNotice');
+  const { TOAST_MS, useToast } = await import('../composables/useToast');
   const { useDailyPurse } = await import('../composables/useDailyPurse');
   const { dailyPeriodKey } = await import('../game-engine');
 
@@ -140,10 +140,10 @@ async function boot() {
       break;
     case 'revive': {
       midRun();
-      const { showReviveNotice } = useReviveNotice();
+      const showRevived = () => useToast().show({ icon: 'health', title: 'Revived', text: 'Half health', tone: 'var(--icon-health)' });
       after = () => {
-        showReviveNotice();
-        setInterval(showReviveNotice, 3600);
+        showRevived();
+        setInterval(showRevived, TOAST_MS + 400);
       };
       break;
     }

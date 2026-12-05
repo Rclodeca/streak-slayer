@@ -12,7 +12,7 @@ import { useBossSkillCard } from './useBossSkillCard';
 import { useCelebration } from './useCelebration';
 import { useCombatActions } from './useCombatActions';
 import { useDeathScreen } from './useDeathScreen';
-import { useReviveNotice } from './useReviveNotice';
+import { useToast } from './useToast';
 import { useUndoCheck } from './useUndoCheck';
 
 describe('useUndoCheck', () => {
@@ -24,11 +24,11 @@ describe('useUndoCheck', () => {
     bossStore.setBoss({ ...bossStore.boss, health: 1_000_000, maxHealth: 1_000_000 });
   });
 
-  // The offer, death flag, revive notice, celebration and skill cards are module-scope singletons.
+  // The offer, death flag, toast, celebration and skill cards are module-scope singletons.
   afterEach(() => {
     useUndoCheck().forget();
     useDeathScreen().dismiss();
-    useReviveNotice().visible.value = false;
+    useToast().dismiss();
     useCelebration().clear();
     useBossSkillCard().clear();
   });

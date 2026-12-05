@@ -125,6 +125,7 @@ describe('useServices', () => {
     expect(toast.current.value).toMatchObject({ art: 'services/slot', title: 'Item slots', text: '4 → 5 slots' });
     expect(services.done.value).toBeNull();
     const [daily] = habitStore.habits;
+    toast.dismiss(); // a second note would wait behind the first
     services.buyOverdrive(daily.id);
     expect(toast.current.value).toMatchObject({ title: 'Overdrive', text: 'Read · 2 extra uses' });
     expect(services.done.value).toBeNull();

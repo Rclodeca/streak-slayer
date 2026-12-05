@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, formatCompact, heroClassFor, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -31,7 +31,6 @@ import { useUndoCheck } from './useUndoCheck';
 import { setHitPlayer } from './useHitFeed';
 import type { Character, Habit, Quest, TrialEntry, TrialSetId } from '../game-engine';
 import type { Hit } from './useHitFeed';
-import { useReviveNotice } from './useReviveNotice';
 
 describe('useCombatActions', () => {
   beforeEach(() => {
@@ -39,13 +38,13 @@ describe('useCombatActions', () => {
     setActivePinia(createPinia());
   });
 
-  // `isDead`/revive-notice `visible` are module-scope singletons (see
-  // useDeathScreen.ts/useReviveNotice.ts) — dismiss/clear them after every
+  // `isDead` and the toast are module-scope singletons (see
+  // useDeathScreen.ts/useToast.ts) — dismiss/clear them after every
   // test so state triggered in one test can't leak into the next.
   afterEach(() => {
     useDeathScreen().dismiss();
     useHoodedFigure().endScene();
-    useReviveNotice().visible.value = false;
+    useToast().dismiss();
     useCelebration().clear();
     useBossSkillCard().clear();
     setHitPlayer(null);
@@ -598,7 +597,7 @@ describe('useCombatActions', () => {
 
     expect(accountStore.account.gems).toBe(35 - REVIVE_GEMS);
     expect(useDeathScreen().isDead.value).toBe(false);
-    expect(useReviveNotice().visible.value).toBe(true);
+    expect(useToast().current.value).toMatchObject({ icon: 'health', title: 'Revived', text: 'Half health' });
     expect(characterStore.character.currentHealth).toBeCloseTo(effectiveStat(characterStore.character, 'health') * 0.5, 5);
     expect(bossStore.boss.index).toBe(3);
     expect(useActivityLogStore().entries.filter((e) => e.kind === 'revived')).toHaveLength(1);
@@ -1407,7 +1406,8 @@ describe('useCombatActions', () => {
       const logged = useActivityLogStore().entries.filter((e) => e.kind === 'challenge-completed');
       expect(logged).toHaveLength(1);
       expect(logged[0]).toMatchObject({ name: 'Bosses slain: Slay a boss', amount: questSlotExp(20, 'medium', 0), gems: 4, gold: trialGold(0.5, 10) });
-      expect(useToast().current.value).toMatchObject({ icon: 'exp', title: 'Slay a boss', text: `+${formatCompact(questSlotExp(20, 'medium', 0))} EXP` });
+      // The gain strip says what it paid; no note on top.
+      expect(useToast().current.value).toBeNull();
     });
 
     it('a rung with no gold pays no gold', () => {

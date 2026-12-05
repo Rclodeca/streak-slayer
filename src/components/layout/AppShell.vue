@@ -40,7 +40,6 @@ import EnchantReveal from '../shop/EnchantReveal.vue';
 import ServiceDonePopup from '../shop/ServiceDonePopup.vue';
 import GainPopup from '../ui/GainPopup.vue';
 import GameToast from '../ui/GameToast.vue';
-import ReviveNotice from '../ui/ReviveNotice.vue';
 import BossSkillPopup from '../boss/BossSkillPopup.vue';
 import { useCelebration } from '../../composables/useCelebration';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -145,7 +144,6 @@ watch(
     <LevelUpPopup />
     <QuestUnlockPopup />
     <TalentUnlockPopup />
-    <ReviveNotice />
     <HowToPlayModal v-model="showHowToPlay" />
 
     <HighScorePage v-if="showHighScores" />

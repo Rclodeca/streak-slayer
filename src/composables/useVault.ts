@@ -1,7 +1,7 @@
 // The gem services run against the stores (rules in game-engine/vault.ts and
 // freeze.ts): the Gold Pouches, small and large, and a skill's streak freeze, bought with the
-// account's gems. Each buy says what it did in a toast: the gold the pouch
-// paid, or which skill rests and when.
+// account's gems. A freeze says in a toast which skill rests and when; a pouch's
+// gold is told by the gain strip alone.
 
 import { computed } from 'vue';
 import type { PouchSize } from '../game-engine';
@@ -42,7 +42,6 @@ export function useVault() {
     characterStore.setCharacter(result.character);
     const name = POUCH_NAMES[size];
     activityLogStore.addEntry({ kind: 'vault-bought', name, gems: result.gemsSpent, gold: result.gold });
-    toast.show({ art: `supplies/pouch-${size}`, title: name, text: `+${result.gold.toLocaleString('en-US')} gold`, tone: 'var(--icon-coin)' });
     return true;
   }
 

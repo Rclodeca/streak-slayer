@@ -7,6 +7,7 @@ import {
   Coins,
   Crosshair,
   Dices,
+  Download,
   Droplet,
   DropletOff,
   Axe,
@@ -89,6 +90,7 @@ export const STAT_ICONS = {
   quest: { icon: ScrollText, color: 'var(--icon-steel)' },
   hit: { icon: Swords, color: 'var(--dmg-physical)' },
   gift: { icon: Gift, color: 'var(--icon-gift)' },
+  save: { icon: Download, color: 'var(--brass-solid)' },
   // Boss skills (see game-engine/bossSkills.ts).
   bloodlust: { icon: Droplets, color: 'var(--dmg-physical)' },
   frenzy: { icon: Axe, color: 'var(--icon-crit)' },

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Banners review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Every banner in one place: the small gain strip (numbers only) and the full-width card (art, a name, what it did).
+   Pixel-cut Moonlit. Each frame plays on Play; Play all runs every frame at once. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1280px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 14px; max-width: 760px; font-size: 15px; }
+.rules { max-width: 760px; margin: 0 auto 18px; padding: 12px 16px; background: #23252c; font-size: 14.5px; }
+.rules b { color: #ece8de; }
+.rules ul { margin: 6px 0 0; padding-left: 18px; }
+.top { text-align: center; margin-bottom: 26px; }
+.btn { border: 1px dashed #4a5068; background: none; color: #ece8de; font: 700 13px 'Alegreya Sans'; padding: 8px 16px; cursor: pointer; min-height: 40px; }
+h2.sec { font: 600 13px 'Cinzel', serif; letter-spacing: .22em; color: #ece8de; text-transform: uppercase; margin: 34px 0 4px; text-align: center; }
+p.sec { text-align: center; margin: 0 auto 18px; max-width: 700px; font-size: 14.5px; }
+.grid { display: flex; flex-wrap: wrap; gap: 30px 22px; justify-content: center; align-items: flex-start; }
+.col { width: 340px; max-width: 100%; flex: none; }
+.col h3 { font: 600 12px 'Cinzel', serif; letter-spacing: .18em; color: #ece8de; margin: 0 0 3px; text-transform: uppercase; }
+.col p { margin: 0 0 8px; min-height: 40px; font-size: 14px; }
+.col .was { color: #c98a6a; }
+.col .btn { margin: 0 0 8px; padding: 5px 12px; min-height: 0; font-size: 12px; }
+
+.phone {
+  --ink: #f0f3f7; --text: #a9adb6; --dim: #7d8190; --brass: #d2bb85;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15;
+  --gold: #f0c64e; --gem: #6fd6ea; --exp: #d8b46a; --heal: #4ac777; --crit: #d6a24f; --arcane: #8fb4e8; --health: #c33a2e;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  height: 360px; position: relative; background: #07080c; border: 1px solid #000; border-radius: 26px; overflow: hidden; color: var(--text);
+  box-shadow: 0 18px 44px rgba(0,0,0,.5); display: flex; flex-direction: column;
+}
+svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.scene { flex: none; height: 110px; overflow: hidden; position: relative; border-bottom: 3px solid #05060a; }
+.scene img { position: absolute; left: 50%; top: -60px; width: 432px; height: 232px; margin-left: -216px; image-rendering: pixelated; }
+.body { flex: 1; padding: 10px 12px 0; display: flex; flex-direction: column; gap: 6px; }
+.row { height: 44px; background: var(--card); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.row:nth-child(2) { opacity: .75; }
+.row:nth-child(3) { opacity: .5; }
+.tabbar { flex: none; display: flex; justify-content: space-around; padding: 10px 0 20px; border-top: 2px solid #141824; background: #07080c; font-size: 11px; color: var(--dim); position: relative; z-index: 2; }
+.tabbar .lit { color: var(--ink); }
+
+/* A popup window (the Challenges window) over the screen */
+.win { position: absolute; inset: 0; z-index: 5; background: rgba(4,5,8,.62); display: flex; align-items: flex-start; justify-content: center; padding-top: 34px; }
+.win .box { width: 290px; padding: 12px; background: var(--card); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); display: flex; flex-direction: column; gap: 8px; }
+.win h4 { margin: 0 0 2px; font: 600 12px 'Cinzel', serif; letter-spacing: .14em; color: var(--ink); text-transform: uppercase; text-align: center; }
+.trial { display: flex; align-items: center; gap: 8px; padding: 8px; background: #141826; clip-path: var(--px2); }
+.trial b { flex: 1; font: 700 14px 'Alegreya', serif; color: var(--ink); }
+.trial span { font-size: 12px; color: var(--dim); }
+.claim { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; min-height: 36px; background: #3a3220; color: #f1dfae; clip-path: var(--px2); font: 700 13px 'Alegreya', serif; box-shadow: inset 2px 2px 0 #5e5132, inset -2px -3px 0 #191408; }
+.claim.done { background: #1a1d27; color: var(--dim); box-shadow: none; }
+
+/* Small: the gain strip. Numbers only, icon first, always night. Above every window. */
+.gain { position: absolute; left: 50%; bottom: 64px; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 8px 14px; white-space: nowrap; pointer-events: none;
+  background: #07080c; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52, inset -2px -2px 0 #0c0f15; color: var(--ink); font: 700 14px 'Alegreya Sans';
+  opacity: 0; transform: translate(-50%, 10px); }
+.gain span { display: inline-flex; align-items: center; gap: 4px; }
+.gain .i { font-size: 15px; }
+.c-exp { color: var(--exp); } .c-gold { color: var(--gold); } .c-gem { color: var(--gem); }
+/* With a full-width card up, the strip sits just above it. */
+.gain.stacked { bottom: 134px; }
+
+/* Full-width: art, a name, what it did, a draining line. Above every window. */
+.card { position: absolute; left: 12px; right: 12px; bottom: 64px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px 8px; pointer-events: none;
+  background: #222a3e; clip-path: var(--px3); box-shadow: inset 2px 2px 0 #3b4560, inset -2px -2px 0 #0c0f15; opacity: 0; transform: translateY(16px); }
+.card img, .card .art { width: 48px; height: 48px; flex: none; image-rendering: pixelated; }
+.card .art { display: grid; place-items: center; font-size: 28px; color: var(--c); }
+.card .t { flex: 1; min-width: 0; }
+.card .t b { display: block; font: 700 15px/1.15 'Alegreya', serif; color: var(--ink); }
+.card .t span { font-size: 13px; font-weight: 700; color: var(--c); }
+.card .bar { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 2px; background: var(--c); transform-origin: left; }
+
+/* New times: small 3s (was 1.9s), full 4.5s (was 2.8s; revive 2.5s). */
+.phone.play .gain { animation: gainIn 3s ease forwards; }
+.phone.play .gain.late { animation-delay: .6s; }
+.phone.play .card { animation: cardIn 4.5s ease forwards; }
+.phone.play .card .bar { animation: drain 4.5s linear forwards; }
+.phone.play .card.second { animation-delay: 4.5s; }
+.phone.play .card.second .bar { animation-delay: 4.5s; }
+.phone.play .claim.first { animation: claimed 0s .2s forwards; }
+@keyframes gainIn { 0% { opacity: 0; transform: translate(-50%, 10px); } 7%, 90% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+@keyframes cardIn { 0% { opacity: 0; transform: translateY(16px); } 5%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px); } }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes claimed { to { background: #1a1d27; color: #7d8190; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes gainIn { 0% { opacity: 0; transform: translate(-50%, 0); } 7%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes cardIn { 0% { opacity: 0; } 5%, 92% { opacity: 1; } 100% { opacity: 0; } }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Banners — one system</h1>
+  <p class="lede">Two kinds. The small strip says a number went up. The full-width card says something happened to the hero.</p>
+  <div class="rules">
+    <b>Rules</b>
+    <ul>
+      <li><b>Small strip</b>: EXP, gold, gems only. Icon then number, EXP uses its icon. Gains that land together join one strip. Up <b>3s</b> (was 1.9s).</li>
+      <li><b>Full-width card</b>: potions, services, revive, save. Up <b>4.5s</b> (was 2.8s). A second card waits its turn instead of wiping the first.</li>
+      <li><b>Never twice</b>: if the strip already shows the number, there's no card for it.</li>
+      <li><b>On top of everything</b>: both show over any open window. Neither takes a tap.</li>
+      <li>Both up at once: the strip sits just above the card.</li>
+    </ul>
+  </div>
+  <div class="top"><button class="btn" id="all">Play all</button></div>
+
+  <h2 class="sec">Small strip</h2>
+  <p class="sec">Numbers only, no names.</p>
+  <div class="grid" id="small"></div>
+
+  <h2 class="sec">Full-width card</h2>
+  <p class="sec">Art, a name, what it did.</p>
+  <div class="grid" id="full"></div>
+
+  <h2 class="sec">Together</h2>
+  <p class="sec">How the two kinds share the screen.</p>
+  <div class="grid" id="both"></div>
+</div>
+
+<script>
+const P = {
+  exp: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+  gold: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  gems: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  save: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24">${P[n]}</svg>`;
+const CLS = { exp: 'c-exp', gold: 'c-gold', gems: 'c-gem' };
+const gain = (parts, extra = '') => `<div class="gain ${extra}">${parts.map(([k, n]) => `<span>${ic(k, CLS[k])}+${n}</span>`).join('')}</div>`;
+const sprite = (p) => `<img src="../../public/sprites/${p}.png" alt="">`;
+const card = ({ art, icon, c, title, text, extra = '' }) =>
+  `<div class="card ${extra}" style="--c:${c}">${art ? sprite(art) : `<span class="art">${ic(icon)}</span>`}<div class="t"><b>${title}</b><span>${text}</span></div><i class="bar"></i></div>`;
+
+const shell = (over, { tab = 'Skills', scene = 'home/forge', win = '' } = {}) =>
+  `<div class="scene"><img src="../../public/sprites/${scene}.png" alt=""></div>
+   <div class="body"><div class="row"></div><div class="row"></div><div class="row"></div></div>
+   <div class="tabbar">${['Skills', 'Quests', 'Shop', 'Talents', 'Hero'].map((t) => `<span class="${t === tab ? 'lit' : ''}">${t}</span>`).join('')}</div>${win}${over}`;
+
+const trialsWin = `<div class="win"><div class="box"><h4>Challenges</h4>
+  <div class="trial"><b>Slay 10 bosses<br><span>Iron Will</span></b><span class="claim first">${ic('gift')}Claim</span></div>
+  <div class="trial"><b>Keep a 7-day streak<br><span>Iron Will</span></b><span class="claim">${ic('gift')}Claim</span></div></div></div>`;
+
+const SMALL = [
+  { h: 'Skill checked', p: 'Each check\'s EXP.', o: gain([['exp', 12]]) },
+  { h: 'Boss slain', p: 'EXP and gold land together: one strip.', o: gain([['exp', 240], ['gold', 85]]) },
+  { h: 'Task done', p: 'Strip only.', was: 'Was: a card with the task name and the strip, both +80 EXP.', o: gain([['exp', 80]]), tab: 'Quests' },
+  { h: 'Challenge claimed', p: 'Shows over the Challenges window.', was: 'Was: hidden behind it, and shown twice.', o: gain([['gems', 5], ['gold', 120], ['exp', 80]]), tab: 'Quests', win: trialsWin },
+  { h: 'Daily purse', p: 'After Claim, the gold.', o: gain([['gold', 150]]) },
+  { h: 'Gold Pouch', p: 'Strip only.', was: 'Was: a card and the strip, both +500 gold.', o: gain([['gold', 500]]), tab: 'Shop', scene: 'home/shop' },
+  { h: 'Level reward', p: 'Gems a level gives.', o: gain([['gems', 10]]) },
+];
+
+const FULL = [
+  { h: 'Health Potion', o: card({ art: 'potions/health', c: 'var(--heal)', title: 'Health Potion', text: '+412 HP' }) },
+  { h: 'Crit Potion', o: card({ art: 'potions/crit', c: 'var(--crit)', title: 'Crit Potion', text: '+20% crit · 3 days' }) },
+  { h: 'EXP Potion', o: card({ art: 'potions/exp', c: 'var(--exp)', title: 'EXP Potion', text: '+25% EXP · 3 days' }) },
+  { h: 'Streak Freeze', o: card({ art: 'supplies/freeze', c: 'var(--arcane)', title: 'Streak Freeze', text: 'Meditate · 2 days' }) },
+  { h: 'Overdrive', o: card({ art: 'services/overdrive', c: 'var(--brass)', title: 'Overdrive', text: 'Read · 2 extra uses' }) },
+  { h: 'Item slots', o: card({ art: 'services/slot', c: 'var(--brass)', title: 'Item slots', text: '5 → 6 slots' }) },
+  { h: 'Revive', p: 'Same card as the rest, at the foot.', was: 'Was: its own older banner at the top, 2.5s.', o: card({ icon: 'heart', c: 'var(--health)', title: 'Revived', text: 'Half health' }), tab: 'Skills', scene: 'home/bonfire-shrine' },
+  { h: 'Save exported', p: 'The menu\'s note joins the card.', was: 'Was: a fourth look of its own.', o: card({ icon: 'save', c: 'var(--brass)', title: 'Save exported', text: 'streakslayer-save.json' }) },
+];
+
+const BOTH = [
+  { h: 'Potion while a boss falls', p: 'Card up, a kill pays out: the strip sits just above the card.', o: card({ art: 'potions/health', c: 'var(--heal)', title: 'Health Potion', text: '+412 HP' }) + gain([['exp', 240], ['gold', 85]], 'stacked late') },
+  { h: 'Two cards in a row', p: 'The second waits its turn (watch for 9s).', o: card({ art: 'potions/crit', c: 'var(--crit)', title: 'Crit Potion', text: '+20% crit · 3 days' }) + card({ art: 'potions/exp', c: 'var(--exp)', title: 'EXP Potion', text: '+25% EXP · 3 days', extra: 'second' }), tab: 'Shop', scene: 'home/shop' },
+];
+
+function fill(id, list, defTab) {
+  document.getElementById(id).innerHTML = list.map((f, n) => `<div class="col"><h3>${f.h}</h3><p>${f.p ?? ''}${f.was ? `<br><span class="was">${f.was}</span>` : ''}</p>
+    <button class="btn play">Play</button><div class="phone">${shell(f.o, { tab: f.tab ?? defTab, scene: f.scene, win: f.win })}</div></div>`).join('');
+}
+FULL.forEach((f, n) => { if (!f.scene && n < 6) f.scene = 'home/shop'; });
+fill('small', SMALL, 'Skills');
+fill('full', FULL, 'Shop');
+fill('both', BOTH, 'Skills');
+
+function play(phone) { phone.classList.remove('play'); void phone.offsetWidth; phone.classList.add('play'); }
+document.querySelectorAll('.col').forEach((col) => col.querySelector('.play').addEventListener('click', () => play(col.querySelector('.phone'))));
+document.getElementById('all').addEventListener('click', () => document.querySelectorAll('.phone').forEach(play));
+document.querySelectorAll('.phone').forEach(play);
+</script>
+</body>
+</html>

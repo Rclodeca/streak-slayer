@@ -8,7 +8,6 @@ import { useDailyPurse } from '../../composables/useDailyPurse';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useLevelUp } from '../../composables/useLevelUp';
 import { useMissedSkillsGate } from '../../composables/useMissedSkillsGate';
-import { useQuestDone } from '../../composables/useQuestDone';
 import { useQuestMissGate } from '../../composables/useQuestMissGate';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
@@ -18,7 +17,6 @@ import { useDebugClockStore } from '../../store/debugClockStore';
 import { useDebugTrialsBadgeStore } from '../../store/debugTrialsBadgeStore';
 import PrestigePopup from '../talents/PrestigePopup.vue';
 
-const { showQuestDone } = useQuestDone();
 const { queueMiss } = useQuestMissGate();
 const missedSkills = useMissedSkillsGate();
 const { triggerPreview: previewDeath } = useDeathScreen();
@@ -36,11 +34,6 @@ const prestigeOpen = ref(false);
 
 // Fake quests/habits never enter their stores, so acknowledging a preview is
 // a no-op (the resolvers all bail on an unknown id).
-function previewComplete() {
-  const quest = createQuest('Clean the garage', 'hard', '2099-01-01');
-  showQuestDone({ description: quest.description, amount: 80 });
-}
-
 function previewMiss() {
   queueMiss(createQuest('Clean the garage', 'hard', '2026-01-01'));
   queueMiss(createQuest('File the taxes', 'easy', '2026-01-02'));
@@ -132,7 +125,6 @@ function previewPurse() {
 
 <template>
   <div class="preview">
-    <button type="button" @click="previewComplete">Preview quest complete (testing)</button>
     <button type="button" @click="previewDaily">Preview daily update (testing)</button>
     <button type="button" @click="previewPurse">Preview daily purse (testing)</button>
     <button type="button" @click="previewPurse(); previewDaily()">Preview purse + daily update (testing)</button>
