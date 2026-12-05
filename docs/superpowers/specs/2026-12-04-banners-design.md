@@ -17,7 +17,6 @@ Banners had four looks (gain strip, foot card, a top revive notice, the menu's s
 ## Non-goals
 
 - No change to which popups are windows (level-up, item drop, purse stay windows).
-- The strip stays phone-only, as today (it lived in the tab bar).
 
 ## Approaches
 
@@ -26,7 +25,7 @@ Banners had four looks (gain strip, foot card, a top revive notice, the menu's s
 
 ## How
 
-- One fixed dock (GameToast's), above Modal's highest layer (1200): a column with the strip over the card. GainPopup moves out of TabBar into it.
+- One fixed dock (GameToast's), teleported to the body (the phone shell is position: fixed, its own layer) above Modal's highest layer (1200): a column with the strip over the card. GainPopup moves out of TabBar into it and now shows on desktop too, since the doubled cards it replaces showed there.
 - `useToast` keeps a queue; `dismiss()` clears it all (tests use it to reset).
 - Revive calls `useToast().show` with the health icon ("Revived", "Half health"); ReviveNotice and useReviveNotice go.
 - AppMenu's save note uses the card ("Save exported" / "Not a save file"); a card's text line becomes optional.

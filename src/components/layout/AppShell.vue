@@ -138,7 +138,7 @@ watch(
     <MissedSkillsPopup />
     <EnchantReveal />
     <ServiceDonePopup />
-    <GameToast><GainPopup v-if="isPhone" /></GameToast>
+    <GameToast><GainPopup /></GameToast>
     <QuestMissPopup />
     <BossSkillPopup />
     <LevelUpPopup />

@@ -6,26 +6,29 @@ import StatIcon from './StatIcon.vue';
 // draining along its foot, gone after a few seconds. On phones it sits just
 // above the tab bar, clear of the home bar; it never takes a tap. The dock is
 // the one banner layer, over every window: the gain strip (the slot) rides
-// just above the note.
+// just above the note. It docks on the body, since on phones the shell is
+// position: fixed, a layer of its own that every window paints over.
 const { current } = useToast();
 const baseUrl = import.meta.env.BASE_URL;
 </script>
 
 <template>
-  <div class="game-toast-dock" aria-live="polite">
-    <slot />
-    <Transition name="game-toast" mode="out-in">
-      <div v-if="current" :key="current.key" class="game-toast" :style="{ '--tone': current.tone, '--toast-ms': `${TOAST_MS}ms` }">
-        <img v-if="current.art" class="game-toast-art" :src="`${baseUrl}sprites/${current.art}.png`" alt="" />
-        <StatIcon v-else-if="current.icon" class="game-toast-art game-toast-icon" :name="current.icon" :size="28" />
-        <div class="game-toast-words">
-          <strong class="game-toast-title">{{ current.title }}</strong>
-          <span v-if="current.text" class="game-toast-text">{{ current.text }}</span>
+  <Teleport to="body">
+    <div class="game-toast-dock" aria-live="polite">
+      <slot />
+      <Transition name="game-toast" mode="out-in">
+        <div v-if="current" :key="current.key" class="game-toast" :style="{ '--tone': current.tone, '--toast-ms': `${TOAST_MS}ms` }">
+          <img v-if="current.art" class="game-toast-art" :src="`${baseUrl}sprites/${current.art}.png`" alt="" />
+          <StatIcon v-else-if="current.icon" class="game-toast-art game-toast-icon" :name="current.icon" :size="28" />
+          <div class="game-toast-words">
+            <strong class="game-toast-title">{{ current.title }}</strong>
+            <span v-if="current.text" class="game-toast-text">{{ current.text }}</span>
+          </div>
+          <i class="game-toast-bar" />
         </div>
-        <i class="game-toast-bar" />
-      </div>
-    </Transition>
-  </div>
+      </Transition>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -45,7 +48,8 @@ const baseUrl = import.meta.env.BASE_URL;
   pointer-events: none;
 }
 
-@media (min-width: 768px) {
+/* Past the phone layout (usePhoneLayout's 820px), where there's no tab bar. */
+@media (min-width: 821px) {
   .game-toast-dock {
     bottom: 24px;
   }
