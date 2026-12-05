@@ -3499,6 +3499,9 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .swap-row .gear-name {
     @include name-serif;
+    font-size: 0.97rem;
+    font-size-adjust: none;
+    line-height: 1.2;
     color: var(--card-ink);
   }
 
@@ -3514,8 +3517,44 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--text);
   }
 
+  // A 42px face on its 3px lip, as the mock: the pale and stone buttons' own padding
+  // would make the two-line key far taller.
   .swap-sell {
     @include plain-label($label-md, 700);
+    box-sizing: border-box;
+    height: 45px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  // Moonlit: the popup in the mock's darker, bluer stone (docs/mockups/make-room-list.html),
+  // a step darker than the other popups' frame. Light keeps its Dusk popups.
+  &[data-theme='moonlit'] .modal-content:has(.swap-list) {
+    --frame: #141720;
+    --panel-hi: #2a3142;
+    --panel-lo: #0a0c11;
+    --card: #1b2030;
+    --card-hi: #333c52;
+    --card-lo: #0c0f15;
+    --card-lip: #05060a;
+    --well: #0d1017;
+    --sunk-hi: #05070a;
+    --sunk-lo: #1a1f2b;
+    --stone-face: #232a3a;
+    --stone-lip: #0a0c11;
+    --text: #a9adb6;
+
+    .swap-card {
+      background: #1d2540;
+    }
+
+    .swap-row + .swap-row {
+      border-top-color: #1a1f2b;
+    }
+
+    .modal-footer {
+      border-top-color: #1a1f2b;
+    }
   }
 
   .swap-sell .swap-gain {

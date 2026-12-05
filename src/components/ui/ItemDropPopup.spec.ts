@@ -227,6 +227,7 @@ describe('ItemDropPopup', () => {
     const equipped = [...useCharacterStore().character.equippedItemIds];
     const start = gold();
     expect(cta().textContent!.trim()).toBe('Cancel');
+    expect(document.querySelector('.swap-or')).toBeNull(); // Or is a boss drop's only
     cta().click();
     await flushPromises();
     expect(paid()).toBe(0);
@@ -286,6 +287,14 @@ describe('ItemDropPopup', () => {
       richHero(100000);
       const characterStore = useCharacterStore();
       characterStore.character = { ...characterStore.character, slotUpgrades: MAX_EQUIP_SLOTS - 4 };
+      await flushPromises();
+      expect(unlockRow()).toBeNull();
+    });
+
+    it('is hidden before the shop sells slots', async () => {
+      mountWithDrops(1);
+      const characterStore = useCharacterStore();
+      characterStore.character = { ...characterStore.character, level: 1, gold: 100000 };
       await flushPromises();
       expect(unlockRow()).toBeNull();
     });

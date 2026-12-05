@@ -141,7 +141,7 @@ function unlock() {
 
     <!-- Pinned to the foot, so the way out is in reach however long the list. -->
     <template v-if="replacing && current" #footer>
-      <p class="swap-or">Or</p>
+      <p v-if="!offer" class="swap-or">Or</p>
       <button v-if="offer" type="button" class="swap-cta drop-button" @click="dismiss">Cancel</button>
       <button v-else type="button" class="swap-cta drop-button" @click="dismiss">
         Drop {{ current.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(current) }}</span>
