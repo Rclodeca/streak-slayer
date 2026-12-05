@@ -71,12 +71,12 @@ watch(prestigeOpen, () =>
       <div v-if="isPhone" class="talent-header talent-top">
         <PrestigeCrest @open="prestigeOpen = true" />
         <h2 class="talent-title">Talents</h2>
-        <span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span>
+        <span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span>
       </div>
       <template v-else>
         <div class="talent-header">
           <SectionTitle title="Talents"><component :is="TALENTS_TAB_ICON" :size="18" class="section-icon" /></SectionTitle>
-          <span class="talent-purse"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></span>
+          <span class="talent-purse"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></span>
         </div>
         <div class="talent-band">
           <PrestigeCrest @open="prestigeOpen = true" />
@@ -86,7 +86,7 @@ watch(prestigeOpen, () =>
       <template v-else>
         <button type="button" class="open-tree primary-button" @click="treeOpen = true">Open tree</button>
         <Modal v-model="treeOpen" title="Talents" max-width="460px">
-          <div class="talent-modal-points"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="14" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
+          <div class="talent-modal-points"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
           <TalentTree />
         </Modal>
         <Modal v-model="prestigeOpen" title="Prestige" max-width="460px">

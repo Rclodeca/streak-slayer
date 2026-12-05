@@ -4411,7 +4411,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     gap: 5px;
     padding: 2px 8px 2px 6px;
     @include sunk-well;
-    @include plain-label(0.8rem, 700);
+    @include plain-label(1rem, 700);
     color: var(--text-h);
     font-variant-numeric: tabular-nums;
   }
