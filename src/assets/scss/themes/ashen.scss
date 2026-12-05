@@ -3433,7 +3433,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   // The "New" tag on the item being offered: a small brass plate on the cell's corner.
-  .swap-new {
+  .swap-new,
+  .item-tag {
     @include plain-label($label-sm, 700);
     @include pixel-corners(2px);
     padding: 0 4px;

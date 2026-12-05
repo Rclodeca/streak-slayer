@@ -149,6 +149,21 @@ describe('ItemDropPopup', () => {
     expect(shown()[0].textContent).toContain(dropped().name);
   });
 
+  it('tells the new item from a worn one: stone button and a New tag on the plate when the new item is picked', async () => {
+    mountWithDrops(1);
+    const shownLines = () => document.querySelector('.swap-detail > .shown')!;
+    // A worn item picked: your gear changes, so the pale button and no New tag.
+    expect(cta().classList.contains('primary-button')).toBe(true);
+    expect(cta().classList.contains('drop-button')).toBe(false);
+    expect(shownLines().querySelector('.item-tag')).toBeNull();
+    // The new item picked: nothing about your gear changes, so the stone button and a New tag.
+    sockets()[0].click();
+    await flushPromises();
+    expect(cta().classList.contains('drop-button')).toBe(true);
+    expect(cta().classList.contains('primary-button')).toBe(false);
+    expect(shownLines().querySelector('.item-tag')!.textContent).toBe('New');
+  });
+
   it('puts the sockets in their rarity so the theme can tint them', () => {
     mountWithDrops(1);
     expect(sockets()[0].classList.contains(`rarity-${dropped().rarity}`)).toBe(true);

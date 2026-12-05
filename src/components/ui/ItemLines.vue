@@ -7,12 +7,13 @@ import { BOOST_STAT_ICON } from './statIcons';
 // An item's text as the gear rows show it: name, rarity (and Enchanted) on a line
 // of their own, bonuses, effect. `factor` > 1 is an enchanted item's doubling.
 // The item's `rarity-*` class comes from the parent (it sets --rarity).
-withDefaults(defineProps<{ item: ItemDef; factor?: number }>(), { factor: 1 });
+// `tag` is a small plate beside the name (the drop popup's "New").
+withDefaults(defineProps<{ item: ItemDef; factor?: number; tag?: string }>(), { factor: 1, tag: undefined });
 </script>
 
 <template>
   <div class="gear-text" :class="{ enchanted: factor > 1 }">
-    <span class="gear-name">{{ item.name }}</span>
+    <span class="gear-name">{{ item.name }}<span v-if="tag" class="item-tag">{{ tag }}</span></span>
     <span class="gear-tags">
       <span class="gear-rarity">{{ item.rarity }}</span>
       <span v-if="factor > 1" class="gear-enchanted">Enchanted</span>
@@ -66,6 +67,18 @@ withDefaults(defineProps<{ item: ItemDef; factor?: number }>(), { factor: 1 });
   color: var(--accent-solid);
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+.item-tag {
+  margin-left: 6px;
+  padding: 0 4px;
+  background: var(--rarity);
+  color: #000;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  vertical-align: 2px;
 }
 
 .gear-effect {

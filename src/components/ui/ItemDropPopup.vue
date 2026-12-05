@@ -134,6 +134,7 @@ function choose() {
             :key="item.id"
             :item="item"
             :factor="doubleFactor(item.id)"
+            :tag="isNew(item) ? 'New' : undefined"
             :class="[`rarity-${item.rarity}`, { shown: item.id === selected.id }]"
             :aria-hidden="item.id !== selected.id"
           />
@@ -149,7 +150,8 @@ function choose() {
     <!-- Pinned below the sockets, so the choice is in reach without scrolling. -->
     <template v-if="replacing && selected" #footer>
       <button v-if="cancelsPurchase" type="button" class="swap-cta drop-button" @click="choose">Cancel purchase</button>
-      <button v-else type="button" class="swap-cta primary-button" @click="choose">
+      <!-- Pale when your gear changes; stone (the quiet button) when the new item is the one dropped. -->
+      <button v-else type="button" class="swap-cta" :class="isNew(selected) ? 'drop-button' : 'primary-button'" @click="choose">
         Drop {{ selected.name }} <span class="swap-gain"><StatIcon name="gold" :size="14" />+{{ gain(selected) }}</span>
       </button>
     </template>
