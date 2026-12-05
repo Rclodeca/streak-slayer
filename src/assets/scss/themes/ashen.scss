@@ -3658,6 +3658,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: #6b4a0c;
   }
 
+  // Dark gold on the pale face, the coin with it.
+  .room-key.primary-button .room-gain .stat-icon {
+    color: inherit;
+  }
+
   // Moonlit: the popup in the mock's darker, bluer stone, a step darker than the other
   // popups' frame. Light keeps its Dusk popups.
   &[data-theme='moonlit'] .modal-content:has(.make-room) {
