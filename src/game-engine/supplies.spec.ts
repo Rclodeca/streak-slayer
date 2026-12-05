@@ -69,7 +69,7 @@ describe('potions', () => {
     expect(tonicState(c, 'heal', '2026-11-15', 0).status).toBe('buy');
   });
 
-  it('the EXP Potion grants the EXP boost', () => {
+  it('the Small EXP Potion grants the EXP boost', () => {
     const c = buyTonic(hurt(), 'exp', DAY, 99)!.character;
     expect(activeExpBoost(c, DAY)).toBeDefined();
   });
@@ -104,7 +104,7 @@ describe('potions', () => {
 describe('EXP potions for gems', () => {
   const c = makeCharacter({ gold: 1000 });
 
-  it('the EXP Potion costs 30 gems and leaves gold alone', () => {
+  it('the Small EXP Potion costs 30 gems and leaves gold alone', () => {
     expect(tonicState(c, 'exp', DAY, 29).status).toBe('short');
     expect(tonicState(c, 'exp', DAY, 30)).toMatchObject({ price: 30, currency: 'gems', status: 'buy' });
     const bought = buyTonic(c, 'exp', DAY, 30)!;
@@ -113,7 +113,7 @@ describe('EXP potions for gems', () => {
     expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 0.25, durationDays: 3 });
   });
 
-  it('Double EXP costs 80 gems for +50% EXP over 3 days', () => {
+  it('the Large EXP Potion costs 80 gems for +50% EXP over 3 days', () => {
     expect(TUNING.DOUBLE_EXP_BONUS).toBe(0.5);
     expect(tonicState(c, 'double-exp', DAY, 79).status).toBe('short');
     expect(buyTonic(c, 'double-exp', DAY, 79)).toBeNull();
@@ -123,7 +123,7 @@ describe('EXP potions for gems', () => {
     expect(activeExpBoost(bought.character, DAY)).toMatchObject({ bonus: 0.5, durationDays: 3 });
   });
 
-  it('a +100% boost from before the update still reads as Double EXP', () => {
+  it('a +100% boost from before the update still reads as the Large EXP Potion', () => {
     const old = applyExpBoost(c, DAY, 1, 3);
     expect(tonicState(old, 'double-exp', DAY, 999).status).toBe('active');
     expect(tonicState(old, 'exp', DAY, 999).status).toBe('buy');
@@ -137,7 +137,7 @@ describe('EXP potions for gems', () => {
     expect(activeExpBoost(doubled, DAY)!.bonus).toBe(TUNING.DOUBLE_EXP_BONUS);
   });
 
-  it('an old gold EXP Potion runs out as it was', () => {
+  it('an old gold Small EXP Potion runs out as it was', () => {
     const old = applyExpBoost(c, addDaysToDayKey(DAY, -1)); // bought yesterday, under the old gold price
     expect(tonicState(old, 'exp', DAY, 0)).toMatchObject({ status: 'active', daysLeft: 2 });
     expect(tonicState(old, 'double-exp', DAY, 80).status).toBe('buy');

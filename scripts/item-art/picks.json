@@ -13,7 +13,8 @@
   "A": "assets/pixellab/2026-11-12-items-epic-armor-pool",
   "F": "assets/pixellab/2026-11-12-items-armor-hats-pool",
   "Q": "assets/pixellab/2026-11-14-items-potions-pool",
-  "U": "assets/pixellab/2026-12-02-supplies-freeze-pouch"
+  "U": "assets/pixellab/2026-12-02-supplies-freeze-pouch",
+  "V": "assets/pixellab/2026-12-04-large-exp-potion"
  },
  "fixes": {
   "F6": {
@@ -28,7 +29,8 @@
   "draught": { "tile": "T6", "name": "Health Potion", "icon": "potions/health" },
   "crit": { "tile": "Q37", "name": "Crit Potion", "icon": "potions/crit" },
   "heal": { "tile": "Q17", "name": "Mending Potion", "icon": "potions/mending" },
-  "exp": { "tile": "T7", "name": "EXP Potion", "icon": "potions/exp" }
+  "exp": { "tile": "V12", "name": "Small EXP Potion", "icon": "potions/exp" },
+  "double-exp": { "tile": "V9", "name": "Large EXP Potion", "icon": "potions/exp-large" }
  },
  "supplies": {
   "freeze": { "tile": "U5", "name": "Streak Freeze", "icon": "supplies/freeze" },

@@ -91,15 +91,15 @@ describe('ShopSection', () => {
         hero(100000);
         const wrapper = await open();
         const rows = wrapper.findAll('.shop-ware-row');
-        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'EXP Potion', 'Double EXP', 'Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
+        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'Small EXP Potion', 'Large EXP Potion', 'Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
         expect(rows.slice(-3).every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
       });
 
       it('the EXP potions are priced in gems', async () => {
         hero(100000);
         const wrapper = await open();
-        expect(potion(wrapper, 'EXP Potion').find('.price').attributes('aria-label')).toBe('30 gems');
-        expect(potion(wrapper, 'Double EXP').find('.price').attributes('aria-label')).toBe('80 gems');
+        expect(potion(wrapper, 'Small EXP Potion').find('.price').attributes('aria-label')).toBe('30 gems');
+        expect(potion(wrapper, 'Large EXP Potion').find('.price').attributes('aria-label')).toBe('80 gems');
       });
 
       it('an active boost shows days left', async () => {

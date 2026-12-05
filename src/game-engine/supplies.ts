@@ -20,9 +20,8 @@ export const TONIC_DEFS: readonly { id: TonicId; name: string; effect: string; a
   { id: 'draught', name: 'Health Potion', effect: `Heal ${TUNING.DRAUGHT_HEAL_PCT}% of max HP.`, art: 'potions/health' },
   { id: 'crit', name: 'Crit Potion', effect: `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit chance for ${TUNING.CRIT_BOOST_DAYS} days.`, art: 'potions/crit' },
   { id: 'heal', name: 'Mending Potion', effect: `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing for ${TUNING.HEAL_BOOST_DAYS} days.`, art: 'potions/mending' },
-  { id: 'exp', name: 'EXP Potion', effect: `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP for ${TUNING.EXP_BOOST_DAYS} days.`, art: 'potions/exp' },
-  // Shares the EXP Potion's sprite until it has its own.
-  { id: 'double-exp', name: 'Double EXP', effect: `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP for ${TUNING.DOUBLE_EXP_DAYS} days.`, art: 'potions/exp' },
+  { id: 'exp', name: 'Small EXP Potion', effect: `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP for ${TUNING.EXP_BOOST_DAYS} days.`, art: 'potions/exp' },
+  { id: 'double-exp', name: 'Large EXP Potion', effect: `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP for ${TUNING.DOUBLE_EXP_DAYS} days.`, art: 'potions/exp-large' },
 ];
 
 /** A potion's effect line: the Health Potion names its heal in HP, so its rising price reads as a bigger potion. */
@@ -35,7 +34,7 @@ export function tonicEffect(character: Character, id: TonicId): string {
 /**
  * The two EXP potions share one boost: the one running is the row whose bonus
  * it carries, so the other stays buyable and replaces it. Any bonus but the
- * EXP Potion's is Double EXP, so a +100% one from before it was weakened still is.
+ * Small EXP Potion's is the Large one, so a +100% one from before it was weakened still is.
  */
 const isDouble = (bonus: number) => bonus !== TUNING.EXP_BOOST_BONUS;
 const BOOSTS = {

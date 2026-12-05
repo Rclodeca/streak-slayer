@@ -147,8 +147,8 @@ describe('useShop', () => {
     expect(shop.buyTonic('double-exp')).toBe(true);
     expect(accountStore.account.gems).toBe(5);
     expect(characterStore.character.gold).toBe(100000);
-    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Double EXP', gems: 80 });
-    expect(useToast().current.value).toMatchObject({ title: 'Double EXP', text: '+50% EXP · 3 days' });
+    expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'vault-bought', name: 'Large EXP Potion', gems: 80 });
+    expect(useToast().current.value).toMatchObject({ title: 'Large EXP Potion', text: '+50% EXP · 3 days' });
     useToast().dismiss();
   });
 

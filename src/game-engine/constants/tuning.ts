@@ -213,12 +213,12 @@ export const TUNING = {
   // with Wounds (see healingMultiplier in combat.ts).
   HEAL_BOOST_BONUS: 0.2,
   HEAL_BOOST_DAYS: 3,
-  // The EXP boost (the shop's EXP Potion) adds EXP_BOOST_BONUS to the EXP
+  // The EXP boost (the shop's Small EXP Potion) adds EXP_BOOST_BONUS to the EXP
   // multiplier, beside any expGain items, for EXP_BOOST_DAYS days, counting
   // the day it's bought.
   EXP_BOOST_BONUS: 0.25,
   EXP_BOOST_DAYS: 3,
-  // Double EXP, the EXP Potion's big brother: the same boost at
+  // The Large EXP Potion, the Small one's big brother: the same boost at
   // DOUBLE_EXP_BONUS (+50% despite the name: the gem sim, 2026-12-03) for
   // DOUBLE_EXP_DAYS days. Only one EXP boost runs at a time; buying either
   // replaces the other.

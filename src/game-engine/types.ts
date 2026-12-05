@@ -345,7 +345,7 @@ export interface HealBoostStatusEffect {
   bonus: number; // e.g. 0.2 = +20% healing
 }
 
-/** Temporary EXP bonus bought as the EXP Potion; adds `bonus` to the EXP multiplier for `durationDays` days. */
+/** Temporary EXP bonus bought as an EXP Potion; adds `bonus` to the EXP multiplier for `durationDays` days. */
 export interface ExpBoostStatusEffect {
   type: 'expBoost';
   appliedDayKey: string; // dailyPeriodKey() when bought
