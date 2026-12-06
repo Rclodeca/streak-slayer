@@ -252,18 +252,9 @@ function removeHabit() {
 </template>
 
 <style scoped>
-/* The pencil sits beside the title, left of the × (44px to tap). */
+/* The pencil sits beside the title, left of the ×; its box comes from the
+   theme's header rule (.modal-header:has(.edit-button)). */
 .edit-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--text);
   cursor: pointer;
 }
 

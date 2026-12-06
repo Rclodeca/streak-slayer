@@ -2672,6 +2672,41 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     transform: translateY(-50%);
   }
 
+  // A header with buttons of its own (a skill's edit pencil) lays them out in
+  // a row with the ×, each a boxed 40px key (docs/mockups/habit-edit.html, .sq).
+  .modal-header:has(.edit-button) {
+    gap: 0.5rem;
+
+    h3 {
+      padding-right: 0;
+    }
+
+    .edit-button,
+    .modal-close {
+      position: static;
+      transform: none;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      font-size: 1.25rem;
+      color: var(--text);
+      background: var(--soft-fill);
+      border: 1px solid var(--soft-line);
+      @include pixel-corners(2px);
+      @include inset-focus;
+    }
+
+    .modal-close {
+      margin-right: -4px;
+    }
+  }
+
   .subtitle {
     text-align: center;
   }
