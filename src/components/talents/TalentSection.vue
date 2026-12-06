@@ -31,7 +31,8 @@ const open = computed(() => talentsOpen(characterStore.character));
 const accountStore = useAccountStore();
 const gold = computed(() => characterGold(characterStore.character));
 // Runes (talent points) to spend: one per level gained, one a rank. Shown as the
-// rune and its count in a small well (docs/mockups/talent-points.html, Runes · Quiet).
+// rune and its count in a small well (docs/mockups/talent-points.html, Runes · Quiet);
+// on a phone they ride in the purse instead (StagePurse).
 const runes = computed(() => talentPointsOf(characterStore.character));
 const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' : 'runes'}`);
 // Looking at the tab clears the Talents tab's new-rune dot.
@@ -71,7 +72,6 @@ watch(prestigeOpen, () =>
       <div v-if="isPhone" class="talent-header talent-top">
         <PrestigeCrest @open="prestigeOpen = true" />
         <h2 class="talent-title">Talents</h2>
-        <span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span>
       </div>
       <template v-else>
         <div class="talent-header">

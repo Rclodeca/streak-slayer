@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
+import { useTabStore } from '../../store/tabStore';
 import StagePurse from './StagePurse.vue';
 
 enableAutoUnmount(afterEach);
@@ -31,5 +32,48 @@ describe('StagePurse', () => {
     expect(plus.attributes('aria-label')).toBe('Get gems');
     await plus.trigger('click');
     expect(wrapper.emitted('get-gems')).toHaveLength(1);
+  });
+
+  describe('runes', () => {
+    function withRunes(level: number, talentPoints: number) {
+      const characterStore = useCharacterStore();
+      characterStore.setCharacter({ ...characterStore.character, level, talentPoints });
+    }
+
+    it('shows the runes in the +\'s place on the Talents tab, once it is open', () => {
+      withRunes(9, 3);
+      useTabStore().select('talents');
+      const wrapper = mount(StagePurse);
+      const runes = wrapper.find('.purse-runes');
+      expect(runes.text()).toBe('3');
+      expect(runes.attributes('aria-label')).toBe('3 runes');
+      expect(runes.classes()).not.toContain('none');
+      expect(runes.find('.lucide-rune').exists()).toBe(true);
+      expect(wrapper.find('button.purse-plus').exists()).toBe(false);
+    });
+
+    it('greys out at none, and says rune for one', () => {
+      withRunes(9, 0);
+      useTabStore().select('talents');
+      expect(mount(StagePurse).find('.purse-runes').classes()).toContain('none');
+      withRunes(9, 1);
+      expect(mount(StagePurse).find('.purse-runes').attributes('aria-label')).toBe('1 rune');
+    });
+
+    it('keeps the + and no runes on every other tab', () => {
+      withRunes(9, 3);
+      useTabStore().select('skills');
+      const wrapper = mount(StagePurse);
+      expect(wrapper.find('.purse-runes').exists()).toBe(false);
+      expect(wrapper.find('button.purse-plus').exists()).toBe(true);
+    });
+
+    it('keeps the + while Talents is still sealed', () => {
+      withRunes(1, 0);
+      useTabStore().select('talents');
+      const wrapper = mount(StagePurse);
+      expect(wrapper.find('.purse-runes').exists()).toBe(false);
+      expect(wrapper.find('button.purse-plus').exists()).toBe(true);
+    });
   });
 });

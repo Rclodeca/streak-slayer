@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Runes at the right</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The runes in hand at the right of the Talents title, balancing the prestige crest
+   on the left, louder than the small well (talent-runes-place.html). Same tab in
+   every frame; only the runes change. Lit when there's a rune to spend, quiet at 0.
+   Pixel-cut, Midnight. */
+
+/* How talent points show, start to end: the level-up that gives one, the Talents tab
+   holding them, and the node popup that spends one (with its gold). A switch for what
+   the point is (points, seeds, runes, scrolls) and one for three flows. Pixel-cut,
+   Midnight (moonlit.scss values, talent-learn.html's key). Open from the file system. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 15px/1.35 'Alegreya Sans', system-ui, sans-serif; padding: 24px 16px 60px; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 16px; max-width: 820px; font-size: 14.5px; }
+.bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+.bar small { align-self: center; font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #8a8aa6; margin-right: 4px; }
+.bar button { min-height: 44px; padding: 0 14px; font: 700 14px 'Alegreya Sans'; color: #d3d4e4; background: #191a28; border: 2px solid #3f405a; cursor: pointer; }
+.bar button.on { color: #11121b; background: #dfe0f0; border-color: #dfe0f0; }
+.row { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.col { width: 360px; max-width: 100%; }
+.col h3 { margin: 0 0 6px; text-align: center; font: 700 12px 'Alegreya Sans'; letter-spacing: .18em; text-transform: uppercase; color: #9a9ab8; }
+.notes { max-width: 820px; margin: 18px auto 0; font-size: 14.5px; }
+.notes li { margin: 6px 0; }
+.notes b { color: #ece8de; }
+
+.th {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --card-ink: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --on-brass: #222330;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --icon-gem: #6fd6ea; --icon-coin: #f0c64e; --heal: #4ac777; --stat: #d8cdb5;
+  --field: #12131c; --sunk-hi: #0f1018; --sunk-lo: #2c2c47; --well: rgba(0,0,0,.22); --spent: #686877;
+  --button-fill: #cdcedf; --button-text: #20202e; --button-lip: #828398; --stone-face: #38385c; --stone-lip: #161622; --short: #b65a50;
+  --phys: #e86154; --crit: #e6b04a;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+}
+.th svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cur { color: var(--cc); }
+.cur.fill svg, svg.fill { fill: currentColor; stroke: none; }
+
+/* A phone */
+.phone { position: relative; width: 360px; height: 740px; background: var(--bg); border: 2px solid #22233a; overflow: hidden; color: var(--text); }
+.dim::after { content: ''; position: absolute; inset: 0; background: rgba(5,5,10,.72); z-index: 5; }
+
+/* Purse (top-left) and the corner strip */
+.purse { position: absolute; z-index: 3; top: 0; left: 8px; height: 26px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 10px; background: #07080c;
+  box-shadow: inset 1px 0 0 #333c52, inset -1px 0 0 #333c52, inset 0 -1px 0 #333c52; font: 800 14px 'Alegreya Sans'; color: var(--text-h);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.purse > span { display: inline-flex; align-items: center; gap: 4px; }
+.purse svg { width: 14px; height: 14px; }
+.purse .g svg { color: var(--icon-coin); } .purse .m svg { color: var(--icon-gem); }
+.purse .plus { padding-left: 8px; border-left: 1px solid #333c52; }
+.purse .tp { padding-left: 8px; border-left: 1px solid #333c52; }
+.purse .tp.pop { animation: pop .9s ease-out; }
+.strip { position: absolute; z-index: 3; right: 0; top: 34px; width: 46px; display: grid; gap: 2px; padding: 6px 0; background: #1c1c33; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #373857; }
+.strip span { display: grid; place-items: center; height: 44px; color: var(--brass); }
+
+/* Talents header */
+.thead { position: absolute; top: 32px; left: 0; right: 0; height: 64px; }
+.crest { position: absolute; left: 14px; top: 4px; display: flex; gap: 8px; align-items: center; }
+.crest .seal { width: 36px; height: 36px; display: grid; place-items: center; color: var(--spent); border: 2px solid #2c2c47; border-radius: 50%; }
+.crest .seal svg { width: 15px; height: 15px; }
+.crest small { display: block; font: 600 9.5px 'Cinzel', serif; letter-spacing: .18em; color: var(--spent); }
+.crest b { font: 700 11px 'Alegreya Sans'; color: var(--spent); }
+.ttl { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font: 600 15px 'Cinzel', serif; letter-spacing: .26em; text-indent: .26em; color: #ece8de; }
+.ptxt { position: absolute; left: 0; right: 0; top: 36px; text-align: center; font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+.ptxt.chip { display: flex; justify-content: center; }
+.ptxt .pc { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; background: var(--field); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); color: var(--text-h); font: 800 13px 'Alegreya Sans'; letter-spacing: .04em; text-transform: none; }
+.ptxt .pc svg { width: 14px; height: 14px; }
+
+/* The tree */
+.tree { position: absolute; left: 0; right: 0; top: 96px; bottom: 136px; overflow: hidden; }
+.tree .fade { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: linear-gradient(var(--bg), transparent); z-index: 2; }
+.node { position: absolute; width: 96px; margin-left: -48px; text-align: center; }
+.sock { width: 50px; height: 50px; margin: 0 auto; display: grid; place-items: center; position: relative; color: var(--c); background: #1c1c33; clip-path: var(--px2);
+  box-shadow: inset 2px 2px 0 #0b0b16, inset -2px -2px 0 var(--card-hi); }
+.sock svg { width: 24px; height: 24px; }
+.node.has .sock { box-shadow: inset 0 0 0 2px #8f8aa6, inset 3px 3px 0 #0b0b16; }
+.node.locked .sock { color: #4a4a66; }
+.node.locked .sock::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 14px; height: 14px; background: #0b0b16; }
+.node .lk { position: absolute; right: 4px; bottom: 3px; width: 14px; height: 14px; color: #8a8aa6; z-index: 1; }
+.node .nm { display: block; margin-top: 4px; font: 700 13.5px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; }
+.node.locked .nm { color: #7a7a92; font-weight: 600; }
+.node .cost { display: block; font: 700 10.5px 'Alegreya Sans'; color: var(--stat); letter-spacing: .04em; }
+.node .cost.short { color: var(--short); }
+.node.locked .cost { color: var(--spent); }
+.node .pips { display: inline-flex; gap: 3px; margin-top: 3px; }
+.pip { width: 8px; height: 8px; border: 1.5px solid #6b6b84; border-radius: 50%; }
+.pip.lit { background: var(--brass); border-color: var(--brass); }
+.node.has .pip:not(.lit) { border-color: var(--brass); }
+/* C · nodes a point and the gold can buy now */
+.node.ready .sock { box-shadow: inset 0 0 0 2px var(--cc), inset 3px 3px 0 #0b0b16; animation: glow 1.6s ease-in-out infinite; }
+.node.ready .sock::before { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; background: var(--cc); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+@keyframes glow { 50% { filter: brightness(1.35); } }
+.seg { position: absolute; background: #3a3b5c; }
+.seg.lit { background: #8a7340; }
+
+/* Plinths and bottom tabs */
+.plinths { position: absolute; left: 8px; right: 8px; bottom: 74px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.plinth { height: 46px; display: grid; place-items: center; align-content: center; gap: 1px; background: #2a2a44; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3d3d60, inset -2px -2px 0 #171826; }
+.plinth b { display: inline-flex; align-items: center; gap: 4px; font: 600 10.5px 'Cinzel', serif; letter-spacing: .16em; color: #8a8aa6; }
+.plinth b svg { width: 12px; height: 12px; }
+.plinth small { font: 700 9.5px 'Cinzel', serif; letter-spacing: .14em; color: #6b6b84; }
+.plinth.on { background: #6a3346; box-shadow: inset 2px 2px 0 #8c4a5e, inset -2px -2px 0 #3d1c28; }
+.plinth.on b { color: #f0d8d8; } .plinth.on small { color: #e6b0a0; }
+.plinth.on b svg { color: #ff8a7a; }
+.root { position: absolute; background: #8a7340; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); background: #191a28; border-top: 2px solid #0e0e19; }
+.tab { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; font: 600 10px 'Cinzel', serif; letter-spacing: .12em; color: #6b6b84; }
+.tab svg { width: 20px; height: 20px; }
+.tab.on { color: var(--text-h); }
+.tab.on::before { content: ''; position: absolute; top: -2px; left: 25%; right: 25%; height: 3px; background: #dfe0f0; }
+.tab .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; font: 800 10.5px 'Alegreya Sans'; letter-spacing: 0;
+  clip-path: var(--px2); background: var(--cc); color: #15151f; }
+.tab .badge.dot { min-width: 8px; width: 8px; height: 8px; padding: 0; background: #c33a2e; top: 8px; }
+
+/* Popups */
+.modal { position: absolute; z-index: 6; left: 16px; right: 16px; background: #232337; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #373857, inset -2px -2px 0 #171823; padding: 0 16px 18px; color: var(--text); }
+.mh { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 14px -2px; padding: 10px 0 8px; border-bottom: 2px solid #0e0e19; }
+.mh h4 { margin: 0; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #f0f3f7; }
+.mh .x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--moon); }
+.nhead { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.nhead .sock { width: 60px; height: 60px; margin: 0; }
+.nhead .sock svg { width: 28px; height: 28px; }
+.nhead .nm2 { font: 600 19px/1.2 'Alegreya', serif; color: var(--text-h); }
+.nhead .pips { display: inline-flex; gap: 3px; margin-top: 4px; }
+.nhead .pip { width: 6px; height: 6px; border-radius: 0; border-color: var(--brass); }
+.desc { margin: 0 0 14px; font-size: 15px; color: var(--stat); }
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.plate { padding: 8px 10px; background: var(--field); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.plate small { display: block; margin-bottom: 2px; font: 600 9.5px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--spent); }
+.plate span { font: 700 16px 'Alegreya Sans'; color: var(--text-h); }
+.plate.next span { color: var(--heal); }
+.have { display: flex; justify-content: center; gap: 14px; margin: -4px 0 12px; font: 700 13px 'Alegreya Sans'; color: var(--stat); }
+.have > span { display: inline-flex; align-items: center; gap: 4px; }
+.have svg { width: 14px; height: 14px; }
+.have .g svg { color: var(--icon-coin); }
+.have small { font: 600 9.5px 'Cinzel', serif; letter-spacing: .18em; color: var(--spent); align-self: center; }
+.shop-buy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 100%; padding: 0 10px; white-space: nowrap;
+  font: 700 16px 'Alegreya Sans'; color: var(--moon); background: var(--stone-face); border-bottom: 3px solid var(--stone-lip); box-shadow: inset 0 2px 0 rgba(255,255,255,.1); clip-path: var(--px2); cursor: pointer; user-select: none; }
+.shop-buy:active:not(.off) { transform: translateY(3px); border-bottom-color: transparent; }
+.shop-buy .verb { letter-spacing: .14em; }
+.shop-buy .price { display: inline-flex; align-items: center; gap: 4px; font: 700 15px/1 'Alegreya', serif; color: var(--card-ink); }
+.shop-buy .price svg { width: 14px; height: 14px; }
+.shop-buy .price.g svg { color: var(--icon-coin); }
+.shop-buy .price.t svg { color: var(--cc); }
+.shop-buy .price.t.txt { font: 700 14px 'Alegreya Sans'; color: var(--stat); }
+.shop-buy .price.short { color: var(--short) !important; }
+.shop-buy .price.short svg { color: var(--short) !important; }
+.shop-buy.off { cursor: default; background: var(--well); border-bottom-color: transparent; box-shadow: inset 2px 2px 0 var(--sunk-hi); }
+.shop-buy .sep { width: 1px; height: 18px; background: #55557a; }
+.costline { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 10px; font: 600 9.5px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--spent); }
+.need { text-align: center; margin: 8px 0 0; font: 700 12.5px 'Alegreya Sans'; letter-spacing: .1em; text-transform: uppercase; color: var(--short); }
+
+/* Level up */
+.lv { top: 40px; padding: 0 0 16px; }
+.lv .strip-art { position: relative; height: 140px; background: #1a1a2a url('../../public/sprites/stage/arena6b.png') center bottom / 432px 232px no-repeat; image-rendering: pixelated; }
+.lv .strip-art h4 { position: absolute; left: 16px; top: 12px; margin: 0; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; color: #f0f3f7; text-shadow: 0 2px 0 #000; }
+.lv .hero { position: absolute; left: 42px; bottom: 6px; width: 112px; height: 112px; image-rendering: pixelated; }
+.lv .lvl { position: absolute; right: 18px; bottom: 14px; text-align: right; }
+.lv .lvl small { display: block; font: 600 10px 'Cinzel', serif; letter-spacing: .2em; color: var(--brass); }
+.lv .lvl b { font: 700 40px/1 'Cinzel', serif; color: var(--brass); text-shadow: 0 2px 0 #000; }
+.lv .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 12px 14px 0; }
+.lv .st { padding: 6px 0; text-align: center; background: var(--field); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.lv .st svg { width: 15px; height: 15px; display: block; margin: 0 auto 2px; }
+.lv .st b { display: block; font: 800 13.5px 'Alegreya Sans'; color: var(--text-h); }
+.lv .st i { font: 800 11.5px 'Alegreya Sans'; font-style: normal; color: var(--heal); }
+.lv .heal { margin: 10px 0 0; text-align: center; font: 700 14px 'Alegreya Sans'; color: var(--text-h); }
+.lv .heal i { font-style: normal; color: var(--heal); }
+.lv .heal .tg { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding-left: 10px; border-left: 1px solid #44446a; color: var(--cc); }
+.lv .heal .tg svg { width: 15px; height: 15px; }
+.lv .gain { display: flex; align-items: center; gap: 12px; margin: 12px 14px 0; padding: 10px 12px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.lv .gain .gs { width: 44px; height: 44px; display: grid; place-items: center; color: var(--cc); background: #1c1c33; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #0b0b16, inset -2px -2px 0 var(--card-hi); }
+.lv .gain .gs svg { width: 22px; height: 22px; }
+.lv .gain .gt { flex: 1; }
+.lv .gain .gt small { display: block; font: 600 9.5px 'Cinzel', serif; letter-spacing: .2em; color: var(--brass); }
+.lv .gain .gt b { font: 700 17px 'Alegreya', serif; color: var(--text-h); }
+.lv .gain .gt span { display: block; font-size: 13.5px; color: var(--stat); }
+.lv .gain .go { min-width: 76px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; font: 700 15px 'Alegreya Sans'; letter-spacing: .1em; color: var(--moon); background: var(--stone-face);
+  border-bottom: 3px solid var(--stone-lip); clip-path: var(--px2); }
+.lv .onward { display: grid; place-items: center; margin: 14px 14px 0; min-height: 48px; font: 700 16px 'Alegreya Sans'; color: var(--button-text); background: var(--button-fill);
+  border-bottom: 3px solid var(--button-lip); clip-path: var(--px2); }
+/* B · the stat row gets the point as a sixth tile */
+.lv .stats.six { grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 12px 10px 0; }
+.lv .st.tp { background: color-mix(in srgb, var(--cc) 14%, var(--field)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cc) 55%, transparent); }
+.lv .st.tp svg { color: var(--cc); }
+.lv .st.tp i { color: var(--cc); }
+
+.toast { position: absolute; z-index: 7; left: 50%; bottom: 150px; transform: translateX(-50%); display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; background: #2d2c50; color: #f4f4fa; font: 700 14px 'Alegreya Sans'; clip-path: var(--px2); white-space: nowrap; }
+.toast svg { width: 15px; height: 15px; color: var(--cc); }
+@keyframes pop { 0% { transform: scale(1.4); color: var(--cc); } 100% { transform: none; } }
+
+
+/* ---- Right-side options ---- */
+.grid { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
+.col p { margin: 0 0 8px; text-align: center; font-size: 13.5px; min-height: 54px; }
+.phone { height: 620px; }
+.phone.tall { height: 740px; }
+.at { position: absolute; z-index: 3; }
+@keyframes rglow { 50% { filter: drop-shadow(0 0 4px rgba(168,196,240,.4)); } }
+.lit { animation: rglow 2.6s ease-in-out infinite; }
+.quiet svg { color: var(--spent) !important; }
+.quiet b, .quiet .num { color: var(--spent) !important; }
+
+/* A · big well */
+.bw { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 9px 0 6px; background: var(--field); clip-path: var(--px2);
+  box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); font: 800 15.5px/1 'Alegreya Sans'; color: var(--text-h); }
+.bw svg { width: 16px; height: 16px; color: #a8c4f0; }
+.bw.on { box-shadow: inset 0 0 0 2px #5a6d94, inset 3px 3px 0 var(--sunk-hi); }
+
+/* B · rune seal, the crest's twin */
+.rs { position: relative; width: 34px; height: 34px; display: grid; place-items: center; color: #a8c4f0; background: radial-gradient(circle at 50% 38%, #2a3854, #0a0c12 78%);
+  border: 2px solid #3d4a66; border-radius: 50%; }
+.rs svg { width: 16px; height: 16px; }
+.rs.on { border-color: #5a6d94; }
+.rs .bd { position: absolute; right: -8px; bottom: -6px; min-width: 18px; height: 16px; padding: 0 4px; display: grid; place-items: center; font: 800 11.5px/1 'Alegreya Sans';
+  color: #11121b; background: #a8c4f0; clip-path: var(--px2); }
+.rs.quiet .bd { background: #2c2c47; color: var(--spent); }
+
+/* C · stone, rune over count */
+.st2 { width: 38px; height: 40px; display: grid; place-items: center; align-content: center; gap: 1px; background: #1a2030; color: #a8c4f0;
+  clip-path: polygon(50% 0, 100% 18%, 100% 82%, 50% 100%, 0 82%, 0 18%); }
+.st2 svg { width: 14px; height: 14px; }
+.st2 b { font: 800 13px/1 'Alegreya Sans'; color: var(--text-h); }
+.st2.on { background: linear-gradient(#24304a, #171d2e); }
+
+/* D · count first, RUNES under it (mirrors PRESTIGE / Lv 30) */
+.cl { display: flex; align-items: center; gap: 7px; text-align: right; }
+.cl .num { display: inline-flex; align-items: center; gap: 5px; font: 800 17px/1 'Alegreya Sans'; color: var(--text-h); }
+.cl .num svg { width: 16px; height: 16px; color: #a8c4f0; }
+.cl small { display: block; margin-top: 2px; font: 600 9.5px 'Cinzel', serif; letter-spacing: .18em; color: #a8c4f0; }
+.cl.quiet small { color: var(--spent); }
+
+/* F–H · first in the purse, at its far left */
+.purse .rp { display: inline-flex; align-items: center; gap: 4px; }
+.purse .rp svg { color: #a8c4f0; }
+.purse .rp.div { padding-right: 9px; margin-right: -1px; border-right: 1px solid #333c52; }
+.purse .rp.quiet svg, .purse .rp.quiet .num { color: var(--spent); }
+.purse.bl { padding-left: 0; }
+.purse .rp.blk { align-self: stretch; padding: 0 8px 0 9px; margin-right: -2px; background: #1e2a44; box-shadow: inset 0 -1px 0 #333c52; }
+.purse .rp.blk.quiet { background: none; }
+
+/* I–K · last in the purse, in place of its + */
+.purse .rp.divl { padding-left: 9px; border-left: 1px solid #333c52; }
+.purse.br { padding-right: 0; }
+.purse .rp.blkr { align-self: stretch; padding: 0 9px 0 8px; margin-left: -2px; background: #1e2a44; box-shadow: inset 0 -1px 0 #333c52; }
+.purse .rp.blkr.quiet { background: none; }
+
+/* E · lit plate, glowing blue face when there's one to spend */
+.lp { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 9px 0 6px; clip-path: var(--px2); font: 800 15.5px/1 'Alegreya Sans';
+  color: #f4f4fa; background: #34446a; box-shadow: inset 0 2px 0 #4a5d88, inset 0 -3px 0 #1e2840; }
+.lp svg { width: 16px; height: 16px; color: #a8c4f0; }
+.lp.quiet { background: var(--field); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+</style>
+</head>
+<body>
+<div class="th">
+  <h1>RUNES · RIGHT OF THE TITLE</h1>
+  <p class="lede">A–E at the right of TALENTS, across from the prestige crest; F–H first in the purse; I–K last in it, where the + was (Talents only). Switch to 0 to see the quiet state.</p>
+  <div class="bar" id="n"><small>Runes</small></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const I = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${p}</svg>`;
+const P = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  coin: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  swords: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>',
+  sword: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
+  cross: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  wand: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  spell: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  cog: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  pulse: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  habits: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/>',
+  tasks: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  shop: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  anvil: '<path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+};
+
+
+const RUNE = '<path d="M12 2 20 6.5v11L12 22l-8-4.5v-11Z"/><path d="M10 7v10"/><path d="m10 7 4 2.5-4 2.5 4 4"/>';
+const c = () => ({ color: '#a8c4f0' });
+let prec = 1, pts = 3, gold = 200, flow = 'A';
+const NODES = [
+  { id: 'might', nm: 'Might', ic: P.swords, col: 'var(--phys)', x: 180, y: 388, cost: 25, max: 3, rank: () => 2 },
+  { id: 'precision', nm: 'Precision', ic: P.cross, col: 'var(--crit)', x: 180, y: 272, cost: 50, max: 3, rank: () => prec },
+  { id: 'keen', nm: 'Keen Edge', ic: P.target, col: 'var(--crit)', x: 300, y: 272, cost: 50, max: 2, rank: () => 0 },
+  { id: 'brawn', nm: 'Brawn', ic: P.sword, col: 'var(--phys)', x: 180, y: 156, cost: 100, max: 3, rank: () => 0 },
+  { id: 'armor', nm: 'Armor Break', ic: P.leaf, col: 'var(--phys)', x: 60, y: 156, cost: 100, max: 3, rank: () => 0, locked: true },
+  { id: 'arcana', nm: 'Arcana', ic: P.wand, col: '#c58cf0', x: 180, y: 40, cost: 175, max: 3, rank: () => 0, locked: true },
+  { id: 'spell', nm: 'Spell Break', ic: P.spell, col: '#c58cf0', x: 300, y: 40, cost: 175, max: 3, rank: () => 0, locked: true },
+  { id: 'might2', nm: 'Might II', ic: P.swords, col: 'var(--phys)', x: 180, y: -76, cost: 275, max: 3, rank: () => 0, locked: true },
+];
+
+
+const chip = (n) => `<span class="rc">${I(RUNE)}${n}</span>`;
+const strip = (top = '') => `<div class="strip${top ? ' h' : ''}">${top}<span>${I(P.cog)}</span><span>${I(P.gift)}</span><span>${I(P.gem)}</span></div>`;
+const purse = (runes = '') => `<div class="purse"><span class="g">${I(P.coin)}200</span><span class="m">${I(P.gem)}38</span>${runes}<span class="plus">+</span></div>`;
+
+function tree() {
+  const segs = [
+    '<span class="seg lit" style="left:179px;top:286px;width:2px;height:70px"></span>',
+    '<span class="seg" style="left:179px;top:170px;width:2px;height:70px"></span>',
+    '<span class="seg" style="left:179px;top:54px;width:2px;height:70px"></span>',
+    '<span class="seg" style="left:179px;top:-64px;width:2px;height:70px"></span>',
+    '<span class="seg lit" style="left:206px;top:296px;width:68px;height:2px"></span>',
+    '<span class="seg" style="left:86px;top:180px;width:68px;height:2px"></span>',
+    '<span class="seg" style="left:206px;top:64px;width:68px;height:2px"></span>',
+  ];
+  const nodes = NODES.map((n) => {
+    const r = n.rank();
+    const pips = Array.from({ length: n.max }, (_, i) => `<i class="pip${i < r ? ' lit' : ''}"></i>`).join('');
+    return `<div class="node${n.locked ? ' locked' : ''}${r ? ' has' : ''}" style="left:${n.x}px;top:${n.y}px;--c:${n.col}"><span class="sock">${I(n.ic)}${n.locked ? `<span class="lk">${I(P.lock)}</span>` : ''}</span><span class="nm">${n.nm}</span><span class="cost">${n.cost}</span><span class="pips">${pips}</span></div>`;
+  }).join('');
+  return `<div class="tree"><div class="fade"></div>${segs.join('')}${nodes}</div>`;
+}
+const crest = `<div class="crest"><span class="seal">${I(P.lock)}</span><span><small>PRESTIGE</small><b>Lv 30</b></span></div>`;
+const plinths = `<span class="root" style="left:179px;bottom:140px;width:2px;height:8px"></span><span class="root" style="left:66px;bottom:140px;width:115px;height:2px"></span><span class="root" style="left:66px;bottom:120px;width:2px;height:22px"></span>
+  <div class="plinths"><div class="plinth on"><b>${I(P.swords)}DAMAGE</b><small>3 SPENT</small></div><div class="plinth"><b>${I(P.shield)}TANK</b><small>0 SPENT</small></div><div class="plinth"><b>${I(P.pulse)}SUPPORT</b><small>0 SPENT</small></div></div>
+  <div class="tabs"><div class="tab">${I(P.habits)}HABITS</div><div class="tab">${I(P.tasks)}TASKS</div><div class="tab">${I(P.shop)}SHOP</div><div class="tab on">${I(P.anvil)}TALENTS</div><div class="tab">${I(P.user)}HERO</div></div>`;
+
+function phone(o, n) {
+  const ttl = '<div class="ttl">TALENTS</div>';
+  const on = n > 0;
+  const st = on ? 'on lit' : 'quiet';
+  // The title ends ~239px; the strip starts at 314px. Each sits centred on the row.
+  let el = '';
+  if (o === 'A') el = `<span class="bw ${st}">${I(RUNE)}${n}</span>`;
+  if (o === 'B') el = `<span class="rs ${st}">${I(RUNE)}<span class="bd">${n}</span></span>`;
+  if (o === 'C') el = `<span class="st2 ${st}">${I(RUNE)}<b>${n}</b></span>`;
+  if (o === 'D') el = `<span class="cl ${on ? 'lit' : 'quiet'}"><span><span class="num">${I(RUNE)}${n}</span><small>RUNES</small></span></span>`;
+  if (o === 'E') el = `<span class="lp ${on ? 'lit' : 'quiet'}">${I(RUNE)}${n}</span>`;
+  const tops = { A: 8, B: 5, C: 2, D: 4, E: 8 };
+  const head = el ? `<div class="at" style="top:${tops[o]}px;right:58px">${el}</div>` : '';
+  let top = purse();
+  const q = on ? '' : ' quiet';
+  const rp = (cls) => `<span class="rp ${cls}${q}${on && !cls.startsWith('blk') ? ' lit' : ''}">${I(RUNE)}<span class="num">${n}</span></span>`;
+  if (o === 'F') top = top.replace('<div class="purse">', `<div class="purse">${rp('')}`);
+  if (o === 'G') top = top.replace('<div class="purse">', `<div class="purse">${rp('div')}`);
+  if (o === 'H') top = top.replace('<div class="purse">', `<div class="purse bl">${rp('blk')}`);
+  const noPlus = (t) => t.replace('<span class="plus">+</span>', '');
+  if (o === 'I') top = noPlus(top).replace('</div>', `${rp('')}</div>`);
+  if (o === 'J') top = noPlus(top).replace('</div>', `${rp('divl')}</div>`);
+  if (o === 'K') top = noPlus(top).replace('<div class="purse">', '<div class="purse br">').replace('</div>', `${rp('blkr')}</div>`);
+  return `<div class="phone tall">${top}${strip()}<div class="thead">${crest}${ttl}${head}</div>${tree()}${plinths}</div>`;
+}
+
+const OPTS = [
+  ['A', 'Big well', 'The well as built, a size up: 16px rune, 15.5px count. A dim blue rim and a faint glow while you hold any.'],
+  ['B', 'Rune seal', 'A round seal, twin of the prestige crest, the count on a blue tab at its foot. Grey seal and tab at 0.'],
+  ['C', 'Rune stone', 'A carved stone, rune over the count. A touch lighter, with a faint glow, while you hold any.'],
+  ['D', 'Count and label', 'Big count beside the rune, RUNES under it: the same build as PRESTIGE / Lv 30 on the left.'],
+  ['E', 'Lit plate', 'A deep blue plate while you hold any; sinks into a grey well at 0. Still the loudest.'],
+  ['F', 'Purse, first', 'The rune leads the purse on Talents only, then gold and gems, same size as them. Faint glow while you hold any.'],
+  ['G', 'Purse, first, set off', 'As F, with the hairline the + uses between the runes and the gold, so the runes read as their own thing.'],
+  ['H', 'Purse, blue end', 'The purse\u2019s left end turns deep blue under the runes while you hold any; plain at 0.'],
+  ['I', 'Purse, last', 'On Talents the + goes and the runes take its place after the gems, same size. Faint glow while you hold any.'],
+  ['J', 'Purse, last, set off', 'As I, with the + key\u2019s hairline kept between the gems and the runes.'],
+  ['K', 'Purse, blue end (right)', 'The purse\u2019s right end turns deep blue under the runes while you hold any; plain at 0.'],
+];
+let n = 3;
+function render() {
+  document.getElementById('grid').innerHTML = OPTS.map(([k, t, d]) => `<div class="col"><h3>${k} · ${t}</h3><p>${d}</p>${phone(k, n)}</div>`).join('');
+}
+const nb = document.getElementById('n');
+[0, 1, 3, 8, 24].forEach((v) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.classList.toggle('on', v === n);
+  b.onclick = () => { n = v; nb.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); render(); };
+  nb.appendChild(b);
+});
+render();
+</script>
+</body>
+</html>

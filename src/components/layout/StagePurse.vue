@@ -1,21 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { characterGold } from '../../game-engine';
+import { characterGold, talentPointsOf, talentsOpen } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
+import { useTabStore } from '../../store/tabStore';
 import StatIcon from '../ui/StatIcon.vue';
 
 // The phone's purse (docs/mockups/app-ui-pass.html, hanging purse): gold and gems on
 // one small plate hung from the screen's top-left edge, on every phone tab but the
 // Hero tab (its name plate carries them) and the Focus strip. The + after the gems is
 // the way to get more: it asks AppShell to open the Challenges. A gain shows in the
-// gain popup over the tab bar, not here.
+// gain popup over the tab bar, not here. On the Talents tab, once it is open, the
+// runes to spend take the +'s place, past its hairline, faintly aglow while there is
+// one (docs/mockups/talent-runes-right.html, J).
 defineEmits<{ 'get-gems': [] }>();
 
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const gold = computed(() => characterGold(characterStore.character));
 const gems = computed(() => accountStore.account.gems);
+const tabStore = useTabStore();
+const runes = computed(() =>
+  tabStore.tab === 'talents' && talentsOpen(characterStore.character) ? talentPointsOf(characterStore.character) : null,
+);
+const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' : 'runes'}`);
 </script>
 
 <template>
@@ -24,7 +32,10 @@ const gems = computed(() => accountStore.account.gems);
       <span class="purse-count"><StatIcon name="gold" :size="13" />{{ gold.toLocaleString('en-US') }}</span>
       <span class="purse-count">
         <StatIcon name="gems" :size="13" />{{ gems.toLocaleString('en-US') }}
-        <button type="button" class="purse-plus" aria-label="Get gems" @click="$emit('get-gems')">+</button>
+        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" @click="$emit('get-gems')">+</button>
+      </span>
+      <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">
+        <StatIcon name="runes" :size="13" />{{ runes }}
       </span>
     </span>
   </div>
@@ -49,6 +60,7 @@ const gems = computed(() => accountStore.account.gems);
 .purse-plate {
   --icon-coin: #f0c64e;
   --icon-gem: #6fd6ea;
+  --icon-rune: #a8c4f0;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -84,6 +96,33 @@ const gems = computed(() => accountStore.account.gems);
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* The runes, in the +'s place past the same hairline; a faint glow while there is one
+   to spend, grey at none. */
+.purse-runes {
+  margin-left: 3px;
+  padding-left: 8px;
+  border-left: 1px solid #333c52;
+  animation: rune-glow 2.6s ease-in-out infinite;
+}
+
+.purse-runes.none {
+  --icon-rune: #686877;
+  color: #686877;
+  animation: none;
+}
+
+@keyframes rune-glow {
+  50% {
+    filter: drop-shadow(0 0 4px rgba(168, 196, 240, 0.4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purse-runes {
+    animation: none;
+  }
 }
 
 /* A bare + after the gems, set off by a hairline. Its 14x18 box is small, so an

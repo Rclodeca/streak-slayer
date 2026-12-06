@@ -54,14 +54,9 @@ describe('TalentSection', () => {
     expect(wrapper.find('.talent-header .currency').exists()).toBe(false);
   });
 
-  it('shows the runes on the top row, the rune and its count', () => {
+  it('leaves the runes to the purse on a phone', () => {
     heroAt(9, { might: 2 }, 250, 3, 3);
-    const runes = mountSection().find('.talent-top .talent-points');
-    expect(runes.text()).toBe('3');
-    expect(runes.attributes('aria-label')).toBe('3 runes');
-    expect(runes.find('.lucide-rune').exists()).toBe(true);
-    heroAt(9, { might: 2 }, 250, 3, 1);
-    expect(mountSection().find('.talent-top .talent-points').attributes('aria-label')).toBe('1 rune');
+    expect(mountSection().find('.talent-top .talent-points').exists()).toBe(false);
   });
 
   it('shows each node’s gold under its name', () => {
@@ -175,7 +170,6 @@ describe('TalentSection', () => {
       expect(talentRank(store.character, 'might')).toBe(1);
       expect(store.character.gold).toBe(125);
       expect(store.character.talentPoints).toBe(2);
-      expect(wrapper.find('.talent-points').text()).toBe('2');
       expect(q('.talent-popup .plate.now')?.textContent).toContain('Now · 1/3');
       expect(node(wrapper, 'Might').findAll('.pip.lit')).toHaveLength(1);
     });

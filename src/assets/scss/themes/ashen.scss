@@ -4586,8 +4586,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--spent-text);
   }
 
-  // Runes to spend, by the purse (and under the title on a phone): the rune and
-  // its count in a small well.
+  // Runes to spend, by the purse on a wider screen: the rune and its count in a
+  // small well.
   .talent-points {
     display: inline-flex;
     align-items: center;
@@ -5957,13 +5957,13 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     // runs out through the box's top and side padding (AppShell's talents-view) to
     // the screen's edges, so no gap shows above it. Talents C
     // (docs/mockups/talents-top.html): the crest at the left, 8px in, a plain
-    // title centred on the screen across the same row, and the runes centred on a
-    // line under it (docs/mockups/talent-runes-place.html, D).
+    // title centred on the screen across the same row. The runes ride in the purse
+    // (docs/mockups/talent-runes-right.html, J).
     .talent-header {
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-areas: 'row' 'sub';
+      grid-template-areas: 'row';
       grid-template-columns: minmax(0, 1fr);
       min-height: 44px;
       margin: calc(-6px - env(safe-area-inset-top, 0px)) -0.75rem 0;
@@ -5977,12 +5977,6 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
       .prestige-crest {
         justify-self: start;
-      }
-
-      > .talent-points {
-        grid-area: sub;
-        justify-self: center;
-        margin-top: 2px;
       }
     }
 
