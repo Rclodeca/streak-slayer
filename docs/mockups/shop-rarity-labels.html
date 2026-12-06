@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Shop rarity labels</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* A grid / list toggle on the Wares side. Three places for the toggle; each phone's toggle works.
+   Pixel-cut on Moonlit, 390 wide, built on shop-wares-final.html. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 2300px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+.row3 { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 360px; font-size: 14px; text-align: center; color: #8f8b80; min-height: 57px; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --gem: #7fd6e8;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --lip: #05060a; --well: #0a0c12; --well-hi: #1a1f2b; --well-lo: #040508;
+  --common: #9d9382; --uncommon: #6cc47f; --rare: #5f95e6; --epic: #b57be8; --relic: #f58a35;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 1px 3px, 1px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 1px) calc(100% - 3px), calc(100% - 1px) calc(100% - 1px), calc(100% - 3px) calc(100% - 1px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 3px), 0 calc(100% - 3px));
+  --art: 53.33px; --cols: 4; --tw: 85px;
+  position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  border: 1px solid #000; border-radius: 34px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); flex: none;
+}
+
+.scene { flex: none; position: relative; z-index: 2; background: #07080c; border-bottom: 3px solid var(--lip); box-shadow: 0 10px 18px -8px rgba(0,0,0,.7); }
+.crop { position: relative; height: 232px; overflow: hidden; }
+.crop img { position: absolute; top: 0; left: 50%; margin-left: -216px; width: 432px; height: 232px; max-width: none; }
+.say { position: absolute; z-index: 2; left: 29px; right: 29px; bottom: 8px; padding: 7px 11px 8px; background: rgba(9,11,17,.9); clip-path: var(--px3); box-shadow: inset 2px 2px 0 #3a4560, inset -2px -2px 0 #05060a; }
+.say .who { position: absolute; top: 6px; right: 11px; font: 600 11.2px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #d2bb85; }
+.say p { margin: 0; padding-right: 72px; font: 600 15px/1.25 'Alegreya', serif; color: #f0f3f7; }
+.say p::after { content: '▾'; margin-left: 6px; font-size: 11px; color: #7d8190; }
+.purse { position: absolute; z-index: 3; top: 0; left: 8px; display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 8px 0 12px; background: #0b0d14; clip-path: var(--px2); font: 700 17px/1 'Alegreya Sans'; color: #dfe0f0; }
+.purse span { display: inline-flex; align-items: center; gap: 4px; }
+.purse .plus { width: 16px; height: 16px; display: grid; place-items: center; background: #202a40; color: var(--gem); font-size: 13px; clip-path: var(--px2); }
+.menu { position: absolute; z-index: 3; top: 6px; right: 2px; width: 44px; height: 44px; display: grid; place-items: center; color: #dfe0f0; }
+
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); padding: 3px; flex: none; }
+.seg button { border: 0; background: transparent; color: var(--dim); min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; clip-path: var(--px2); font: 600 9.5px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; padding: 4px 2px; }
+.seg button svg { width: 15px; height: 15px; }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: inset 0 2px 0 var(--hi); }
+.seg button.on svg { color: var(--brass); }
+
+.banner { flex: none; display: flex; align-items: center; width: 100%; margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; }
+.banner .medal { position: relative; z-index: 1; width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.banner .medal svg { width: 20px; height: 20px; }
+.banner .cloth { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; margin-left: -4px; padding: 0 22px 0 14px; color: var(--ink); background: #202a40; box-shadow: inset 0 2px 0 #333c52; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }
+.banner .aside { font: 700 13px 'Alegreya Sans'; letter-spacing: .06em; color: var(--brass); text-transform: none; }
+
+/* grid view: as built */
+.grid4 { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; }
+.grid4.week { grid-template-columns: repeat(4, var(--tw)); justify-content: center; }
+.tile { --r: var(--common); --t: 10%; position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.common { --r: var(--common); --t: 10%; } .uncommon { --r: var(--uncommon); --t: 24%; } .rare { --r: var(--rare); --t: 38%; } .epic { --r: var(--epic); --t: 52%; } .relic { --r: var(--relic); --t: 68%; }
+.well { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+.well img, .sock img { width: var(--art); height: var(--art); max-width: none;
+  --rim: color-mix(in srgb, var(--r) 55%, #000);
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.price { min-height: 24px; margin: 0 2px 2px; display: flex; align-items: center; justify-content: center; gap: 4px; clip-path: var(--px2); background: #2a2416; box-shadow: inset 0 2px 0 #4a3f25; font: 700 13px/1 'Alegreya', serif; color: var(--ink); }
+.price svg { width: 11px; height: 11px; }
+.short .price { color: #b65a50; }
+.price.spent { background: none; box-shadow: none; font: 700 8.8px 'Alegreya Sans'; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.out { filter: saturate(.3); opacity: .6; }
+.owned .well img, .owned .sock img { opacity: .5; }
+.deal { position: absolute; z-index: 1; top: 3px; right: 3px; padding: 1px 5px; clip-path: var(--px2); background: #3a1712; color: #ff9a7a; font: 700 10px 'Alegreya Sans'; letter-spacing: .03em; }
+
+/* list view: one card row per item; the socket is the tile's well, the price plate on the right */
+.list { display: flex; flex-direction: column; gap: 4px; }
+.lrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 4px 8px 4px 4px; border: 0; text-align: left; color: inherit;
+  background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.lrow .sock { --art: 40px; position: relative; flex: none; width: 56px; height: 56px; display: grid; place-items: center; padding: 0; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 3px 3px 0 rgba(0,0,0,.5), inset -3px -3px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.lrow .sock .deal { top: 2px; right: 2px; font-size: 9px; padding: 0 3px; }
+.lrow .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lrow .nm { font: 700 15px/1.15 'Alegreya', serif; color: color-mix(in srgb, var(--r) 70%, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow.common .nm { color: var(--ink); }
+.lrow .stats { display: flex; flex-wrap: wrap; gap: 0 10px; font: 700 13px/1.25 'Alegreya Sans'; color: var(--ink); }
+.lrow .stats span { display: inline-flex; align-items: center; gap: 3px; }
+.lrow .stats svg { width: 12px; height: 12px; }
+.lrow .stats .neg { color: #d46a5e; }
+.lrow .fx { font-size: 12.5px; line-height: 1.2; color: var(--text); }
+.lrow .price { flex: none; width: 66px; min-height: 28px; margin: 0; font-size: 14px; }
+.lrow .price svg { width: 12px; height: 12px; }
+.lrow .price.spent { font-size: 9.5px; }
+.lrow.out .nm { color: var(--dim); }
+
+/* the toggle: two keys in a sunk well, like the switch above */
+.vt { flex: none; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); }
+.vt button { width: 40px; height: 38px; display: grid; place-items: center; border: 0; background: transparent; color: var(--dim); clip-path: var(--px2); }
+.vt button svg { width: 18px; height: 18px; }
+.vt button.on { background: var(--card); color: var(--brass); box-shadow: inset 0 2px 0 var(--hi); }
+.headrow { display: flex; align-items: center; gap: 8px; }
+.headrow .banner { flex: 1; min-width: 0; }
+/* B: a slim bar of its own */
+.viewbar { flex: none; display: flex; align-items: center; justify-content: space-between; margin-top: -2px; }
+.viewbar .count { font: 700 13px 'Alegreya Sans'; letter-spacing: .04em; color: var(--dim); }
+/* C: one key that flips */
+.flip { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: var(--brass); background: var(--card); clip-path: var(--px2); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.flip svg { width: 20px; height: 20px; }
+
+.restock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.key { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; white-space: nowrap; clip-path: var(--px2);
+  background: #3a3120; color: #fff4dc; font: 700 13px 'Alegreya Sans'; box-shadow: inset 0 2px 0 #66562f, inset 0 -2px 0 rgba(0,0,0,.25); }
+.key svg { width: 14px; height: 14px; }
+.key .p { display: inline-flex; align-items: center; gap: 4px; font: 700 14px/1 'Alegreya', serif; }
+.key .p svg { width: 13px; height: 13px; }
+.restock p { margin: 0; font-size: 13px; color: var(--ink); }
+
+.tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 6px 14px; background: #0b0d14; border-top: 3px solid var(--lip); }
+.tabs div { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dim); font: 600 10px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.tabs div svg { width: 20px; height: 20px; }
+.tabs div.on { color: var(--ink); }
+.tabs div.on svg { color: var(--brass); }
+
+.lrow .nm { color: var(--ink); }
+.lrow.out .nm { color: var(--dim); }
+.rw { font: 700 9.5px/1 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: var(--r); }
+.common .rw, .rw.common { --r: var(--common); } .uncommon .rw, .rw.uncommon { --r: var(--uncommon); } .rare .rw, .rw.rare { --r: var(--rare); } .epic .rw, .rw.epic { --r: var(--epic); } .relic .rw, .rw.relic { --r: var(--relic); }
+.lrow .top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.lrow .top .nm { min-width: 0; }
+/* A: a word above the name, a tiny word in the tile's corner */
+.lrow .rw.above { margin-bottom: 1px; }
+.tile .rw.corner { position: absolute; z-index: 1; top: 5px; left: 6px; font-size: 7.5px; letter-spacing: .1em; text-shadow: 0 1px 0 #000; }
+/* B: pips (one to five) and a tinted name */
+.pips { display: inline-flex; gap: 2px; align-items: center; }
+.pips i { width: 6px; height: 6px; background: var(--r); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.pips i.off { background: #ffffff1c; }
+.lrow.tint .nm { color: color-mix(in srgb, var(--r) 70%, #fff); }
+.lrow.tint.common .nm { color: var(--ink); }
+.lrow.out.tint .nm { color: var(--dim); }
+.tile .pips { position: absolute; z-index: 1; left: 0; right: 0; bottom: 4px; justify-content: center; }
+.tile .pips i { width: 5px; height: 5px; }
+/* C: groups under thin rarity headers */
+.grp { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font: 700 10.5px/1 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--r); }
+.grp::after { content: ''; flex: 1; height: 2px; background: color-mix(in srgb, var(--r) 45%, transparent); }
+.grp .n { font: 700 11px 'Alegreya Sans'; letter-spacing: .04em; color: var(--dim); }
+.list .grp { margin-top: 6px; }
+.rw.inline { font-size: 8.5px; }
+/* D: filter chips */
+.chips { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-top: -4px; }
+.chips button { flex: none; min-height: 32px; padding: 0 10px; border: 0; background: var(--well); color: var(--dim); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); font: 700 9.5px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+.chips button::before { content: ''; width: 8px; height: 8px; background: var(--r, var(--dim)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.chips button.all::before { display: none; }
+.chips button.on { background: var(--card); color: var(--r, var(--ink)); box-shadow: inset 0 2px 0 var(--hi); }
+.chips .common { --r: var(--common); } .chips .uncommon { --r: var(--uncommon); } .chips .rare { --r: var(--rare); } .chips .epic { --r: var(--epic); } .chips .relic { --r: var(--relic); }
+.empty { padding: 18px 0; text-align: center; color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Shop rarity labels</h1>
+  <p class="lede">The Wares tab never says an item's rarity: only the socket colour hints at it. Four ways to state it, each on the list rows and the grid tiles. Names are plain here, as built. Tap the grid / list key on any phone; D's chips filter the permanent shop.</p>
+  <div class="row3" id="wrap"></div>
+</div>
+
+<script>
+const ICONS = {
+  sword: '<path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/>',
+  flask: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+  handcoins: '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v-5"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  scroll: '<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  anvil: '<path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+  grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  list: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+};
+// stat icons and colours as statIcons.ts
+const STAT = {
+  physical: ['#f87171', ICONS.sword],
+  magic: ['#b98cfb', '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>'],
+  health: ['#f43f5e', '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'],
+  healing: ['#22c55e', '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'],
+  true: ['#f9fafb', '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'],
+  crit: ['#f59e0b', '<circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/>'],
+  armor: ['#94a3b8', '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'],
+  lifesteal: ['#e11d48', '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'],
+  exp: ['#60a5fa', '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>'],
+};
+const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const sic = (s) => `<svg viewBox="0 0 24 24" fill="none" stroke="${STAT[s][0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAT[s][1]}</svg>`;
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#a8841c" stroke-width="1.5"/></svg>';
+const art = (id) => `../../public/sprites/items/${id}.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+const GOLD = 800;
+
+// items from itemCatalog.ts: [id, name, rarity, stats, effect]
+const ITEMS = {
+  'godslayer-greatblade': ["Godslayer Greatblade", 'epic', [['physical', '+42%'], ['health', '+20%'], ['lifesteal', '+2%']], '+30% damage to bosses above 75% HP.'],
+  'sages-codex': ["Sage's Codex", 'epic', [['exp', '+25%'], ['health', '+10%']], 'Level-ups heal +12% of max HP.'],
+  'stormcaller-staff': ['Stormcaller Staff', 'rare', [['magic', '+30%'], ['crit', '+10%']]],
+  'crystal-longbow': ['Crystal Longbow', 'rare', [['true', '+50%']]],
+  'ember-heart': ['Ember Heart', 'relic', [['health', '+20%'], ['healing', '+22%']], 'Heal 5% of max HP each day.'],
+  'dawnguard-helm': ['Dawnguard Helm', 'epic', [['health', '+20%'], ['armor', '+300']], 'First hit each day deals half damage.'],
+  'executioners-axe': ["Executioner's Axe", 'rare', [['physical', '+26%'], ['armor', '+150']]],
+  'void-crystal': ['Void Orb', 'rare', [['magic', '+42%'], ['health', '−10%']]],
+  'dragons-heart': ['Dragonscale Shield', 'rare', [['health', '+20%'], ['physical', '+10%']]],
+  'warlords-greatsword': ["Warlord's Broadsword", 'uncommon', [['physical', '+10%'], ['health', '+5%']]],
+  'plate-armor': ['Plate Armor', 'uncommon', [['health', '+10%']]],
+  'sacred-chalice': ['Sacred Chalice', 'uncommon', [['healing', '+18%']]],
+  'steel-sword': ['Steel Sword', 'common', [['physical', '+5%']]],
+  'padded-vest': ['Leather Vest', 'common', [['health', '+3%']]],
+  'lucky-coin': ['Lucky Coffer', 'common', [['exp', '+3%']]],
+  'rusty-blade': ['Rusty Hatchet', 'common', [['physical', '+3%']]],
+  'novices-charm': ["Novice's Charm", 'common', [['healing', '+3%']]],
+  'iron-buckler': ['Crusader Shield', 'common', [['armor', '+75']]],
+};
+const WEEK = [
+  { id: 'godslayer-greatblade', price: 1235 },
+  { id: 'sages-codex', price: 370, deal: true },
+  { id: 'stormcaller-staff', price: 375 },
+  { id: 'crystal-longbow', price: 375, sold: true },
+];
+const CAT = [
+  ['ember-heart', 1265], ['sages-codex', 740], ['dawnguard-helm', 740, 'owned'], ['executioners-axe', 225, 'owned'],
+  ['void-crystal', 225], ['dragons-heart', 225], ['warlords-greatsword', 140], ['plate-armor', 140],
+  ['sacred-chalice', 140], ['steel-sword', 20, 'owned'], ['padded-vest', 20], ['lucky-coin', 20],
+  ['rusty-blade', 20], ['novices-charm', 20], ['iron-buckler', 20],
+].map(([id, price, s]) => ({ id, price, owned: s === 'owned' }));
+
+
+const RANK = { common: 1, uncommon: 2, rare: 3, epic: 4, relic: 5 };
+const RARITIES = ['relic', 'epic', 'rare', 'uncommon', 'common'];
+const rar = (x) => ITEMS[x.id][1];
+const cap = (r) => r[0].toUpperCase() + r.slice(1);
+const priceOf = (x) => x.sold ? '<span class="price spent">Sold</span>' : x.owned ? '<span class="price spent">Owned</span>' : `<span class="price">${coin}${fmt(x.price)}</span>`;
+const cls = (x) => `${rar(x)} ${x.price > GOLD && !x.sold && !x.owned ? 'short' : ''} ${x.sold ? 'out' : ''} ${x.owned ? 'owned' : ''}`;
+const pips = (r) => `<span class="pips ${r}" aria-label="${cap(r)}">${[1, 2, 3, 4, 5].map((n) => `<i class="${n > RANK[r] ? 'off' : ''}"></i>`).join('')}</span>`;
+
+const tile = (x, o) => {
+  const r = rar(x);
+  const mark = o === 'A' ? `<span class="rw corner">${cap(r)}</span>` : o === 'B' ? pips(r) : '';
+  return `<button class="tile ${cls(x)}">${x.deal ? '<span class="deal">30%</span>' : ''}${mark}<span class="well"><img src="${art(x.id)}" alt=""></span>${priceOf(x)}</button>`;
+};
+const row = (x, o, week) => {
+  const [name, r0, stats, fx] = ITEMS[x.id];
+  const r = r0;
+  const above = o === 'A' ? `<span class="rw above">${cap(r)}</span>` : '';
+  const nm = `<span class="nm">${name}</span>`;
+  const top = o === 'B' ? `<span class="top">${nm}${pips(r)}</span>`
+    : o === 'C' && week ? `<span class="top">${nm}<span class="rw inline">${cap(r)}</span></span>` : nm;
+  return `<button class="lrow ${cls(x)} ${o === 'B' ? 'tint' : ''}">
+    <span class="sock">${x.deal ? '<span class="deal">30%</span>' : ''}<img src="${art(x.id)}" alt=""></span>
+    <span class="mid">${above}${top}
+      <span class="stats">${stats.map(([s, t]) => `<span class="${t.startsWith('−') ? 'neg' : ''}">${sic(s)}${t}</span>`).join('')}</span>
+      ${fx ? `<span class="fx">${fx}</span>` : ''}</span>
+    ${priceOf(x)}</button>`;
+};
+const grp = (r, n) => `<h3 class="grp ${r}" style="--r:var(--${r})">${cap(r)}<span class="n">${n}</span></h3>`;
+const items = (list, o, st, week) => {
+  const asRow = week || st.view === 'list';
+  const one = (x) => asRow ? row(x, o, week) : tile(x, o);
+  const box = (inner) => asRow ? `<div class="list">${inner}</div>` : `<div class="grid4">${inner}</div>`;
+  if (o === 'C' && !week) {
+    const out = RARITIES.map((r) => ({ r, xs: list.filter((x) => rar(x) === r) })).filter((g) => g.xs.length)
+      .map((g) => grp(g.r, g.xs.length) + g.xs.map(one).join('')).join('');
+    return box(out);
+  }
+  return box(list.map(one).join(''));
+};
+
+const banner = (icon, title, aside) => `<h2 class="banner"><span class="medal">${ic(icon)}</span><span class="cloth">${title}${aside ? `<span class="aside">${aside}</span>` : ''}</span></h2>`;
+const seg = `<div class="seg">${[['Wares', 'sword', 1], ['Supplies', 'flask'], ['Upgrades', 'handcoins'], ['Looks', 'shirt']]
+  .map(([l, i, on]) => `<button class="${on ? 'on' : ''}">${ic(i)}${l}</button>`).join('')}</div>`;
+const toggle = (view) => `<span class="vt" role="group" aria-label="View">
+  <button class="${view === 'grid' ? 'on' : ''}" data-v="grid" aria-label="Grid">${ic('grid')}</button>
+  <button class="${view === 'list' ? 'on' : ''}" data-v="list" aria-label="List">${ic('list')}</button></span>`;
+const restock = '<div class="restock"><button class="key">' + ic('refresh') + 'Restock<span class="p">' + coin + '250</span></button><p>1 left today.</p></div>';
+const chips = (f) => `<div class="chips">${['all', ...RARITIES.slice().reverse()].map((r) => `<button class="${r} ${f === r ? 'on' : ''}" data-f="${r}">${r === 'all' ? 'All' : cap(r)}</button>`).join('')}</div>`;
+
+const OPTS = {
+  A: { title: 'A · The word', text: 'The rarity as a small word in its colour: above the name on a row, in the corner of a tile. Plain and exact.' },
+  B: { title: 'B · Pips and a tinted name', text: 'One to five diamonds in the rarity colour (the rank pips again), and the row name tinted to match. No words to read; the count says how high.' },
+  C: { title: 'C · Grouped by rarity', text: 'The permanent shop sits under thin Relic / Epic / Rare headers, in both views, with a count. The week\'s four carry the word after the name.' },
+  D: { title: 'D · Filter chips', text: 'A strip of rarity chips above the permanent shop: tap Epic to see only epics. Names stay plain; try the chips.' },
+};
+
+function phone(key, st) {
+  const o = key;
+  const list = o === 'D' && st.f !== 'all' ? CAT.filter((x) => rar(x) === st.f) : CAT;
+  const permanent = `${banner('book', 'Permanent shop')}`;
+  const body = `${banner('calendar', 'Weekly shop', '5d left')}${items(WEEK, o, st, true)}${restock}
+    <div class="headrow">${permanent}${toggle(st.view)}</div>
+    ${o === 'D' ? chips(st.f) : ''}
+    ${list.length ? items(list, o, st, false) : '<p class="empty">Nothing of that rarity.</p>'}`;
+  return `<div class="phone" data-opt="${key}">
+    <div class="scene"><div class="crop"><img src="../../public/sprites/home/shop.png" alt="">
+      <div class="say"><span class="who">Shopkeeper</span><p>Back again? Still breathing, I see.</p></div></div>
+      <div class="purse"><span>${coin.replace('<svg', '<svg width="13" height="13"')}${fmt(GOLD)}</span><span><span style="color:#6fd6ea;display:inline-flex">${ic('gem').replace('<svg', '<svg width="13" height="13"')}</span>42<b class="plus">+</b></span></div>
+      <div class="menu">${ic('menu').replace('<svg', '<svg width="22" height="22"')}</div></div>
+    <div class="body">${seg}${body}</div>
+    <div class="tabs">${[['sword', 'Habits'], ['scroll', 'Tasks'], ['store', 'Shop', 1], ['anvil', 'Talents'], ['user', 'Hero']].map(([i, l, on]) => `<div class="${on ? 'on' : ''}">${ic(i)}${l}</div>`).join('')}</div>
+  </div>`;
+}
+
+const state = Object.fromEntries(Object.keys(OPTS).map((k) => [k, { view: 'list', f: 'all' }]));
+const wrap = document.getElementById('wrap');
+wrap.innerHTML = Object.entries(OPTS).map(([k, o]) => `<div class="opt"><h2>${o.title}</h2><p>${o.text}</p><div class="slot">${phone(k, state[k])}</div></div>`).join('');
+wrap.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-v], [data-f]');
+  if (!b) return;
+  const p = b.closest('.phone');
+  const k = p.dataset.opt;
+  if (b.dataset.v) state[k].view = b.dataset.v;
+  if (b.dataset.f) state[k].f = b.dataset.f;
+  const top = p.querySelector('.body').scrollTop;
+  p.outerHTML = phone(k, state[k]);
+  wrap.querySelector(`.phone[data-opt="${k}"] .body`).scrollTop = top;
+});
+</script>
+</body>
+</html>
