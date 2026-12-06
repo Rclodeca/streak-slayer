@@ -17,10 +17,12 @@ import { useToast } from './useToast';
 describe('useShop', () => {
   beforeEach(() => setActivePinia(createPinia()));
 
-  // The drop queue is a module-scope singleton, so drain it between tests.
+  // The drop queue, the toast and the bought reveal are module-scope singletons, so clear them between tests.
   afterEach(() => {
     const { current, dismiss } = useItemDropQueue();
     while (current.value) dismiss();
+    useToast().dismiss();
+    useShop().dismissBought();
   });
 
   function stocked(gold = 100000) {
@@ -100,6 +102,22 @@ describe('useShop', () => {
     expect(characterStore.character.gold).toBe(260);
     expect(characterStore.character.equippedItemIds).toContain(epic.id);
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-bought', name: epic.name, gold: 740 });
+  });
+
+  it('shows an item bought: a common or uncommon in the toast, a rare and up on the reveal screen', () => {
+    const { shop } = stocked();
+    const common = ITEM_CATALOG.find((item) => item.rarity === 'common' && !shop.week.value!.wares.some((w) => w.itemId === item.id))!;
+    expect(shop.buyFromCatalog(common.id)).toBe(true);
+    expect(useToast().current.value).toMatchObject({ art: common.icon, title: common.name, text: 'Bought' });
+    expect(shop.bought.value).toBeNull();
+    useToast().dismiss();
+    const epic = ITEM_CATALOG.find((item) => item.rarity === 'epic' && !shop.week.value!.wares.some((w) => w.itemId === item.id))!;
+    useAccountStore().recordFound([epic.id]);
+    expect(shop.buyFromCatalog(epic.id)).toBe(true);
+    expect(shop.bought.value?.id).toBe(epic.id);
+    expect(useToast().current.value).toBeNull();
+    shop.dismissBought();
+    expect(shop.bought.value).toBeNull();
   });
 
   it('offers a permanent shop item in the drop popup when every slot is full', () => {

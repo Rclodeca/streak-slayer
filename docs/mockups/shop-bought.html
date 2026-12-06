@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Bought</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* What happens when Buy is pressed. Today the sheet just closes. Five ways to make it land. Pixel-cut on Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 2000px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+.bar { display: flex; justify-content: center; gap: 8px; margin: 0 0 26px; }
+.bar button { min-height: 40px; padding: 0 14px; border: 0; background: #2a2f3e; color: #ece8de; font: 700 12px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; }
+.bar button.on { background: #3a3120; color: #f1dca6; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.opt > h2 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 340px; font-size: 14px; text-align: center; color: #8f8b80; min-height: 60px; }
+.replay { min-height: 36px; padding: 0 14px; border: 0; background: #2a2f3e; color: #b8b6b0; font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --gold: #f0c64e;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --well-hi: #1a1f2b; --well-lo: #040508;
+  --epic: #b57be8; --rare: #5f95e6; --common: #9d9382; --relic: #f08a3c;
+  --r: var(--epic);
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 1px 3px, 1px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 1px) calc(100% - 3px), calc(100% - 1px) calc(100% - 1px), calc(100% - 3px) calc(100% - 1px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 360px; height: 640px; overflow: hidden; border-radius: 30px; border: 1px solid #000; background: var(--bg); color: var(--text);
+}
+.phone.rare { --r: var(--rare); } .phone.common { --r: var(--common); } .phone.relic { --r: var(--relic); }
+
+/* top: purse plate */
+.top { position: absolute; top: 0; left: 0; right: 0; height: 56px; padding: 14px 14px 0; display: flex; justify-content: flex-end; }
+.purse { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.purse svg { width: 14px; height: 14px; }
+.purse.hit { animation: purse .45s; }
+@keyframes purse { 30% { transform: scale(1.12); color: #ff9a7a; } }
+
+/* the shop list */
+.shop { position: absolute; top: 60px; left: 0; right: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 4px; }
+.cap { margin: 0 0 6px; font: 700 11px 'Cinzel', serif; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+.lrow { --r: var(--common); position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 4px 8px 4px 4px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.lrow.epic { --r: var(--epic); } .lrow.rare { --r: var(--rare); } .lrow.relic { --r: var(--relic); }
+.s { position: relative; flex: none; width: 56px; height: 56px; display: grid; place-items: center; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) 40%, #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 70%, #000), inset 3px 3px 0 rgba(0,0,0,.5), inset -3px -3px 0 color-mix(in srgb, var(--r) 40%, #000); }
+.s img { width: 40px; height: 40px; }
+.mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ti { display: flex; align-items: baseline; gap: 8px; }
+.nm { font: 700 15px/1.15 'Alegreya', serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rw { font: 700 9.5px/1 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: var(--r); }
+.st { font: 700 13px 'Alegreya Sans'; color: var(--ink); }
+.pr { flex: none; width: 66px; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #2a2416; clip-path: var(--px2); box-shadow: inset 0 2px 0 #4a3f25; font: 700 14px/1 'Alegreya', serif; color: var(--ink); }
+.pr svg { width: 12px; height: 12px; }
+.pr.owned { background: #0a0c12; box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); color: var(--dim); font: 700 10px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; }
+.lrow.done { filter: brightness(.6); }
+
+/* bottom tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; padding-bottom: 6px; display: flex; background: #0c0f16; box-shadow: inset 0 2px 0 #1d2333; }
+.tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dim); font: 700 9px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.tab svg { width: 20px; height: 20px; }
+.tab.cur { color: var(--ink); }
+.tab .dot { position: absolute; top: 9px; left: calc(50% + 8px); width: 8px; height: 8px; background: var(--r); clip-path: var(--px2); display: none; }
+.tab.bump { animation: bump .5s; color: var(--ink); }
+.tab.bump .dot { display: block; }
+.tab.glow::after { content: ''; position: absolute; inset: 6px 14px; background: radial-gradient(circle, color-mix(in srgb, var(--r) 55%, transparent), transparent 70%); animation: fade 1.2s forwards; pointer-events: none; }
+@keyframes bump { 35% { transform: translateY(-6px) scale(1.15); } 70% { transform: translateY(1px); } }
+@keyframes fade { from { opacity: 1; } to { opacity: 0; } }
+
+/* the item sheet */
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); transition: opacity .25s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 10px 16px 22px; background: var(--card);
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% 100%, 0 100%);
+  box-shadow: inset 0 3px 0 var(--hi); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  transition: transform .3s cubic-bezier(.5,0,.75,0); }
+.phone.closed .sheet { transform: translateY(105%); }
+.phone.closed .dim { opacity: 0; pointer-events: none; }
+.grab { width: 40px; height: 4px; background: #4a5470; margin-bottom: 8px; }
+.sock { position: relative; width: 120px; height: 120px; display: grid; place-items: center; margin-bottom: 8px; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) 52%, #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 82%, #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) 52%, #000); }
+.sock img, .big img { width: 96px; height: 96px; --rim: color-mix(in srgb, var(--r) 55%, #000);
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.name { font: 700 1.25rem 'Alegreya', serif; color: var(--ink); }
+.rar { font: 700 10px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--r); }
+.eff { margin: 4px 0 0; font-size: 13px; color: var(--text); }
+.acts { align-self: stretch; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.b { position: relative; width: 100%; min-height: 48px; border: 0; clip-path: var(--px2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; }
+.b .p { display: inline-flex; align-items: center; gap: 4px; font: 700 15px 'Alegreya', serif; letter-spacing: 0; text-transform: none; }
+.b .p svg { width: 13px; height: 13px; }
+.buy { background: #202a40; color: var(--ink); box-shadow: inset 0 2px 0 #3d4a6e, inset 0 -3px 0 #0e1422; transition: background .15s; }
+.buy:active { box-shadow: inset 0 3px 0 #0e1422; }
+.buy.bought { background: #3a3120; color: #f1dca6; box-shadow: inset 2px 2px 0 #1a1409, inset -2px -2px 0 #66562f; }
+.buy .k { display: none; align-items: center; gap: 8px; }
+.buy .k svg { width: 16px; height: 16px; }
+.buy.bought .k { display: inline-flex; animation: stamp .3s; }
+.buy.bought .n { display: none; }
+@keyframes stamp { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.cancel { background: #0a0c12; color: var(--dim); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); }
+
+/* flying bits */
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.coin { position: absolute; width: 12px; height: 12px; }
+.fly { position: absolute; width: 40px; height: 40px; z-index: 7; image-rendering: pixelated; }
+
+/* the gain strip (as GainPopup) */
+.strip { position: absolute; top: 58px; left: 50%; z-index: 8; transform: translate(-50%, -8px); opacity: 0; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #141925; clip-path: var(--px2); box-shadow: inset 0 2px 0 #2a3247; font: 700 15px 'Alegreya', serif; color: #ff9a7a; transition: opacity .2s, transform .2s; }
+.strip svg { width: 14px; height: 14px; }
+.strip.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* B: loot reveal */
+.reveal { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(2,3,6,.82); text-align: center; }
+.reveal.on { display: flex; animation: fade-in .2s; }
+@keyframes fade-in { from { opacity: 0; } }
+.rays { position: absolute; top: 50%; left: 50%; width: 520px; height: 520px; margin: -330px 0 0 -260px; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--r) 60%, transparent) 0 6deg, transparent 6deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%);
+  animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.reveal .kick { font: 700 11px 'Cinzel', serif; letter-spacing: .3em; color: var(--brass); text-transform: uppercase; animation: up .4s .35s both; }
+.big { position: relative; width: 140px; height: 140px; display: grid; place-items: center; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) 60%, #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 82%, #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) 52%, #000);
+  animation: drop .5s cubic-bezier(.2,1.6,.5,1) both; }
+.big img { width: 112px; height: 112px; }
+@keyframes drop { from { transform: translateY(-60px) scale(.6); opacity: 0; } }
+.reveal .name, .reveal .rar { position: relative; animation: up .4s .25s both; }
+.reveal .worn { position: relative; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px 'Alegreya Sans'; color: var(--text); animation: up .4s .45s both; }
+.reveal .worn svg { width: 14px; height: 14px; }
+.reveal .tap { position: absolute; bottom: 92px; font: 700 10px 'Cinzel', serif; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; animation: up .4s .9s both; }
+@keyframes up { from { transform: translateY(8px); opacity: 0; } }
+.reveal .b { position: relative; width: 200px; margin-top: 18px; background: #2a2f3e; color: var(--ink); box-shadow: inset 0 2px 0 #4a5268, inset 0 -3px 0 #12151d; animation: up .4s .6s both; }
+
+/* D: foot card (as GameToast) */
+.card { position: absolute; left: 10px; right: 10px; bottom: 70px; z-index: 8; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; background: #141925; clip-path: var(--px3); box-shadow: inset 0 2px 0 #2a3247, inset 0 -2px 0 #070910; transform: translateY(20px); opacity: 0; transition: opacity .25s, transform .25s; }
+.card.on { transform: none; opacity: 1; }
+.card .s { width: 44px; height: 44px; }
+.card .s img { width: 32px; height: 32px; }
+.card .t { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.card .k { font: 700 9.5px 'Cinzel', serif; letter-spacing: .18em; color: var(--brass); text-transform: uppercase; }
+.card .nm { font-size: 15px; }
+.card .sub { font-size: 12.5px; color: var(--text); }
+
+/* E: seal stamped on the row */
+.seal { position: absolute; right: 70px; top: 50%; z-index: 2; margin-top: -17px; height: 34px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; background: #3a3120; color: #f1dca6; clip-path: var(--px2); box-shadow: inset 0 2px 0 #66562f, inset 0 -2px 0 #1a1409; font: 700 12px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; transform: rotate(-8deg); animation: slam .35s cubic-bezier(.3,1.8,.6,1) both; }
+.seal svg { width: 14px; height: 14px; }
+@keyframes slam { from { transform: rotate(-8deg) scale(2.4); opacity: 0; } }
+.lrow.shake { animation: shake .3s .2s; }
+@keyframes shake { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-1px); } }
+.dust { position: absolute; width: 4px; height: 4px; background: #d2bb85; }
+.flash { position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--r) 45%, transparent); animation: fade .6s forwards; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Buying an item</h1>
+  <p class="lede">Today Buy just closes the sheet. Press Buy in each phone to play it; Replay resets. The rarity keys switch every phone, so you can see how each one feels on a cheap common and on a relic.</p>
+  <div class="bar" id="rar"><button data-r="common">Common</button><button data-r="rare">Rare</button><button data-r="epic" class="on">Epic</button><button data-r="relic">Relic</button></div>
+  <div class="wrap" id="opts"></div>
+</div>
+<script>
+const svg = (inner, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const I = {
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 2.5),
+  user: svg('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
+  store: svg('<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/><path d="M2 7 6.4 2.6A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M2 7h20"/>'),
+  sword: svg('<path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/>'),
+  anvil: svg('<path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/>'),
+  scroll: svg('<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'),
+};
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#a8841c" stroke-width="1.5"/></svg>';
+const img = (id) => `../../public/sprites/items/${id}.png`;
+const ITEMS = {
+  common: { id: 'apprentice-wand', name: 'Apprentice Wand', eff: '+8% damage.', price: 60 },
+  rare: { id: 'stormcaller-staff', name: 'Stormcaller Staff', eff: '+30% damage, +10% crit.', price: 375 },
+  epic: { id: 'godslayer-greatblade', name: 'Godslayer Greatblade', eff: '+42% damage, +20% crit, +2% lifesteal.', price: 1235 },
+  relic: { id: 'aegis-of-the-unbroken', name: 'Aegis of the Unbroken', eff: 'Bosses deal 20% less damage.', price: 4800 },
+};
+let RAR = 'epic';
+const fmt = (n) => n.toLocaleString('en-US');
+const START = 5200;
+
+const OPTS = [
+  ['A', 'Bought stamp', 'The Buy key stamps to brass BOUGHT, coins pour from it into the purse, the purse ticks down, then the sheet drops away. Small and quick; fits every buy.'],
+  ['B', 'Loot reveal', 'The sheet drops and the item lands in a big socket over rays in its rarity colour, with its name and "Worn". Tap to close. The big moment, best kept for rares and up.'],
+  ['C', 'Off to the Hero', 'The item lifts out of its socket and arcs down into the Hero tab, which hops and lights. The gold strip shows the spend. Says where it went.'],
+  ['D', 'Foot card', 'The existing full-width card slides up: the item, its name, "Worn". Uses the banner system as is; least new, least loud.'],
+  ['E', 'Sold seal', 'The sheet drops and a brass seal slams onto the row in the list with a flash, a shake and dust; the price turns to Owned.'],
+];
+
+function phone(key) {
+  const it = ITEMS[RAR];
+  const rows = [
+    [it.id, it.name, RAR, it.price, true],
+    ['sages-codex', "Sage's Codex", 'epic', 370],
+    ['crystal-longbow', 'Crystal Longbow', 'rare', 375],
+    ['adventurers-sigil', "Adventurer's Sigil", 'common', 90],
+  ];
+  return `<div class="phone ${RAR}" data-k="${key}">
+    <div class="top"><span class="purse">${coin}<b>${fmt(START)}</b></span></div>
+    <div class="shop"><p class="cap">Weekly shop</p>
+      ${rows.map(([id, nm, r, p, me]) => `<div class="lrow ${r}"${me ? ' data-me' : ''}><span class="s"><img src="${img(id)}" alt=""></span>
+        <span class="mid"><span class="ti"><span class="nm">${nm}</span><span class="rw">${r}</span></span><span class="st">+30% +10%</span></span>
+        <span class="pr">${coin}${fmt(p)}</span></div>`).join('')}
+    </div>
+    <div class="tabs">
+      <span class="tab">${I.sword}Skills</span><span class="tab">${I.scroll}Quests</span><span class="tab cur">${I.store}Shop</span><span class="tab">${I.anvil}Talents</span><span class="tab hero">${I.user}Hero<i class="dot"></i></span>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet"><span class="grab"></span>
+      <span class="sock"><img src="${img(it.id)}" alt=""></span>
+      <span class="name">${it.name}</span><span class="rar">${RAR}</span>
+      <p class="eff">${it.eff}</p>
+      <div class="acts">
+        <button class="b buy"><span class="n">Buy <span class="p">${coin}${fmt(it.price)}</span></span><span class="k">${I.check}Bought</span></button>
+        <button class="b cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="reveal"><span class="rays"></span><span class="kick">Yours</span><span class="big"><img src="${img(it.id)}" alt=""></span>
+      <span class="name">${it.name}</span><span class="rar">${RAR}</span><span class="worn">${I.user}Worn</span><button class="b">Onward</button></div>
+    <div class="card"><span class="s"><img src="${img(it.id)}" alt=""></span><span class="t"><span class="k">Bought</span><span class="nm">${it.name}</span><span class="sub">Worn</span></span></div>
+    <span class="strip">${coin}−${fmt(it.price)}</span>
+    <div class="fx"></div>
+  </div>`;
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const rel = (ph, el) => { const a = ph.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }; };
+
+function tickPurse(ph, price, ms = 600) {
+  const purse = ph.querySelector('.purse'), b = purse.querySelector('b');
+  purse.classList.add('hit');
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms); b.textContent = fmt(Math.round(START - price * k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function coins(ph, from, to, n = 8) {
+  const fx = ph.querySelector('.fx');
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('span'); c.className = 'coin'; c.innerHTML = coin; fx.appendChild(c);
+    const dx = (Math.random() - .5) * 120, up = 60 + Math.random() * 60;
+    c.animate([
+      { transform: `translate(${from.x - 6}px, ${from.y - 6}px)`, opacity: 1 },
+      { transform: `translate(${from.x - 6 + dx}px, ${from.y - 6 - up}px)`, opacity: 1, offset: .35 },
+      { transform: `translate(${to.x - 6}px, ${to.y - 6}px) scale(.6)`, opacity: .9 },
+    ], { duration: 650, delay: i * 45, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = () => c.remove();
+  }
+}
+function strip(ph) { const s = ph.querySelector('.strip'); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 2600); }
+function markOwned(ph) { const row = ph.querySelector('[data-me]'); row.classList.add('done'); row.querySelector('.pr').outerHTML = '<span class="pr owned">Owned</span>'; }
+
+const PLAY = {
+  async A(ph, it) {
+    const buy = ph.querySelector('.buy');
+    buy.classList.add('bought');
+    coins(ph, rel(ph, buy), rel(ph, ph.querySelector('.purse')), RAR === 'common' ? 5 : RAR === 'relic' ? 14 : 9);
+    await wait(500); tickPurse(ph, it.price);
+    await wait(500); ph.classList.add('closed'); markOwned(ph);
+  },
+  async B(ph, it) {
+    ph.classList.add('closed'); strip(ph); tickPurse(ph, it.price, 300); markOwned(ph);
+    await wait(250); ph.querySelector('.reveal').classList.add('on');
+  },
+  async C(ph, it) {
+    const sock = ph.querySelector('.sock'), hero = ph.querySelector('.hero'), from = rel(ph, sock), to = rel(ph, hero);
+    const f = document.createElement('img'); f.className = 'fly'; f.src = img(it.id); ph.querySelector('.fx').appendChild(f);
+    sock.querySelector('img').style.opacity = 0;
+    strip(ph); tickPurse(ph, it.price, 300);
+    await wait(120); ph.classList.add('closed'); markOwned(ph);
+    const midX = (from.x + to.x) / 2 + 40, midY = Math.min(from.y, to.y) - 120;
+    await f.animate([
+      { transform: `translate(${from.x - 20}px, ${from.y - 20}px) scale(2.4)` },
+      { transform: `translate(${midX - 20}px, ${midY - 20}px) scale(1.6) rotate(-20deg)`, offset: .45 },
+      { transform: `translate(${to.x - 20}px, ${to.y - 24}px) scale(.5) rotate(10deg)`, opacity: .9 },
+    ], { duration: 750, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).finished;
+    f.remove(); hero.classList.add('bump', 'glow');
+  },
+  async D(ph, it) {
+    ph.classList.add('closed'); strip(ph); tickPurse(ph, it.price, 300); markOwned(ph);
+    await wait(250); ph.querySelector('.card').classList.add('on');
+  },
+  async E(ph, it) {
+    ph.classList.add('closed'); strip(ph); tickPurse(ph, it.price, 300);
+    await wait(350);
+    const row = ph.querySelector('[data-me]');
+    markOwned(ph);
+    row.classList.remove('done');
+    const seal = document.createElement('span'); seal.className = 'seal'; seal.innerHTML = `${I.check}Bought`;
+    const fl = document.createElement('span'); fl.className = 'flash';
+    row.append(fl, seal); row.classList.add('shake');
+    await wait(200);
+    const at = rel(ph, seal), fx = ph.querySelector('.fx');
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('span'); d.className = 'dust'; fx.appendChild(d);
+      const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 30;
+      d.animate([{ transform: `translate(${at.x}px, ${at.y}px)`, opacity: 1 }, { transform: `translate(${at.x + Math.cos(a) * r}px, ${at.y + Math.sin(a) * r * .6}px)`, opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => d.remove();
+    }
+    await wait(900); row.classList.add('done');
+  },
+};
+
+function render() {
+  document.getElementById('opts').innerHTML = OPTS.map(([k, h, p]) => `<div class="opt"><h2>${k} · ${h}</h2><p>${p}</p>${phone(k)}<button class="replay" data-k="${k}">Replay</button></div>`).join('');
+  document.querySelectorAll('.phone').forEach((ph) => {
+    const k = ph.dataset.k;
+    ph.querySelector('.buy').addEventListener('click', (e) => { if (e.currentTarget.dataset.used) return; e.currentTarget.dataset.used = 1; PLAY[k](ph, ITEMS[RAR]); });
+    const close = () => ph.querySelector('.reveal').classList.remove('on');
+    ph.querySelector('.reveal').addEventListener('click', close);
+  });
+  document.querySelectorAll('.replay').forEach((b) => b.addEventListener('click', () => {
+    const old = document.querySelector(`.phone[data-k="${b.dataset.k}"]`);
+    const tmp = document.createElement('div'); tmp.innerHTML = phone(b.dataset.k); const ph = tmp.firstElementChild;
+    old.replaceWith(ph);
+    ph.querySelector('.buy').addEventListener('click', (e) => { if (e.currentTarget.dataset.used) return; e.currentTarget.dataset.used = 1; PLAY[ph.dataset.k](ph, ITEMS[RAR]); });
+    ph.querySelector('.reveal').addEventListener('click', () => ph.querySelector('.reveal').classList.remove('on'));
+  }));
+}
+document.getElementById('rar').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  RAR = b.dataset.r; document.querySelectorAll('#rar button').forEach((x) => x.classList.toggle('on', x === b)); render();
+});
+render();
+</script>
+</body>
+</html>

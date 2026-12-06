@@ -9,13 +9,15 @@ import { useQuestStore } from '../../store/questStore';
 import { useTabStore } from '../../store/tabStore';
 import { useShopNews } from '../../composables/useShopNews';
 import { useRuneNews } from '../../composables/useRuneNews';
+import { useItemNews } from '../../composables/useItemNews';
 
 // The phone's bottom bar (docs/mockups/pixel-tabs-final.html): which list
 // shows under the stage. Quests counts what's due today or overdue. The Shop
 // took Trials' place; Trials, with its claim count,
 // is the stage's Trials button now (AppShell). The gain popup floats just above the bar. The Shop wears a pip while a side
 // of it has something new (useShopNews). Talents wears the same dot
-// from a new rune until the player looks at Talents, bought or not (useRuneNews). Skills counts the good skills still to do today: the
+// from a new rune until the player looks at Talents, bought or not (useRuneNews), and Hero
+// from a new item until the player has been to the Hero tab (useItemNews). Skills counts the good skills still to do today: the
 // dailies that are due and unchecked, and on a Sunday (the last day of the
 // Monday-start week) the unchecked weeklies too. Sealed (before their UNLOCK_LEVELS
 // level) Quests, Shop and Talents each
@@ -27,6 +29,7 @@ const habitStore = useHabitStore();
 const debugClockStore = useDebugClockStore();
 const runeNews = useRuneNews();
 const shopNews = useShopNews();
+const itemNews = useItemNews();
 
 const TABS = [
   { id: 'skills', label: 'Habits', icon: Sword },
@@ -89,6 +92,7 @@ const skillsLeft = computed(() => {
       <span v-else-if="tab.id === 'quests' && dueCount" class="tab-count"><span>{{ dueCount }}</span></span>
       <span v-else-if="tab.id === 'shop' && shopNews.any.value" class="tab-new" role="img" aria-label="Something new in the shop"><span /></span>
       <span v-else-if="tab.id === 'talents' && runeNews.isNew.value" class="tab-new" role="img" aria-label="A new rune"><span /></span>
+      <span v-else-if="tab.id === 'hero' && itemNews.isNew.value" class="tab-new" role="img" aria-label="A new item"><span /></span>
     </button>
   </div>
 </template>

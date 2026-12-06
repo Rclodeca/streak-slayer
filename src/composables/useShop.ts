@@ -8,8 +8,11 @@
 // Turning it down costs nothing and leaves it in stock (and unfound). Buying
 // an epic isn't a find, so it doesn't report the Epic find trial. A potion
 // bought says what it did in a toast at the foot of the screen, not a popup.
+// An item bought lands with a show (docs/mockups/shop-bought.html): rare and
+// up on their own screen (ItemBoughtReveal, B), common and uncommon in the
+// toast (D).
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
   buyCatalog,
   buyTonic as buyTonicRule,
@@ -30,7 +33,7 @@ import {
   weeklyState,
   weekStartOf,
 } from '../game-engine';
-import type { ItemDef, TonicId, WeeklyStock } from '../game-engine';
+import type { ItemDef, ItemRarity, TonicId, WeeklyStock } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
@@ -57,6 +60,11 @@ const TONIC_TONES: Record<TonicId, string> = {
   exp: 'var(--icon-exp)',
   'double-exp': 'var(--icon-exp)',
 };
+
+/** The rarities too small for the reveal screen: their buy shows in the toast. */
+const TOAST_RARITIES: ItemRarity[] = ['common', 'uncommon'];
+/** The item just bought, on show in ItemBoughtReveal until the player moves on. */
+const bought = ref<ItemDef | null>(null);
 
 export function useShop() {
   const characterStore = useCharacterStore();
@@ -111,7 +119,18 @@ export function useShop() {
     accountStore.setWeeklyStock(result.account.weeklyStock!);
     characterStore.setCharacter(result.character);
     activityLogStore.addEntry({ kind: 'shop-bought', name: result.item.name, gold: result.price });
+    showBought(result.item);
     return true;
+  }
+
+  /** Shows an item just bought: the toast for a common or uncommon, the reveal screen for the rest. */
+  function showBought(item: ItemDef) {
+    if (TOAST_RARITIES.includes(item.rarity)) toast.show({ art: item.icon, title: item.name, text: 'Bought', tone: `var(--rarity-${item.rarity})` });
+    else bought.value = item;
+  }
+
+  function dismissBought() {
+    bought.value = null;
   }
 
   /** Buys an item from the permanent shop, as payOrOffer. False (nothing spent or offered) unless its row reads `buy`. */
@@ -127,6 +146,7 @@ export function useShop() {
     if (!result) return false;
     characterStore.setCharacter(result.character);
     activityLogStore.addEntry({ kind: 'shop-bought', name: result.item.name, gold: result.price });
+    showBought(result.item);
     return true;
   }
 
@@ -168,5 +188,5 @@ export function useShop() {
     return true;
   }
 
-  return { week, daysLeft, todayKey, ensureStock, buy, pin, canPin, buyFromCatalog, restock, restockRow, buyTonic, tonic };
+  return { week, daysLeft, todayKey, ensureStock, buy, pin, canPin, buyFromCatalog, restock, restockRow, buyTonic, tonic, bought, dismissBought };
 }

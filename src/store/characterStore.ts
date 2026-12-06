@@ -30,6 +30,7 @@ import {
   unlockTalents,
 } from '../game-engine';
 import type { Boss, Character, Habit, ItemDef, Rng } from '../game-engine';
+import { useItemNewsStore } from './itemNewsStore';
 
 export const useCharacterStore = defineStore('character', {
   state: () => ({
@@ -83,13 +84,14 @@ export const useCharacterStore = defineStore('character', {
       this.character = unlockShopGates(this.character);
     },
 
-    /** Equips an owned item into an empty slot. No-op if not owned, already equipped, or all slots are full (see maxEquipSlots). */
+    /** Equips an owned item into an empty slot, and marks it new for the Hero tab (useItemNews). No-op if not owned, already equipped, or all slots are full (see maxEquipSlots). */
     equipItem(itemId: string) {
       const { ownedItemIds, equippedItemIds } = this.character;
       if (!ownedItemIds.includes(itemId)) return;
       if (equippedItemIds.includes(itemId)) return;
       if (equippedItemIds.length >= maxEquipSlots(this.character)) return;
       this.character = clampHealthToMax({ ...this.character, equippedItemIds: [...equippedItemIds, itemId] });
+      useItemNewsStore().add(itemId);
     },
 
     /** Discards an item for good — it leaves the character and returns to the drop pool. No-op if not owned. */

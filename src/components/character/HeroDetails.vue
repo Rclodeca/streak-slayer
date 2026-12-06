@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { ChartColumn, Lock, Swords } from 'lucide-vue-next';
 import { describeItemBonus, describeItemBonusParts, itemDoubleFactor, MAX_EQUIP_SLOTS } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
+import { useItemNews } from '../../composables/useItemNews';
+import { useTabStore } from '../../store/tabStore';
 import ExpBar from '../ui/ExpBar.vue';
 import HealthBar from '../ui/HealthBar.vue';
 import ItemSparks from '../ui/ItemSparks.vue';
@@ -31,6 +33,21 @@ const RACK_COLUMNS = 2;
 const picked = ref<string | null>(null);
 // The item whose card shows: the one tapped, or the first worn if it's gone (or nothing's tapped yet).
 const selected = computed(() => equippedItems.value.find((item) => item.id === picked.value) ?? equippedItems.value[0] ?? null);
+// On the tab, items gained since the last visit wear a New tag, and the tab
+// opens on the newest (also when one comes in while it's up). Leaving clears them.
+const itemNews = useItemNews();
+const tabStore = useTabStore();
+const isNewItem = (id: string) => props.page && itemNews.newIds.value.includes(id);
+if (props.page) {
+  itemNews.watchHeroView();
+  watch(
+    [() => tabStore.tab === 'hero', itemNews.latest],
+    ([here, latest]) => {
+      if (here && latest) picked.value = latest;
+    },
+    { immediate: true },
+  );
+}
 const cells = computed(() =>
   Array.from({ length: MAX_EQUIP_SLOTS }, (_, slot) => {
     const item = equippedItems.value[slot];
@@ -83,6 +100,7 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
                 <ItemSparks :rarity="cell.item.rarity" :seed="cell.slot" />
                 <span class="gear-art"><img :src="`${baseUrl}sprites/${cell.item.icon}.png`" alt="" /></span>
               </span>
+              <span v-if="isNewItem(cell.item.id)" class="rack-new">New</span>
             </button>
             <span v-else class="rack-slot" :class="cell.state" role="img" :aria-label="cell.state === 'empty' ? 'Empty slot' : 'Locked slot'">
               <span class="gear-icon"><Lock v-if="cell.state === 'locked'" :size="18" class="slot-lock" /></span>
@@ -106,6 +124,7 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
             <span class="gear-name">{{ item.name }}</span>
             <span class="gear-tags">
               <span class="gear-rarity">{{ item.rarity }}</span>
+              <span v-if="isNewItem(item.id)" class="gear-new">New</span>
               <span v-if="itemDoubleFactor(character, item.id) > 1" class="gear-enchanted">Enchanted</span>
             </span>
             <span v-if="item.type === 'consumable'" class="gear-bonus">{{ describeItemBonus(item) }}</span>
@@ -456,6 +475,38 @@ button.rack-slot {
   color: var(--accent-solid);
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+/* Gained since the last visit to the tab (useItemNews): brass, beside the
+   rarity on the card and as a strip over the socket's top on the rack. */
+.gear-new {
+  color: var(--brass-solid);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+button.rack-slot {
+  position: relative;
+}
+
+.rack-new {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  background: #3a3120;
+  box-shadow: inset 0 1px 0 #66562f;
+  clip-path: var(--px2);
+  color: #f1dca6;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .gear-effect {

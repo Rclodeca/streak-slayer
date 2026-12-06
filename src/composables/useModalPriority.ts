@@ -10,7 +10,7 @@
 // buttons (confirmed via manual testing — see the quests design spec's
 // review notes). This centralizes the precedence order so it's declared
 // once instead of re-derived pairwise per modal:
-// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done.
+// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / item bought.
 // Boss skill, level up, quest unlock, talent unlock, the enchant reveal and service done also wait out a kill or level-up
 // still playing on the panels (useCelebration), as does the item drop popup itself.
 
@@ -26,6 +26,7 @@ import { useQuestMissGate } from './useQuestMissGate';
 import { useCharacterStore } from '../store/characterStore';
 import { useDailyPurse } from './useDailyPurse';
 import { useServices } from './useServices';
+import { useShop } from './useShop';
 
 export function useModalPriority() {
   const { isDead } = useDeathScreen();
@@ -38,6 +39,7 @@ export function useModalPriority() {
   const { current: bossSkillCurrent } = useBossSkillCard();
   const { current: levelUpCurrent } = useLevelUp();
   const { due: purseDue } = useDailyPurse();
+  const { bought } = useShop();
 
   /**
    * True when the day's purse is still to claim, ahead of the Daily update. It
@@ -134,6 +136,9 @@ export function useModalPriority() {
   /** True while a reroll's popup is waiting and nothing higher-priority is up. */
   const serviceDoneVisible = computed(() => serviceDone.value !== null && shopPopupClear.value);
 
+  /** True while a rare-or-better item just bought is on show and nothing higher-priority is up. */
+  const boughtRevealVisible = computed(() => bought.value !== null && shopPopupClear.value);
 
-  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible };
+
+  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible, boughtRevealVisible };
 }
