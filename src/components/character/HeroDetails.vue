@@ -100,7 +100,7 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
                 <ItemSparks :rarity="cell.item.rarity" :seed="cell.slot" />
                 <span class="gear-art"><img :src="`${baseUrl}sprites/${cell.item.icon}.png`" alt="" /></span>
               </span>
-              <span v-if="isNewItem(cell.item.id)" class="rack-new">New</span>
+              <span v-if="isNewItem(cell.item.id)" class="item-tag rack-new">New</span>
             </button>
             <span v-else class="rack-slot" :class="cell.state" role="img" :aria-label="cell.state === 'empty' ? 'Empty slot' : 'Locked slot'">
               <span class="gear-icon"><Lock v-if="cell.state === 'locked'" :size="18" class="slot-lock" /></span>
@@ -121,10 +121,9 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
             </span>
           </span>
           <div class="gear-text">
-            <span class="gear-name">{{ item.name }}</span>
+            <span class="gear-name">{{ item.name }}<span v-if="isNewItem(item.id)" class="item-tag">New</span></span>
             <span class="gear-tags">
               <span class="gear-rarity">{{ item.rarity }}</span>
-              <span v-if="isNewItem(item.id)" class="gear-new">New</span>
               <span v-if="itemDoubleFactor(character, item.id) > 1" class="gear-enchanted">Enchanted</span>
             </span>
             <span v-if="item.type === 'consumable'" class="gear-bonus">{{ describeItemBonus(item) }}</span>
@@ -477,35 +476,18 @@ button.rack-slot {
   font-weight: 600;
 }
 
-/* Gained since the last visit to the tab (useItemNews): brass, beside the
-   rarity on the card and as a strip over the socket's top on the rack. */
-.gear-new {
-  color: var(--brass-solid);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
+/* Gained since the last visit to the tab (useItemNews): Make room's New tag
+   (item-tag, in the theme) after the name on the card, and over the socket's top on the rack. */
 button.rack-slot {
   position: relative;
 }
 
 .rack-new {
   position: absolute;
-  top: -4px;
+  top: -6px;
   left: 50%;
+  margin-left: 0;
   transform: translateX(-50%);
-  padding: 0 5px;
-  background: #3a3120;
-  box-shadow: inset 0 1px 0 #66562f;
-  clip-path: var(--px2);
-  color: #f1dca6;
-  font-size: 0.5625rem;
-  font-weight: 700;
-  line-height: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   pointer-events: none;
 }
 
