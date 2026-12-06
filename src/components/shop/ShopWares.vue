@@ -86,11 +86,13 @@ function buyPicked() {
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
     <div class="shop-week item-list">
       <ShopItemRow
-        v-for="tile in tiles"
+        v-for="(tile, index) in tiles"
         :key="tile.item.id"
         class="shop-week-row"
         :class="{ out: !!tile.label }"
         :item="tile.item"
+        :seed="index"
+        tagged
         :price="tile.price"
         :label="tile.label"
         :short="tile.short"
@@ -120,10 +122,11 @@ function buyPicked() {
     </div>
     <div v-if="shopView.view === 'list'" class="item-list catalog-list">
       <ShopItemRow
-        v-for="icon in icons"
+        v-for="(icon, index) in icons"
         :key="icon.item.id"
         :class="{ owned: icon.owned }"
         :item="icon.item"
+        :seed="index + 4"
         :price="icon.price"
         :label="icon.owned ? 'Owned' : undefined"
         :short="icon.short"

@@ -1,24 +1,31 @@
 <script setup lang="ts">
 import type { ItemDef } from '../../game-engine';
+import ItemSparks from '../ui/ItemSparks.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import ShopItemLines from './ShopItemLines.vue';
 
 // An item as a row (docs/mockups/shop-list-view.html, D): its socket, its name,
 // its stats as icons and its effect, and the tiles' price plate on the right.
 // The whole row is the button; tapping it opens the item's card, as a tile does.
-// `label` (Sold, Owned) stands in for the price.
-defineProps<{ item: ItemDef; price: number; label?: string; short?: boolean; deal?: boolean }>();
+// `label` (Sold, Owned) stands in for the price; `seed` (the row's index) offsets
+// the sparks so rows never pulse together. `tagged` puts the rarity after the
+// name, as on the weekly shop (docs/mockups/shop-rarity-groups.html, G).
+defineProps<{ item: ItemDef; price: number; label?: string; short?: boolean; deal?: boolean; seed?: number; tagged?: boolean }>();
 const baseUrl = import.meta.env.BASE_URL;
 </script>
 
 <template>
   <button type="button" class="shop-item-row" :class="[`rarity-${item.rarity}`, { short }]" :data-item="item.id" :aria-label="item.name">
     <span class="shop-socket">
+      <ItemSparks :rarity="item.rarity" :seed="seed" />
       <span v-if="deal" class="deal-tag">30%</span>
       <img class="shop-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
     </span>
     <span class="shop-mid">
-      <strong class="shop-name">{{ item.name }}</strong>
+      <span class="shop-title">
+        <strong class="shop-name">{{ item.name }}</strong>
+        <span v-if="tagged" class="shop-rarity">{{ item.rarity }}</span>
+      </span>
       <ShopItemLines :item="item" bare />
     </span>
     <span v-if="label" class="catalog-price spent">{{ label }}</span>
@@ -47,11 +54,19 @@ const baseUrl = import.meta.env.BASE_URL;
   overflow: hidden;
 }
 
+/* A dark rarity rim round the silhouette and a soft rarity glow, as the grid tiles' art. */
 .shop-art {
+  --rim: color-mix(in srgb, var(--rarity) 55%, #000);
   width: var(--rack-art);
   height: var(--rack-art);
   max-width: none;
   image-rendering: pixelated;
+  filter:
+    drop-shadow(2px 0 0 var(--rim))
+    drop-shadow(-2px 0 0 var(--rim))
+    drop-shadow(0 2px 0 var(--rim))
+    drop-shadow(0 -2px 0 var(--rim))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
 }
 
 .deal-tag {
@@ -67,6 +82,13 @@ const baseUrl = import.meta.env.BASE_URL;
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.shop-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
 }
 
 .catalog-price {

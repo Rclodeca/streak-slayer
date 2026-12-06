@@ -4821,6 +4821,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include true-sans(0.875rem);
   }
 
+  // A weekly row's rarity after its name (docs/mockups/shop-rarity-groups.html, G).
+  .shop-item-row .shop-rarity {
+    @include engraved($caps-xs, 0.16em);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--rarity);
+  }
+
   // An item's effect line is in its rarity's colour, as on the Hero tab and the drop popup.
   :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) .shop-effect {
     color: var(--rarity);
@@ -5014,6 +5022,12 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--spent-text);
+  }
+
+  // In a row, Owned / Sold is a sunken plate where the price plate was, the same size.
+  .shop-item-row .catalog-price.spent {
+    @include sunk-well;
+    @include pixel-corners(2px);
   }
 
   .catalog-tile.owned .catalog-art,
