@@ -4815,11 +4815,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: $brass;
   }
 
-  // The pin on a weekly row's socket, top left (the 30% tag is top right).
-  .shop-item-row .pin-badge {
+  // A pinned weekly row: a thin brass strip over the price plate
+  // (docs/mockups/shop-pin-5.html, C).
+  .shop-item-row .pin-strip {
     color: #f1dca6;
     background: #3a3120;
     @include pixel-corners(2px);
+    @include engraved(0.53rem, 0.12em);
+    line-height: 1;
   }
 
   // A service's seal (docs/mockups/services-art.html, B) sits bare on the card,
@@ -5129,6 +5132,13 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   .shop-restock-key.short .price {
     color: #b65a50;
+  }
+
+  // With every item pinned: the key says why it's greyed.
+  .shop-restock-note {
+    @include true-sans(0.8125rem);
+    margin: 0;
+    color: var(--spent-text);
   }
 
   .shop-restock-key:disabled {

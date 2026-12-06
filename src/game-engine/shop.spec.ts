@@ -347,6 +347,16 @@ describe('pinning a weekly ware', () => {
     expect(ids(after).slice(1)).not.toEqual(ids(deal).slice(1));
   });
 
+  it('reads pinned on the restock key, and restocks nothing, with all four pinned', () => {
+    const account = { ...stocked(5), gems: 30 };
+    const all = { ...account, weeklyStock: { ...account.weeklyStock!, wares: account.weeklyStock!.wares.map((w) => ({ ...w, pinned: true as const })) } };
+    expect(restockState(all, hero, WED)).toMatchObject({ status: 'pinned' });
+    expect(restockWeek(all, hero, WED, createRng(1))).toBeNull();
+    const three = { ...all, weeklyStock: { ...all.weeklyStock!, wares: all.weeklyStock!.wares.map((w, i) => (i === 0 ? { ...w, pinned: undefined } : w)) } };
+    expect(restockState(three, hero, WED).status).toBe('buy');
+    expect(restockWeek(three, hero, WED, createRng(1))!.account.weeklyStock!.wares.slice(0, 3)).toEqual(three.weeklyStock!.wares.slice(1));
+  });
+
   it('lets go of a pinned ware once it is bought, or the hero comes to hold it', () => {
     const account = stocked(4);
     const keep = ids(account)[0];

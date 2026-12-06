@@ -57,7 +57,7 @@ function tileOf(ware: WeeklyWare) {
 }
 const tiles = computed(() => (shop.week.value?.wares ?? []).map(tileOf));
 
-const restockUsed = computed(() => shop.restockRow.value.status === 'used');
+const restockUsed = computed(() => shop.restockRow.value.status === 'used' || shop.restockRow.value.status === 'pinned');
 
 /** The permanent shop, best rarity first: each item for sale, its price, and whether the hero holds it or can't afford it. */
 const icons = computed(() =>
@@ -128,6 +128,7 @@ function buyPicked() {
         <RefreshCw :size="14" aria-hidden="true" />Restock
         <span v-if="!restockUsed" class="price" :aria-label="`${shop.restockRow.value.price} ${shop.restockRow.value.currency}`"><StatIcon :name="shop.restockRow.value.currency" :size="13" />{{ shop.restockRow.value.price }}</span>
       </button>
+      <p v-if="shop.restockRow.value.status === 'pinned'" class="shop-restock-note">Every item is pinned</p>
     </div>
 
     <div id="catalog" class="catalog-head">

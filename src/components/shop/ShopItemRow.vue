@@ -11,7 +11,7 @@ import ShopItemLines from './ShopItemLines.vue';
 // `label` (Sold, Owned) stands in for the price; `seed` (the row's index) offsets
 // the sparks so rows never pulse together. `tagged` puts the rarity after the
 // name, as on the weekly shop (docs/mockups/shop-rarity-groups.html, G).
-// `pinned` puts a pin on the socket's top left (docs/mockups/shop-pin-2.html).
+// `pinned` puts a brass "Pinned" strip over the price (docs/mockups/shop-pin-5.html, C).
 defineProps<{ item: ItemDef; price: number; label?: string; short?: boolean; deal?: boolean; seed?: number; tagged?: boolean; pinned?: boolean }>();
 const baseUrl = import.meta.env.BASE_URL;
 </script>
@@ -20,7 +20,6 @@ const baseUrl = import.meta.env.BASE_URL;
   <button type="button" class="shop-item-row" :class="[`rarity-${item.rarity}`, { short }]" :data-item="item.id" :aria-label="item.name">
     <span class="shop-socket">
       <ItemSparks :rarity="item.rarity" :seed="seed" />
-      <span v-if="pinned" class="pin-badge" role="img" aria-label="Pinned"><Pin :size="11" /></span>
       <span v-if="deal" class="deal-tag">30%</span>
       <img class="shop-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
     </span>
@@ -31,8 +30,11 @@ const baseUrl = import.meta.env.BASE_URL;
       </span>
       <ShopItemLines :item="item" bare />
     </span>
-    <span v-if="label" class="catalog-price spent">{{ label }}</span>
-    <span v-else class="catalog-price" :aria-label="`${price} gold`"><StatIcon name="gold" :size="12" />{{ price.toLocaleString('en-US') }}</span>
+    <span class="shop-end">
+      <span v-if="pinned" class="pin-strip"><Pin :size="10" aria-hidden="true" />Pinned</span>
+      <span v-if="label" class="catalog-price spent">{{ label }}</span>
+      <span v-else class="catalog-price" :aria-label="`${price} gold`"><StatIcon name="gold" :size="12" />{{ price.toLocaleString('en-US') }}</span>
+    </span>
   </button>
 </template>
 
@@ -79,22 +81,28 @@ const baseUrl = import.meta.env.BASE_URL;
   right: 2px;
 }
 
-.pin-badge {
-  position: absolute;
-  z-index: 1;
-  top: 2px;
-  left: 2px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
+.shop-end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
-.pin-badge :deep(svg) {
+.pin-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 66px;
+  height: 16px;
+}
+
+.pin-strip :deep(svg) {
   transform: rotate(35deg);
 }
 
-.pin-badge :deep(path) {
+.pin-strip :deep(path) {
   fill: currentColor;
 }
 

@@ -144,12 +144,12 @@ describe('ShopWares', () => {
       await wrapper.vm.$nextTick();
       expect(pinKey()!.getAttribute('aria-pressed')).toBe('true');
       expect(document.body.querySelector('.shop-card .card-pinned')!.textContent).toContain('Pinned');
-      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-badge').exists()).toBe(true);
-      expect(wrapper.findAll('.shop-week-row')[1].find('.pin-badge').exists()).toBe(false);
+      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-strip').exists()).toBe(true);
+      expect(wrapper.findAll('.shop-week-row')[1].find('.pin-strip').exists()).toBe(false);
       expect(useAccountStore().account.weeklyStock!.wares[0]).toMatchObject({ itemId: epicA.id, pinned: true });
       pinKey()!.click();
       await wrapper.vm.$nextTick();
-      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-badge').exists()).toBe(false);
+      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-strip').exists()).toBe(false);
     });
 
     it('has no pin key on a sold ware, a permanent shop item, and no close ×', async () => {
@@ -159,6 +159,22 @@ describe('ShopWares', () => {
       expect(document.body.querySelector('.shop-card .modal-close')).toBeNull();
       await wrapper.find(`.catalog-tile[data-item="${epicC.id}"]`).trigger('click');
       expect(pinKey()).toBeNull();
+    });
+
+    it('keeps pinned wares through the restock key, and greys the key with every ware pinned', async () => {
+      const accountStore = useAccountStore();
+      accountStore.account.gems = 30;
+      accountStore.setWeeklyStock({ ...accountStore.account.weeklyStock!, wares: accountStore.account.weeklyStock!.wares.map((w) => (w.itemId === epicA.id ? { ...w, pinned: true as const } : w)) });
+      const wrapper = mount(ShopWares);
+      await wrapper.find('.shop-restock-key').trigger('click');
+      expect(wrapper.findAll('.shop-week-row')[0].attributes('data-item')).toBe(epicA.id);
+      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-strip').exists()).toBe(true);
+      expect(wrapper.findAll('.shop-week-row')).toHaveLength(4);
+      accountStore.setWeeklyStock({ ...accountStore.account.weeklyStock!, wares: accountStore.account.weeklyStock!.wares.map((w) => ({ ...w, pinned: true as const })) });
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('.shop-restock-key').attributes('disabled')).toBeDefined();
+      expect(wrapper.find('.shop-restock-key .price').exists()).toBe(false);
+      expect(wrapper.find('.shop-restock-note').text()).toBe('Every item is pinned');
     });
 
     it('greys the pin key, and says why, once the limit is pinned', async () => {

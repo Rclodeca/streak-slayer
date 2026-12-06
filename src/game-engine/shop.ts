@@ -181,15 +181,21 @@ export function pinWare(account: Account, character: Character, itemId: string, 
   return { ...account, weeklyStock: { ...week, wares } };
 }
 
-type RestockStatus = 'buy' | 'short' | 'used';
+type RestockStatus = 'buy' | 'short' | 'used' | 'pinned';
 
 /**
  * The restock key on `dayKey`: the week's first restock costs RESTOCK_GOLD
  * once a week, every other RESTOCK_GEMS, RESTOCK_CAP times a day. The gold
  * key shows while it's unused, unless the hero is short of its gold and the
- * gem key can be bought.
+ * gem key can be bought. With every one of the four pinned there's nothing
+ * to redraw, so the key reads `pinned`.
  */
 export function restockState(account: Account, character: Character, dayKey: string): { currency: 'gold' | 'gems'; price: number; status: RestockStatus } {
+  const key = restockKey(account, character, dayKey);
+  return keptWares(account.weeklyStock, character).length >= WEEKLY_STOCK.size ? { ...key, status: 'pinned' } : key;
+}
+
+function restockKey(account: Account, character: Character, dayKey: string): { currency: 'gold' | 'gems'; price: number; status: RestockStatus } {
   const week = account.weeklyStock;
   const used = week?.restockDayKey === dayKey ? (week.restocks ?? 0) : 0;
   const gems: RestockStatus = used >= RESTOCK_CAP ? 'used' : account.gems < RESTOCK_GEMS ? 'short' : 'buy';
