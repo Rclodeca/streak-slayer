@@ -20,6 +20,7 @@ describe('ShopWares', () => {
   let today = '';
 
   beforeEach(() => {
+    localStorage.clear();
     setActivePinia(createPinia());
     today = dailyPeriodKey(useDebugClockStore().now());
     const hero = { ...createCharacter(createRng(1), 'warrior'), level: 12, gold: 100000, ownedItemIds: [worn.id], equippedItemIds: [worn.id] };
@@ -38,11 +39,12 @@ describe('ShopWares', () => {
     while (current.value) dismiss();
   });
 
-  it("shows the weekly shop's four as permanent shop tiles, the days left, a deal's tag and a sold one", () => {
+  it("shows the weekly shop's four as item rows, the days left, a deal's tag and a sold one", () => {
     const wrapper = mount(ShopWares);
-    const tiles = wrapper.findAll('.shop-week-tile');
+    const tiles = wrapper.findAll('.shop-week-row');
     expect(tiles.map((tile) => tile.attributes('aria-label'))).toEqual([epicA.name, epicB.name, rareA.name, rareB.name]);
-    expect(tiles.every((tile) => tile.classes('catalog-tile'))).toBe(true);
+    expect(tiles.every((tile) => tile.classes('shop-item-row'))).toBe(true);
+    expect(tiles[0].find('.shop-name').text()).toBe(epicA.name);
     expect(wrapper.find('.week-head .cloth-aside').text()).toBe(`${weekDaysLeft(today)}d left`);
     expect(tiles[1].find('.deal-tag').text()).toBe('30%');
     expect(tiles[1].find('.catalog-price').attributes('aria-label')).toBe('370 gold');
@@ -54,18 +56,18 @@ describe('ShopWares', () => {
   it('drops the deal tag once a ware is bought, though it is found now', () => {
     useAccountStore().recordFound([rareA.id]);
     const wrapper = mount(ShopWares);
-    expect(wrapper.findAll('.shop-week-tile')[2].find('.deal-tag').exists()).toBe(false);
+    expect(wrapper.findAll('.shop-week-row')[2].find('.deal-tag').exists()).toBe(false);
   });
 
   it('opens a tapped weekly ware on its card, and Buy wears it with a slot open', async () => {
     const wrapper = mount(ShopWares, { attachTo: document.body });
-    await wrapper.findAll('.shop-week-tile')[0].trigger('click');
+    await wrapper.findAll('.shop-week-row')[0].trigger('click');
     const buy = document.body.querySelector<HTMLButtonElement>('.shop-card .shop-buy')!;
     expect(buy.textContent).toContain('1,235');
     buy.click();
     await wrapper.vm.$nextTick();
     expect(useCharacterStore().character.equippedItemIds).toContain(epicA.id);
-    expect(wrapper.findAll('.shop-week-tile')[0].find('.catalog-price').text()).toBe('Sold');
+    expect(wrapper.findAll('.shop-week-row')[0].find('.catalog-price').text()).toBe('Sold');
   });
 
   it('lists the permanent shop in one grid, best first, priced: a found epic at 740, no unfound rare, the worn item Owned', () => {
@@ -77,6 +79,22 @@ describe('ShopWares', () => {
     expect([...new Set(rarities)]).toEqual(['epic', 'uncommon', 'common']);
     expect(tile(epicC.id).find('.catalog-price').attributes('aria-label')).toBe('740 gold');
     expect(tile(worn.id).find('.catalog-price').text()).toBe('Owned');
+  });
+
+  it('switches the permanent shop to rows and back, and remembers the pick', async () => {
+    const wrapper = mount(ShopWares);
+    const key = (name: string) => wrapper.find(`.shop-view-key[aria-label="${name}"]`);
+    expect(key('Grid').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('.catalog-list').exists()).toBe(false);
+    await key('List').trigger('click');
+    const row = (id: string) => wrapper.find(`.catalog-list .shop-item-row[data-item="${id}"]`);
+    expect(wrapper.find('.catalog-grid').exists()).toBe(false);
+    expect(row(epicC.id).find('.shop-name').text()).toBe(epicC.name);
+    expect(row(epicC.id).find('.catalog-price').attributes('aria-label')).toBe('740 gold');
+    expect(row(worn.id).find('.catalog-price').text()).toBe('Owned');
+    expect(mount(ShopWares).find('.catalog-list').exists()).toBe(true);
+    await key('Grid').trigger('click');
+    expect(wrapper.find('.catalog-grid').exists()).toBe(true);
   });
 
   it('opens a tapped item on its card, and Buy wears it with a slot open', async () => {

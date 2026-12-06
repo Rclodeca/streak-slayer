@@ -1,27 +1,31 @@
 <script setup lang="ts">
-import { BookOpen, CalendarDays, RefreshCw } from 'lucide-vue-next';
+import { BookOpen, CalendarDays, LayoutGrid, List, RefreshCw } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { catalogEntries, catalogPrice, catalogState, foundOf, weeklyPrice, weeklyState } from '../../game-engine';
 import type { ItemDef, WeeklyWare } from '../../game-engine';
 import { useShop } from '../../composables/useShop';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
+import { useShopViewStore } from '../../store/shopViewStore';
 import ItemSparks from '../ui/ItemSparks.vue';
 import SectionTitle from '../ui/SectionTitle.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import ShopItemCard from './ShopItemCard.vue';
+import ShopItemRow from './ShopItemRow.vue';
 
-// The Wares side (docs/mockups/shop-wares.html, C): the weekly shop's four as
-// permanent shop tiles, items never found at full price and deals (found
+// The Wares side (docs/mockups/shop-wares.html, C; shop-list-view.html, D): the
+// weekly shop's four as rows, items never found at full price and deals (found
 // before) at 30%, with the restock under them (gold once a week, then
 // gems); then the permanent
-// shop (#catalog) as one icon grid, best rarity first, every common and every
-// item found, each priced at 60% on a strip under its art. Tapping an item,
+// shop (#catalog), best rarity first, every common and every item found, each
+// priced at 60%: an icon grid with the price on a strip under its art, or one
+// row per item, as the toggle on its banner picks (grid by default). Tapping an item,
 // weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
 // each week and kept through a death or a prestige.
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
+const shopView = useShopViewStore();
 const baseUrl = import.meta.env.BASE_URL;
 
 watch(
@@ -80,22 +84,19 @@ function buyPicked() {
 <template>
   <div class="shop-wares">
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
-    <div class="shop-week catalog-grid">
-      <button
-        v-for="(tile, index) in tiles"
+    <div class="shop-week item-list">
+      <ShopItemRow
+        v-for="tile in tiles"
         :key="tile.item.id"
-        type="button"
-        class="catalog-tile shop-week-tile"
-        :class="[`rarity-${tile.item.rarity}`, { out: !!tile.label, short: tile.short }]"
-        :data-item="tile.item.id"
-        :aria-label="tile.item.name"
+        class="shop-week-row"
+        :class="{ out: !!tile.label }"
+        :item="tile.item"
+        :price="tile.price"
+        :label="tile.label"
+        :short="tile.short"
+        :deal="tile.deal"
         @click="picked = { from: 'weekly', id: tile.item.id }"
-      >
-        <span v-if="tile.deal" class="deal-tag">30%</span>
-        <span class="catalog-art-well"><ItemSparks :rarity="tile.item.rarity" :seed="index" /><img class="catalog-art" :src="art(tile.item)" alt="" /></span>
-        <span v-if="tile.label" class="catalog-price spent">{{ tile.label }}</span>
-        <span v-else class="catalog-price" :aria-label="`${tile.price} gold`"><StatIcon name="gold" :size="11" />{{ tile.price.toLocaleString('en-US') }}</span>
-      </button>
+      />
     </div>
     <div class="shop-restock">
       <button
@@ -110,8 +111,26 @@ function buyPicked() {
       </button>
     </div>
 
-    <SectionTitle id="catalog" title="Permanent shop"><BookOpen :size="20" class="section-icon" /></SectionTitle>
-    <div class="catalog-grid">
+    <div id="catalog" class="catalog-head">
+      <SectionTitle title="Permanent shop"><BookOpen :size="20" class="section-icon" /></SectionTitle>
+      <div class="shop-view-toggle" role="group" aria-label="View">
+        <button type="button" class="shop-view-key" :class="{ selected: shopView.view === 'grid' }" :aria-pressed="shopView.view === 'grid'" aria-label="Grid" @click="shopView.setView('grid')"><LayoutGrid :size="18" /></button>
+        <button type="button" class="shop-view-key" :class="{ selected: shopView.view === 'list' }" :aria-pressed="shopView.view === 'list'" aria-label="List" @click="shopView.setView('list')"><List :size="18" /></button>
+      </div>
+    </div>
+    <div v-if="shopView.view === 'list'" class="item-list catalog-list">
+      <ShopItemRow
+        v-for="icon in icons"
+        :key="icon.item.id"
+        :class="{ owned: icon.owned }"
+        :item="icon.item"
+        :price="icon.price"
+        :label="icon.owned ? 'Owned' : undefined"
+        :short="icon.short"
+        @click="picked = { from: 'catalog', id: icon.item.id }"
+      />
+    </div>
+    <div v-else class="catalog-grid">
       <button
         v-for="(icon, index) in icons"
         :key="icon.item.id"
@@ -139,14 +158,37 @@ function buyPicked() {
   gap: 12px;
 }
 
-.shop-week-tile {
-  position: relative;
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.deal-tag {
-  position: absolute;
-  top: 3px;
-  right: 3px;
+.catalog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalog-head .section-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-view-toggle {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+}
+
+.shop-view-key {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  padding: 0;
 }
 
 .shop-restock {
@@ -179,7 +221,7 @@ function buyPicked() {
 
 /* Wider phones (docs/mockups/shop-wares-final.html). 440 to 479: the 390 phone's 85px
    tile, four across, spaced out with a margin at the sides. 480 up: five across, and
-   from 640 six; the week's four stay a centred row of four, the same tile size. The
+   from 640 six. The
    desktop's modal is 460px at any window width, so these stop at the phone layout. */
 @media (min-width: 440px) and (max-width: 479px) {
   .catalog-grid {
@@ -194,20 +236,11 @@ function buyPicked() {
   .catalog-grid {
     grid-template-columns: repeat(5, 1fr);
   }
-
-  .shop-week {
-    grid-template-columns: repeat(4, calc((100% - 24px) / 5));
-    justify-content: center;
-  }
 }
 
 @media (min-width: 640px) and (max-width: 820px) {
   .catalog-grid {
     grid-template-columns: repeat(6, 1fr);
-  }
-
-  .shop-week {
-    grid-template-columns: repeat(4, calc((100% - 30px) / 6));
   }
 }
 

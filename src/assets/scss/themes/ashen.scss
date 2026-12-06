@@ -4681,35 +4681,57 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--icon-arcane);
   }
 
+  // The permanent shop's grid / list toggle (docs/mockups/shop-list-view.html, D):
+  // two keys in a sunk well, as the switch above; the view on show is lifted.
+  .shop-view-toggle {
+    @include sunk-well;
+    @include pixel-corners(2px);
+  }
+
+  .shop-view-key {
+    border: 0;
+    background: transparent;
+    color: var(--spent-text);
+    cursor: pointer;
+    @include pixel-corners(2px);
+    @include inset-focus;
+  }
+
+  .shop-view-key.selected {
+    color: var(--icon-gold);
+    background: var(--card);
+    box-shadow: inset 0 2px 0 var(--card-hi);
+  }
+
   // The Shop's wares (docs/mockups/shop-tab-2.html, A): lifted cards like
   // the gear rows, each item in a socket lit by its rarity; potions and
   // services in a plain socket. The buy button is stone, its price in gold
   // (greyed red when too dear); a spent one (Out of stock, 2d left) reads dim.
-  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-common {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-item-row, .shop-card).rarity-common {
     --rarity: var(--rarity-common);
     --tier: 10%;
     --tier-soft: 6%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-uncommon {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-item-row, .shop-card).rarity-uncommon {
     --rarity: var(--rarity-uncommon);
     --tier: 24%;
     --tier-soft: 12%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-rare {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-item-row, .shop-card).rarity-rare {
     --rarity: var(--rarity-rare);
     --tier: 38%;
     --tier-soft: 20%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-epic {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-item-row, .shop-card).rarity-epic {
     --rarity: var(--rarity-epic);
     --tier: 52%;
     --tier-soft: 28%;
   }
 
-  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-card).rarity-relic {
+  :is(.shop-ware-row, .shop-featured, .catalog-tile, .shop-item-row, .shop-card).rarity-relic {
     --rarity: var(--rarity-relic);
     --tier: 68%;
     --tier-soft: 38%;
@@ -4719,12 +4741,21 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include lifted-card;
   }
 
+  // An item as a row (docs/mockups/shop-list-view.html, D): the whole card is the key.
+  .shop-item-row {
+    @include lifted-card;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    @include inset-focus;
+  }
+
   .shop-ware-row .shop-socket {
     color: var(--moon-solid);
     @include socket(var(--card-hi));
   }
 
-  :is(.shop-ware-row.item, .shop-card) .shop-socket {
+  :is(.shop-ware-row.item, .shop-item-row, .shop-card) .shop-socket {
     @include tier-socket;
   }
 
@@ -4764,7 +4795,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
 
-  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-name {
+  :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) .shop-name {
     @include name-serif(700);
     font-size: 1rem;
     line-height: 1.15;
@@ -4780,7 +4811,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     font-size: 1.375rem;
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-card) :is(.shop-text, .shop-effect, .shop-bonus) {
+  :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) :is(.shop-text, .shop-effect, .shop-bonus) {
     @include true-sans(0.8rem);
     line-height: 1.25;
     color: var(--text);
@@ -4791,7 +4822,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   // An item's effect line is in its rarity's colour, as on the Hero tab and the drop popup.
-  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-effect {
+  :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) .shop-effect {
     color: var(--rarity);
   }
 
@@ -4799,12 +4830,12 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include true-sans(0.875rem, 600);
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-bonus b {
+  :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) .shop-bonus b {
     font-weight: 700;
     color: var(--card-ink);
   }
 
-  :is(.shop-ware-row, .shop-featured, .shop-card) .shop-bonus.drawback b {
+  :is(.shop-ware-row, .shop-item-row, .shop-featured, .shop-card) .shop-bonus.drawback b {
     color: var(--damage-color);
   }
 
@@ -4937,14 +4968,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     opacity: 0.55;
   }
 
-  // The weekly shop's four: permanent shop tiles, a deal tagged in ember
-  // red, a sold one dimmed.
-  .shop-week-tile.out {
+  // The weekly shop's four as item rows, a deal tagged in ember red, a sold
+  // one dimmed.
+  .shop-week-row.out {
     filter: saturate(0.3);
     opacity: 0.6;
   }
 
-  .shop-week-tile .deal-tag {
+  .shop-item-row .deal-tag {
     padding: 1px 5px;
     @include pixel-corners(2px);
     @include true-sans(0.62rem, 700);
@@ -4960,7 +4991,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include tier-socket;
   }
 
-  .catalog-tile .catalog-price {
+  :is(.catalog-tile, .shop-item-row) .catalog-price {
     margin: 0 2px 2px;
     @include pixel-corners(2px);
     background: #2a2416;
@@ -4972,11 +5003,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--card-ink);
   }
 
-  .catalog-tile.short .catalog-price {
+  :is(.catalog-tile, .shop-item-row).short .catalog-price {
     color: #b65a50;
   }
 
-  .catalog-tile .catalog-price.spent {
+  :is(.catalog-tile, .shop-item-row) .catalog-price.spent {
     background: none;
     box-shadow: none;
     @include true-sans(0.55rem, 700);
@@ -4985,7 +5016,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--spent-text);
   }
 
-  .catalog-tile.owned .catalog-art {
+  .catalog-tile.owned .catalog-art,
+  .shop-item-row.owned .shop-art {
     opacity: 0.5;
   }
 

@@ -136,14 +136,14 @@ describe('ShopSection', () => {
     it("opens on Wares: this week's four, the restock, then the catalog", () => {
       hero(1000);
       const wrapper = mount(ShopSection);
-      expect(wrapper.findAll('.shop-week-tile')).toHaveLength(4);
+      expect(wrapper.findAll('.shop-week-row')).toHaveLength(4);
       const html = wrapper.html();
       const order = ['shop-week', 'shop-restock', 'id="catalog"'].map((mark) => html.indexOf(mark));
       expect(order.every((at) => at >= 0)).toBe(true);
       expect([...order].sort((a, b) => a - b)).toEqual(order);
     });
 
-    const weekTile = (wrapper: ReturnType<typeof mount>, i: number) => wrapper.findAll('.shop-week-tile')[i];
+    const weekTile = (wrapper: ReturnType<typeof mount>, i: number) => wrapper.findAll('.shop-week-row')[i];
     /** Taps a weekly tile, then Buy on its card. */
     const buyWeek = async (wrapper: ReturnType<typeof mount>, i: number) => {
       await weekTile(wrapper, i).trigger('click');
@@ -164,7 +164,7 @@ describe('ShopSection', () => {
     it('too little gold marks the tiles short and disables Buy on the card', async () => {
       hero(0);
       const wrapper = mount(ShopSection, { attachTo: document.body });
-      const tiles = wrapper.findAll('.shop-week-tile');
+      const tiles = wrapper.findAll('.shop-week-row');
       expect(tiles).toHaveLength(4);
       for (const tile of tiles) expect(tile.classes()).toContain('short');
       await tiles[0].trigger('click');
@@ -378,7 +378,7 @@ describe('ShopSection', () => {
     const wrapper = mount(ShopSection, { attachTo: document.body });
     await wrapper.find('.open-shop').trigger('click');
     await flushPromises();
-    document.querySelector<HTMLElement>('.shop-week-tile')!.click();
+    document.querySelector<HTMLElement>('.shop-week-row')!.click();
     await flushPromises();
     document.querySelector<HTMLButtonElement>('.shop-card .shop-buy')!.click();
     await flushPromises();
