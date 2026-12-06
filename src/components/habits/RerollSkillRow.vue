@@ -7,14 +7,16 @@ import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import StatIcon from '../ui/StatIcon.vue';
+import { DAMAGE_TYPE_ICON } from '../ui/statIcons';
 import { DAMAGE_TYPE_COLORS } from './damageTypeColors';
-import { MIN_STREAK_SHOWN, streakStyleFor } from './habitDisplay';
-import RankPips from './RankPips.vue';
+import { MIN_STREAK_SHOWN, powerFill, rankNumeral } from './habitDisplay';
 import SkillSigil from './SkillSigil.vue';
 
-// A skill row for the Reroll popup: the main list's row (name, sigil, streak,
-// rank diamonds, damage), but a pick marker where the check would be.
-const props = defineProps<{ habit: Habit; selected: boolean }>();
+// A skill row for the upgrade popups (Reroll, Overdrive, Streak Freeze;
+// docs/mockups/service-popups.html): the Skills tab's card end, the hit over
+// the PWR bar, with a check where the strike button would be. `streak` adds
+// the streak under the name, for the Freeze.
+const props = defineProps<{ habit: Habit; selected: boolean; streak?: boolean }>();
 defineEmits<{ pick: [] }>();
 
 const characterStore = useCharacterStore();
@@ -28,6 +30,8 @@ const effectiveDamage = computed(
       .effectiveDamage,
 );
 
+const rank = computed(() => props.habit.rank ?? 0);
+const powerLabel = computed(() => (rank.value ? `Rank ${rankNumeral(rank.value)}` : 'Unranked'));
 const showStreak = computed(() => props.habit.streakCount >= MIN_STREAK_SHOWN);
 const hasSigil = computed(() => !!(props.habit.isSpecial || props.habit.isUlt));
 const nameHead = computed(() => props.habit.name.slice(0, props.habit.name.lastIndexOf(' ') + 1));
@@ -44,16 +48,19 @@ const nameTail = computed(() => props.habit.name.slice(nameHead.value.length));
       :aria-pressed="selected"
       @click="$emit('pick')"
     >
-      <span class="pick"><i /></span>
-      <span v-if="hasSigil" class="name">{{ nameHead }}<span class="name-end">{{ nameTail }}<SkillSigil :habit="habit" /></span></span>
-      <span v-else class="name">{{ habit.name }}</span>
-      <span class="meta">
-        <span class="streak" :style="streakStyleFor(habit.streakCount)">
-          <template v-if="showStreak"><StatIcon name="streak" :size="12" />{{ habit.streakCount }}</template>
+      <span class="pick" />
+      <span class="title">
+        <span v-if="hasSigil" class="name">{{ nameHead }}<span class="name-end">{{ nameTail }}<SkillSigil :habit="habit" /></span></span>
+        <span v-else class="name">{{ habit.name }}</span>
+        <span v-if="streak" class="streak-note" :class="{ none: !showStreak }">
+          <template v-if="showStreak"><StatIcon name="streak" :size="11" />{{ habit.streakCount }}d streak</template>
+          <template v-else>No streak</template>
         </span>
-        <RankPips :rank="habit.rank ?? 0" />
       </span>
-      <span class="damage">{{ formatCompact(effectiveDamage) }}</span>
+      <span class="end">
+        <span class="hit"><StatIcon :name="DAMAGE_TYPE_ICON[habit.damageType]" :size="12" /><b>{{ formatCompact(effectiveDamage) }}</b></span>
+        <span class="power" role="img" :aria-label="powerLabel"><span class="power-bar"><i :style="{ width: powerFill(rank) }" /></span></span>
+      </span>
     </button>
   </li>
 </template>
@@ -63,52 +70,33 @@ const nameTail = computed(() => props.habit.name.slice(nameHead.value.length));
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 0.6rem;
+  min-height: 54px;
+  padding: 6px 12px 6px 10px;
   text-align: left;
   color: inherit;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 10px;
   cursor: pointer;
 }
 
-.reroll-row.selected {
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-}
-
-/* Where the main list has its check. */
+/* The check, where the main list has the strike button. */
 .pick {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
-.pick i {
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
-  border: 1px solid var(--border);
-  transition: all 0.2s;
-}
-
-.selected .pick i {
-  width: 11px;
-  height: 11px;
-  background: var(--accent-solid);
-  border-color: var(--accent);
-  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--accent-solid) 55%, transparent);
+.title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .name {
-  flex: 1;
-  min-width: 0;
-  color: var(--text-h);
   overflow-wrap: break-word;
 }
 
@@ -120,44 +108,26 @@ const nameTail = computed(() => props.habit.name.slice(nameHead.value.length));
   margin-left: 0.4em;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.streak {
+.streak-note {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  min-width: 3.5rem;
+  gap: 3px;
 }
 
-.damage {
+/* The card's right end, as on the Skills tab. */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
   flex-shrink: 0;
-  width: 3rem;
-  text-align: right;
-  color: var(--c);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-@media (max-width: 560px) {
-  .reroll-row {
-    gap: 0.6rem;
-  }
-
-  .meta {
-    gap: 0.5rem;
-  }
-
-  .damage {
-    width: 2.5rem;
-  }
+.hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 </style>

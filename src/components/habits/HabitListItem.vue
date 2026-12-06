@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { dailyPeriodKey, dayOfWeekIndex, formatCompact, habitDamageBreakdown, isDueOn, isFrozenOn, nextDueDay, overdriveUsesRemaining, periodKeyFor } from '../../game-engine';
 import type { Habit } from '../../game-engine';
-import { TUNING } from '../../game-engine/constants/tuning';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { useBossStore } from '../../store/bossStore';
@@ -12,7 +11,7 @@ import { useHabitStore } from '../../store/habitStore';
 import { DAMAGE_TYPE_COLORS } from './damageTypeColors';
 import StatIcon from '../ui/StatIcon.vue';
 import { DAMAGE_TYPE_ICON } from '../ui/statIcons';
-import { MIN_STREAK_SHOWN, rankNumeral } from './habitDisplay';
+import { MIN_STREAK_SHOWN, powerFill, rankNumeral } from './habitDisplay';
 import SkillSigil from './SkillSigil.vue';
 import StrikeButton from './StrikeButton.vue';
 import { WEEKDAY_SHORT } from './weekdays';
@@ -51,13 +50,9 @@ const breakdown = computed(() =>
 const effectiveDamage = computed(() => breakdown.value.effectiveDamage);
 
 const damageTypeColor = computed(() => DAMAGE_TYPE_COLORS[props.habit.damageType]);
-// The rank under the name: "PWR" and a bar that fills toward the top rank
-// (docs/mockups/skills-pwr-heat.html, B). Unranked starts at a small sliver,
-// never empty; the top rank fills the bar.
-const MAX_RANK = TUNING.RANK_MILESTONES.daily.length;
-const POWER_FLOOR = 0.08;
+// The rank under the name: a PWR bar that fills toward the top rank.
 const rank = computed(() => props.habit.rank ?? 0);
-const powerPct = computed(() => `${(POWER_FLOOR + (1 - POWER_FLOOR) * (Math.min(rank.value, MAX_RANK) / MAX_RANK)) * 100}%`);
+const powerPct = computed(() => powerFill(rank.value));
 const powerLabel = computed(() => (rank.value ? `Rank ${rankNumeral(rank.value)}` : 'Unranked'));
 
 const showStreak = computed(() => props.habit.streakCount >= MIN_STREAK_SHOWN);

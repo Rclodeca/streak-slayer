@@ -2761,73 +2761,208 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     line-height: 1.25;
   }
 
-  // The reroll step (docs/mockups/pixel-popups.html, 4): the main list's skill
-  // cards, the damage type's colour down the left as a spine, and a square
-  // pick socket where the strike button would be.
+  // The upgrade popups (docs/mockups/service-popups.html): the seal and one
+  // line on what it does, the picks as lifted cards with a check on the left
+  // that press onto their lip, a sunk well where the buy needs settings, and
+  // the midnight key. A skill pick is the Skills tab's card end: the hit over
+  // the PWR bar.
   .habit-group-title {
     @include engraved($caps-xs, 0.24em);
     margin: 0 2px 7px;
     color: var(--text);
   }
 
-  .habit-item.reroll-row {
-    width: 100%;
-    padding-left: 16px;
-    text-align: left;
-    color: var(--card-ink);
-    cursor: pointer;
-    @include inset-focus;
+  .habit-group-title.picker-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 
-    &::before {
+    &::after {
       content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 5px;
-      background: var(--c);
+      flex: 1;
+      height: 1px;
+      background: color-mix(in srgb, var(--text) 20%, transparent);
     }
+  }
+
+  .service-what {
+    @include sunk-well;
+    padding: 8px 12px 8px 8px;
+
+    p {
+      @include true-sans(14.5px);
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    b {
+      font-weight: 700;
+      color: var(--text-h);
+    }
+  }
+
+  .service-well {
+    @include sunk-well;
+    margin-top: 12px;
+    padding: 10px 12px;
+  }
+
+  .service-well-cap {
+    @include engraved($caps-xs, 0.22em);
+    margin-bottom: 6px;
+    color: var(--spent-text);
+  }
+
+  :is(.habit-item.reroll-row, .shop-ware-row.pick-row) {
+    @include inset-focus;
 
     &.selected {
       --card-bg: var(--selected-card);
-      border-color: transparent;
+      border-bottom-color: transparent;
       box-shadow:
-        inset 0 0 0 2px tone(moon-tint, 0.55),
+        inset 0 0 0 2px var(--accent),
         inset 3px 3px 0 var(--selected-shadow);
+      transform: translateY(3px);
     }
 
     .pick {
-      width: 24px;
-      height: 24px;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
       clip-path: var(--px2);
-      background: var(--field);
-      box-shadow:
-        inset 0 0 0 2px var(--field-line),
-        inset 3px 3px 0 var(--field-shadow);
-    }
-
-    .pick i {
-      width: 10px;
-      height: 10px;
-      transform: none;
-      background: transparent;
-      border: 0;
-      box-shadow: none;
+      background: var(--check-bg);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
     }
 
     &.selected .pick {
-      box-shadow:
-        inset 0 0 0 2px var(--moon-solid),
-        inset 3px 3px 0 var(--field-shadow);
-    }
-
-    &.selected .pick i {
-      width: 10px;
-      height: 10px;
-      background: var(--moon);
+      background: var(--button-fill);
       box-shadow: none;
     }
 
-    .damage {
-      @include plain-label($label-lg, 700);
+    &.selected .pick::after {
+      content: '';
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      border: solid var(--button-text);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+
+  .habit-item.reroll-row {
+    width: 100%;
+    text-align: left;
+    color: var(--card-ink);
+    cursor: pointer;
+
+    .name {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+      font-size-adjust: none;
+    }
+
+    .streak-note {
+      @include true-sans(11px, 700);
+      color: var(--text);
+
+      &.none {
+        color: var(--spent-text);
+      }
+    }
+  }
+
+  // Enchant: each bonus before and after, the new one in opal.
+  .doubled-row {
+    @include true-sans(14.5px, 700);
+
+    .doubled-label {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .doubled-old {
+      text-align: right;
+      color: var(--spent-text);
+    }
+
+    .doubled-arrow {
+      color: var(--spent-text);
+    }
+
+    .doubled-new {
+      background: $opal;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  // Freeze: the days it covers, lit in ice.
+  .freeze-cell {
+    @include pixel-corners(2px);
+    @include true-sans(10.5px, 700);
+    background: var(--field);
+    color: var(--spent-text);
+
+    b {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    &.lit {
+      background: #173a48;
+      color: #9fe6f3;
+      box-shadow: inset 0 0 0 1px rgb(111 214 234 / 0.55);
+
+      b {
+        color: #e3fbff;
+      }
+    }
+
+    &.was {
+      background: #1b2a35;
+      color: #5f8592;
+
+      b {
+        color: #7aa3b0;
+      }
+    }
+  }
+
+  .freeze-note {
+    @include true-sans(13px);
+    color: var(--text);
+  }
+
+  // What the buy costs, in a dark plate on the key.
+  .ok.purchase .picker-price {
+    @include name-serif(700);
+    @include pixel-corners(2px);
+    padding: 3px 9px;
+    font-size: 16px;
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  // Rerolled!: the old type and the new one, which is ringed.
+  .service-done-type {
+    @include pixel-corners(2px);
+    @include true-sans(15px, 700);
+    background: var(--field);
+
+    &.old {
+      color: var(--spent-text);
+
+      .stat-icon {
+        opacity: 0.6;
+      }
+    }
+
+    &.new {
+      color: color-mix(in srgb, var(--c) 80%, #fff);
+      box-shadow: inset 0 0 0 2px currentColor;
     }
   }
 

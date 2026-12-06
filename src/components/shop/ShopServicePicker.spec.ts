@@ -73,4 +73,13 @@ describe('ShopServicePicker', () => {
     expect(names.join('')).not.toContain(worn[2].name);
     expect(confirm().textContent).toContain('Pick an item');
   });
+
+  it('picking an item to enchant shows its bonuses doubled', async () => {
+    open('enchant');
+    await flushPromises();
+    expect(document.querySelector('.doubled')).toBeNull();
+    rows()[0].click();
+    await flushPromises();
+    expect(document.querySelectorAll('.doubled-row').length).toBeGreaterThan(0);
+  });
 });

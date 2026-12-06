@@ -10,12 +10,15 @@ import RerollSkillRow from '../habits/RerollSkillRow.vue';
 import { sortByDamageType } from '../habits/habitDisplay';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
+import { WEEKDAY_LETTERS } from '../habits/weekdays';
+import ServiceIntro from './ServiceIntro.vue';
 
 // Where a streak freeze is set up, for one skill: tap the skill, then when it
 // starts and how long it lasts. It's bought ahead, never for a period under
 // way: a daily from tomorrow, by the day (1 to FREEZE.maxDays); a weekly from
 // next week, by the week (1 to FREEZE.maxWeeks). Periods that skill already
-// has frozen aren't charged again. Nothing is paid until the confirm.
+// has frozen aren't charged again. Nothing is paid until the confirm
+// (docs/mockups/service-popups.html).
 defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
@@ -60,6 +63,32 @@ const countLabel = computed(() => {
   return count.value === 1 ? `1 ${unit}` : `${count.value} ${unit}s`;
 });
 
+// The strip under the steppers: the days (a daily) or weeks (a weekly) around
+// the freeze, lit where it lands, dim where this skill is frozen already.
+const frozenKeys = computed(() => picked.value?.frozenDayKeys ?? []);
+const strip = computed(() => {
+  if (!picked.value) return [];
+  const today = vault.todayKey.value;
+  if (weekly.value) {
+    const nextWeek = addDaysToDayKey(weekStartOf(today), 7);
+    return Array.from({ length: 6 }, (_, w) => {
+      const key = addDaysToDayKey(nextWeek, 7 * w);
+      return { key, top: 'wk', day: Number(key.slice(8)), lit: w >= lead.value - 1 && w < lead.value - 1 + count.value, was: frozenKeys.value.includes(key) };
+    });
+  }
+  const first = Math.max(1, lead.value - 3);
+  return Array.from({ length: 7 }, (_, i) => {
+    const key = addDaysToDayKey(today, first + i);
+    const [year, month, day] = key.split('-').map(Number);
+    return { key, top: WEEKDAY_LETTERS[(new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7], day, lit: first + i >= lead.value && first + i < lead.value + count.value, was: frozenKeys.value.includes(key) };
+  });
+});
+// Part of what's asked for is frozen already, so it isn't charged again.
+const overlaps = computed(() => {
+  const days = weekly.value ? count.value * 7 : count.value;
+  return Array.from({ length: days }, (_, i) => addDaysToDayKey(fromDayKey.value, i)).some((key) => frozenKeys.value.includes(key));
+});
+
 function toggle(id: string) {
   pickedId.value = pickedId.value === id ? null : id;
 }
@@ -72,18 +101,18 @@ function confirm() {
 
 <template>
   <Modal :model-value="modelValue" purse title="Streak Freeze" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
-    <p class="picker-hint">Pick a habit to freeze. It rests on the days you set: no misses, no streak gained.</p>
+    <ServiceIntro seal="freeze"><b>Rest one habit</b> on the days you set. No miss, no streak gained.</ServiceIntro>
 
     <div v-for="group in groups" :key="group.label" class="habit-group">
       <template v-if="group.habits.length">
-        <h3 class="habit-group-title">{{ group.label }}</h3>
+        <h3 class="habit-group-title picker-group-title">{{ group.label }}</h3>
         <ul class="reroll-list">
-          <RerollSkillRow v-for="habit in group.habits" :key="habit.id" :habit="habit" :selected="habit.id === pickedId" @pick="toggle(habit.id)" />
+          <RerollSkillRow v-for="habit in group.habits" :key="habit.id" :habit="habit" :selected="habit.id === pickedId" streak @pick="toggle(habit.id)" />
         </ul>
       </template>
     </div>
 
-    <template v-if="picked">
+    <div v-if="picked" class="service-well freeze-well">
       <div class="freeze-step freeze-start">
         <span class="freeze-label">Starts</span>
         <button type="button" class="less" :disabled="lead <= 1" aria-label="Sooner" @click="lead--"><Minus :size="18" /></button>
@@ -97,24 +126,25 @@ function confirm() {
         <span class="freeze-value">{{ countLabel }}</span>
         <button type="button" class="more" :disabled="count >= maxCount" aria-label="Longer" @click="count++"><Plus :size="18" /></button>
       </div>
-    </template>
+
+      <div class="freeze-strip" :class="{ weekly }" aria-hidden="true">
+        <span v-for="cell in strip" :key="cell.key" class="freeze-cell" :class="{ lit: cell.lit, was: cell.was && !cell.lit }">{{ cell.top }}<b>{{ cell.day }}</b></span>
+      </div>
+      <p v-if="overlaps" class="freeze-note">Frozen days already paid are free.</p>
+    </div>
 
     <button type="button" class="ok primary-button purchase" :disabled="!picked || cost === 0 || short" @click="confirm">
       <template v-if="!picked">Pick a habit</template>
       <template v-else-if="cost === 0">Already frozen</template>
       <template v-else-if="short">Not enough gems</template>
       <template v-else>
-        Freeze {{ picked.name }} <span class="picker-price" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="14" />{{ cost }}</span>
+        Freeze <span class="picker-price" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="15" />{{ cost }}</span>
       </template>
     </button>
   </Modal>
 </template>
 
 <style scoped>
-.picker-hint {
-  margin: 0 0 0.75rem;
-}
-
 .habit-group {
   margin-top: 0.75rem;
 }
@@ -137,7 +167,31 @@ function confirm() {
 }
 
 .freeze-start {
-  margin-top: 1rem;
+  margin-top: 0;
+}
+
+.freeze-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.freeze-strip.weekly {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.freeze-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 5px;
+}
+
+.freeze-note {
+  margin: 8px 0 0;
+  text-align: center;
 }
 
 .freeze-step button {
@@ -154,16 +208,18 @@ function confirm() {
 }
 
 .ok {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   min-height: 44px;
-  margin-top: 1rem;
+  margin-top: 14px;
 }
 
 .picker-price {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 6px;
+  gap: 5px;
 }
 </style>

@@ -53,7 +53,7 @@ describe('FreezePicker', () => {
     await pick('Read');
     expect(document.querySelector('.freeze-start .freeze-value')!.textContent).toContain('Tomorrow');
     expect(document.querySelector('.freeze-days .freeze-value')!.textContent).toBe('1 day');
-    expect(confirm().textContent).toContain('Freeze Read');
+    expect(confirm().textContent).toContain('Freeze');
     expect(confirm().textContent).toContain('2');
   });
 
@@ -117,6 +117,22 @@ describe('FreezePicker', () => {
     await tap('.freeze-days .more');
     expect(confirm().textContent).toContain('2');
     expect(confirm().disabled).toBe(false);
+  });
+
+  it('the strip lights the days the freeze lands on and dims the ones already frozen', async () => {
+    useAccountStore().account.gems = 10;
+    const habitStore = useHabitStore();
+    habitStore.updateHabit({ ...habitStore.habits[0], frozenDayKeys: [addDaysToDayKey(today(), 3)] });
+    open();
+    await flushPromises();
+    await pick('Read');
+    expect(document.querySelectorAll('.freeze-cell')).toHaveLength(7);
+    expect(document.querySelectorAll('.freeze-cell.lit')).toHaveLength(1);
+    expect(document.querySelectorAll('.freeze-cell.was')).toHaveLength(1);
+    expect(document.querySelector('.freeze-note')).toBeNull();
+    await tap('.freeze-start .more');
+    await tap('.freeze-start .more');
+    expect(document.querySelector('.freeze-note')!.textContent).toContain('free');
   });
 
   it('a daily starts no later than 30 days out', async () => {

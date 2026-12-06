@@ -1,4 +1,5 @@
 import type { DamageType } from '../../game-engine';
+import { TUNING } from '../../game-engine/constants/tuning';
 
 // Healing first, then physical, then magic, then true damage
 // — stable sort preserves each damage type's original relative order.
@@ -37,4 +38,12 @@ const RANK_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 /** A rank as a Roman numeral: '' for unranked, then I-VIII. */
 export function rankNumeral(rank: number): string {
   return RANK_NUMERALS[rank] ?? '';
+}
+
+const MAX_RANK = TUNING.RANK_MILESTONES.daily.length;
+const POWER_FLOOR = 0.08;
+
+/** How full a skill's PWR bar is at `rank`: a small sliver unranked, never empty, and the top rank fills it (docs/mockups/skills-pwr-heat.html, B). */
+export function powerFill(rank: number): string {
+  return `${(POWER_FLOOR + (1 - POWER_FLOOR) * (Math.min(rank, MAX_RANK) / MAX_RANK)) * 100}%`;
 }

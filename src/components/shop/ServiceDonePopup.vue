@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { DamageType } from '../../game-engine';
+import { ArrowRight } from 'lucide-vue-next';
 import { useModalPriority } from '../../composables/useModalPriority';
 import { useServices } from '../../composables/useServices';
+import { DAMAGE_TYPE_COLORS } from '../habits/damageTypeColors';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import type { StatIconName } from '../ui/statIcons';
@@ -28,9 +30,9 @@ const DAMAGE_TYPES: Record<DamageType, { label: string; icon: StatIconName }> = 
       <img class="service-done-seal" :src="`${baseUrl}sprites/services/${done.id}.png`" alt="" />
       <p class="service-done-name">{{ done.habitName }}</p>
       <p class="service-done-change">
-        <span class="service-done-type"><StatIcon :name="DAMAGE_TYPES[done.from].icon" :size="16" />{{ DAMAGE_TYPES[done.from].label }}</span>
-        →
-        <span class="service-done-type"><StatIcon :name="DAMAGE_TYPES[done.to].icon" :size="16" />{{ DAMAGE_TYPES[done.to].label }}</span>
+        <span class="service-done-type old" :style="{ '--c': DAMAGE_TYPE_COLORS[done.from] }"><StatIcon :name="DAMAGE_TYPES[done.from].icon" :size="15" />{{ DAMAGE_TYPES[done.from].label }}</span>
+        <ArrowRight :size="16" />
+        <span class="service-done-type new" :style="{ '--c': DAMAGE_TYPE_COLORS[done.to] }"><StatIcon :name="DAMAGE_TYPES[done.to].icon" :size="15" />{{ DAMAGE_TYPES[done.to].label }}</span>
       </p>
       <button type="button" class="ok primary-button" @click="dismissDone">Nice!</button>
     </div>
@@ -68,14 +70,16 @@ const DAMAGE_TYPES: Record<DamageType, { label: string; icon: StatIconName }> = 
 .service-done-change {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  margin: 4px 0;
   font-weight: 700;
 }
 
 .service-done-type {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding: 7px 12px;
 }
 
 .ok {
