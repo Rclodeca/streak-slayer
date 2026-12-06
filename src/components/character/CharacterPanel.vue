@@ -7,10 +7,12 @@ import { useHitFeed } from '../../composables/useHitFeed';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { usePress } from '../../composables/usePress';
 import { usePrestige } from '../../composables/usePrestige';
+import { useSkinUnveil } from '../../composables/useSkinUnveil';
 import { useTabStore } from '../../store/tabStore';
 import ExpBar from '../ui/ExpBar.vue';
 import HealthBar from '../ui/HealthBar.vue';
 import Modal from '../ui/Modal.vue';
+import PixelBurst from '../ui/PixelBurst.vue';
 import PrestigeNumeral from '../ui/PrestigeNumeral.vue';
 import { HERO_PHONE_PLACEMENT, HERO_PLACEMENT } from './heroArt';
 import HeroDetails from './HeroDetails.vue';
@@ -35,6 +37,9 @@ const { character, heroName, maxHealth, displayLevel, expNeeded, displayExp } = 
 // Turned to face the boss across the stage, and stood on its plinth by the
 // art's visual center (see heroArt.ts); phones draw it smaller.
 const heroClass = computed(() => heroClassFor(character.value));
+// A hero look put on plays in here when the stage shows it (FightStage watches for it).
+const { active } = useSkinUnveil();
+const heroUnveil = computed(() => active.value[heroClass.value] ?? null);
 const placement = computed(() => {
   const { width, left, bottom } = HERO_PLACEMENT[heroClass.value];
   const phone = HERO_PHONE_PLACEMENT[heroClass.value];
@@ -64,7 +69,8 @@ const { mark } = usePrestige();
   <div class="character-panel" :class="{ leveling, pressed }">
     <div class="hero-plat" aria-hidden="true" />
     <div class="hero-figure" :style="placement">
-      <PlayerSprite :character="character" stage />
+      <PlayerSprite :class="{ 'unveil-pop': heroUnveil }" :character="character" stage />
+      <PixelBurst v-if="heroUnveil" :key="heroUnveil.key" color="#d2bb85" :count="20" :spread="60" />
       <span v-if="leveling" class="level-ring" aria-hidden="true" />
       <span v-if="leveling" class="level-up-popup" role="status">Level up</span>
     </div>
@@ -118,6 +124,24 @@ const { mark } = usePrestige();
   left: calc(71 * var(--u) - var(--hero-pw) * 0.5px);
   bottom: calc(var(--hero-py) * 1px);
   width: calc(var(--hero-pw) * 1px);
+}
+
+/* A look put on (useSkinUnveil): the hero pops back in from a puff of dust. */
+.unveil-pop :deep(.hero) {
+  animation: unveil-pop 0.45s 0.18s cubic-bezier(0.2, 1.8, 0.5, 1) both;
+}
+
+@keyframes unveil-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unveil-pop :deep(.hero) {
+    animation: none;
+  }
 }
 
 .hero-figure :deep(.player-sprite),

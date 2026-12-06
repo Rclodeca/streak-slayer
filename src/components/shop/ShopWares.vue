@@ -23,6 +23,8 @@ import ShopItemRow from './ShopItemRow.vue';
 // weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
 // each week and kept through a death or a prestige. A weekly item's card has a pin
 // key: a pinned item stays in the four through restocks and new weeks (see pinWare).
+// A restock sweeps the unpinned rows off to the left and slides the new ones in
+// from the right, one after another (docs/mockups/spend-feedback-2.html, 3B).
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
@@ -56,6 +58,29 @@ function tileOf(ware: WeeklyWare) {
   };
 }
 const tiles = computed(() => (shop.week.value?.wares ?? []).map(tileOf));
+
+// The restock's sweep: the old rows leave, then the new ones (by id) arrive.
+const SWEEP_MS = 420;
+const ARRIVE_MS = 700;
+const sweeping = ref(false);
+const arrived = ref<string[]>([]);
+const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function restock() {
+  if (sweeping.value || shop.restockRow.value.status !== 'buy') return;
+  const before = tiles.value.map((tile) => tile.item.id);
+  if (reducedMotion()) {
+    shop.restock();
+    return;
+  }
+  sweeping.value = true;
+  await new Promise((resolve) => setTimeout(resolve, SWEEP_MS));
+  const restocked = shop.restock();
+  sweeping.value = false;
+  if (!restocked) return;
+  arrived.value = tiles.value.map((tile) => tile.item.id).filter((id) => !before.includes(id));
+  setTimeout(() => (arrived.value = []), ARRIVE_MS);
+}
 
 const restockUsed = computed(() => shop.restockRow.value.status === 'used' || shop.restockRow.value.status === 'pinned');
 
@@ -100,12 +125,13 @@ function buyPicked() {
 <template>
   <div class="shop-wares">
     <SectionTitle class="week-head" title="Weekly shop" :aside="`${shop.daysLeft.value}d left`"><CalendarDays :size="20" class="section-icon" /></SectionTitle>
-    <div class="shop-week item-list">
+    <div class="shop-week item-list" :class="{ restocking: sweeping || arrived.length }">
       <ShopItemRow
         v-for="(tile, index) in tiles"
         :key="tile.item.id"
         class="shop-week-row"
-        :class="{ out: !!tile.label }"
+        :class="{ out: !!tile.label, 'sweep-out': sweeping && !tile.pinned, 'sweep-in': arrived.includes(tile.item.id) }"
+        :style="{ '--i': index }"
         :item="tile.item"
         :seed="index"
         tagged
@@ -123,7 +149,7 @@ function buyPicked() {
         class="shop-restock-key"
         :class="{ short: shop.restockRow.value.status === 'short' }"
         :disabled="shop.restockRow.value.status !== 'buy'"
-        @click="shop.restock()"
+        @click="restock"
       >
         <RefreshCw :size="14" aria-hidden="true" />Restock
         <span v-if="!restockUsed" class="price" :aria-label="`${shop.restockRow.value.price} ${shop.restockRow.value.currency}`"><StatIcon :name="shop.restockRow.value.currency" :size="13" />{{ shop.restockRow.value.price }}</span>
@@ -193,6 +219,33 @@ function buyPicked() {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* The restock's sweep (3B): rows leave to the left and arrive from the right,
+   a beat apart; nothing in the list takes a tap meanwhile. */
+.shop-week.restocking {
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.sweep-out {
+  animation: sweep-out 0.3s calc(var(--i) * 0.04s) ease-in forwards;
+}
+
+.sweep-in {
+  animation: sweep-in 0.38s calc(var(--i) * 0.07s) cubic-bezier(0.2, 1.3, 0.5, 1) both;
+}
+
+@keyframes sweep-out {
+  to {
+    transform: translateX(-110%);
+  }
+}
+
+@keyframes sweep-in {
+  from {
+    transform: translateX(110%);
+  }
 }
 
 .catalog-head {

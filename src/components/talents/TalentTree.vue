@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { TALENT_DEFS, TALENT_SHOOTS, talentMaxRank, talentRanksInShoot, talentRank } from '../../game-engine';
-import type { TalentDef, TalentShoot } from '../../game-engine';
+import type { TalentDef, TalentId, TalentShoot } from '../../game-engine';
+import { useTalentFx } from '../../composables/useTalentFx';
 import { useCharacterStore } from '../../store/characterStore';
 import { useTabStore } from '../../store/tabStore';
 import TalentCell from './TalentCell.vue';
@@ -14,7 +15,10 @@ import { SHOOT_LOOK, talentState } from './talentDisplay';
 // ranks. Three plinths at the foot pick the shoot, in thumb reach. It opens
 // scrolled to the bottom, the first node. Tapping a node opens its popup
 // (TalentNodeModal). TalentSection puts it on the page on a phone, in a modal on
-// a wider screen.
+// a wider screen. When the popup closes, the tree plays what its buys set off
+// (useTalentFx; docs/mockups/spend-feedback-2.html): a node's last rank shows it
+// Mastered, then a light runs along the trunk or branch from the node that opened
+// each new node, which stays drawn locked until the light reaches it and it pops open.
 const characterStore = useCharacterStore();
 const tabStore = useTabStore();
 const character = computed(() => characterStore.character);
@@ -26,7 +30,51 @@ function busiestShoot(): TalentShoot {
 const shoot = ref<TalentShoot>(busiestShoot());
 const selected = ref<TalentDef | null>(null);
 
-const stateOf = (def: TalentDef) => talentState(character.value, def);
+const fx = useTalentFx();
+/** Nodes a buy opened, drawn locked until their light arrives. */
+const held = ref<TalentId[]>([]);
+const masteredId = ref<TalentId | null>(null);
+const opening = ref<TalentId[]>([]);
+/** The trunk halves and branches the light is running along: `<node>:up`, `<node>:down`, `br:<offshoot>`. */
+const flowing = ref<string[]>([]);
+
+const stateOf = (def: TalentDef) => (fx.opened.value.includes(def.id) || held.value.includes(def.id) ? 'locked' : talentState(character.value, def));
+const fxOf = (def: TalentDef) => (masteredId.value === def.id ? 'mastered' : opening.value.includes(def.id) ? 'opening' : null);
+
+const MASTERED_MS = 1300;
+const FLOW_MS = 650;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The way to `id` from the node that opened it: an offshoot's branch, or the trunk from the main node below. */
+function wayTo(id: TalentId): string[] {
+  const def = TALENT_DEFS.find((entry) => entry.id === id);
+  if (!def) return [];
+  if (def.kind === 'offshoot') return [`br:${id}`];
+  const climb = TALENT_DEFS.filter((other) => other.shoot === def.shoot && other.kind === 'main').concat(TALENT_DEFS.filter((other) => other.shoot === def.shoot && other.kind === 'top'));
+  const below = climb[climb.findIndex((other) => other.id === id) - 1];
+  return below ? [`${below.id}:up`, `${id}:down`] : [];
+}
+
+async function playBuys() {
+  const { opened, mastered } = fx.take();
+  held.value = opened;
+  if (mastered) {
+    masteredId.value = mastered;
+    setTimeout(() => masteredId.value === mastered && (masteredId.value = null), 2700);
+    if (opened.length) await wait(MASTERED_MS);
+  }
+  if (!opened.length) return;
+  flowing.value = opened.flatMap(wayTo);
+  await wait(FLOW_MS);
+  held.value = [];
+  opening.value = opened;
+  await wait(900);
+  flowing.value = [];
+  opening.value = [];
+}
+watch(selected, (now, was) => {
+  if (was && !now) playBuys();
+});
 
 interface Row {
   node: TalentDef;
@@ -85,22 +133,23 @@ const ROOT_X: Record<TalentShoot, number> = { damage: 61, tank: 183, support: 30
     <div ref="tree" class="talent-tree">
       <div class="trunk">
         <div v-for="row in rows" :key="row.node.id" class="trunk-row">
-          <span v-if="row.hasUp" class="seg up" :class="{ lit: row.litUp }" />
-          <span class="seg down" :class="{ lit: row.litDown }" />
+          <span v-if="row.hasUp" class="seg up" :class="{ lit: row.litUp, flow: flowing.includes(`${row.node.id}:up`) }" />
+          <span class="seg down" :class="{ lit: row.litDown, flow: flowing.includes(`${row.node.id}:down`) }" />
           <template v-for="side in (['left', 'right'] as const)" :key="side">
             <template v-if="row[side]">
-              <span class="br" :class="[side === 'right' ? 'r' : 'l', { lit: row.litBranch }]" />
+              <span class="br" :class="[side === 'right' ? 'r' : 'l', { lit: row.litBranch, flow: flowing.includes(`br:${row[side]!.id}`) }]" />
               <TalentCell
                 :def="row[side]!"
                 :state="stateOf(row[side]!)"
                 :rank="talentRank(character, row[side]!.id)"
                 :max="talentMaxRank(character, row[side]!)"
                 :place="side === 'right' ? 'rgt' : 'lft'"
+                :fx="fxOf(row[side]!)"
                 @pick="selected = row[side]!"
               />
             </template>
           </template>
-          <TalentCell :def="row.node" :state="stateOf(row.node)" :rank="talentRank(character, row.node.id)" :max="talentMaxRank(character, row.node)" place="mid" @pick="selected = row.node" />
+          <TalentCell :def="row.node" :state="stateOf(row.node)" :rank="talentRank(character, row.node.id)" :max="talentMaxRank(character, row.node)" place="mid" :fx="fxOf(row.node)" @pick="selected = row.node" />
         </div>
       </div>
     </div>
@@ -183,6 +232,67 @@ const ROOT_X: Record<TalentShoot, number> = { damage: 61, tank: 183, support: 30
 .br.l {
   right: calc(50% + 26px);
   width: calc((100% - 96px) / 4);
+}
+
+/* The light to a node a buy opened: brass runs up the trunk (the lower node's
+   upper half, then the opened one's lower half) or out along the branch, and fades. */
+.seg.flow::after,
+.br.flow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--brass);
+  box-shadow: 0 0 6px var(--brass);
+}
+
+.seg.flow::after {
+  transform-origin: bottom;
+  animation:
+    flow-y 0.3s ease-in both,
+    flow-out 0.35s 0.7s forwards;
+}
+
+.seg.down.flow::after {
+  animation-delay: 0.3s, 0.7s;
+}
+
+.br.flow::after {
+  animation:
+    flow-x 0.45s ease-in both,
+    flow-out 0.35s 0.7s forwards;
+}
+
+.br.r.flow::after {
+  transform-origin: left;
+}
+
+.br.l.flow::after {
+  transform-origin: right;
+}
+
+@keyframes flow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes flow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes flow-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg.flow::after,
+  .br.flow::after {
+    animation: flow-out 0.35s 0.7s forwards;
+  }
 }
 
 .talent-foot {

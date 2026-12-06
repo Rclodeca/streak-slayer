@@ -2,13 +2,21 @@
 
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
 import { ITEM_CATALOG, createCharacter, createRng, dailyPeriodKey, weekDaysLeft, weekStartOf } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import ShopWares from './ShopWares.vue';
+
+/** Presses Restock and waits out the rows' sweep. */
+async function restock(wrapper: ReturnType<typeof mount>) {
+  vi.useFakeTimers();
+  await wrapper.find('.shop-restock-key').trigger('click');
+  await vi.advanceTimersByTimeAsync(1000);
+  vi.useRealTimers();
+}
 
 enableAutoUnmount(afterEach);
 
@@ -122,11 +130,11 @@ describe('ShopWares', () => {
     const wrapper = mount(ShopWares);
     const key = () => wrapper.find('.shop-restock-key');
     expect(key().find('.price').attributes('aria-label')).toBe('250 gold');
-    await key().trigger('click');
+    await restock(wrapper);
     expect(useCharacterStore().character.gold).toBe(99750);
     expect(key().find('.price').attributes('aria-label')).toBe('15 gems');
     expect(key().attributes('disabled')).toBeUndefined();
-    await key().trigger('click');
+    await restock(wrapper);
     expect(accountStore.account.gems).toBe(15);
     expect(key().attributes('disabled')).toBeDefined();
     expect(key().text()).toBe('Restock');
@@ -166,7 +174,7 @@ describe('ShopWares', () => {
       accountStore.account.gems = 30;
       accountStore.setWeeklyStock({ ...accountStore.account.weeklyStock!, wares: accountStore.account.weeklyStock!.wares.map((w) => (w.itemId === epicA.id ? { ...w, pinned: true as const } : w)) });
       const wrapper = mount(ShopWares);
-      await wrapper.find('.shop-restock-key').trigger('click');
+      await restock(wrapper);
       expect(wrapper.findAll('.shop-week-row')[0].attributes('data-item')).toBe(epicA.id);
       expect(wrapper.findAll('.shop-week-row')[0].find('.pin-strip').exists()).toBe(true);
       expect(wrapper.findAll('.shop-week-row')).toHaveLength(4);

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { characterGold, talentMaxRank, talentRank } from '../../game-engine';
 import type { TalentDef } from '../../game-engine';
 import { useTalentPurchase } from '../../composables/useTalentPurchase';
 import { useCharacterStore } from '../../store/characterStore';
 import Modal from '../ui/Modal.vue';
+import PixelBurst from '../ui/PixelBurst.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import { TALENT_LOOK, talentAmount, talentDescription, talentState } from './talentDisplay';
 
@@ -16,6 +17,9 @@ import { TALENT_LOOK, talentAmount, talentDescription, talentState } from './tal
 // The key is the Shop's buy key (docs/mockups/talent-learn.html), so a price
 // reads the same everywhere: the gold, then the rune (docs/mockups/
 // talent-points.html, Runes · Quiet), with what the hero holds over it.
+// A rank landing flares the socket, slams its pip in and rolls the numbers over
+// (docs/mockups/spend-feedback.html, 2A); the last rank closes the popup instead,
+// and the tree shows the node Mastered (TalentTree).
 const props = defineProps<{ def: TalentDef | null }>();
 const emit = defineEmits<{ close: [] }>();
 const characterStore = useCharacterStore();
@@ -35,8 +39,16 @@ const open = computed(() => !full.value && state.value !== 'locked');
 const shortGold = computed(() => open.value && gold.value < price.value);
 const shortRune = computed(() => open.value && purchase.points.value < 1);
 
+// Bumped per rank learned, to replay the flare.
+const learned = ref(0);
+watch(
+  () => props.def?.id,
+  () => (learned.value = 0),
+);
 function learn() {
-  if (props.def) purchase.buy(props.def.id);
+  if (!props.def || !purchase.buy(props.def.id)) return;
+  if (full.value) emit('close');
+  else learned.value++;
 }
 </script>
 
@@ -44,21 +56,24 @@ function learn() {
   <Modal :model-value="def !== null" purse title="Talent" max-width="360px" @update:model-value="emit('close')">
     <div v-if="def && look" class="talent-popup">
       <div class="nhead n" :class="state">
-        <span class="sock" :style="{ '--c': look.color }"><component :is="look.icon" :size="28" aria-hidden="true" /></span>
+        <span class="sock-wrap">
+          <span :key="learned" class="sock" :class="{ flare: learned }" :style="{ '--c': look.color }"><component :is="look.icon" :size="28" aria-hidden="true" /></span>
+          <PixelBurst v-if="learned" :key="learned" :color="look.color" :count="16" :spread="56" />
+        </span>
         <div class="rt">
           <span class="nm">{{ def.name }}</span>
-          <span class="pips" aria-hidden="true"><i v-for="n in max" :key="n" class="pip" :class="{ lit: n <= rank }" /></span>
+          <span class="pips" aria-hidden="true"><i v-for="n in max" :key="`${n}-${n === rank ? learned : 0}`" class="pip" :class="{ lit: n <= rank, new: learned && n === rank }" /></span>
         </div>
       </div>
       <p class="desc">{{ talentDescription(def) }}</p>
       <div class="plates">
         <div class="plate now">
           <small>Now · {{ rank }}/{{ max }}</small>
-          <span>{{ talentAmount(def, rank) }}</span>
+          <span :key="rank" :class="{ roll: learned }">{{ talentAmount(def, rank) }}</span>
         </div>
         <div class="plate next" :class="{ done: full }">
           <small>Next · {{ Math.min(rank + 1, max) }}/{{ max }}</small>
-          <span>{{ full ? '—' : talentAmount(def, rank + 1) }}</span>
+          <span :key="rank" :class="{ roll: learned }">{{ full ? '—' : talentAmount(def, rank + 1) }}</span>
         </div>
       </div>
       <button type="button" class="learn shop-buy" :class="{ spent: full }" :disabled="!canLearn" @click="learn">
@@ -89,6 +104,54 @@ function learn() {
   width: 60px;
   height: 60px;
   color: var(--c);
+}
+
+.sock-wrap {
+  position: relative;
+  flex: none;
+}
+
+/* A rank landing (2A): the socket flares, its pip slams in, the numbers roll over. */
+.sock.flare {
+  animation: flare 0.55s;
+}
+
+.pip.new {
+  animation: pip-in 0.4s cubic-bezier(0.2, 1.8, 0.5, 1);
+}
+
+.plate .roll {
+  display: inline-block;
+  animation: roll 0.4s 0.1s both;
+}
+
+@keyframes flare {
+  30% {
+    filter: brightness(2.2);
+    transform: scale(1.1);
+  }
+}
+
+@keyframes pip-in {
+  from {
+    transform: scale(2.2);
+    filter: brightness(2);
+  }
+}
+
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sock.flare,
+  .pip.new,
+  .plate .roll {
+    animation: none;
+  }
 }
 
 .rt {

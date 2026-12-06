@@ -57,9 +57,11 @@ function toggle() {
 // Greyed out when there's nothing to undo (see useUndoCheck for when that is).
 const { canUndo, undo } = useUndoCheck();
 
+// The foot card says it was taken back (docs/mockups/spend-feedback-2.html, 4).
 function undoCheck() {
   open.value = false;
-  undo();
+  const name = undo();
+  if (name) toast.show({ icon: 'reflect', title: name, text: 'Check undone', tone: 'var(--icon-steel)' });
 }
 
 function openLog() {

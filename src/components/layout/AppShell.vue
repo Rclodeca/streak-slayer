@@ -39,6 +39,7 @@ import LevelUpPopup from '../ui/LevelUpPopup.vue';
 import EnchantReveal from '../shop/EnchantReveal.vue';
 import ServiceDonePopup from '../shop/ServiceDonePopup.vue';
 import ItemBoughtReveal from '../shop/ItemBoughtReveal.vue';
+import LookBoughtReveal from '../shop/LookBoughtReveal.vue';
 import GainPopup from '../ui/GainPopup.vue';
 import GameToast from '../ui/GameToast.vue';
 import BossSkillPopup from '../boss/BossSkillPopup.vue';
@@ -140,6 +141,7 @@ watch(
     <EnchantReveal />
     <ServiceDonePopup />
     <ItemBoughtReveal />
+    <LookBoughtReveal />
     <GameToast><GainPopup /></GameToast>
     <QuestMissPopup />
     <BossSkillPopup />

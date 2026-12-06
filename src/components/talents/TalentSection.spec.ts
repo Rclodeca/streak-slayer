@@ -2,7 +2,7 @@
 
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { talentRank } from '../../game-engine';
 import type { TalentId } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
@@ -174,14 +174,22 @@ describe('TalentSection', () => {
       expect(node(wrapper, 'Might').findAll('.pip.lit')).toHaveLength(1);
     });
 
-    it('opens the next node once the one before has a rank', async () => {
+    it('opens the next node once the one before has a rank, lighting the way to it as the popup closes', async () => {
+      vi.useFakeTimers();
       heroAt(9);
       const wrapper = mountSection();
       expect(node(wrapper, 'Precision').classes()).toContain('locked');
       await node(wrapper, 'Might').find('button').trigger('click');
       q('.talent-popup .learn')!.click();
       await wrapper.vm.$nextTick();
+      expect(node(wrapper, 'Precision').classes()).toContain('locked');
+      q('.modal-close')!.click();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('.seg.flow').exists()).toBe(true);
+      await vi.advanceTimersByTimeAsync(700);
       expect(node(wrapper, 'Precision').classes()).toContain('open');
+      expect(node(wrapper, 'Precision').find('.node').classes()).toContain('opening');
+      vi.useRealTimers();
     });
 
     it('greys Learn out for a locked node', async () => {

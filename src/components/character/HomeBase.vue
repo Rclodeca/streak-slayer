@@ -5,11 +5,14 @@ import type { Habit } from '../../game-engine';
 import { useCenteredArt } from '../../composables/useCenteredArt';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { usePrestige } from '../../composables/usePrestige';
+import { useSkinUnveil } from '../../composables/useSkinUnveil';
 import { useSkins } from '../../composables/useSkins';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
 import { baseSpriteUrl } from '../ui/spriteUrl';
+import LookPennant from '../ui/LookPennant.vue';
+import PixelBurst from '../ui/PixelBurst.vue';
 import PrestigeNumeral from '../ui/PrestigeNumeral.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import { HERO_STAGE_CANVAS } from './heroArt';
@@ -30,6 +33,8 @@ import { HERO_STAGE_CANVAS } from './heroArt';
 // and keeps the hero. The offset is snapped to whole CSS px, so on a phone of an
 // odd width the art pixels still land on whole device pixels. Tapping the scene
 // scrolls the page down to its wardrobe (WardrobeSection), where looks are worn.
+// A home base or hero look put on since the tab was last up plays in here
+// (useSkinUnveil): the room wipes over the old one, the hero puffs into the new look.
 const baseUrl = import.meta.env.BASE_URL;
 const ART_W = 432;
 const ART_H = 232;
@@ -44,6 +49,12 @@ const gems = computed(() => accountStore.account.gems);
 // The worn home base and hero skins (the debug menu can swap the room for testing).
 const skins = useSkins();
 const roomUrl = computed(() => `${baseUrl}sprites/${skins.homeArt.value}.png`);
+const unveil = useSkinUnveil();
+const slots = () => ['home' as const, skins.heroClass.value];
+unveil.watchPlace(slots);
+const roomUnveil = computed(() => unveil.active.value.home ?? null);
+const heroUnveil = computed(() => unveil.active.value[skins.heroClass.value] ?? null);
+const pennant = unveil.pennantFor(slots);
 
 // The longest streak running now, and whose it is.
 const bestStreak = computed(() =>
@@ -69,8 +80,11 @@ const offset = useCenteredArt(frame, ART_W);
     >
       <button type="button" class="home-art" aria-label="Wardrobe" @click="showWardrobe">
         <img class="home-room" :src="roomUrl" alt="" />
-        <img class="home-hero" :src="baseSpriteUrl(skins.heroArt.value)" alt="" />
+        <img v-if="roomUnveil" :key="roomUnveil.key" class="home-room unveil-wipe" :src="`${baseUrl}sprites/${roomUnveil.from}.png`" alt="" />
+        <img :key="heroUnveil?.key ?? 0" class="home-hero" :class="{ 'unveil-pop': heroUnveil }" :src="baseSpriteUrl(skins.heroArt.value)" alt="" />
+        <span v-if="heroUnveil" :key="heroUnveil.key" class="home-hero home-puff"><PixelBurst color="#d2bb85" :count="20" :spread="70" /></span>
       </button>
+      <LookPennant v-if="pennant?.name" :key="pennant.key" class="home-pennant" :name="pennant.name" />
       <div class="home-name plate" :class="mark && ['titled', mark.rarity]">
         <h2 class="home-heading">
           <span class="home-who">
@@ -153,6 +167,46 @@ const offset = useCenteredArt(frame, ART_W);
   bottom: 30px;
   width: var(--hero-size);
   height: var(--hero-size);
+}
+
+/* A look put on (useSkinUnveil): the old room wipes away from the left; the hero
+   pops back in from a puff of dust. */
+.unveil-wipe {
+  animation: unveil-wipe 0.9s 0.15s ease-in-out both;
+}
+
+.unveil-pop {
+  animation: unveil-pop 0.45s 0.18s cubic-bezier(0.2, 1.8, 0.5, 1) both;
+}
+
+.home-pennant {
+  top: calc(6px + env(safe-area-inset-top, 0px));
+}
+
+@keyframes unveil-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes unveil-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unveil-wipe {
+    display: none;
+  }
+
+  .unveil-pop {
+    animation: none;
+  }
 }
 
 /* Dark plates, the same in every theme (the scene is always night): near-black

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Spend feedback</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Five actions that today land silently: buying a look, learning a talent rank, restocking, undoing a check, wearing a look. Pixel-cut on Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 2000px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+section { margin: 0 0 56px; }
+section > h2 { text-align: center; margin: 0 0 4px; font: 700 18px 'Cinzel', serif; letter-spacing: .16em; color: #f1dca6; text-transform: uppercase; }
+section > .sub { text-align: center; margin: 0 auto 14px; max-width: 680px; font-size: 14px; color: #8f8b80; }
+.bar { display: flex; justify-content: center; gap: 8px; margin: 0 0 18px; }
+.bar button { min-height: 40px; padding: 0 14px; border: 0; background: #2a2f3e; color: #ece8de; font: 700 12px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; }
+.bar button.on { background: #3a3120; color: #f1dca6; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.opt > h3 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 340px; font-size: 14px; text-align: center; color: #8f8b80; min-height: 58px; }
+.replay { min-height: 36px; padding: 0 14px; border: 0; background: #2a2f3e; color: #b8b6b0; font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --gold: #f0c64e; --gem: #5fcfe0; --rune: #9fb8ff; --phys: #e0704f; --hp: #e0505a;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --well-hi: #1a1f2b; --well-lo: #040508;
+  --r: var(--gem);
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 1px 3px, 1px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 1px) calc(100% - 3px), calc(100% - 1px) calc(100% - 1px), calc(100% - 3px) calc(100% - 1px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 340px; height: 620px; overflow: hidden; border-radius: 30px; border: 1px solid #000; background: var(--bg); color: var(--text);
+}
+
+/* scene (home base / arena) with the purse over it */
+.scene { position: relative; width: 100%; aspect-ratio: 216 / 116; overflow: hidden; background: #000; }
+.scene > img.bg, .scene > img.bg2 { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene > img.bg2 { clip-path: inset(0 100% 0 0); }
+.scene .edge { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #fff; box-shadow: 0 0 12px 4px var(--r); opacity: 0; }
+.hero { position: absolute; left: 50%; bottom: 6px; width: 100px; height: 100px; margin-left: -50px; }
+.hero.popin { animation: popin .45s cubic-bezier(.2,1.8,.5,1); }
+.hero.flash { animation: flash .35s; }
+@keyframes popin { from { transform: translateY(10px) scale(.6); } }
+@keyframes flash { 50% { filter: brightness(4) saturate(0); } }
+.purse { position: absolute; top: 12px; right: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.purse svg { width: 14px; height: 14px; }
+.purse .sep { width: 2px; height: 14px; background: #1d2230; margin: 0 2px; }
+.purse.hit { animation: hit .45s; }
+@keyframes hit { 30% { transform: scale(1.12); color: #ff9a7a; } }
+.gem { color: var(--gem); } .gold { color: var(--gold); } .rune { color: var(--rune); }
+
+.body { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.cap { margin: 4px 0 4px; font: 700 11px 'Cinzel', serif; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+.filler { height: 54px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); opacity: .55; }
+
+/* bottom tabs */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; padding-bottom: 6px; display: flex; background: #0c0f16; box-shadow: inset 0 2px 0 #1d2333; z-index: 2; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dim); font: 700 9px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.tab svg { width: 19px; height: 19px; }
+.tab.cur { color: var(--ink); }
+
+/* sheets + popups */
+.dim { position: absolute; inset: 0; z-index: 3; background: rgba(0,0,0,.6); transition: opacity .25s; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 10px 16px 22px; background: var(--card);
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% 100%, 0 100%);
+  box-shadow: inset 0 3px 0 var(--hi); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: transform .3s cubic-bezier(.5,0,.75,0); }
+.phone.closed .sheet { transform: translateY(105%); }
+.phone.closed .dim { opacity: 0; pointer-events: none; }
+.grab { width: 40px; height: 4px; background: #4a5470; margin-bottom: 8px; }
+.frame { position: relative; display: grid; place-items: center; overflow: hidden; clip-path: var(--px3); background: radial-gradient(circle at 50% 55%, #1d3a44 0, #07070e 80%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 70%, #000), inset 4px 4px 0 rgba(0,0,0,.5), inset -4px -4px 0 color-mix(in srgb, var(--r) 40%, #000); }
+.frame.sq { width: 120px; height: 120px; } .frame.sq img { width: 112px; height: 112px; }
+.frame.wide { width: 288px; height: 155px; } .frame.wide img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.name { font: 700 1.2rem 'Alegreya', serif; color: var(--ink); margin-top: 8px; }
+.kind { font: 700 10px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--r); }
+.acts { align-self: stretch; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.b { position: relative; width: 100%; min-height: 48px; border: 0; clip-path: var(--px2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; }
+.b .p { display: inline-flex; align-items: center; gap: 4px; font: 700 15px 'Alegreya', serif; letter-spacing: 0; text-transform: none; }
+.b .p svg { width: 13px; height: 13px; }
+.b .sp { width: 2px; height: 16px; background: rgba(255,255,255,.12); }
+.buy { background: #202a40; color: var(--ink); box-shadow: inset 0 2px 0 #3d4a6e, inset 0 -3px 0 #0e1422; }
+.buy:active { box-shadow: inset 0 3px 0 #0e1422; }
+.stone { background: #0a0c12; color: var(--dim); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); }
+
+/* reveal (as ItemBoughtReveal) */
+.reveal { position: absolute; inset: 0; z-index: 7; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(2,3,6,.86); text-align: center; }
+.reveal.on { display: flex; animation: fade-in .2s; }
+@keyframes fade-in { from { opacity: 0; } }
+.rays { position: absolute; top: 50%; left: 50%; width: 560px; height: 560px; margin: -320px 0 0 -280px; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--r) 60%, transparent) 0 6deg, transparent 6deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.kick { position: relative; font: 700 11px 'Cinzel', serif; letter-spacing: .3em; color: var(--brass); text-transform: uppercase; animation: up .4s .35s both; }
+.reveal .frame { animation: drop .5s cubic-bezier(.2,1.6,.5,1) both; }
+.reveal .frame.sq { width: 140px; height: 140px; } .reveal .frame.sq img { width: 128px; height: 128px; }
+@keyframes drop { from { transform: translateY(-60px) scale(.6); opacity: 0; } }
+.reveal .name, .reveal .kind { position: relative; animation: up .4s .25s both; }
+.reveal .worn { position: relative; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px 'Alegreya Sans'; color: var(--text); animation: up .4s .45s both; }
+.reveal .worn svg { width: 14px; height: 14px; }
+.reveal .b { width: 200px; margin-top: 18px; background: #2a2f3e; color: var(--ink); box-shadow: inset 0 2px 0 #4a5268, inset 0 -3px 0 #12151d; animation: up .4s .6s both; }
+@keyframes up { from { transform: translateY(8px); opacity: 0; } }
+
+/* foot card (as GameToast) */
+.card { position: absolute; left: 10px; right: 10px; bottom: 66px; z-index: 8; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; background: #141925; clip-path: var(--px3); box-shadow: inset 0 2px 0 #2a3247, inset 0 -2px 0 #070910; transform: translateY(20px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.card.on { transform: none; opacity: 1; }
+.card .th { flex: none; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; clip-path: var(--px2); background: #07070e; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c, var(--r)) 60%, #000); color: var(--c, var(--r)); }
+.card .th img { width: 40px; height: 40px; object-fit: cover; }
+.card .th svg { width: 22px; height: 22px; }
+.card .t { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.card .k { font: 700 9.5px 'Cinzel', serif; letter-spacing: .18em; color: var(--brass); text-transform: uppercase; }
+.card .nm { font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.card .su { font-size: 12.5px; color: var(--text); }
+
+/* a top banner over the scene */
+.pennant { position: absolute; top: 46px; left: 50%; z-index: 5; transform: translate(-50%, -14px); opacity: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 16px 8px; background: #141925; clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--r) 70%, #000); transition: opacity .25s, transform .3s cubic-bezier(.2,1.6,.5,1); }
+.pennant.on { opacity: 1; transform: translate(-50%, 0); }
+.pennant small { font: 700 9px 'Cinzel', serif; letter-spacing: .22em; color: var(--r); text-transform: uppercase; }
+.pennant b { font: 700 15px 'Alegreya', serif; color: var(--ink); }
+
+/* bits */
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+.bit { position: absolute; width: 5px; height: 5px; }
+.fly { position: absolute; z-index: 9; color: var(--rune); }
+.fly svg { width: 22px; height: 22px; }
+
+/* talents */
+.tree { padding: 70px 18px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 18px; justify-items: center; }
+.node { position: relative; width: 58px; height: 58px; display: grid; place-items: center; clip-path: var(--px3); background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 35%, #0a0a14) 0, #07070e 82%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, #000), inset 3px 3px 0 rgba(0,0,0,.5); color: var(--c); }
+.node svg { width: 26px; height: 26px; }
+.node.off { filter: grayscale(1) brightness(.5); }
+.nwrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nrank { font: 700 11px 'Alegreya', serif; color: var(--text); }
+.ring { position: absolute; left: 50%; top: 29px; width: 58px; height: 58px; margin: -29px 0 0 -29px; border: 3px solid var(--c); clip-path: var(--px3); animation: ring .7s forwards; pointer-events: none; }
+@keyframes ring { to { transform: scale(2.2); opacity: 0; } }
+.plus { position: absolute; top: -6px; right: -16px; font: 800 14px 'Alegreya Sans'; color: var(--brass); animation: plus 1.2s forwards; }
+@keyframes plus { from { transform: translateY(6px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-22px); opacity: 0; } }
+.pop { position: absolute; left: 14px; right: 14px; top: 150px; z-index: 4; padding: 14px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); transition: opacity .25s, transform .25s; }
+.phone.closed .pop { opacity: 0; transform: scale(.94); pointer-events: none; }
+.pop .ttl { text-align: center; font: 700 11px 'Cinzel', serif; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; margin-bottom: 10px; }
+.nhead { display: flex; align-items: center; gap: 12px; }
+.nhead .node { --c: var(--phys); width: 64px; height: 64px; }
+.nhead .node.flare { animation: flare .6s; }
+@keyframes flare { 30% { filter: brightness(2.2); transform: scale(1.1); } }
+.nhead .nm { font: 700 18px 'Alegreya', serif; color: var(--ink); }
+.pips { display: flex; gap: 4px; margin-top: 4px; }
+.pip { width: 14px; height: 8px; background: #0a0c12; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #222838; }
+.pip.lit { background: var(--brass); box-shadow: inset 0 1px 0 #f6e4b5, inset 0 -1px 0 #7a6636; }
+.pip.new { animation: pipin .4s cubic-bezier(.2,1.8,.5,1); }
+@keyframes pipin { from { transform: scale(2.2); filter: brightness(2); } }
+.stamp { display: inline-block; margin-left: 8px; font: 700 10px 'Cinzel', serif; letter-spacing: .16em; color: var(--brass); text-transform: uppercase; animation: stampin .35s cubic-bezier(.3,1.8,.6,1) both; }
+@keyframes stampin { from { transform: scale(2.4); opacity: 0; } }
+.desc { margin: 10px 0; font-size: 13.5px; }
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.plate { padding: 6px 8px; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); display: flex; flex-direction: column; }
+.plate small { font: 700 9px 'Cinzel', serif; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+.plate span { font: 700 17px 'Alegreya', serif; color: var(--ink); }
+.plate.roll span { animation: roll .4s; }
+@keyframes roll { from { transform: translateY(-10px); opacity: 0; color: var(--brass); } }
+.pop .b { margin-top: 12px; }
+
+/* shop restock */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; perspective: 600px; }
+.ware { --r: var(--rare); position: relative; height: 128px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.ware.epic { --r: #b57be8; } .ware.relic { --r: #f08a3c; }
+.ware .s { width: 56px; height: 56px; display: grid; place-items: center; clip-path: var(--px3); background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) 40%, #0a0a14) 0, #07070e 82%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 70%, #000), inset 3px 3px 0 rgba(0,0,0,.5); }
+.ware .s img { width: 44px; height: 44px; }
+.ware .wn { font: 700 13px/1.1 'Alegreya', serif; color: var(--ink); text-align: center; }
+.ware .wp { display: inline-flex; align-items: center; gap: 4px; font: 700 13px 'Alegreya', serif; color: var(--ink); }
+.ware .wp svg { width: 11px; height: 11px; }
+.restock { margin-top: 6px; }
+.ware.flipout { animation: flipout .22s ease-in forwards; }
+.ware.flipin { animation: flipin .26s ease-out; }
+@keyframes flipout { to { transform: rotateY(90deg); } }
+@keyframes flipin { from { transform: rotateY(-90deg); } }
+.ware.slideout { animation: slideout .3s ease-in forwards; }
+.ware.slidein { animation: slidein .35s cubic-bezier(.2,1.3,.5,1); }
+@keyframes slideout { to { transform: translateX(-380px); } }
+@keyframes slidein { from { transform: translateX(380px); } }
+.ware.dust { animation: dust .3s forwards; }
+.ware.dropin { animation: dropin .45s cubic-bezier(.2,1.6,.5,1) both; }
+@keyframes dust { to { opacity: 0; transform: scale(.85); filter: brightness(2) blur(2px); } }
+@keyframes dropin { from { transform: translateY(-50px); opacity: 0; } }
+.fresh { position: absolute; left: 50%; top: 248px; z-index: 6; transform: translate(-50%, 0) rotate(-6deg) scale(2.2); opacity: 0; padding: 6px 14px; background: #3a3120; color: #f1dca6; clip-path: var(--px2); box-shadow: inset 0 2px 0 #66562f, inset 0 -2px 0 #1a1409; font: 700 13px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.fresh.on { animation: fresh 1.8s forwards; }
+@keyframes fresh { 0% { transform: translate(-50%, 0) rotate(-6deg) scale(2.2); opacity: 0; } 15% { transform: translate(-50%, 0) rotate(-6deg) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, 0) rotate(-6deg) scale(1); opacity: 0; } }
+
+/* undo */
+.fight { position: relative; height: 150px; background: linear-gradient(#141a26, #0a0d14); padding: 54px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.hp { display: flex; flex-direction: column; gap: 3px; }
+.hp small { display: flex; justify-content: space-between; font: 700 10px 'Cinzel', serif; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+.hp small b { font: 700 12px 'Alegreya', serif; letter-spacing: 0; color: var(--ink); }
+.hpbar { height: 12px; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo); overflow: hidden; }
+.hpbar i { display: block; height: 100%; background: var(--hp); box-shadow: inset 0 2px 0 rgba(255,255,255,.25); transition: width .8s ease-out; }
+.hpbar.exp i { background: #8fd16a; }
+.rewind { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(120,150,200,.18); opacity: 0; pointer-events: none; color: #cfe0ff; }
+.rewind svg { width: 54px; height: 54px; }
+.rewind.on { animation: rew .9s forwards; }
+@keyframes rew { 0% { opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 10px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.row .rn { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.row .rs { font-size: 12px; color: var(--dim); }
+.box { position: relative; width: 34px; height: 34px; display: grid; place-items: center; clip-path: var(--px2); background: #0a0c12; box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); color: var(--brass); }
+.box svg { width: 20px; height: 20px; transition: transform .3s cubic-bezier(.5,-0.6,.8,.4), opacity .3s; }
+.box.off svg { transform: scale(0) rotate(-30deg); opacity: 0; }
+.row.done { filter: brightness(.6); }
+.row.lift { animation: lift .6s; }
+@keyframes lift { 30% { filter: brightness(1.6); transform: translateX(-3px); } }
+.seal { position: absolute; right: 56px; top: 50%; margin-top: -15px; height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; background: #22304a; color: #cfe0ff; clip-path: var(--px2); box-shadow: inset 0 2px 0 #3f5580, inset 0 -2px 0 #0d1422; font: 700 11px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; transform: rotate(-6deg); animation: slam .35s cubic-bezier(.3,1.8,.6,1) both, fadeout .5s 2.2s forwards; }
+.seal svg { width: 13px; height: 13px; }
+@keyframes slam { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } }
+@keyframes fadeout { to { opacity: 0; } }
+.cog { position: absolute; top: 12px; left: 12px; z-index: 4; width: 34px; height: 34px; display: grid; place-items: center; background: #0a0c12; clip-path: var(--px2); color: var(--text); }
+.cog svg { width: 18px; height: 18px; }
+.menu { position: absolute; top: 50px; left: 12px; z-index: 6; width: 190px; padding: 6px; background: #141925; clip-path: var(--px3); box-shadow: inset 0 2px 0 #2a3247, inset 0 -2px 0 #070910; display: flex; flex-direction: column; gap: 2px; transition: opacity .2s, transform .2s; }
+.phone.closed .menu { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.mi { min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--text); display: flex; align-items: center; gap: 10px; font: 700 13px 'Alegreya Sans'; text-align: left; }
+.mi svg { width: 15px; height: 15px; }
+.mi.go { background: #202a40; color: var(--ink); clip-path: var(--px2); box-shadow: inset 0 2px 0 #3d4a6e; }
+.strip { position: absolute; top: 12px; left: 50%; z-index: 8; transform: translate(-50%, -8px); opacity: 0; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #141925; clip-path: var(--px2); box-shadow: inset 0 2px 0 #2a3247; font: 700 13px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: #cfe0ff; transition: opacity .2s, transform .2s; }
+.strip svg { width: 14px; height: 14px; }
+.strip.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* wardrobe */
+.looks { display: flex; gap: 8px; }
+.look { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 8px; border: 0; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); color: var(--text); font: 700 12px 'Alegreya Sans'; }
+.look img { width: 64px; height: 64px; }
+.look.worn { box-shadow: inset 0 0 0 2px var(--brass), inset 0 2px 0 var(--hi); }
+.tick { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; display: grid; place-items: center; background: #3a3120; color: #f1dca6; clip-path: var(--px2); }
+.tick svg { width: 12px; height: 12px; }
+.tick.glide { position: absolute; z-index: 9; transition: left .45s cubic-bezier(.4,1.4,.6,1), top .45s; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Spending, made to land</h1>
+  <p class="lede">Five things that happen silently today. Press the lit button in each phone to play it; Replay resets.</p>
+  <div id="sections"></div>
+</div>
+<script>
+const svg = (inner, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const I = {
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 3),
+  user: svg('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
+  gem: svg('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'),
+  rune: svg('<path d="M12 2 20 6.5v11L12 22l-8-4.5v-11Z"/><path d="M10 7v10"/><path d="m10 7 4 2.5-4 2.5 4 4"/>'),
+  swords: svg('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>'),
+  shield: svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'),
+  heart: svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+  cross: svg('<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>'),
+  undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),
+  rewind: svg('<polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/>'),
+  cog: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+  save: svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
+  book: svg('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
+  zap: svg('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
+  scroll: svg('<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'),
+  store: svg('<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/><path d="M2 7 6.4 2.6A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M2 7h20"/>'),
+};
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#a8841c" stroke-width="1.5"/></svg>';
+const spr = (p) => `../../public/sprites/${p}.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const rel = (ph, el) => { const a = ph.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }; };
+const tabs = (cur) => `<nav class="tabs">${[['Skills', I.zap], ['Quests', I.scroll], ['Shop', I.store], ['Talents', I.rune], ['Hero', I.user]].map(([t, i]) => `<span class="tab${t === cur ? ' cur' : ''}">${i}${t}</span>`).join('')}</nav>`;
+const fx = '<div class="fx"></div>';
+const footCard = (thumb, k, nm, su, c) => `<div class="card"><span class="th"${c ? ` style="--c:${c}"` : ''}>${thumb}</span><span class="t"><span class="k">${k}</span><span class="nm">${nm}</span><span class="su">${su}</span></span></div>`;
+function showCard(ph) { const c = ph.querySelector('.card'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 2800); }
+function tick(el, from, to, ms = 600) {
+  el.closest('.purse')?.classList.remove('hit'); void el.offsetWidth; el.closest('.purse')?.classList.add('hit');
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function burst(ph, at, color, n = 14, spread = 60) {
+  const box = ph.querySelector('.fx');
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('span'); d.className = 'bit'; d.style.background = color; d.style.left = `${at.x}px`; d.style.top = `${at.y}px`; box.appendChild(d);
+    const a = Math.random() * Math.PI * 2, r = spread * (.5 + Math.random() * .6);
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 550 + Math.random() * 250, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' });
+    setTimeout(() => d.remove(), 900);
+  }
+}
+
+/* ---------- 1. Buying a look ---------- */
+const SKINS = {
+  hero: { name: 'Ember Sage', kind: 'Cleric look', from: 'player/cleric', to: 'player/skins/mage-ember', gems: 90, scene: 'home/armory' },
+  arena: { name: 'Frozen Lake', kind: 'Arena', from: 'stage/arena6b', to: 'stage/skin-frozen-lake', gems: 150 },
+  home: { name: 'Library', kind: 'Home base', from: 'home/armory', to: 'home/library', gems: 90 },
+};
+const GEMS = 240;
+let SKIN = 'hero';
+const look = {
+  id: 'look', title: 'Buying a look', sub: 'The dearest buy in the game (90 or 150 gems). Today the popup just closes.',
+  keys: [['hero', 'Hero look'], ['arena', 'Arena'], ['home', 'Home base']], key: () => SKIN, setKey: (k) => { SKIN = k; },
+  opts: [
+    ['A', 'Reveal screen', 'The same screen as a rare item: rays, "Yours", the look in a big frame, Worn. Behind it, the look is already on.'],
+    ['B', 'Unveiled in place', 'The popup drops and the new look wipes over the old one right where it lives, with a pennant naming it. Shows it where you\'ll see it.'],
+    ['C', 'Foot card', 'The toast slides up: the look, its name, Worn. Quietest.'],
+  ],
+  build() {
+    const s = SKINS[SKIN], isHero = SKIN === 'hero', bg = isHero ? s.scene : s.from;
+    const art = isHero ? `<img class="hero" src="${spr(s.from)}" alt="">` : '';
+    const frame = (p) => `<span class="frame ${isHero ? 'sq' : 'wide'}"><img src="${spr(p)}" alt=""></span>`;
+    return `<div class="scene"><img class="bg" src="${spr(bg)}" alt=""><img class="bg2" src="${spr(isHero ? s.scene : s.to)}" alt=""><span class="edge"></span>${art}
+        <span class="purse"><span class="gem">${I.gem}</span><b data-gems>${GEMS}</b></span></div>
+      <div class="pennant"><small>New look</small><b>${s.name}</b></div>
+      <div class="body"><div class="cap">Looks</div><div class="filler"></div><div class="filler"></div></div>
+      ${tabs(isHero ? 'Hero' : 'Shop')}
+      <div class="dim"></div>
+      <div class="sheet"><span class="grab"></span>${frame(s.to)}<span class="name">${s.name}</span><span class="kind">${s.kind}</span>
+        <div class="acts"><button class="b buy" data-go>Buy <span class="p"><span class="gem">${I.gem}</span>${s.gems}</span></button><button class="b stone">Cancel</button></div></div>
+      <div class="reveal"><span class="rays"></span><span class="kick">Yours</span>${frame(s.to)}<span class="name">${s.name}</span><span class="kind">${s.kind}</span><span class="worn">${I.user}Worn</span><button class="b">Onward</button></div>
+      ${footCard(`<img src="${spr(s.to)}" alt="">`, 'Bought', s.name, 'Worn', 'var(--gem)')}${fx}`;
+  },
+  async play(ph, k) {
+    const s = SKINS[SKIN], isHero = SKIN === 'hero';
+    ph.classList.add('closed');
+    tick(ph.querySelector('[data-gems]'), GEMS, GEMS - s.gems);
+    const swap = () => { if (isHero) ph.querySelector('.hero').src = spr(s.to); else ph.querySelector('.bg').src = spr(s.to); };
+    await wait(320);
+    if (k === 'A') { swap(); ph.querySelector('.reveal').classList.add('on'); ph.querySelector('.reveal .b').onclick = () => ph.querySelector('.reveal').classList.remove('on'); }
+    if (k === 'C') { swap(); showCard(ph); }
+    if (k === 'B') {
+      if (isHero) {
+        const h = ph.querySelector('.hero'); burst(ph, rel(ph, h), '#5fcfe0', 20, 70); h.classList.add('flash'); await wait(170); swap(); h.classList.remove('flash'); h.classList.add('popin');
+      } else {
+        const b2 = ph.querySelector('.bg2'), e = ph.querySelector('.edge');
+        b2.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
+        e.animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
+        await wait(900); e.style.opacity = 0;
+      }
+      const p = ph.querySelector('.pennant'); p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 2400);
+    }
+  },
+};
+
+/* ---------- 2. Learning a talent rank ---------- */
+const talent = {
+  id: 'talent', title: 'Learning a talent rank', sub: 'A rune and 240 gold spent. Today the pips fill in and that\'s it.',
+  opts: [
+    ['A', 'Flare', 'The talent\'s socket flares, the new pip slams in, sparks fly and the Now and Next numbers roll over. The popup stays open for the next rank.'],
+    ['B', 'Rune set in', 'The rune lifts off the Learn key and arcs into the socket, which flares; the pip lights and "Rank 3" stamps beside the name.'],
+    ['C', 'Back to the tree', 'The popup closes and the node on the tree rings out, with +1 floating off it and its count ticking up.'],
+  ],
+  build() {
+    const nodes = [['swords', 'var(--phys)', '2/5', true], ['shield', '#9aa6b8', '1/5'], ['heart', '#6ad19a', '0/5', false, true], ['cross', '#f0c64e', '3/3'], ['swords', '#e0704f', '0/5', false, true], ['shield', '#9aa6b8', '0/5', false, true]];
+    return `<span class="purse"><span class="gold">${coin}</span><b data-gold>5,200</b><span class="sep"></span><span class="rune">${I.rune}</span><b data-runes>3</b></span>
+      <div class="tree">${nodes.map(([i, c, r, me, off]) => `<span class="nwrap"${me ? ' data-me' : ''}><span class="node${off ? ' off' : ''}" style="--c:${c}">${I[i]}</span><span class="nrank">${r}</span></span>`).join('')}</div>
+      ${tabs('Talents')}
+      <div class="dim"></div>
+      <div class="pop"><div class="ttl">Talent</div>
+        <div class="nhead"><span class="node">${I.swords}</span><div><span class="nm">Might</span><span class="stampslot"></span><div class="pips">${[1, 2, 3, 4, 5].map((n) => `<i class="pip${n <= 2 ? ' lit' : ''}"></i>`).join('')}</div></div></div>
+        <p class="desc">Strikes deal +3% damage a rank.</p>
+        <div class="plates"><div class="plate now"><small>Now · <em>2</em>/5</small><span>+6%</span></div><div class="plate next"><small>Next · <em>3</em>/5</small><span>+9%</span></div></div>
+        <button class="b buy" data-go>Learn <span class="p"><span class="gold">${coin}</span>240</span><span class="sp"></span><span class="p"><span class="rune">${I.rune}</span>1</span></button>
+      </div>${fx}`;
+  },
+  async play(ph, k) {
+    tick(ph.querySelector('[data-gold]'), 5200, 4960); ph.querySelector('[data-runes]').textContent = '2';
+    const sock = ph.querySelector('.nhead .node'), pip = ph.querySelectorAll('.pop .pip')[2];
+    const roll = () => {
+      const [now, next] = ph.querySelectorAll('.plate');
+      now.querySelector('em').textContent = 3; now.querySelector('span').textContent = '+9%';
+      next.querySelector('em').textContent = 4; next.querySelector('span').textContent = '+12%';
+      [now, next].forEach((p) => { p.classList.remove('roll'); void p.offsetWidth; p.classList.add('roll'); });
+    };
+    const light = () => { pip.classList.add('lit', 'new'); sock.classList.add('flare'); burst(ph, rel(ph, sock), '#e0704f', 16, 60); };
+    if (k === 'A') { light(); await wait(150); roll(); }
+    if (k === 'B') {
+      const from = rel(ph, ph.querySelector('[data-go] .rune')), to = rel(ph, sock);
+      const f = document.createElement('span'); f.className = 'fly'; f.innerHTML = I.rune; ph.querySelector('.fx').appendChild(f);
+      const midX = (from.x + to.x) / 2 + 60, midY = Math.min(from.y, to.y) - 40;
+      await f.animate([{ left: `${from.x - 11}px`, top: `${from.y - 11}px`, transform: 'scale(1)' }, { left: `${midX}px`, top: `${midY}px`, transform: 'scale(1.6)' }, { left: `${to.x - 11}px`, top: `${to.y - 11}px`, transform: 'scale(.6)' }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      f.remove(); light(); roll();
+      ph.querySelector('.stampslot').innerHTML = '<span class="stamp">Rank 3</span>';
+    }
+    if (k === 'C') {
+      ph.classList.add('closed'); await wait(260);
+      const me = ph.querySelector('[data-me]');
+      me.querySelector('.nrank').textContent = '3/5';
+      for (let i = 0; i < 2; i++) { const r = document.createElement('span'); r.className = 'ring'; r.style.setProperty('--c', 'var(--phys)'); me.appendChild(r); setTimeout(() => r.remove(), 800); await wait(160); }
+      const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+1'; me.appendChild(p);
+      burst(ph, rel(ph, me.querySelector('.node')), '#e0704f', 14, 50);
+    }
+  },
+};
+
+/* ---------- 3. Restocking the shop ---------- */
+const OLD = [['stormcaller-staff', 'Stormcaller Staff', '', 375], ['warded-longsword', 'Warded Longsword', '', 375], ['soul-lantern', 'Soul Lantern', 'epic', 1235], ['bulwark-plate', 'Bulwark Plate', '', 375]];
+const NEW = [['crystal-longbow', 'Crystal Longbow', '', 375], ['vampiric-fang', 'Vampiric Fang', 'epic', 1235], ['sages-codex', "Sage's Codex", '', 375], ['aegis-of-the-unbroken', 'Aegis of the Unbroken', 'relic', 4800]];
+const wareHtml = ([id, nm, r, p]) => `<span class="s"><img src="${spr(`items/${id}`)}" alt=""></span><span class="wn">${nm}</span><span class="wp">${coin}${fmt(p)}</span>`;
+const restock = {
+  id: 'restock', title: 'Restocking the shop', sub: 'Gold once a week, then gems. Today the four just swap.',
+  opts: [
+    ['A', 'Card flip', 'Each of the four flips over in turn and shows its new face. Quick and tidy.'],
+    ['B', 'Swept and laid out', 'The old four slide off to the left, the new four slide in from the right, and FRESH STOCK stamps over them.'],
+    ['C', 'Dust and drop', 'The old four burst into dust, and the new four drop into place one by one with a bounce.'],
+  ],
+  build() {
+    return `<div class="scene"><img class="bg" src="${spr('home/shop')}" alt=""><span class="purse"><span class="gold">${coin}</span><b data-gold>5,200</b></span></div>
+      <div class="body"><div class="cap">This week</div><div class="grid">${OLD.map((w) => `<div class="ware ${w[2]}">${wareHtml(w)}</div>`).join('')}</div>
+      <button class="b buy restock" data-go>Restock <span class="p"><span class="gold">${coin}</span>150</span></button></div>
+      <div class="fresh">Fresh stock</div>${tabs('Shop')}${fx}`;
+  },
+  async play(ph, k) {
+    tick(ph.querySelector('[data-gold]'), 5200, 5050);
+    const wares = [...ph.querySelectorAll('.ware')];
+    const set = (el, i) => { el.className = `ware ${NEW[i][2]}`; el.innerHTML = wareHtml(NEW[i]); };
+    if (k === 'A') for (const [i, el] of wares.entries()) { (async () => { el.classList.add('flipout'); await wait(220); set(el, i); el.classList.add('flipin'); })(); await wait(120); }
+    if (k === 'B') {
+      wares.forEach((el, i) => setTimeout(() => el.classList.add('slideout'), i * 70)); await wait(520);
+      wares.forEach((el, i) => setTimeout(() => { set(el, i); el.classList.add('slidein'); }, i * 70)); await wait(500);
+      ph.querySelector('.fresh').classList.add('on');
+    }
+    if (k === 'C') {
+      wares.forEach((el) => { el.classList.add('dust'); burst(ph, rel(ph, el), '#d2bb85', 10, 50); }); await wait(320);
+      wares.forEach((el) => { el.style.visibility = 'hidden'; });
+      for (const [i, el] of wares.entries()) { set(el, i); el.style.visibility = ''; el.classList.add('dropin'); await wait(140); }
+    }
+  },
+};
+
+/* ---------- 4. Undoing a check ---------- */
+const undo = {
+  id: 'undo', title: 'Undoing a check', sub: 'From the cog menu. Today the menu closes and everything quietly snaps back.',
+  opts: [
+    ['A', 'Foot card', 'The toast says it: Undone, the skill\'s name, "Check taken back". Everything snaps back behind it.'],
+    ['B', 'Rewind', 'A rewind sign washes over the fight, the bars run back to where they were, then the check pops off the skill. "Undone" shows up top.'],
+    ['C', 'Unstamped', 'The check pops off the skill\'s box and an UNDONE seal slams onto its row, then fades. The bars run back.'],
+  ],
+  build() {
+    return `<div class="fight"><span class="cog">${I.cog}</span>
+        <div class="hp"><small>Bone Warden<b data-boss>412 / 900</b></small><span class="hpbar"><i data-bossbar style="width:46%"></i></span></div>
+        <div class="hp"><small>EXP<b data-exp>58 / 90</b></small><span class="hpbar exp"><i data-expbar style="width:64%"></i></span></div>
+        <div class="rewind">${I.rewind}</div></div>
+      <div class="strip">${I.undo}Undone</div>
+      <div class="body"><div class="cap">Skills</div>
+        <div class="row done" data-me><span class="rn">Morning run<br><span class="rs">Daily</span></span><span class="box">${I.check}</span></div>
+        <div class="row"><span class="rn">Read 20 pages<br><span class="rs">Daily</span></span><span class="box off">${I.check}</span></div>
+        <div class="row"><span class="rn">Stretch<br><span class="rs">Daily</span></span><span class="box off">${I.check}</span></div></div>
+      ${tabs('Skills')}
+      <div class="menu"><button class="mi">${I.book}How to play</button><button class="mi">${I.save}Export save</button><button class="mi">${I.save}Import save</button><button class="mi go" data-go>${I.undo}Undo</button></div>
+      ${footCard(I.undo, 'Undone', 'Morning run', 'Check taken back', '#cfe0ff')}${fx}`;
+  },
+  async play(ph, k) {
+    ph.classList.add('closed');
+    const row = ph.querySelector('[data-me]'), box = row.querySelector('.box');
+    const bars = () => {
+      ph.querySelector('[data-bossbar]').style.width = '78%'; ph.querySelector('[data-expbar]').style.width = '42%';
+      tick(ph.querySelector('[data-boss]'), 412, 700, 800); ph.querySelector('[data-boss]').closest('.purse');
+      setTimeout(() => { ph.querySelector('[data-boss]').textContent = '700 / 900'; ph.querySelector('[data-exp]').textContent = '38 / 90'; }, 820);
+    };
+    const uncheck = () => { box.classList.add('off'); row.classList.remove('done'); row.classList.add('lift'); };
+    await wait(220);
+    if (k === 'A') { bars(); uncheck(); showCard(ph); }
+    if (k === 'B') {
+      ph.querySelector('.rewind').classList.add('on'); await wait(200); bars(); await wait(700); uncheck();
+      const s = ph.querySelector('.strip'); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 2200);
+    }
+    if (k === 'C') {
+      uncheck(); burst(ph, rel(ph, box), '#d2bb85', 10, 40); await wait(250);
+      const seal = document.createElement('span'); seal.className = 'seal'; seal.innerHTML = `${I.undo}Undone`; row.appendChild(seal); bars();
+    }
+  },
+};
+
+/* ---------- 5. Wearing a look ---------- */
+const LOOKS = [['player/cleric', 'Cleric'], ['player/skins/mage-ember', 'Ember Sage'], ['player/skins/mage-dusk', 'Dusk Seer']];
+const wear = {
+  id: 'wear', title: 'Wearing a look', sub: 'From the Wardrobe on the Hero tab (or Wear in the look\'s popup). Today the art just changes.',
+  opts: [
+    ['A', 'Puff', 'The hero bursts into a puff of dust and pops back in the new look with a little bounce.'],
+    ['B', 'Mark moves', 'The worn check glides from the old tile to the new one; when it lands the hero flashes and changes.'],
+    ['C', 'Foot card', 'The art changes and the toast says Worn with the look\'s name.'],
+  ],
+  build() {
+    return `<div class="scene"><img class="bg" src="${spr('home/armory')}" alt=""><img class="hero" src="${spr(LOOKS[0][0])}" alt=""></div>
+      <div class="body"><div class="cap">Wardrobe</div>
+        <div class="looks">${LOOKS.map(([p, n], i) => `<button class="look${i === 0 ? ' worn' : ''}"${i === 1 ? ' data-go' : ''}><img src="${spr(p)}" alt="">${n}${i === 0 ? `<span class="tick">${I.check}</span>` : ''}</button>`).join('')}</div>
+        <div class="filler"></div></div>
+      ${tabs('Hero')}${footCard(`<img src="${spr(LOOKS[1][0])}" alt="">`, 'Worn', 'Ember Sage', 'Cleric look', 'var(--brass)')}${fx}`;
+  },
+  async play(ph, k) {
+    const h = ph.querySelector('.hero'), [old, nu] = ph.querySelectorAll('.look'), t = old.querySelector('.tick');
+    const move = () => { old.classList.remove('worn'); nu.classList.add('worn'); nu.appendChild(t); };
+    if (k === 'A') { move(); burst(ph, rel(ph, h), '#d2bb85', 22, 70); h.style.opacity = 0; await wait(200); h.src = spr(LOOKS[1][0]); h.style.opacity = 1; h.classList.add('popin'); }
+    if (k === 'B') {
+      const a = rel(ph, t), b = rel(ph, nu), g = t.cloneNode(true); t.remove(); old.classList.remove('worn');
+      g.classList.add('glide'); g.style.left = `${a.x - 10}px`; g.style.top = `${a.y - 10}px`; ph.querySelector('.fx').appendChild(g);
+      await wait(30); g.style.left = `${b.x + nu.offsetWidth / 2 - 24}px`; g.style.top = `${a.y - 10}px`;
+      await wait(470); g.remove(); nu.classList.add('worn'); nu.appendChild(t);
+      h.classList.add('flash'); await wait(170); h.src = spr(LOOKS[1][0]); await wait(180); h.classList.remove('flash');
+    }
+    if (k === 'C') { move(); h.src = spr(LOOKS[1][0]); showCard(ph); }
+  },
+};
+
+const SECTIONS = [look, talent, restock, undo, wear];
+function renderSection(sec) {
+  const el = document.getElementById(sec.id);
+  el.querySelector('.wrap').innerHTML = sec.opts.map(([k, t, d]) => `<div class="opt"><h3>${k} · ${t}</h3><p>${d}</p><div class="phone" data-k="${k}">${sec.build()}</div><button class="replay" data-k="${k}">Replay</button></div>`).join('');
+  el.querySelectorAll('.phone').forEach((ph) => {
+    const go = ph.querySelector('[data-go]');
+    go.style.outline = '2px solid #f1dca6'; go.style.outlineOffset = '-4px';
+    go.addEventListener('click', () => { if (ph.dataset.played) return; ph.dataset.played = 1; go.style.outline = ''; sec.play(ph, ph.dataset.k); }, { once: true });
+  });
+  el.querySelectorAll('.replay').forEach((b) => b.addEventListener('click', () => renderSection(sec)));
+}
+document.getElementById('sections').innerHTML = SECTIONS.map((s, n) => `<section id="${s.id}"><h2>${n + 1}. ${s.title}</h2><p class="sub">${s.sub}</p>${s.keys ? `<div class="bar">${s.keys.map(([k, l]) => `<button data-key="${k}"${k === s.key() ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : ''}<div class="wrap"></div></section>`).join('');
+SECTIONS.forEach((sec) => {
+  renderSection(sec);
+  document.querySelectorAll(`#${sec.id} .bar button`).forEach((b) => b.addEventListener('click', () => {
+    sec.setKey(b.dataset.key); document.querySelectorAll(`#${sec.id} .bar button`).forEach((x) => x.classList.toggle('on', x === b)); renderSection(sec);
+  }));
+});
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import { useCelebration } from '../../composables/useCelebration';
 import { setHitPlayer, useHitFeed } from '../../composables/useHitFeed';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useScrolledPast } from '../../composables/useScrolledPast';
+import { useSkinUnveil } from '../../composables/useSkinUnveil';
 import { useSkins } from '../../composables/useSkins';
 import { useStageFocused } from '../../composables/useStageFocused';
 import { useBossStore } from '../../store/bossStore';
@@ -14,6 +15,7 @@ import BossBar from '../boss/BossBar.vue';
 import BossPanel from '../boss/BossPanel.vue';
 import { bossSprite } from '../boss/bossSprites';
 import CharacterPanel from '../character/CharacterPanel.vue';
+import LookPennant from '../ui/LookPennant.vue';
 import { createHitPlayer } from './hitFx';
 import StageScene from './StageScene.vue';
 import { STAGE_SCENES } from './stage/scenes';
@@ -37,6 +39,12 @@ const focused = useStageFocused();
 const isPhone = usePhoneLayout();
 const backdrop = useDebugBackdropStore();
 const skins = useSkins();
+// An arena or hero look put on plays in here while the stage shows it, not
+// the Focus strip (StageScene wipes the arena, CharacterPanel puffs the hero).
+const unveil = useSkinUnveil();
+const unveilSlots = () => (focused.value ? [] : ['arena' as const, skins.heroClass.value]);
+unveil.watchPlace(unveilSlots);
+const pennant = unveil.pennantFor(unveilSlots);
 
 // The slain boss stays up while a kill plays out, as on the stage.
 const { phase, displayedBoss, heldLevel } = useCelebration();
@@ -200,6 +208,7 @@ onBeforeUnmount(() => {
       <div ref="fxLayer" class="fx-layer" aria-hidden="true" />
     </div>
     <div class="stage-menu"><slot /></div>
+    <LookPennant v-if="pennant?.name" :key="pennant.key" class="stage-pennant" :name="pennant.name" />
 
     <Teleport to="body">
       <BossBar
@@ -235,6 +244,11 @@ onBeforeUnmount(() => {
   /* Its height is its content's, bar while a switch to or from the strip
      eases it (above): border-box, so that height takes in its padding. */
   box-sizing: border-box;
+}
+
+/* Under the status bar, between the purse and the menu. */
+.stage-pennant {
+  top: calc(8px + env(safe-area-inset-top, 0px));
 }
 
 /* A little air under the plinths, so the hero's doesn't sit on the stage's

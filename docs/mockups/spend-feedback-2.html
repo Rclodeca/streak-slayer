@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Spend feedback 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Round two of spend-feedback.html: a talent node finished, restock on the real weekly rows, undo in the foot card. Pixel-cut on Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 2000px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 760px; }
+section { margin: 0 0 56px; }
+section > h2 { text-align: center; margin: 0 0 4px; font: 700 18px 'Cinzel', serif; letter-spacing: .16em; color: #f1dca6; text-transform: uppercase; }
+section > .sub { text-align: center; margin: 0 auto 14px; max-width: 680px; font-size: 14px; color: #8f8b80; }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.opt > h3 { margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; text-transform: uppercase; }
+.opt > p { margin: 0; max-width: 340px; font-size: 14px; text-align: center; color: #8f8b80; min-height: 58px; }
+.replay { min-height: 36px; padding: 0 14px; border: 0; background: #2a2f3e; color: #b8b6b0; font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; }
+img { image-rendering: pixelated; }
+
+.phone {
+  --bg: #07080c; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --brass: #d2bb85; --moon: #c9d2e0; --gold: #f0c64e; --rune: #9fb8ff; --hp: #e0505a;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --well: #0a0c12; --well-hi: #1a1f2b; --well-lo: #040508; --sunk-lo: #05060a;
+  --common: #9d9382; --uncommon: #6fbf73; --rare: #5f95e6; --epic: #b57be8; --relic: #f08a3c;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 1px 3px, 1px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 1px) calc(100% - 3px), calc(100% - 1px) calc(100% - 1px), calc(100% - 3px) calc(100% - 1px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 360px; height: 680px; overflow: hidden; border-radius: 30px; border: 1px solid #000; background: var(--bg); color: var(--text);
+}
+.phone.tall { height: 800px; }
+.gold { color: var(--gold); } .rune { color: var(--rune); }
+.purse { position: absolute; top: 12px; right: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.purse svg { width: 14px; height: 14px; }
+.purse .sep { width: 2px; height: 14px; background: #1d2230; margin: 0 2px; }
+.purse.hit { animation: hit .45s; }
+@keyframes hit { 30% { transform: scale(1.12); color: #ff9a7a; } }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; padding-bottom: 6px; display: flex; background: #0c0f16; box-shadow: inset 0 2px 0 #1d2333; z-index: 2; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--dim); font: 700 9px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; }
+.tab svg { width: 19px; height: 19px; }
+.tab.cur { color: var(--ink); }
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+.bit { position: absolute; width: 5px; height: 5px; }
+.b { position: relative; width: 100%; min-height: 48px; border: 0; clip-path: var(--px2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; }
+.b .p { display: inline-flex; align-items: center; gap: 4px; font: 700 15px 'Alegreya', serif; letter-spacing: 0; text-transform: none; }
+.b .p svg { width: 13px; height: 13px; }
+.b .sp { width: 2px; height: 16px; background: rgba(255,255,255,.12); }
+.buy { background: #202a40; color: var(--ink); box-shadow: inset 0 2px 0 #3d4a6e, inset 0 -3px 0 #0e1422; }
+.lit-go { outline: 2px solid #f1dca6; outline-offset: -4px; }
+
+/* section banner (SectionTitle) */
+.banner { display: flex; align-items: center; margin: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; }
+.banner .medal { position: relative; z-index: 1; width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo); }
+.banner .medal svg { width: 20px; height: 20px; }
+.banner .cloth { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; margin-left: -4px; padding: 0 22px 0 14px; color: var(--ink); background: #202a40; box-shadow: inset 0 2px 0 #333c52; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }
+.banner .aside { font: 700 13px 'Alegreya Sans'; letter-spacing: .06em; color: var(--brass); text-transform: none; }
+
+/* ---------- talents ---------- */
+.tree { position: absolute; top: 56px; left: 0; right: 0; padding: 0 10px; display: flex; flex-direction: column; gap: 14px; }
+.tree::before { content: ''; position: absolute; left: 50%; top: 20px; bottom: 30px; width: 4px; margin-left: -2px; background: #1a1f2b; }
+.spine { position: absolute; left: 50%; top: 20px; width: 4px; height: 0; margin-left: -2px; background: var(--brass); box-shadow: 0 0 8px var(--brass); z-index: 0; }
+.trow { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+.cell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; text-align: center; }
+.cell .sock { --c: var(--text); position: relative; width: 44px; height: 44px; display: grid; place-items: center; clip-path: var(--px2); color: var(--c); background: #0a0a14;
+  box-shadow: inset 0 0 0 2px var(--hi), inset 4px 4px 0 rgba(0,0,0,.45), inset -3px -3px 0 var(--sunk-lo); }
+.cell .sock svg { width: 20px; height: 20px; }
+.cell.main .sock { width: 52px; height: 52px; } .cell.main .sock svg { width: 24px; height: 24px; }
+.cell.open .sock { box-shadow: inset 0 0 0 2px var(--moon), inset 4px 4px 0 rgba(0,0,0,.45), inset -3px -3px 0 var(--sunk-lo); }
+.cell.has .sock { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brass) 55%, var(--hi)), inset 4px 4px 0 rgba(0,0,0,.45), inset -3px -3px 0 var(--sunk-lo); }
+.cell.full .sock { background: radial-gradient(circle, color-mix(in srgb, var(--brass) 22%, #0a0a14), #0a0a14 80%); box-shadow: inset 0 0 0 2px var(--brass), inset 4px 4px 0 rgba(0,0,0,.4), inset -3px -3px 0 color-mix(in srgb, var(--brass) 30%, #000); }
+.cell.locked .sock { color: #4a4a60; background: #0c0c15; box-shadow: inset 2px 2px 0 #05050a, inset -2px -2px 0 #1f1f33; }
+.cell .nm { font: 700 13px 'Alegreya', serif; color: var(--ink); background: var(--bg); padding: 0 4px; }
+.cell.locked .nm { color: #6c6c80; }
+.cell .cost { display: inline-flex; align-items: center; gap: 3px; font: 700 11px 'Alegreya', serif; color: var(--text); }
+.cell .cost svg { width: 10px; height: 10px; }
+.cell.full .cost { visibility: hidden; }
+.pips { display: inline-flex; gap: 3px; background: var(--bg); padding: 2px 4px; }
+.pip { width: 6px; height: 6px; border: 1.5px solid color-mix(in srgb, var(--brass) 70%, transparent); }
+.pip.lit { background: var(--brass); border-color: var(--brass); }
+.cell.locked .pip { border-color: #3a3a52; }
+.pip.run { animation: pipin .3s cubic-bezier(.2,1.8,.5,1); }
+@keyframes pipin { from { transform: scale(2.4); filter: brightness(2.5); } }
+.cell.flash .sock { animation: flare .5s; }
+@keyframes flare { 30% { filter: brightness(2.6); transform: scale(1.14); } }
+.cell.unlock .sock { animation: unlock .5s cubic-bezier(.2,1.8,.5,1); }
+@keyframes unlock { 0% { transform: scale(.8); filter: brightness(2); } }
+.ring { position: absolute; left: 50%; top: 30px; width: 52px; height: 52px; margin: -26px 0 0 -26px; border: 3px solid var(--brass); clip-path: var(--px2); animation: ring .8s forwards; pointer-events: none; }
+@keyframes ring { to { transform: scale(2.4); opacity: 0; } }
+.rays { position: absolute; left: 50%; top: 30px; width: 220px; height: 220px; margin: -110px 0 0 -110px; z-index: -1; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--brass) 70%, transparent) 0 8deg, transparent 8deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 15%, transparent 65%); mask: radial-gradient(circle, #000 15%, transparent 65%); animation: rays 1.6s forwards; }
+@keyframes rays { 0% { opacity: 0; transform: rotate(0) scale(.5); } 20% { opacity: .9; } 100% { opacity: 0; transform: rotate(50deg) scale(1.2); } }
+.mastered { position: absolute; top: 100%; left: 50%; margin-top: 2px; transform: translateX(-50%); white-space: nowrap; font: 700 9.5px 'Cinzel', serif; letter-spacing: .2em; color: var(--brass); text-transform: uppercase; animation: rise .4s both, fadeout .5s 2.2s forwards; }
+@keyframes rise { from { transform: translate(-50%, 6px); opacity: 0; } }
+@keyframes fadeout { to { opacity: 0; } }
+.maxstamp { position: absolute; top: -2px; right: 8px; z-index: 3; padding: 2px 5px; background: #3a3120; color: #f1dca6; clip-path: var(--px2); box-shadow: inset 0 2px 0 #66562f; font: 700 9px 'Cinzel', serif; letter-spacing: .14em; transform: rotate(10deg); animation: slam .35s cubic-bezier(.3,1.8,.6,1) both; }
+@keyframes slam { from { transform: rotate(10deg) scale(2.6); opacity: 0; } }
+.dim { position: absolute; inset: 0; z-index: 3; background: rgba(0,0,0,.6); transition: opacity .25s; }
+.pop { position: absolute; left: 14px; right: 14px; top: 170px; z-index: 4; padding: 14px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); transition: opacity .25s, transform .25s; }
+.phone.closed .pop { opacity: 0; transform: scale(.94); pointer-events: none; }
+.phone.closed .dim { opacity: 0; pointer-events: none; }
+.pop .ttl { text-align: center; font: 700 11px 'Cinzel', serif; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; margin-bottom: 10px; }
+.nhead { display: flex; align-items: center; gap: 12px; }
+.nhead .sock { --c: #e0704f; width: 56px; height: 56px; display: grid; place-items: center; clip-path: var(--px2); color: var(--c); background: #0a0a14; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brass) 55%, var(--hi)), inset 4px 4px 0 rgba(0,0,0,.45); }
+.nhead .sock svg { width: 26px; height: 26px; }
+.nhead .nm { font: 700 18px 'Alegreya', serif; color: var(--ink); }
+.nhead .pips { background: none; padding: 0; margin-top: 4px; }
+.desc { margin: 10px 0; font-size: 13.5px; }
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.plate { padding: 6px 8px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); display: flex; flex-direction: column; }
+.plate small { font: 700 9px 'Cinzel', serif; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+.plate span { font: 700 17px 'Alegreya', serif; color: var(--ink); }
+.pop .b { margin-top: 12px; }
+
+/* ---------- weekly shop (ShopWares + ShopItemRow) ---------- */
+.scene { position: relative; width: 100%; aspect-ratio: 216 / 116; overflow: hidden; }
+.scene img { width: 100%; height: 100%; display: block; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; margin: 10px 12px 0; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); }
+.seg span { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--dim); font: 700 11.5px 'Alegreya Sans'; clip-path: var(--px2); }
+.seg span svg { width: 14px; height: 14px; }
+.seg span.on { background: var(--card); color: var(--ink); box-shadow: inset 0 2px 0 var(--hi); }
+.wares { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.list { display: flex; flex-direction: column; gap: 4px; perspective: 700px; }
+.lrow { --r: var(--rare); --t: 38%; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 66px; padding: 4px 8px 4px 4px; border: 0; text-align: left; color: inherit;
+  background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.lrow.epic { --r: var(--epic); --t: 52%; } .lrow.relic { --r: var(--relic); --t: 68%; }
+.lrow .sock { position: relative; flex: none; width: 58px; height: 58px; display: grid; place-items: center; clip-path: var(--px3);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--r) var(--t), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) calc(var(--t) + 30%), #000), inset 3px 3px 0 rgba(0,0,0,.5), inset -3px -3px 0 color-mix(in srgb, var(--r) var(--t), #000); }
+.lrow .sock img { width: 48px; height: 48px; --rim: color-mix(in srgb, var(--r) 55%, #000); filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--r) 45%, transparent)); }
+.deal { position: absolute; z-index: 1; top: 2px; right: 2px; padding: 0 4px; clip-path: var(--px2); background: #3a1712; color: #ff9a7a; font: 700 9.5px 'Alegreya Sans'; letter-spacing: .03em; }
+.lrow .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lrow .ti { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.lrow .nm { font: 700 15px/1.15 'Alegreya', serif; color: var(--ink); }
+.lrow .rw { font: 700 9.5px/1 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: var(--r); }
+.lrow .stats { display: flex; flex-wrap: wrap; gap: 0 10px; font: 700 12.5px/1.25 'Alegreya Sans'; color: var(--ink); }
+.lrow .stats span { display: inline-flex; align-items: center; gap: 3px; }
+.lrow .stats svg { width: 12px; height: 12px; }
+.lrow .ef { font-size: 12px; line-height: 1.2; color: var(--r); }
+.lrow .end { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.price { width: 66px; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; background: #2a2416; clip-path: var(--px2); box-shadow: inset 0 2px 0 #4a3f25; font: 700 13px/1 'Alegreya', serif; color: var(--ink); }
+.price svg { width: 12px; height: 12px; }
+.pin { width: 66px; height: 16px; display: flex; align-items: center; justify-content: center; gap: 3px; background: #3a3120; color: #f1dca6; clip-path: var(--px2); font: 700 8.5px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; }
+.pin svg { width: 10px; height: 10px; transform: rotate(35deg); fill: currentColor; }
+.restock { display: flex; justify-content: center; margin-top: 4px; }
+.key { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; clip-path: var(--px2); background: #3a3120; color: #fff4dc; font: 700 13px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 2px 0 #66562f, inset 0 -2px 0 rgba(0,0,0,.25); }
+.key svg { width: 14px; height: 14px; }
+.key .p { display: inline-flex; align-items: center; gap: 4px; font: 700 14px/1 'Alegreya', serif; letter-spacing: 0; color: var(--ink); }
+.key .p svg { width: 13px; height: 13px; }
+.key.spin > svg { animation: spin .6s ease-in-out; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lrow.flipout { animation: flipout .2s ease-in forwards; }
+.lrow.flipin { animation: flipin .26s ease-out; }
+@keyframes flipout { to { transform: rotateX(90deg); } }
+@keyframes flipin { from { transform: rotateX(-90deg); } }
+.lrow.slideout { animation: slideout .3s ease-in forwards; }
+.lrow.slidein { animation: slidein .35s cubic-bezier(.2,1.3,.5,1); }
+@keyframes slideout { to { transform: translateX(-380px); } }
+@keyframes slidein { from { transform: translateX(380px); } }
+.lrow.dust { animation: dust .3s forwards; }
+.lrow.dropin { animation: dropin .45s cubic-bezier(.2,1.6,.5,1) both; }
+@keyframes dust { to { opacity: 0; transform: scale(.92); filter: brightness(2) blur(2px); } }
+@keyframes dropin { from { transform: translateY(-30px); opacity: 0; } }
+.lrow.kept { animation: kept .5s; }
+@keyframes kept { 40% { filter: brightness(1.4); } }
+.fresh { position: absolute; left: 50%; top: 380px; z-index: 6; opacity: 0; padding: 6px 14px; background: #3a3120; color: #f1dca6; clip-path: var(--px2); box-shadow: inset 0 2px 0 #66562f, inset 0 -2px 0 #1a1409; font: 700 13px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.fresh.on { animation: fresh 1.8s forwards; }
+@keyframes fresh { 0% { transform: translate(-50%, 0) rotate(-6deg) scale(2.2); opacity: 0; } 15% { transform: translate(-50%, 0) rotate(-6deg) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, 0) rotate(-6deg) scale(1); opacity: 0; } }
+
+/* ---------- undo ---------- */
+.fight { position: relative; height: 150px; background: linear-gradient(#141a26, #0a0d14); padding: 54px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.hp { display: flex; flex-direction: column; gap: 3px; }
+.hp small { display: flex; justify-content: space-between; font: 700 10px 'Cinzel', serif; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+.hp small b { font: 700 12px 'Alegreya', serif; letter-spacing: 0; color: var(--ink); }
+.hpbar { height: 12px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--well-lo); overflow: hidden; }
+.hpbar i { display: block; height: 100%; background: var(--hp); box-shadow: inset 0 2px 0 rgba(255,255,255,.25); transition: width .6s ease-out; }
+.hpbar.exp i { background: #8fd16a; }
+.cog { position: absolute; top: 12px; left: 12px; z-index: 4; width: 34px; height: 34px; display: grid; place-items: center; background: var(--well); clip-path: var(--px2); color: var(--text); }
+.cog svg { width: 18px; height: 18px; }
+.menu { position: absolute; top: 50px; left: 12px; z-index: 6; width: 190px; padding: 6px; background: #141925; clip-path: var(--px3); box-shadow: inset 0 2px 0 #2a3247, inset 0 -2px 0 #070910; display: flex; flex-direction: column; gap: 2px; transition: opacity .2s, transform .2s; }
+.phone.closed .menu { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.mi { min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--text); display: flex; align-items: center; gap: 10px; font: 700 13px 'Alegreya Sans'; text-align: left; }
+.mi svg { width: 15px; height: 15px; }
+.body { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 10px; background: var(--card); clip-path: var(--px3); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo); }
+.row .rn { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--ink); }
+.row .rs { font: 500 12px 'Alegreya Sans'; color: var(--dim); }
+.box { width: 34px; height: 34px; display: grid; place-items: center; clip-path: var(--px2); background: var(--well); box-shadow: inset 2px 2px 0 var(--well-lo), inset -2px -2px 0 var(--well-hi); color: var(--brass); }
+.box svg { width: 20px; height: 20px; }
+.box.off svg { opacity: 0; }
+.row.done { filter: brightness(.6); }
+/* GameToast: a lifted card a shade above the others, art, name, what it did in its tone, a line draining along its foot */
+.toast { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 8; display: flex; align-items: center; gap: 12px; padding: 10px 14px 12px 12px; overflow: hidden;
+  background: color-mix(in srgb, var(--card) 85%, #3b4560); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo);
+  transform: translateY(16px); opacity: 0; transition: opacity .25s, transform .25s; }
+.toast.on { transform: none; opacity: 1; }
+.toast .art { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--tone); }
+.toast .art svg { width: 28px; height: 28px; }
+.toast .w { display: flex; flex-direction: column; gap: 2px; }
+.toast strong { font: 700 15.5px/1.15 'Alegreya', serif; color: var(--ink); }
+.toast .tx { font: 700 12.8px 'Alegreya Sans'; color: var(--tone); }
+.toast i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--tone); transform-origin: left; }
+.toast.on i { animation: drain 4.5s linear forwards; }
+@keyframes drain { to { transform: scaleX(0); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Spending, round two</h1>
+  <p class="lede">Picked last round: 1A (with a queued unveil, see the reply), 2A, 5A. Press the lit button in each phone to play it; Replay resets.</p>
+  <div id="sections"></div>
+</div>
+<script>
+const svg = (inner, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const I = {
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 3),
+  user: svg('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
+  rune: svg('<path d="M12 2 20 6.5v11L12 22l-8-4.5v-11Z"/><path d="M10 7v10"/><path d="m10 7 4 2.5-4 2.5 4 4"/>'),
+  swords: svg('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>'),
+  sword: svg('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>'),
+  shield: svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'),
+  heart: svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+  pulse: svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>'),
+  cross: svg('<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>'),
+  wand: svg('<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>'),
+  zap: svg('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
+  sparkles: svg('<path d="M9.94 14.06A2 2 0 0 0 8.5 12.6l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 8.48a2 2 0 0 0 1.44-1.44l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96L15.5 12.6a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>'),
+  drop: svg('<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'),
+  star: svg('<path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.31 4.67a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.79a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/>'),
+  lock: svg('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+  undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),
+  cog: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+  save: svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
+  book: svg('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
+  scroll: svg('<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'),
+  store: svg('<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/><path d="M2 7 6.4 2.6A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M2 7h20"/>'),
+  calendar: svg('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>'),
+  refresh: svg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
+  pin: svg('<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'),
+  flask: svg('<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>'),
+  coins: svg('<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>'),
+  shirt: svg('<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'),
+};
+const coin = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#f0c64e"/><circle cx="8" cy="8" r="4" fill="none" stroke="#a8841c" stroke-width="1.5"/></svg>';
+const spr = (p) => `../../public/sprites/${p}.png`;
+const fmt = (n) => n.toLocaleString('en-US');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const rel = (ph, el) => { const a = ph.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }; };
+const tabs = (cur) => `<nav class="tabs">${[['Skills', I.zap], ['Quests', I.scroll], ['Shop', I.store], ['Talents', I.rune], ['Hero', I.user]].map(([t, i]) => `<span class="tab${t === cur ? ' cur' : ''}">${i}${t}</span>`).join('')}</nav>`;
+const fx = '<div class="fx"></div>';
+function tick(el, from, to, ms = 600) {
+  const p = el.closest('.purse'); p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit');
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function burst(ph, at, color, n = 14, spread = 60) {
+  const box = ph.querySelector('.fx');
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('span'); d.className = 'bit'; d.style.background = color; d.style.left = `${at.x}px`; d.style.top = `${at.y}px`; box.appendChild(d);
+    const a = Math.random() * Math.PI * 2, r = spread * (.5 + Math.random() * .6);
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 550 + Math.random() * 250, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' });
+    setTimeout(() => d.remove(), 900);
+  }
+}
+
+/* ---------- 2. A talent node finished ---------- */
+// The tree: rows of [left, main, right]; the finished node is Might (4/5 → 5/5). It opens Fury below it.
+const C = (name, icon, color, state, rank, max, cost, extra = {}) => ({ name, icon, color, state, rank, max, cost, ...extra });
+const TREE = [
+  [C('Grit', 'shield', '#9aa6b8', 'full', 3, 3, 120), C('Might', 'swords', '#e0704f', 'has', 4, 5, 240, { me: true, main: true }), C('Mend', 'pulse', '#6ad19a', 'has', 1, 3, 120)],
+  [C('Keen Eye', 'cross', '#f0c64e', 'open', 0, 3, 360), C('Fury', 'sword', '#e0704f', 'locked', 0, 5, 480, { main: true, next: true }), C('Leech', 'drop', '#d0506a', 'locked', 0, 3, 360)],
+  [C('Arcana', 'wand', '#9f7be8', 'locked', 0, 3, 600), C('Slayer', 'star', '#d2bb85', 'locked', 0, 1, 1200, { main: true }), C('Ward', 'shield', '#9aa6b8', 'locked', 0, 3, 600)],
+];
+const cellHtml = (c) => `<div class="cell ${c.state}${c.main ? ' main' : ''}"${c.me ? ' data-me' : ''}${c.next ? ' data-next' : ''}>
+  <span class="sock" style="--c:${c.color}">${I[c.icon]}</span><span class="nm">${c.name}</span>
+  <span class="cost"><span class="gold">${coin}</span>${fmt(c.cost)}</span>
+  <span class="pips">${Array.from({ length: c.max }, (_, n) => `<i class="pip${n < c.rank ? ' lit' : ''}"></i>`).join('')}</span></div>`;
+const talentPhone = () => `<span class="purse"><span class="gold">${coin}</span><b data-gold>5,200</b><span class="sep"></span><span class="rune">${I.rune}</span><b data-runes>3</b></span>
+  <div class="tree"><span class="spine"></span>${TREE.map((row) => `<div class="trow">${row.map(cellHtml).join('')}</div>`).join('')}</div>
+  ${tabs('Talents')}<div class="dim"></div>
+  <div class="pop"><div class="ttl">Talent</div>
+    <div class="nhead"><span class="sock">${I.swords}</span><div><span class="nm">Might</span><div class="pips">${[1, 2, 3, 4, 5].map((n) => `<i class="pip${n <= 4 ? ' lit' : ''}"></i>`).join('')}</div></div></div>
+    <p class="desc">Strikes deal +3% damage a rank.</p>
+    <div class="plates"><div class="plate"><small>Now · 4/5</small><span>+12%</span></div><div class="plate"><small>Next · 5/5</small><span>+15%</span></div></div>
+    <button class="b buy" data-go>Learn <span class="p"><span class="gold">${coin}</span>240</span><span class="sp"></span><span class="p"><span class="rune">${I.rune}</span>1</span></button>
+  </div>${fx}`;
+async function finish(ph) {
+  ph.classList.add('closed');
+  tick(ph.querySelector('[data-gold]'), 5200, 4960); ph.querySelector('[data-runes]').textContent = '2';
+  await wait(280);
+  return ph.querySelector('[data-me]');
+}
+async function runPips(me) {
+  const pips = [...me.querySelectorAll('.pip')];
+  for (const p of pips) { p.classList.remove('run'); void p.offsetWidth; p.classList.add('lit', 'run'); await wait(70); }
+}
+function makeFull(ph, me) { me.classList.remove('has'); me.classList.add('full', 'flash'); }
+function ring(me, n = 2) { for (let i = 0; i < n; i++) setTimeout(() => { const r = document.createElement('span'); r.className = 'ring'; me.appendChild(r); setTimeout(() => r.remove(), 900); }, i * 170); }
+async function openNext(ph, me) {
+  const next = ph.querySelector('[data-next]'), spine = ph.querySelector('.spine');
+  const a = me.offsetParent ? me.getBoundingClientRect() : null, tree = ph.querySelector('.tree').getBoundingClientRect();
+  const from = me.querySelector('.sock').getBoundingClientRect(), to = next.querySelector('.sock').getBoundingClientRect();
+  spine.style.top = `${from.bottom - tree.top}px`;
+  await spine.animate([{ height: '0px' }, { height: `${to.top - from.bottom}px` }], { duration: 450, easing: 'ease-in', fill: 'forwards' }).finished;
+  next.classList.remove('locked'); next.classList.add('open', 'unlock');
+  burst(ph, rel(ph, next.querySelector('.sock')), '#c9d2e0', 12, 44);
+}
+const talent = {
+  id: 'talent', title: 'A talent node finished', sub: 'Ranks before the last keep 2A (flare in the popup). The last rank closes the popup and the node itself marks the moment. Might is at 4/5 here.',
+  opts: [
+    ['A', 'Mastered', 'The pips run to full, the socket flares to brass over a burst of rays, rings go out, and MASTERED rises under it for a moment.'],
+    ['B', 'Lights the way', 'The socket flares to brass, then a line of brass runs down the tree to the node it opens, which unlocks with a pop. Shows what finishing it bought you.'],
+    ['C', 'Max seal', 'The pips run to full and a brass MAX seal slams onto the node\'s corner with dust; the rim goes brass. Smallest.'],
+  ],
+  build: talentPhone,
+  async play(ph, k) {
+    const me = await finish(ph), sock = me.querySelector('.sock');
+    if (k === 'A') {
+      await runPips(me); makeFull(ph, me);
+      const rays = document.createElement('span'); rays.className = 'rays'; me.appendChild(rays);
+      ring(me); burst(ph, rel(ph, sock), '#d2bb85', 18, 70);
+      const m = document.createElement('span'); m.className = 'mastered'; m.textContent = 'Mastered'; me.appendChild(m);
+    }
+    if (k === 'B') {
+      await runPips(me); makeFull(ph, me); ring(me, 1); burst(ph, rel(ph, sock), '#d2bb85', 14, 56);
+      await wait(350); await openNext(ph, me);
+    }
+    if (k === 'C') {
+      await runPips(me); makeFull(ph, me);
+      const s = document.createElement('span'); s.className = 'maxstamp'; s.textContent = 'MAX'; me.appendChild(s);
+      await wait(120); burst(ph, rel(ph, s), '#d2bb85', 10, 34);
+    }
+  },
+};
+
+/* ---------- 3. Restocking ---------- */
+// items from itemCatalog.ts: [id, name, rarity, stats [icon, text, colour], effect, price, deal, pinned]
+const OLD = [
+  ['godslayer-greatblade', 'Godslayer Greatblade', 'epic', [['sword', '+42%', '#e0704f'], ['heart', '+20%', '#e0505a'], ['drop', '+2%', '#d0506a']], '+30% damage to bosses above 75% HP.', 1235, false, true],
+  ['sages-codex', "Sage's Codex", 'epic', [['sparkles', '+25%', '#8fd16a'], ['heart', '+10%', '#e0505a']], 'Level-ups heal +12% of max HP.', 370, true],
+  ['stormcaller-staff', 'Stormcaller Staff', 'rare', [['wand', '+30%', '#9f7be8'], ['cross', '+10%', '#f0c64e']], '', 375],
+  ['crystal-longbow', 'Crystal Longbow', 'rare', [['zap', '+50%', '#ffd76a']], '', 375],
+];
+const NEW = [
+  OLD[0],
+  ['ember-heart', 'Ember Heart', 'relic', [['heart', '+20%', '#e0505a'], ['pulse', '+22%', '#6ad19a']], 'Heal 5% of max HP each day.', 1265],
+  ['dawnguard-helm', 'Dawnguard Helm', 'epic', [['heart', '+20%', '#e0505a'], ['shield', '+300', '#9aa6b8']], 'First hit each day deals half damage.', 740, true],
+  ['executioners-axe', "Executioner's Axe", 'rare', [['sword', '+26%', '#e0704f'], ['shield', '+150', '#9aa6b8']], '', 375],
+];
+const rowInner = ([id, nm, r, stats, ef, price, deal, pinned]) => `<span class="sock">${deal ? '<span class="deal">30%</span>' : ''}<img src="${spr(`items/${id}`)}" alt=""></span>
+  <span class="mid"><span class="ti"><span class="nm">${nm}</span><span class="rw">${r}</span></span>
+    <span class="stats">${stats.map(([ic, t, c]) => `<span><span style="color:${c};display:inline-flex">${I[ic]}</span>${t}</span>`).join('')}</span>${ef ? `<span class="ef">${ef}</span>` : ''}</span>
+  <span class="end">${pinned ? `<span class="pin">${I.pin}Pinned</span>` : ''}<span class="price">${coin}${fmt(price)}</span></span>`;
+const restock = {
+  id: 'restock', tall: true, title: 'Restocking the shop', sub: 'The weekly shop as it is: four rows, rarity after the name, deals tagged 30%, a pinned item kept. Gold once a week (250), then gems.',
+  opts: [
+    ['A', 'Row flip', 'Each unpinned row flips over top to bottom in turn and shows its new item. The pinned one just glints. Quick and tidy.'],
+    ['B', 'Swept and laid out', 'The unpinned rows slide off to the left, the new ones slide in from the right, and FRESH STOCK stamps over them.'],
+    ['C', 'Dust and drop', 'The unpinned rows burst into dust, and the new ones drop into place one by one.'],
+  ],
+  build: () => `<div class="scene"><img src="${spr('home/shop')}" alt=""><span class="purse"><span class="gold">${coin}</span><b data-gold>5,200</b></span></div>
+    <div class="seg"><span class="on">${I.sword}Wares</span><span>${I.flask}Supplies</span><span>${I.coins}Upgrades</span><span>${I.shirt}Looks</span></div>
+    <div class="wares"><h2 class="banner"><span class="medal">${I.calendar}</span><span class="cloth">Weekly shop<span class="aside">4d left</span></span></h2>
+      <div class="list">${OLD.map((w) => `<button class="lrow ${w[2]}">${rowInner(w)}</button>`).join('')}</div>
+      <div class="restock"><button class="key" data-go>${I.refresh}Restock<span class="p"><span class="gold">${coin}</span>250</span></button></div></div>
+    <div class="fresh">Fresh stock</div>${tabs('Shop')}${fx}`,
+  async play(ph, k) {
+    tick(ph.querySelector('[data-gold]'), 5200, 4950);
+    ph.querySelector('.key').classList.add('spin');
+    const rows = [...ph.querySelectorAll('.lrow')], kept = rows[0], fresh = rows.slice(1);
+    const set = (el, i) => { el.className = `lrow ${NEW[i + 1][2]}`; el.innerHTML = rowInner(NEW[i + 1]); };
+    kept.classList.add('kept');
+    if (k === 'A') for (const [i, el] of fresh.entries()) { (async () => { el.classList.add('flipout'); await wait(200); set(el, i); el.classList.add('flipin'); })(); await wait(130); }
+    if (k === 'B') {
+      fresh.forEach((el, i) => setTimeout(() => el.classList.add('slideout'), i * 70)); await wait(500);
+      fresh.forEach((el, i) => setTimeout(() => { set(el, i); el.classList.add('slidein'); }, i * 70)); await wait(480);
+      ph.querySelector('.fresh').classList.add('on');
+    }
+    if (k === 'C') {
+      fresh.forEach((el) => { el.classList.add('dust'); burst(ph, rel(ph, el), '#d2bb85', 12, 70); }); await wait(320);
+      fresh.forEach((el) => { el.style.visibility = 'hidden'; });
+      for (const [i, el] of fresh.entries()) { set(el, i); el.style.visibility = ''; el.classList.add('dropin'); await wait(150); }
+    }
+  },
+};
+
+/* ---------- 4. Undo ---------- */
+const undo = {
+  id: 'undo', title: 'Undoing a check', sub: 'The foot card (GameToast), as the potions and services use it. Everything snaps back behind it.',
+  opts: [['A', 'Foot card', 'The undo icon, the skill\'s name, "Check undone" in steel. Up 4.5s like every card, its line draining along the foot.']],
+  build: () => `<div class="fight"><span class="cog">${I.cog}</span>
+      <div class="hp"><small>Bone Warden<b data-boss>412 / 900</b></small><span class="hpbar"><i data-bossbar style="width:46%"></i></span></div>
+      <div class="hp"><small>EXP<b data-exp>58 / 90</b></small><span class="hpbar exp"><i data-expbar style="width:64%"></i></span></div></div>
+    <div class="body"><div class="cap" style="font:700 11px Cinzel,serif;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:4px 0">Skills</div>
+      <div class="row done" data-me><span class="rn">Morning run<br><span class="rs">Daily</span></span><span class="box">${I.check}</span></div>
+      <div class="row"><span class="rn">Read 20 pages<br><span class="rs">Daily</span></span><span class="box off">${I.check}</span></div>
+      <div class="row"><span class="rn">Stretch<br><span class="rs">Daily</span></span><span class="box off">${I.check}</span></div></div>
+    ${tabs('Skills')}
+    <div class="menu"><button class="mi">${I.book}How to play</button><button class="mi">${I.save}Export save</button><button class="mi">${I.save}Import save</button><button class="mi" data-go>${I.undo}Undo</button></div>
+    <div class="toast" style="--tone:#aab6c8"><span class="art">${I.undo}</span><span class="w"><strong>Morning run</strong><span class="tx">Check undone</span></span><i></i></div>${fx}`,
+  async play(ph) {
+    ph.classList.add('closed');
+    const row = ph.querySelector('[data-me]');
+    await wait(200);
+    row.classList.remove('done'); row.querySelector('.box').classList.add('off');
+    ph.querySelector('[data-bossbar]').style.width = '78%'; ph.querySelector('[data-expbar]').style.width = '42%';
+    ph.querySelector('[data-boss]').textContent = '700 / 900'; ph.querySelector('[data-exp]').textContent = '38 / 90';
+    const t = ph.querySelector('.toast'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4500);
+  },
+};
+
+const SECTIONS = [talent, restock, undo];
+function renderSection(sec) {
+  const el = document.getElementById(sec.id);
+  el.querySelector('.wrap').innerHTML = sec.opts.map(([k, t, d]) => `<div class="opt"><h3>${k} · ${t}</h3><p>${d}</p><div class="phone${sec.tall ? ' tall' : ''}" data-k="${k}">${sec.build()}</div><button class="replay">Replay</button></div>`).join('');
+  el.querySelectorAll('.phone').forEach((ph) => {
+    const go = ph.querySelector('[data-go]'); go.classList.add('lit-go');
+    go.addEventListener('click', () => { go.classList.remove('lit-go'); sec.play(ph, ph.dataset.k); }, { once: true });
+  });
+  el.querySelectorAll('.replay').forEach((b) => b.addEventListener('click', () => renderSection(sec)));
+}
+document.getElementById('sections').innerHTML = SECTIONS.map((s, n) => `<section id="${s.id}"><h2>${['2', '3', '4'][n]}. ${s.title}</h2><p class="sub">${s.sub}</p><div class="wrap"></div></section>`).join('');
+SECTIONS.forEach(renderSection);
+</script>
+</body>
+</html>

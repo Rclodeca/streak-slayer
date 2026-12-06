@@ -60,7 +60,7 @@ describe('useUndoCheck', () => {
 
     const { canUndo, undo } = useUndoCheck();
     expect(canUndo()).toBe(true);
-    undo();
+    expect(undo()).toBe('Read');
 
     expect(bossStore.boss).toEqual(bossBefore);
     expect(characterStore.character).toEqual({ ...heroBefore, undoDayKey: expect.any(String) });

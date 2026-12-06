@@ -4,10 +4,14 @@ import { effectiveStat, talentRank } from '../game-engine';
 import type { Character } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useCharacterStore } from '../store/characterStore';
+import { useTalentFx } from './useTalentFx';
 import { useTalentPurchase } from './useTalentPurchase';
 
 describe('useTalentPurchase', () => {
-  beforeEach(() => setActivePinia(createPinia()));
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    useTalentFx().take();
+  });
 
   function hero(overrides: Partial<Character>, gems = 0) {
     const characterStore = useCharacterStore();
@@ -51,5 +55,17 @@ describe('useTalentPurchase', () => {
     useTalentPurchase().buy('vigor');
     expect(characterStore.character.currentHealth).toBe(5);
     expect(effectiveStat(characterStore.character, 'health')).toBeGreaterThan(effectiveStat({ ...characterStore.character, talents: {} }, 'health'));
+  });
+
+  it('notes the nodes a rank opens and a node taking its last rank, for the tree to play', () => {
+    hero({ gold: 1000, talentPoints: 3, talents: { might: 1 } });
+    const purchase = useTalentPurchase();
+    const fx = useTalentFx();
+    purchase.buy('precision');
+    expect(fx.take()).toEqual({ opened: ['keen-edge', 'brawn'], mastered: null });
+    purchase.buy('might');
+    expect(fx.take()).toEqual({ opened: [], mastered: null });
+    purchase.buy('might');
+    expect(fx.take()).toEqual({ opened: [], mastered: 'might' });
   });
 });

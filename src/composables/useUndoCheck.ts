@@ -79,15 +79,18 @@ export function useUndoCheck() {
   }
 
   /** Puts the stores back as they were before the last check, and closes any boss skill card it set off. */
-  function undo(): void {
+  /** Takes the check back; the name of the skill it was on, or null if there was nothing to undo. */
+  function undo(): string | null {
     const record = offered.value;
-    if (!record || !canUndo()) return;
+    if (!record || !canUndo()) return null;
+    const checked = record.after.habits.find((habit, i) => habit !== record.before.habits[i]);
     characterStore.setCharacter({ ...record.before.character, undoDayKey: record.dayKey });
     bossStore.setBoss(record.before.boss);
     habitStore.setHabits([...record.before.habits]);
     activityLogStore.setEntries(record.before.log);
     clearBossSkills();
     offered.value = null;
+    return checked?.name ?? null;
   }
 
   return { snapshot, offer, forget, canUndo, undo };

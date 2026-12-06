@@ -7,10 +7,14 @@ import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useDebugBackdropStore } from '../store/debugBackdropStore';
+import { useSkinUnveilStore } from '../store/skinUnveilStore';
 import { useSkins } from './useSkins';
 
 describe('useSkins', () => {
-  beforeEach(() => setActivePinia(createPinia()));
+  beforeEach(() => {
+    localStorage.clear();
+    setActivePinia(createPinia());
+  });
 
   const mageSkin = SKIN_CATALOG.find((skin) => skin.heroClass === 'cleric')!;
   const arenaSkin = SKIN_CATALOG.find((skin) => skin.kind === 'arena')!;
@@ -64,5 +68,26 @@ describe('useSkins', () => {
     expect(skins.homeArt.value).toBe('home/armory');
     debug.stage = null;
     expect(skins.arenaArt.value).toBe(arenaSkin.art);
+  });
+
+  it('shows a look bought on its reveal screen, and queues it to play in where it lives', () => {
+    useCharacterStore().setCharacter(createCharacter(createRng(1), 'cleric'));
+    useAccountStore().account.gems = 500;
+    const skins = useSkins();
+    skins.buy(arenaSkin.id);
+    expect(skins.bought.value?.id).toBe(arenaSkin.id);
+    expect(useSkinUnveilStore().pending.arena).toEqual({ skinId: arenaSkin.id, from: 'stage/arena6b', bought: true });
+    skins.dismissBought();
+    expect(skins.bought.value).toBeNull();
+  });
+
+  it('queues a look worn too, and not another class\'s hero look, unseen this run', () => {
+    useCharacterStore().setCharacter(createCharacter(createRng(1), 'warrior'));
+    useAccountStore().account.gems = 500;
+    const skins = useSkins();
+    skins.buy(mageSkin.id);
+    skins.buy(homeSkin.id);
+    skins.wear('home', null);
+    expect(useSkinUnveilStore().pending).toEqual({ home: { skinId: null, from: homeSkin.art, bought: false } });
   });
 });
