@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pin } from 'lucide-vue-next';
 import type { ItemDef } from '../../game-engine';
 import ItemSparks from '../ui/ItemSparks.vue';
 import StatIcon from '../ui/StatIcon.vue';
@@ -10,7 +11,8 @@ import ShopItemLines from './ShopItemLines.vue';
 // `label` (Sold, Owned) stands in for the price; `seed` (the row's index) offsets
 // the sparks so rows never pulse together. `tagged` puts the rarity after the
 // name, as on the weekly shop (docs/mockups/shop-rarity-groups.html, G).
-defineProps<{ item: ItemDef; price: number; label?: string; short?: boolean; deal?: boolean; seed?: number; tagged?: boolean }>();
+// `pinned` puts a pin on the socket's top left (docs/mockups/shop-pin-2.html).
+defineProps<{ item: ItemDef; price: number; label?: string; short?: boolean; deal?: boolean; seed?: number; tagged?: boolean; pinned?: boolean }>();
 const baseUrl = import.meta.env.BASE_URL;
 </script>
 
@@ -18,6 +20,7 @@ const baseUrl = import.meta.env.BASE_URL;
   <button type="button" class="shop-item-row" :class="[`rarity-${item.rarity}`, { short }]" :data-item="item.id" :aria-label="item.name">
     <span class="shop-socket">
       <ItemSparks :rarity="item.rarity" :seed="seed" />
+      <span v-if="pinned" class="pin-badge" role="img" aria-label="Pinned"><Pin :size="11" /></span>
       <span v-if="deal" class="deal-tag">30%</span>
       <img class="shop-art" :src="`${baseUrl}sprites/${item.icon}.png`" alt="" />
     </span>
@@ -74,6 +77,25 @@ const baseUrl = import.meta.env.BASE_URL;
   z-index: 1;
   top: 2px;
   right: 2px;
+}
+
+.pin-badge {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.pin-badge :deep(svg) {
+  transform: rotate(35deg);
+}
+
+.pin-badge :deep(path) {
+  fill: currentColor;
 }
 
 .shop-mid {

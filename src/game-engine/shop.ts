@@ -8,7 +8,7 @@
 
 import { foundOf, spendGems } from './account';
 import type { Account } from './account';
-import { CATALOG_ALL, ITEM_PRICES, RESTOCK_CAP, RESTOCK_GEMS, RESTOCK_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, sellPrice } from './constants/economy';
+import { CATALOG_ALL, ITEM_PRICES, PIN_CAP, RESTOCK_CAP, RESTOCK_GEMS, RESTOCK_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, sellPrice } from './constants/economy';
 import type { StockBand, StockRules } from './constants/economy';
 import { characterGold } from './gold';
 import { ITEM_CATALOG, availableRelics, recordRelicEarned } from './items';
@@ -33,10 +33,12 @@ export function stockBand(level: number, stock: StockRules = WEEKLY_STOCK): Stoc
  * nothing in `found`, the permanent shop). A slot whose rarity has run dry
  * takes one of the band's other rarities (`rest` first, a relic last and only
  * where the band stocks them); a slot still empty takes a deal, an item found
- * before, by the same order. Never more than one relic. The run sim draws
- * with this too, so keep its rng calls as they are.
+ * before, by the same order. Never more than one relic. `pinned` items are
+ * already in the stock: each takes a slot of its rarity (else a `rest` one),
+ * and only the slots left are drawn, never the pinned ones again. The run sim
+ * draws with this too, so keep its rng calls as they are.
  */
-export function drawStock(character: Character, rng: Rng, stock: StockRules = WEEKLY_STOCK, forceRelic = false, found: ReadonlySet<string> = new Set()): { itemIds: string[]; deals: string[] } {
+export function drawStock(character: Character, rng: Rng, stock: StockRules = WEEKLY_STOCK, forceRelic = false, found: ReadonlySet<string> = new Set(), pinned: readonly string[] = []): { itemIds: string[]; deals: string[] } {
   const band = stockBand(character.level, stock);
   const slots: ItemRarity[] = [];
   if (band.relicChance > 0 && (forceRelic || rng() < band.relicChance)) slots.push('relic');
@@ -46,8 +48,13 @@ export function drawStock(character: Character, rng: Rng, stock: StockRules = WE
     for (let i = 0; i < n; i++) slots.push(rarity);
   }
   while (slots.length < stock.size) slots.push(band.rest);
+  for (const id of pinned) {
+    const rarity = byId.get(id)!.rarity;
+    const at = slots.includes(rarity) ? slots.indexOf(rarity) : Math.max(slots.lastIndexOf(band.rest), 0);
+    slots.splice(at, 1);
+  }
   const rarities: ItemRarity[] = [band.rest, ...RARITIES.filter((r) => r !== band.rest && r !== 'relic' && band.counts[r as keyof StockBand['counts']] !== undefined), ...(band.relicChance > 0 ? ['relic' as const] : [])];
-  const ids: string[] = [];
+  const ids: string[] = [...pinned];
   const deals: string[] = [];
   const take = (rarity: ItemRarity, deal: boolean) => {
     if (rarity === 'relic' && ids.some((id) => byId.get(id)!.rarity === 'relic')) return false;
@@ -59,11 +66,11 @@ export function drawStock(character: Character, rng: Rng, stock: StockRules = WE
     if (deal) deals.push(id);
     return true;
   };
-  let open = slots.slice(0, stock.size).filter((rarity) => !take(rarity, false));
+  let open = slots.slice(0, stock.size - pinned.length).filter((rarity) => !take(rarity, false));
   open = open.filter((rarity) => !rarities.some((r) => r !== rarity && take(r, false)));
   open = open.filter((rarity) => !take(rarity, true));
   open.forEach((rarity) => rarities.some((r) => r !== rarity && take(r, true)));
-  return { itemIds: ids, deals };
+  return { itemIds: ids.slice(pinned.length), deals };
 }
 
 /** Whether the hero still stands: a fallen hero buys nothing, even with the death screen waiting behind a popup. */
@@ -92,19 +99,26 @@ export function sellItem(character: Character, itemId: string): { character: Cha
   return { character: sold, gold };
 }
 
-/** The week's four drawn for `character`'s level, as wares; how many relic-less stocks in a row that makes. */
-function drawWeek(account: Account, character: Character, rng: Rng, forceRelic: boolean, dryStocks: number): { wares: WeeklyWare[]; dryStocks: number } {
+/** The wares of `week` that stay through a redraw: the pinned ones the hero hasn't bought or come to hold, as they were (price and all). */
+function keptWares(week: WeeklyStock | undefined, character: Character): WeeklyWare[] {
+  return (week?.wares ?? []).filter((ware) => ware.pinned && !ware.sold && !character.ownedItemIds.includes(ware.itemId));
+}
+
+/** The week's four for `character`'s level: the `kept` wares first, the rest drawn; how many relic-less stocks in a row that makes. */
+function drawWeek(account: Account, character: Character, rng: Rng, forceRelic: boolean, dryStocks: number, kept: WeeklyWare[] = []): { wares: WeeklyWare[]; dryStocks: number } {
   const band = stockBand(character.level);
-  const { itemIds, deals } = drawStock(character, rng, WEEKLY_STOCK, forceRelic, new Set(foundOf(account)));
-  const wares = itemIds.map((itemId): WeeklyWare => (deals.includes(itemId) ? { itemId, deal: true } : { itemId }));
-  const relic = itemIds.some((id) => byId.get(id)!.rarity === 'relic');
+  const { itemIds, deals } = drawStock(character, rng, WEEKLY_STOCK, forceRelic, new Set(foundOf(account)), kept.map((ware) => ware.itemId));
+  const drawn = itemIds.map((itemId): WeeklyWare => (deals.includes(itemId) ? { itemId, deal: true } : { itemId }));
+  const wares = [...kept, ...drawn];
+  const relic = wares.some((ware) => byId.get(ware.itemId)!.rarity === 'relic');
   return { wares, dryStocks: band.relicChance === 0 || relic ? 0 : dryStocks + 1 };
 }
 
 /**
  * This week's stock: the same account when it already holds the week of
  * `dayKey`, else four drawn by the hero's level now, from items the account
- * never found (deals where none fit). After WEEKLY_STOCK.relicAfterDry
+ * never found (deals where none fit), the last week's pinned wares among
+ * them. After WEEKLY_STOCK.relicAfterDry
  * relic-less stocks in a band that can stock relics, this one has one.
  */
 export function stockWeek(account: Account, character: Character, dayKey: string, rng: Rng): Account {
@@ -112,7 +126,7 @@ export function stockWeek(account: Account, character: Character, dayKey: string
   if (account.weeklyStock?.weekKey === weekKey) return account;
   const dry = account.weeklyStock?.dryStocks ?? 0;
   const forceRelic = stockBand(character.level).relicChance > 0 && dry >= WEEKLY_STOCK.relicAfterDry;
-  return { ...account, weeklyStock: { weekKey, ...drawWeek(account, character, rng, forceRelic, dry) } };
+  return { ...account, weeklyStock: { weekKey, ...drawWeek(account, character, rng, forceRelic, dry, keptWares(account.weeklyStock, character)) } };
 }
 
 /** The days left in `dayKey`'s week, today counted: 7 on a Monday, 1 on a Sunday. */
@@ -141,8 +155,30 @@ export function buyWeekly(account: Account, character: Character, itemId: string
   if (!week || !ware || !item || !standing(character) || weeklyState(account, character, ware) !== 'buy') return null;
   const price = weeklyPrice(account, ware);
   const bought: Character = { ...character, gold: characterGold(character) - price, ownedItemIds: [...character.ownedItemIds, itemId] };
-  const wares = week.wares.map((w): WeeklyWare => (w.itemId === itemId ? { ...w, sold: true } : w));
+  const wares = week.wares.map((w): WeeklyWare => (w.itemId === itemId ? { ...w, sold: true, pinned: undefined } : w));
   return { account: { ...account, weeklyStock: { ...week, wares } }, character: recordRelicEarned(bought, itemId), item, price };
+}
+
+/** Whether another of this week's wares can be pinned: fewer than PIN_CAP are. */
+export function canPinMore(account: Account): boolean {
+  return (account.weeklyStock?.wares.filter((ware) => ware.pinned).length ?? 0) < PIN_CAP;
+}
+
+/**
+ * Pins (or unpins) one of this week's wares. A pinned ware stays in the four
+ * through restocks and new weeks until it's unpinned or bought. Null if it
+ * isn't one of the four, is sold or held (nothing to keep), or PIN_CAP are
+ * pinned already; unpinning always works.
+ */
+export function pinWare(account: Account, character: Character, itemId: string, pinned: boolean): Account | null {
+  const week = account.weeklyStock;
+  const ware = week?.wares.find((w) => w.itemId === itemId);
+  if (!week || !ware) return null;
+  if (!!ware.pinned === pinned) return account;
+  const state = weeklyState(account, character, ware);
+  if (pinned && (state === 'sold' || state === 'owned' || !canPinMore(account))) return null;
+  const wares = week.wares.map((w): WeeklyWare => (w.itemId === itemId ? { ...w, pinned: pinned || undefined } : w));
+  return { ...account, weeklyStock: { ...week, wares } };
 }
 
 type RestockStatus = 'buy' | 'short' | 'used';
@@ -169,7 +205,7 @@ export function restockWeek(account: Account, character: Character, dayKey: stri
   if (!week || week.weekKey !== weekStartOf(dayKey) || !standing(character) || key.status !== 'buy') return null;
   const byGold = key.currency === 'gold';
   const paid = byGold ? account : spendGems(account, RESTOCK_GEMS)!;
-  const wares = drawWeek(paid, character, rng, false, week.dryStocks).wares;
+  const wares = drawWeek(paid, character, rng, false, week.dryStocks, keptWares(week, character)).wares;
   const stock: WeeklyStock = byGold
     ? { ...week, wares, goldRestocked: true }
     : { ...week, wares, restockDayKey: dayKey, restocks: (week.restockDayKey === dayKey ? (week.restocks ?? 0) : 0) + 1 };

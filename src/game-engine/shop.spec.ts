@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_PRICES, WEEKLY_STOCK } from './constants/economy';
+import { ITEM_PRICES, PIN_CAP, WEEKLY_STOCK } from './constants/economy';
 import { ITEM_CATALOG } from './items';
 import { createRng } from './rng';
 import { createAccount, foundOf, recordFound } from './account';
 import type { Account } from './account';
-import { buyCatalog, buyWeekly, catalogEntries, catalogState, drawStock, restockState, restockWeek, sellItem, stockWeek, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
+import { buyCatalog, buyWeekly, canPinMore, catalogEntries, catalogState, drawStock, pinWare, restockState, restockWeek, sellItem, stockWeek, weekDaysLeft, weeklyPrice, weeklyState } from './shop';
 import type { Character } from './types';
 
 function makeCharacter(overrides: Partial<Character> = {}): Character {
@@ -277,6 +277,100 @@ describe('the weekly stock', () => {
       expect(restockWeek(rich(30), flush, '2026-12-07', createRng(5))).toBeNull();
       expect(restockWeek(rich(30), { ...flush, currentHealth: 0 }, WED, createRng(5))).toBeNull();
     });
+  });
+});
+
+describe('pinning a weekly ware', () => {
+  // 2026-12-02 is a Wednesday; its week starts Monday 2026-11-30.
+  const WED = '2026-12-02';
+  const NEXT_MON = '2026-12-07';
+  const hero = makeCharacter({ level: 12, gold: 5000 });
+  const stocked = (seed = 1) => stockWeek(createAccount(), hero, WED, createRng(seed));
+  const ids = (account: Account) => account.weeklyStock!.wares.map((ware) => ware.itemId);
+  const rarityOfId = (id: string) => ITEM_CATALOG.find((item) => item.id === id)!.rarity;
+  const pinned = (account: Account) => account.weeklyStock!.wares.filter((ware) => ware.pinned).map((ware) => ware.itemId);
+
+  it("pins and unpins one of the four, and says nothing of one that isn't there", () => {
+    const account = stocked();
+    const [first] = ids(account);
+    const on = pinWare(account, hero, first, true)!;
+    expect(pinned(on)).toEqual([first]);
+    expect(pinWare(on, hero, first, true)).toBe(on);
+    expect(pinned(pinWare(on, hero, first, false)!)).toEqual([]);
+    expect(pinWare(account, hero, first, false)).toBe(account);
+    expect(pinWare(account, hero, 'not-an-item', true)).toBeNull();
+    expect(pinWare(createAccount(), hero, first, true)).toBeNull();
+  });
+
+  it('holds PIN_CAP pins at most, and counts the room left', () => {
+    let account = stocked();
+    const week = ids(account);
+    for (const id of week.slice(0, PIN_CAP)) account = pinWare(account, hero, id, true)!;
+    expect(canPinMore(account)).toBe(false);
+    expect(pinWare(account, hero, week[PIN_CAP], true)).toBeNull();
+    expect(canPinMore(pinWare(account, hero, week[0], false)!)).toBe(true);
+  });
+
+  it("won't pin a ware that is sold or held", () => {
+    const account = stocked();
+    const [first, second] = ids(account);
+    const sold = { ...account, weeklyStock: { ...account.weeklyStock!, wares: account.weeklyStock!.wares.map((w) => (w.itemId === first ? { ...w, sold: true as const } : w)) } };
+    expect(pinWare(sold, hero, first, true)).toBeNull();
+    expect(pinWare(account, { ...hero, ownedItemIds: [second] }, second, true)).toBeNull();
+  });
+
+  it('keeps a pinned ware, first, through a new week, and draws the rest around it', () => {
+    for (let seed = 0; seed < 12; seed++) {
+      const account = stocked(seed);
+      const keep = ids(account).find((id) => rarityOfId(id) === 'epic')!;
+      const next = stockWeek(pinWare(account, hero, keep, true)!, hero, NEXT_MON, createRng(seed + 50));
+      expect(next.weeklyStock!.weekKey).toBe(NEXT_MON);
+      const week = ids(next);
+      expect(week).toHaveLength(4);
+      expect(week[0]).toBe(keep);
+      expect(new Set(week).size).toBe(4);
+      // level 12: two epics, then an uncommon or a rare for the rest; the pinned epic is one of the two
+      expect(week.filter((id) => rarityOfId(id) === 'epic')).toHaveLength(2);
+      expect(week.filter((id) => ['rare', 'uncommon'].includes(rarityOfId(id)))).toHaveLength(2);
+      expect(next.weeklyStock!.wares[0]).toMatchObject({ itemId: keep, pinned: true });
+    }
+  });
+
+  it('keeps it through a restock, deal price and all, and redraws the others', () => {
+    const base = stocked(3);
+    const deal = { ...base, gems: 30, weeklyStock: { ...base.weeklyStock!, goldRestocked: true, wares: base.weeklyStock!.wares.map((w, i) => (i === 0 ? { ...w, deal: true as const } : w)) } };
+    const on = pinWare(deal, hero, ids(deal)[0], true)!;
+    const after = restockWeek(on, hero, WED, createRng(9))!.account;
+    expect(after.weeklyStock!.wares[0]).toMatchObject({ itemId: ids(deal)[0], deal: true, pinned: true });
+    expect(weeklyPrice(after, after.weeklyStock!.wares[0])).toBe(weeklyPrice(on, on.weeklyStock!.wares[0]));
+    expect(ids(after)).toHaveLength(4);
+    expect(ids(after).slice(1)).not.toEqual(ids(deal).slice(1));
+  });
+
+  it('lets go of a pinned ware once it is bought, or the hero comes to hold it', () => {
+    const account = stocked(4);
+    const keep = ids(account)[0];
+    const on = pinWare(account, hero, keep, true)!;
+    const bought = buyWeekly(on, hero, keep)!;
+    expect(bought.account.weeklyStock!.wares.find((w) => w.itemId === keep)).toMatchObject({ sold: true });
+    expect(pinned(bought.account)).toEqual([]);
+    expect(ids(stockWeek(bought.account, bought.character, NEXT_MON, createRng(1)))).not.toContain(keep);
+    expect(ids(stockWeek(on, { ...hero, ownedItemIds: [keep] }, NEXT_MON, createRng(1)))).not.toContain(keep);
+  });
+
+  it('can pin a relic, and a week with one pinned counts as having a relic', () => {
+    const relic = ITEM_CATALOG.find((item) => item.rarity === 'relic')!.id;
+    const high = makeCharacter({ level: 30, gold: 9000 });
+    const account = stockWeek({ ...createAccount(), weeklyStock: { weekKey: '2026-11-23', wares: [{ itemId: relic, pinned: true }], dryStocks: 2 } }, high, WED, createRng(1));
+    const week = account.weeklyStock!;
+    expect(week.wares[0].itemId).toBe(relic);
+    expect(week.wares.filter((w) => rarityOfId(w.itemId) === 'relic')).toHaveLength(1);
+    expect(week.dryStocks).toBe(0);
+  });
+
+  it('draws the same without pins', () => {
+    const plain = drawStock(hero, createRng(7));
+    expect(drawStock(hero, createRng(7), WEEKLY_STOCK, false, new Set(), [])).toEqual(plain);
   });
 });
 

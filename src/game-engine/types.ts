@@ -240,6 +240,8 @@ export interface WeeklyWare {
   /** A found item filling a slot no unfound one could, at the deal price. */
   deal?: true;
   sold?: true;
+  /** Held in the week's four through restocks and new weeks, until unpinned or bought. */
+  pinned?: true;
 }
 
 /**

@@ -1,7 +1,7 @@
 // The shop run against the stores (rules in game-engine/shop.ts and
 // supplies.ts): draws this week's four onto the account, buys from them or
 // from the permanent shop with the character's gold, restocks the four for
-// gold once a week and gems after, and buys potions.
+// gold once a week and gems after, pins wares to keep them in the four, and buys potions.
 // An item, weekly or permanent, is bought from its card (ShopItemCard): with
 // a slot open at once, else offered in the drop popup and paid for there on
 // Replace (there's no inventory).
@@ -14,12 +14,14 @@ import {
   buyCatalog,
   buyTonic as buyTonicRule,
   buyWeekly,
+  canPinMore,
   catalogPrice,
   catalogState,
   createRng,
   dailyPeriodKey,
   ITEM_CATALOG,
   maxEquipSlots,
+  pinWare,
   restockState,
   TONIC_DEFS,
   tonicState,
@@ -128,6 +130,16 @@ export function useShop() {
     return true;
   }
 
+  /** Pins (or unpins) one of the week's four: it stays through restocks and new weeks until unpinned or bought. False if it can't be (sold, held, or PIN_CAP pinned already). */
+  function pin(itemId: string, pinned: boolean): boolean {
+    const account = pinWare(accountStore.account, characterStore.character, itemId, pinned);
+    if (!account) return false;
+    if (account !== accountStore.account) accountStore.setWeeklyStock(account.weeklyStock!);
+    return true;
+  }
+  /** Whether another ware can be pinned. */
+  const canPin = computed(() => canPinMore(accountStore.account));
+
   /** Pays the restock key (gold once a week, else gems) and redraws the week's four. False (nothing spent) once used, too dear, or a fallen hero. */
   function restock(): boolean {
     const result = accountStore.restockWeek(characterStore.character, today(), rng);
@@ -156,5 +168,5 @@ export function useShop() {
     return true;
   }
 
-  return { week, daysLeft, todayKey, ensureStock, buy, buyFromCatalog, restock, restockRow, buyTonic, tonic };
+  return { week, daysLeft, todayKey, ensureStock, buy, pin, canPin, buyFromCatalog, restock, restockRow, buyTonic, tonic };
 }

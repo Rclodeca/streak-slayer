@@ -131,4 +131,45 @@ describe('ShopWares', () => {
     expect(key().attributes('disabled')).toBeDefined();
     expect(key().text()).toBe('Restock');
   });
+
+  describe('pinning', () => {
+    const pinKey = () => document.body.querySelector<HTMLButtonElement>('.shop-card .pin-key');
+
+    it('puts a pin key on a weekly ware\'s card, and pinning marks its row and the card', async () => {
+      const wrapper = mount(ShopWares, { attachTo: document.body });
+      await wrapper.findAll('.shop-week-row')[0].trigger('click');
+      expect(pinKey()!.getAttribute('aria-pressed')).toBe('false');
+      expect(document.body.querySelector('.shop-card .card-pinned')).toBeNull();
+      pinKey()!.click();
+      await wrapper.vm.$nextTick();
+      expect(pinKey()!.getAttribute('aria-pressed')).toBe('true');
+      expect(document.body.querySelector('.shop-card .card-pinned')!.textContent).toContain('Pinned');
+      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-badge').exists()).toBe(true);
+      expect(wrapper.findAll('.shop-week-row')[1].find('.pin-badge').exists()).toBe(false);
+      expect(useAccountStore().account.weeklyStock!.wares[0]).toMatchObject({ itemId: epicA.id, pinned: true });
+      pinKey()!.click();
+      await wrapper.vm.$nextTick();
+      expect(wrapper.findAll('.shop-week-row')[0].find('.pin-badge').exists()).toBe(false);
+    });
+
+    it('has no pin key on a sold ware, a permanent shop item, and no close ×', async () => {
+      const wrapper = mount(ShopWares, { attachTo: document.body });
+      await wrapper.findAll('.shop-week-row')[2].trigger('click');
+      expect(pinKey()).toBeNull();
+      expect(document.body.querySelector('.shop-card .modal-close')).toBeNull();
+      await wrapper.find(`.catalog-tile[data-item="${epicC.id}"]`).trigger('click');
+      expect(pinKey()).toBeNull();
+    });
+
+    it('greys the pin key, and says why, once the limit is pinned', async () => {
+      const accountStore = useAccountStore();
+      accountStore.setWeeklyStock({ ...accountStore.account.weeklyStock!, wares: accountStore.account.weeklyStock!.wares.map((w) => (w.itemId === epicA.id || w.itemId === epicB.id ? { ...w, pinned: true as const } : w)) });
+      const wrapper = mount(ShopWares, { attachTo: document.body });
+      await wrapper.findAll('.shop-week-row')[3].trigger('click');
+      expect(pinKey()!.disabled).toBe(true);
+      expect(document.body.querySelector('.shop-card')!.textContent).toContain('Pin limit reached');
+      await wrapper.findAll('.shop-week-row')[0].trigger('click');
+      expect(pinKey()!.disabled).toBe(false);
+    });
+  });
 });

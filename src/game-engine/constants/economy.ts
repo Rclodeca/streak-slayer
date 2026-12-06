@@ -92,6 +92,8 @@ export const WEEKLY_STOCK: StockRules = {
 /** A restock of the week's four: gems, and how many a day. */
 export const RESTOCK_GEMS = 15;
 export const RESTOCK_CAP = 1;
+/** How many of the week's four can be pinned at once: a pinned ware stays through restocks and new weeks until unpinned or bought. */
+export const PIN_CAP = 2;
 /** The week's first restock, once a week: gold (about a day's gold in climbs I–II). */
 export const RESTOCK_GOLD = 250;
 

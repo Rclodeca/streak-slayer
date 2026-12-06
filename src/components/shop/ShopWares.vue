@@ -21,7 +21,8 @@ import ShopItemRow from './ShopItemRow.vue';
 // priced at 60%: an icon grid with the price on a strip under its art, or one
 // row per item, as the toggle on its banner picks (grid by default). Tapping an item,
 // weekly or permanent, opens its card (ShopItemCard) to buy. The four are drawn on the first look
-// each week and kept through a death or a prestige.
+// each week and kept through a death or a prestige. A weekly item's card has a pin
+// key: a pinned item stays in the four through restocks and new weeks (see pinWare).
 const characterStore = useCharacterStore();
 const accountStore = useAccountStore();
 const shop = useShop();
@@ -48,6 +49,7 @@ function tileOf(ware: WeeklyWare) {
     item,
     state,
     price: weeklyPrice(accountStore.account, ware),
+    pinned: !!ware.pinned,
     deal: (state === 'buy' || state === 'short') && (!!ware.deal || foundOf(accountStore.account).includes(ware.itemId)),
     short: state === 'short',
     label: state === 'sold' || state === 'owned' ? LABELS[state] : undefined,
@@ -71,9 +73,23 @@ const icons = computed(() =>
 const picked = ref<{ from: 'weekly' | 'catalog'; id: string } | null>(null);
 const card = computed(() => {
   const at = picked.value;
-  const found = at && (at.from === 'weekly' ? tiles.value : icons.value).find((entry) => entry.item.id === at.id);
-  return found ? { item: found.item, price: found.price, state: found.state === 'unfound' ? 'sold' : found.state } : null;
+  if (!at) return null;
+  const tile = at.from === 'weekly' ? tiles.value.find((entry) => entry.item.id === at.id) : undefined;
+  const found = at.from === 'weekly' ? tile : icons.value.find((entry) => entry.item.id === at.id);
+  if (!found) return null;
+  return {
+    item: found.item,
+    price: found.price,
+    state: found.state === 'unfound' ? 'sold' : found.state,
+    pinnable: !!tile && (tile.state === 'buy' || tile.state === 'short'),
+    pinned: !!tile?.pinned,
+  } as const;
 });
+
+/** Pins or unpins the open weekly item (its card's pin key). */
+function pinPicked(pinned: boolean) {
+  if (picked.value) shop.pin(picked.value.id, pinned);
+}
 
 function buyPicked() {
   const at = picked.value;
@@ -97,6 +113,7 @@ function buyPicked() {
         :label="tile.label"
         :short="tile.short"
         :deal="tile.deal"
+        :pinned="tile.pinned"
         @click="picked = { from: 'weekly', id: tile.item.id }"
       />
     </div>
@@ -149,7 +166,17 @@ function buyPicked() {
         <span v-else class="catalog-price" :aria-label="`${icon.price} gold`"><StatIcon name="gold" :size="11" />{{ icon.price.toLocaleString('en-US') }}</span>
       </button>
     </div>
-    <ShopItemCard :item="card?.item ?? null" :price="card?.price ?? 0" :state="card?.state ?? 'sold'" @buy="buyPicked" @close="picked = null" />
+    <ShopItemCard
+      :item="card?.item ?? null"
+      :price="card?.price ?? 0"
+      :state="card?.state ?? 'sold'"
+      :pinnable="card?.pinnable"
+      :pinned="card?.pinned"
+      :can-pin="shop.canPin.value"
+      @buy="buyPicked"
+      @pin="pinPicked"
+      @close="picked = null"
+    />
   </div>
 </template>
 

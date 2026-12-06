@@ -4782,6 +4782,46 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: #ef9f93;
   }
 
+  // Pin a weekly item (docs/mockups/shop-pin-4.html, B with lines): a bare pin
+  // key in the sheet's top right, dim until pinned, then brass, filled and
+  // tipped over, with "Pinned" beside the rarity and six lines off the pin.
+  .shop-card .pin-key {
+    color: var(--spent-text);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    @include inset-focus;
+
+    &.pinned {
+      color: $brass;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .shop-card .pin-lines i {
+    background: #f1dca6;
+
+    &:nth-child(even) {
+      background: $brass;
+    }
+  }
+
+  .shop-card .card-pinned {
+    @include true-sans(0.875rem, 600);
+    color: $brass;
+  }
+
+  // The pin on a weekly row's socket, top left (the 30% tag is top right).
+  .shop-item-row .pin-badge {
+    color: #f1dca6;
+    background: #3a3120;
+    @include pixel-corners(2px);
+  }
+
   // A service's seal (docs/mockups/services-art.html, B) sits bare on the card,
   // round where items are square, so it never reads as something to wear.
   .shop-ware-row.service .shop-socket {

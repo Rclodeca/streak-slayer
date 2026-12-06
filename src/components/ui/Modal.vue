@@ -13,7 +13,8 @@ import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 // the app above it (the Trials, docs/mockups/trial-sets-2.html). `over`: above
 // the full-screen scenes too (the death screen's Get gems opens the Challenges).
 // `fit`: a sheet only as tall as what it holds, up to the usual height (a shop item).
-const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; fit?: boolean; over?: boolean }>(), {
+// `hideClose`: no ×, and no header row if there's no title, for a sheet with a Cancel of its own (it still closes on a tap outside or a drag down).
+const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; fit?: boolean; over?: boolean; hideClose?: boolean }>(), {
   dismissible: true,
   maxWidth: '420px',
 });
@@ -97,9 +98,9 @@ watch(
         >
           <div v-if="sheet" class="sheet-grab" aria-hidden="true" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" />
           <div ref="scrollEl" class="modal-scroll">
-            <div class="modal-header">
+            <div v-if="title || !hideClose" class="modal-header">
               <h3 v-if="title">{{ title }}</h3>
-              <button v-if="dismissible" type="button" class="modal-close" aria-label="Close" @click="close">×</button>
+              <button v-if="dismissible && !hideClose" type="button" class="modal-close" aria-label="Close" @click="close">×</button>
             </div>
             <div class="modal-body">
               <slot />
