@@ -477,17 +477,16 @@ button.rack-slot {
 }
 
 /* Gained since the last visit to the tab (useItemNews): Make room's New tag
-   (item-tag, in the theme) after the name on the card, and over the socket's top on the rack. */
+   (item-tag, in the theme) after the name on the card, and small in the art's
+   top left corner on the rack (sized in the theme, where item-tag lives). */
 button.rack-slot {
   position: relative;
 }
 
 .rack-new {
   position: absolute;
-  top: -6px;
-  left: 50%;
-  margin-left: 0;
-  transform: translateX(-50%);
+  top: 3px;
+  left: 3px;
   pointer-events: none;
 }
 

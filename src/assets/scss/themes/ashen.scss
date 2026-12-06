@@ -3712,6 +3712,15 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     background: $brass;
   }
 
+  // The same tag, smaller, in the corner of a new item's socket on the Hero tab's rack.
+  .rack-slot .rack-new {
+    margin: 0;
+    padding: 0 3px;
+    font-size: 8px;
+    line-height: 12px;
+    letter-spacing: 0.1em;
+  }
+
   // The Hero tab's rack (HeroDetails): a lifted card of eight sockets, two across,
   // beside the picked item's card. A worn item's socket is lit by its rarity as in its
   // card; the one picked has brass corners round it and the card's pointer is level with it. An
