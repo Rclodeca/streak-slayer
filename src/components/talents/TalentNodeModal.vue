@@ -61,11 +61,6 @@ function learn() {
           <span>{{ full ? '—' : talentAmount(def, rank + 1) }}</span>
         </div>
       </div>
-      <p v-if="!full" class="have">
-        <small>You have</small>
-        <span :aria-label="`${gold} gold`"><StatIcon name="gold" :size="14" />{{ gold.toLocaleString('en-US') }}</span>
-        <span :aria-label="`${purchase.points.value} runes`"><StatIcon name="runes" :size="14" />{{ purchase.points.value }}</span>
-      </p>
       <button type="button" class="learn shop-buy" :class="{ spent: full }" :disabled="!canLearn" @click="learn">
         <template v-if="full">Full</template>
         <template v-else>
@@ -157,19 +152,5 @@ function learn() {
   height: 18px;
   background: currentColor;
   opacity: 0.35;
-}
-
-.have {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: -4px 0 12px;
-}
-
-.have span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 </style>

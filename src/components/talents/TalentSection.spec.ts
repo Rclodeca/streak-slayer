@@ -207,15 +207,6 @@ describe('TalentSection', () => {
       expect(learn.querySelector('.price.short')).toBeNull();
     });
 
-    it('shows the gold and runes in hand over Learn', async () => {
-      heroAt(9, undefined, 1000, 50, 3);
-      const wrapper = mountSection();
-      await node(wrapper, 'Might').find('button').trigger('click');
-      expect(q('.talent-popup .have')?.textContent).toContain('You have');
-      expect(q('.talent-popup .have')?.textContent).toContain('1,000');
-      expect(q('.talent-popup .have [aria-label="3 runes"]')).not.toBeNull();
-    });
-
     it('marks only the gold short when the runes are there', async () => {
       heroAt(9, undefined, 10, 0, 3);
       const wrapper = mountSection();
