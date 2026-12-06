@@ -29,6 +29,7 @@
 
 import {
   addExpAndResolveLevelUps,
+  applyHabitEdits,
   bossArt,
   bossNumber,
   canAffordPrestige,
@@ -80,7 +81,7 @@ import {
   unlockQuests,
   weeklyPeriodKey,
 } from '../game-engine';
-import type { Boss, Character, Difficulty, FiredBossSkill, Habit, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
+import type { Boss, Character, Difficulty, FiredBossSkill, Habit, HabitEdits, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -581,6 +582,18 @@ export function useCombatActions() {
     return habit;
   }
 
+  /**
+   * Saves the edit form on a habit (see applyHabitEdits). A new period can
+   * free a Special or Ult, so the level rewards are handed out again.
+   */
+  function editHabit(habitId: string, edits: HabitEdits): void {
+    const habit = habitStore.habits.find((h) => h.id === habitId);
+    if (!habit) return;
+    const edited = applyHabitEdits(habit, edits, debugClockStore.now());
+    habitStore.updateHabit(edited);
+    if (edited.period !== habit.period) handOutLevelRewards();
+  }
+
   /** Adds a quest stamped with today's day, so Fresh quests and Quest run can tell when it was made. */
   function addQuest(description: string, difficulty: Difficulty, dueDateKey?: string, group?: TaskGroup): Quest {
     const quest = questStore.addQuest(description, difficulty, dueDateKey, dailyPeriodKey(debugClockStore.now()), group);
@@ -828,6 +841,7 @@ export function useCombatActions() {
     activateOverdrive,
     landDoom,
     addHabit,
+    editHabit,
     addQuest,
     reportTrial,
     claimTrial,

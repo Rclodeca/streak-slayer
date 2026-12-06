@@ -18,7 +18,7 @@ describe('HabitStatsModal', () => {
   let pinia: ReturnType<typeof createPinia>;
   const today = dayOfWeekIndex(new Date());
   const notToday = (today + 1) % 7;
-  const q = (selector: string) => document.body.querySelector(selector);
+  const q = <T extends Element = Element>(selector: string) => document.body.querySelector<T>(selector);
   const qa = (selector: string) => document.body.querySelectorAll<HTMLButtonElement>(selector);
 
   beforeEach(() => {
@@ -41,21 +41,76 @@ describe('HabitStatsModal', () => {
     return mount(Host, { global: { plugins: [pinia] }, attachTo: document.body });
   }
 
-  it('a plain daily shows its week, all lit, reading Every day', () => {
+  // The pencil swaps the details for the edit form.
+  async function openEdit() {
+    q<HTMLButtonElement>('button.edit-button')!.click();
+    await nextTick();
+  }
+
+  it('a plain daily reads Every day in its meta line, with no week in the details', () => {
     addHabit();
     mountPopup();
-    expect(qa('.skill-days button.day.on')).toHaveLength(7);
-    expect(q('.skill-days')?.textContent).toContain('Every day');
     expect(q('.skill-meta')?.textContent).not.toContain('Daily');
+    expect(q('.skill-days')).toBeNull();
   });
 
-  it('tapping a day saves it at once', async () => {
+  it('a daily on some days reads the day count in its meta line', () => {
+    addHabit('daily', { days: [1, 2, 3, 4, 5] });
+    mountPopup();
+    expect(q('.skill-meta')?.textContent).toContain('5 days');
+  });
+
+  it('the pencil opens the edit form, with the week all lit, and Save keeps the days picked', async () => {
     addHabit();
     mountPopup();
-    qa('.skill-days button.day')[notToday].click();
+    await openEdit();
+    expect(q('.edit-habit-form')).not.toBeNull();
+    expect(qa('.edit-habit-form button.day.on')).toHaveLength(7);
+    qa('.edit-habit-form button.day')[notToday].click();
+    await nextTick();
+    expect(useHabitStore().habits[0].days).toBeUndefined();
+    q<HTMLButtonElement>('.edit-habit-form button.submit')!.click();
     await nextTick();
     expect(useHabitStore().habits[0].days).toHaveLength(6);
-    expect(q('.skill-days')?.textContent).toContain('6 days');
+    expect(q('.edit-habit-form')).toBeNull();
+    expect(q('.skill-meta')?.textContent).toContain('6 days');
+  });
+
+  it('Cancel leaves the habit as it was', async () => {
+    addHabit();
+    mountPopup();
+    await openEdit();
+    qa('.edit-habit-form button.day')[notToday].click();
+    q<HTMLButtonElement>('.edit-habit-form button.cancel-button')!.click();
+    await nextTick();
+    expect(useHabitStore().habits[0].days).toBeUndefined();
+    expect(q('.edit-habit-form')).toBeNull();
+  });
+
+  it('Save renames it, and a habit made today can still change its Repeats and Difficulty', async () => {
+    addHabit('daily', { createdDayKey: dailyPeriodKey(new Date()) });
+    mountPopup();
+    await openEdit();
+    const input = q('.edit-habit-form .name-input') as HTMLInputElement;
+    input.value = 'Run';
+    input.dispatchEvent(new Event('input'));
+    qa('.edit-habit-form input[name="edit-habit-period"]')[1].click();
+    await nextTick();
+    q<HTMLButtonElement>('.edit-habit-form button.submit')!.click();
+    await nextTick();
+    const habit = useHabitStore().habits[0];
+    expect(habit.name).toBe('Run');
+    expect(habit.period).toBe('weekly');
+  });
+
+  it('an older habit hides Repeats and Difficulty in the form but keeps its name and days', async () => {
+    addHabit('daily', { createdDayKey: '2000-01-01' });
+    mountPopup();
+    await openEdit();
+    expect(q('.edit-habit-form input[name="edit-habit-period"]')).toBeNull();
+    expect(q('.edit-habit-form input[name="edit-habit-difficulty"]')).toBeNull();
+    expect(q('.edit-habit-form .name-input')).not.toBeNull();
+    expect(qa('.edit-habit-form button.day')).toHaveLength(7);
   });
 
   it('a weekly shows no week', () => {

@@ -176,10 +176,13 @@ describe('HabitList', () => {
     addDaily();
     const wrapper = mountList();
     await wrapper.find('li').trigger('click'); // opens the popup
-    document.body.querySelectorAll<HTMLButtonElement>('.skill-days button.day')[today].click();
+    document.body.querySelector<HTMLButtonElement>('.edit-button')!.click();
+    await nextTick();
+    document.body.querySelectorAll<HTMLButtonElement>('.edit-habit-form button.day')[today].click();
+    document.body.querySelector<HTMLButtonElement>('.edit-habit-form button.submit')!.click();
     await nextTick();
     expect(wrapper.find('.habit-item.resting').exists()).toBe(true);
-    expect(document.body.querySelector('.skill-days')).not.toBeNull();
+    expect(document.body.querySelector('.skill-meta')).not.toBeNull();
   });
 
   it('points a player with no habits at + New habit until they tap Later', async () => {

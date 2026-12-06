@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Edit a habit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Editing a habit from its details popup (HabitStatsModal.vue), in Pixel-cut
+   (Moonlit). Name: any time. Cadence + difficulty: the day it was made, before
+   its first strike. Delete stays locked on day one. Tokens and keys from
+   pixel-forms.html option A. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c20; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 680px; }
+.grid { display: flex; flex-wrap: wrap; gap: 40px 26px; justify-content: center; align-items: flex-start; }
+.col { width: 390px; max-width: 100%; flex: none; }
+.col .tag { font: 600 10px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; margin-bottom: 3px; }
+.col h2 { font: 600 12px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 3px; }
+.col > p { margin: 0 0 12px; min-height: 84px; font-size: 15px; }
+.state { font: 600 10px 'Cinzel', serif; letter-spacing: .2em; color: #8f8b80; margin: 18px 0 6px; text-transform: uppercase; }
+button, input { font: inherit; }
+
+.phone {
+  --bg: #07080c; --frame: #141720; --well: #0d1017; --ink: #f0f3f7; --text: #a9adb6; --dim: #6a6f7a; --touch: #dbe2ee;
+  --brass: #d2bb85; --exp: #d9a93c; --bad: #d4574a; --good: #7fc17a; --phys: #c8402f;
+  --card: #1b2030; --hi: #333c52; --lo: #0c0f15; --lip: #05060a;
+  --px: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --sunk: inset 2px 2px 0 #05070a, inset -2px -2px 0 #1a1f2b;
+  position: relative; width: 100%; padding: 24px 10px 20px; background: radial-gradient(70% 30% at 50% 6%, #1c2230, transparent 70%), var(--bg);
+  border: 1px solid #000; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,.5); color: var(--text);
+}
+.phone::before { content: ''; position: absolute; inset: 0; background: rgba(3,4,6,.6); pointer-events: none; }
+.phone > * { position: relative; }
+svg.i { width: 14px; height: 14px; flex: none; }
+
+/* Popup chrome */
+.modal { clip-path: var(--px); background: var(--frame); box-shadow: inset 2px 2px 0 #2a3142, inset -2px -2px 0 #0a0c11; border-bottom: 3px solid var(--lip); padding: 0 12px 14px; }
+.mhead { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.mhead h3 { margin: 0; flex: 1; min-width: 0; font: 600 13px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sq { width: 40px; height: 40px; flex: none; display: grid; place-items: center; clip-path: var(--px2); background: rgba(219,226,238,.06); border: 1px solid rgba(219,226,238,.25); color: var(--touch); cursor: pointer; }
+.sq svg { width: 16px; height: 16px; }
+.mhead .close { margin-right: -4px; }
+.lbl { display: block; margin: 14px 2px 8px; font: 600 10px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--text); }
+.lbl .lk { float: right; display: inline-flex; align-items: center; gap: 4px; letter-spacing: .12em; color: var(--dim); }
+.lbl .lk svg { width: 11px; height: 11px; }
+.note { margin: 8px 2px 0; font-size: 13px; color: var(--dim); }
+
+/* The details popup's body, roughed in */
+.meta { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 12px; font: 700 13px 'Alegreya Sans', sans-serif; color: var(--text); }
+.meta svg { color: var(--phys); }
+.rank { clip-path: var(--px); background: var(--well); box-shadow: var(--sunk); padding: 10px 12px; }
+.rank-top { display: flex; justify-content: space-between; align-items: center; font: 600 11px 'Cinzel', serif; letter-spacing: .18em; color: var(--ink); }
+.pips { display: inline-flex; gap: 3px; }
+.pips i { width: 7px; height: 7px; background: var(--brass); }
+.pips i.off { background: none; box-shadow: inset 0 0 0 1.5px #5d5440; }
+.bar { height: 6px; margin: 8px 0 5px; background: #05070a; }
+.bar i { display: block; height: 100%; background: var(--brass); }
+.cap { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--dim); }
+.sum { margin-top: 10px; clip-path: var(--px); background: var(--well); box-shadow: var(--sunk); padding: 6px 12px; font-size: 13.5px; }
+.sum div { display: flex; justify-content: space-between; padding: 4px 0; }
+.sum .tot { border-top: 1px solid rgba(255,255,255,.06); margin-top: 2px; padding-top: 7px; font-weight: 800; color: var(--phys); }
+.remove { display: block; margin: 16px auto 0; background: none; border: 0; min-height: 44px; font: 600 11px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(200,64,47,.8); }
+.remove.locked { color: #4a4d56; }
+.remove small { display: block; margin-top: 4px; font: 600 9px 'Cinzel', serif; letter-spacing: .2em; }
+.foot { display: flex; justify-content: center; gap: 28px; }
+.foot .edit { color: var(--touch); }
+
+/* Name well */
+.name { width: 100%; height: 50px; padding: 0 14px; clip-path: var(--px); background: var(--well); box-shadow: var(--sunk); border: 0; color: var(--ink);
+  font: 600 17px 'Alegreya', Georgia, serif; outline: none; }
+.name:focus { box-shadow: var(--sunk), inset 0 0 0 2px rgba(219,226,238,.5); }
+.namerow { display: flex; gap: 8px; align-items: center; min-height: 52px; }
+.namerow .name { flex: 1; min-width: 0; height: 44px; }
+.namerow .sq.ok { background: #c8d0dd; color: #12141a; border-color: #c8d0dd; }
+
+/* Keys, from pixel-forms.html A */
+.ch { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ch input { position: absolute; opacity: 0; pointer-events: none; }
+.ct { display: block; font: 700 15px 'Alegreya Sans', sans-serif; }
+.cs { display: block; font: 500 12.5px 'Alegreya Sans', sans-serif; color: var(--text); }
+.row2, .row3 { display: grid; gap: 7px; }
+.row2 { grid-template-columns: repeat(2, 1fr); }
+.row3 { grid-template-columns: repeat(3, 1fr); }
+.key { --lp: 3px; --face: #232a3a; --base: #0a0c11; --fg: var(--touch); --sh: inset 0 2px 0 rgba(255,255,255,.1), inset 2px 0 0 rgba(255,255,255,.05);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: calc(50px + var(--lp)); padding: 0 6px var(--lp); text-align: center; }
+.key.sm { min-height: calc(44px + var(--lp)); }
+.key::before, .key::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.key::before { top: var(--lp); bottom: 0; background: var(--base); }
+.key::after { top: 0; bottom: var(--lp); background: var(--face); box-shadow: var(--sh); transition: top .07s, bottom .07s; }
+.key > *:not(input) { position: relative; z-index: 1; transition: transform .07s; }
+.key .ct { color: var(--fg); }
+.key:has(input:checked) { --face: #c8d0dd; --fg: #12141a; --sh: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); }
+.key:has(input:checked)::after { top: var(--lp); bottom: 0; }
+.key:has(input:checked) > *:not(input) { transform: translateY(var(--lp)); }
+.key:has(input:checked) .cs { color: #3a404c; }
+/* Locked: flat, sunk, no lip; the set one keeps a dim silver word */
+.locked-keys .key { cursor: default; --face: #10131a; --base: #10131a; --fg: #474b55; --sh: none; }
+.locked-keys .key:has(input:checked) { --face: #1a1e28; --fg: #9aa1ad; --sh: inset 0 0 0 1px #2b3140; }
+.locked-keys .key .cs, .locked-keys .key:has(input:checked) .cs { color: #474b55; }
+
+/* Days: seven small keys, as in DayPicker */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.day { --lp: 3px; position: relative; height: calc(41px + var(--lp)); padding: 0 0 var(--lp); border: 0; background: none; cursor: pointer; color: var(--touch); font: 700 14px 'Alegreya Sans', sans-serif; }
+.day::before, .day::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.day::before { top: var(--lp); bottom: 0; background: #0a0c11; }
+.day::after { top: 0; bottom: var(--lp); background: #232a3a; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); }
+.day span { position: relative; z-index: 1; display: inline-block; }
+.day.on { color: #12141a; }
+.day.on::after { top: var(--lp); bottom: 0; background: #c8d0dd; }
+.day.on span { transform: translateY(var(--lp)); }
+
+/* Save: the silver raised key */
+.btn { --lip: 3px; position: relative; display: block; width: 100%; margin-top: 18px; height: calc(46px + var(--lip)); padding-bottom: var(--lip); border: 0; background: none; cursor: pointer;
+  font: 700 16px 'Alegreya Sans', sans-serif; color: #12141a; -webkit-tap-highlight-color: transparent; }
+.btn::before, .btn::after { content: ''; position: absolute; left: 0; right: 0; clip-path: var(--px2); }
+.btn::before { top: var(--lip); bottom: 0; background: #7d8595; }
+.btn::after { top: 0; bottom: var(--lip); background: #c8d0dd; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); transition: top .07s, bottom .07s; }
+.btn span { position: relative; z-index: 1; display: inline-block; transition: transform .07s; }
+.btn:active::after { top: var(--lip); bottom: 0; }
+.btn:active span { transform: translateY(var(--lip)); }
+.ghost { display: block; margin: 8px auto 0; min-height: 44px; background: none; border: 0; color: var(--text); font: 600 11px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+
+/* Option C: the title itself is a well you tap; a day-one strip below it */
+.tname { width: 100%; height: 44px; padding: 0 12px; clip-path: var(--px2); background: transparent; border: 0; color: var(--ink); outline: none;
+  font: 600 13px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; box-shadow: inset 0 -2px 0 rgba(219,226,238,.18); }
+.tname:focus { background: var(--well); box-shadow: var(--sunk), inset 0 0 0 2px rgba(219,226,238,.5); text-transform: none; letter-spacing: 0; font: 600 16px 'Alegreya', Georgia, serif; }
+.dayone { margin: 2px 0 12px; padding: 0 10px 12px; clip-path: var(--px); background: #10131b; box-shadow: inset 0 0 0 1px rgba(210,187,133,.25); }
+.dayone .lbl { color: var(--brass); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Edit a habit</h1>
+  <p class="lede">Name and days any time. Cadence and difficulty only on day one, before the first strike. Remove stays locked until tomorrow. Each option is shown for a habit made today with a typo and the wrong cadence, and for a 40-day habit. Tap the pencils and keys.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const LU = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  sword: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LU[n]}</svg>`;
+let uid = 0;
+const radio = (cls, group, value, checked, inner, disabled) =>
+  `<label class="ch key ${cls}"><input type="radio" name="${group}" value="${value}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}/>${inner}</label>`;
+
+const TODAY = { name: 'Raed 10 pages', period: 'Weekly', days: [1, 1, 1, 1, 1, 1, 1], diff: 'Easy', rank: 0, streak: 0, fresh: true };
+const OLD = { name: 'Read 10 pages', period: 'Daily', days: [1, 1, 1, 1, 1, 0, 0], diff: 'Medium', rank: 3, streak: 40, fresh: false };
+
+const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const dayCount = (days) => { const n = days.filter(Boolean).length; return n === 7 ? 'Every day' : n === 1 ? '1 day' : `${n} days`; };
+// Meta line: Weekly, Daily (all seven days), or the day count.
+const cadenceText = (period, days) => period === 'Weekly' ? 'Weekly' : days.filter(Boolean).length === 7 ? 'Daily' : dayCount(days);
+
+// Days: any time, for a daily. Cadence + difficulty: day one only, and an old
+// habit doesn't show them at all (picked 2026-12-06).
+function editFields(h) {
+  const g = 'f' + uid++;
+  const daysRow = `<div data-days-wrap ${h.period === 'Daily' ? '' : 'hidden'}>
+    <span class="lbl">Days<span class="lk" data-daycount>${dayCount(h.days)}</span></span>
+    <div class="days">${LETTERS.map((l, i) => `<button class="day ${h.days[i] ? 'on' : ''}" type="button"><span>${l}</span></button>`).join('')}</div>
+  </div>`;
+  if (!h.fresh) return h.period === 'Daily' ? daysRow : '';
+  return `<span class="lbl">Cadence</span>
+    <div class="row2">
+      ${radio('', g + 'p', 'Daily', h.period === 'Daily', '<span class="ct">Daily</span><span class="cs">Every day</span>')}
+      ${radio('', g + 'p', 'Weekly', h.period === 'Weekly', '<span class="ct">Weekly</span><span class="cs">Every week</span>')}
+    </div>
+    ${daysRow}
+    <span class="lbl">Difficulty</span>
+    <div class="row3">${['Easy', 'Medium', 'Hard'].map((d) => radio('sm', g + 'd', d, h.diff === d, `<span class="ct">${d}</span>`)).join('')}</div>
+    <p class="note">Cadence and difficulty set after the first strike.</p>`;
+}
+const metaLine = (h) => `<p class="meta">${icon('sword')}<span>Physical</span><span>·</span><span data-m-period>${cadenceText(h.period, h.days)}</span><span>·</span><span data-m-diff>${h.diff}</span></p>`;
+const body = (h) => `<div class="rank">
+    <div class="rank-top"><span>${h.rank ? 'Rank ' + ['', 'I', 'II', 'III', 'IV'][h.rank] : 'Unranked'}</span><span class="pips">${[1, 2, 3, 4].map((k) => `<i class="${k <= h.rank ? '' : 'off'}"></i>`).join('')}</span></div>
+    <div class="bar"><i style="width:${h.rank ? 50 : 0}%"></i></div>
+    <div class="cap"><span>${h.streak}d</span><span><b>${['I', 'II', 'III', 'IV', 'V'][h.rank]}</b> at ${[3, 10, 20, 30, 50][h.rank]}d</span></div>
+  </div>
+  <div class="sum"><div><span>Base</span><span>24</span></div><div><span>Rank</span><span>×${(1 + h.rank * 0.25).toFixed(2)}</span></div><div class="tot"><span>Hit</span><span>${Math.round(24 * (1 + h.rank * 0.25))}</span></div></div>`;
+const removeBtn = (h) => h.fresh ? '<button class="remove locked">Remove habit<small>Tomorrow</small></button>' : '<button class="remove">Remove habit</button>';
+
+/* A · Pencil: a pencil key beside the title opens edit mode in the same popup */
+function optA(h) {
+  return `<div class="modal" data-a data-period="${h.period}">
+    <div data-view>
+      <div class="mhead"><h3 data-title>${h.name}</h3><span class="sq" data-edit>${icon('pencil')}</span><span class="sq close">${icon('x')}</span></div>
+      ${metaLine(h)}${body(h)}${removeBtn(h)}
+    </div>
+    <div data-form hidden>
+      <div class="mhead"><h3>Edit habit</h3><span class="sq close">${icon('x')}</span></div>
+      <span class="lbl" style="margin-top:2px">Name</span><input class="name" value="${h.name}" data-name />
+      ${editFields(h)}
+      <button class="btn" data-save><span>Save</span></button>
+      <button class="ghost" data-cancel>Cancel</button>
+    </div>
+  </div>`;
+}
+
+/* B · Edit beside Remove: an Edit word at the foot, next to Remove habit */
+function optB(h) {
+  return `<div class="modal" data-a data-period="${h.period}">
+    <div data-view>
+      <div class="mhead"><h3 data-title>${h.name}</h3><span class="sq close">${icon('x')}</span></div>
+      ${metaLine(h)}${body(h)}
+      <div class="foot"><button class="remove edit" data-edit>Edit</button>${removeBtn(h)}</div>
+    </div>
+    <div data-form hidden>
+      <div class="mhead"><h3>Edit habit</h3><span class="sq close">${icon('x')}</span></div>
+      <span class="lbl" style="margin-top:2px">Name</span><input class="name" value="${h.name}" data-name />
+      ${editFields(h)}
+      <button class="btn" data-save><span>Save</span></button>
+      <button class="ghost" data-cancel>Cancel</button>
+    </div>
+  </div>`;
+}
+
+/* C · In place: the title is the name field; on day one a brass strip holds
+   cadence + difficulty above the rank. Every change saves, like Days today. */
+function optC(h) {
+  const g = 'c' + uid++;
+  return `<div class="modal" data-c>
+    <div class="mhead"><input class="tname" value="${h.name}" aria-label="Name" /><span class="sq close">${icon('x')}</span></div>
+    ${metaLine(h)}
+    ${h.fresh ? `<div class="dayone">
+      <span class="lbl">Day one · set until first strike</span>
+      <div class="row2">${['Daily', 'Weekly'].map((p) => radio('sm', g + 'p', p, h.period === p, `<span class="ct">${p}</span>`)).join('')}</div>
+      <div class="row3" style="margin-top:7px">${['Easy', 'Medium', 'Hard'].map((d) => radio('sm', g + 'd', d, h.diff === d, `<span class="ct">${d}</span>`)).join('')}</div>
+    </div>` : ''}
+    ${body(h)}${removeBtn(h)}
+  </div>`;
+}
+
+const OPTS = [
+  { tag: 'Option A', name: 'Pencil', p: 'A pencil key beside the title. Tap it and the popup turns into an edit form: name and days any time; cadence and difficulty on day one only (hidden on an old habit). The Days picker moves here out of the popup. Save or Cancel.', f: optA },
+  { tag: 'Option B', name: 'Edit at the foot', p: 'Same edit form as A, but opened from an Edit word beside Remove habit. Keeps the title bar as it is now; editing is tucked away with the other rare action.', f: optB },
+  { tag: 'Option C', name: 'In place', p: 'No edit mode. The title is the name field: tap it and type. On day one a brass strip holds cadence and difficulty; it vanishes after the first strike or tomorrow. Old habits just get the tappable name.', f: optC },
+];
+
+// A picked 2026-12-06; B and C kept in the code, not shown.
+document.getElementById('grid').innerHTML = OPTS.filter((o) => o.name === 'Pencil').map((o) => `<div class="col">
+  <div class="tag">${o.tag}</div><h2>${o.name}</h2><p>${o.p}</p>
+  <div class="state">Made today, not struck</div><div class="phone">${o.f(TODAY)}</div>
+  <div class="state">40-day habit</div><div class="phone">${o.f(OLD)}</div></div>`).join('');
+
+// A and B: toggle between the details view and the edit form.
+document.querySelectorAll('[data-a]').forEach((m) => {
+  const view = m.querySelector('[data-view]'), form = m.querySelector('[data-form]');
+  const show = (editing) => { view.hidden = editing; form.hidden = !editing; };
+  m.querySelector('[data-edit]').addEventListener('click', () => show(true));
+  m.querySelector('[data-cancel]').addEventListener('click', () => show(false));
+  const val = (n) => form.querySelector(`input[name$="${n}"]:checked`)?.value;
+  const dayStates = () => [...form.querySelectorAll('.day')].map((b) => b.classList.contains('on'));
+  m.querySelector('[data-save]').addEventListener('click', () => {
+    m.querySelector('[data-title]').textContent = m.querySelector('[data-name]').value;
+    const period = val('p') || m.dataset.period;
+    m.querySelector('[data-m-period]').textContent = cadenceText(period, dayStates());
+    if (val('d')) m.querySelector('[data-m-diff]').textContent = val('d');
+    show(false);
+  });
+  // Days show only for a daily; at least one day stays lit.
+  const wrap = form.querySelector('[data-days-wrap]');
+  form.addEventListener('change', () => { if (wrap && val('p')) wrap.hidden = val('p') !== 'Daily'; });
+  form.querySelectorAll('.day').forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('on') && dayStates().filter(Boolean).length === 1) return;
+    b.classList.toggle('on');
+    form.querySelector('[data-daycount]').textContent = dayCount(dayStates());
+  }));
+});
+// C: the day-one keys update the meta line straight away.
+document.querySelectorAll('[data-c]').forEach((m) => m.addEventListener('change', () => {
+  const val = (n) => m.querySelector(`input[name$="${n}"]:checked`)?.value;
+  if (val('p')) m.querySelector('[data-m-period]').textContent = val('p');
+  if (val('d')) m.querySelector('[data-m-diff]').textContent = val('d');
+}));
+</script>
+</body>
+</html>

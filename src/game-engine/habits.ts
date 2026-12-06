@@ -2,7 +2,7 @@ import { DIFFICULTY_WEIGHT } from './constants/difficulty';
 import { TUNING } from './constants/tuning';
 import type { HeroClass } from './character';
 import { pickWeighted, type Rng } from './rng';
-import { dailyPeriodKey, dayOfWeekIndex, weekDayKeys } from './time';
+import { dailyPeriodKey, dayOfWeekIndex, periodKeyFor, weekDayKeys } from './time';
 import type { Character, DamageType, Difficulty, Habit, Period } from './types';
 
 /**
@@ -176,6 +176,49 @@ export function migrateHabitDamageType(habit: Habit, rng: Rng): Habit {
 /** A skill can't be removed on the day it was added (no add-and-delete to dodge a crowded slot). Older saves without the stamp never lock. */
 export function removalLocked(habit: Habit, currentDayKey: string): boolean {
   return habit.createdDayKey === currentDayKey;
+}
+
+/**
+ * A skill's cadence and difficulty can still change on the day it was added,
+ * until its first check (no streak to carry across periods) and until a
+ * freeze is bought on it (freezes are priced by the period).
+ */
+export function setupEditable(habit: Habit, currentDayKey: string): boolean {
+  return habit.createdDayKey === currentDayKey && habit.lastCompletedPeriodKey === null && !habit.frozenDayKeys?.length;
+}
+
+/** What the edit form saves; `days` only applies to a daily. */
+export interface HabitEdits {
+  name: string;
+  period: Period;
+  difficulty: Difficulty;
+  days?: number[];
+}
+
+/**
+ * Applies the edit form: the name (blank keeps the old one) and a daily's days
+ * any time, the period and difficulty only while `setupEditable`. A new period
+ * is stamped like a new habit so the next rollover doesn't count a miss, and
+ * drops a Special or Ult the period can't hold (grantLevelRewards can hand it
+ * out again). The damage type never changes.
+ */
+export function applyHabitEdits(habit: Habit, edits: HabitEdits, now: Date): Habit {
+  const open = setupEditable(habit, dailyPeriodKey(now));
+  const period = open ? edits.period : habit.period;
+  const edited: Habit = {
+    ...habit,
+    name: edits.name.trim() || habit.name,
+    period,
+    difficulty: open ? edits.difficulty : habit.difficulty,
+    days: period === 'daily' ? normalizeDays(edits.days) : undefined,
+  };
+  if (!edited.days) delete edited.days;
+  if (period !== habit.period) {
+    edited.lastCheckedPeriodKey = periodKeyFor(period, now);
+    if (period === 'weekly') edited.isSpecial = false;
+    else edited.isUlt = false;
+  }
+  return edited;
 }
 
 /** Strips the level-triggered Special/Ult/Overdrive bonuses on a run reset (see `resolvePlayerDeathIfDead`). */

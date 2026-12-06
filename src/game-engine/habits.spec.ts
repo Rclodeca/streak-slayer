@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyHabitEdits,
   checkPaysExp,
   checksOn,
   createHabit,
@@ -16,6 +17,7 @@ import {
   rerollAllDamageTypes,
   preferredRequired,
   rerollDamageType,
+  setupEditable,
 } from './habits';
 import { createRng } from './rng';
 import type { Character, Habit } from './types';
@@ -322,5 +324,62 @@ describe('removalLocked', () => {
     expect(removalLocked(makeHabit({ createdDayKey: '2026-10-26' }), '2026-10-26')).toBe(true);
     expect(removalLocked(makeHabit({ createdDayKey: '2026-10-25' }), '2026-10-26')).toBe(false);
     expect(removalLocked(makeHabit(), '2026-10-26')).toBe(false);
+  });
+});
+
+describe('setupEditable', () => {
+  const fresh = { createdDayKey: '2026-10-26', lastCompletedPeriodKey: null };
+
+  it('opens only on the day a skill was added, before its first check or a freeze', () => {
+    expect(setupEditable(makeHabit(fresh), '2026-10-26')).toBe(true);
+    expect(setupEditable(makeHabit(fresh), '2026-10-27')).toBe(false);
+    expect(setupEditable(makeHabit({ ...fresh, lastCompletedPeriodKey: '2026-10-26' }), '2026-10-26')).toBe(false);
+    expect(setupEditable(makeHabit({ ...fresh, frozenDayKeys: ['2026-10-27'] }), '2026-10-26')).toBe(false);
+    expect(setupEditable(makeHabit({ lastCompletedPeriodKey: null }), '2026-10-26')).toBe(false);
+  });
+});
+
+describe('applyHabitEdits', () => {
+  // Monday 26 Oct 2026, local noon.
+  const now = new Date(2026, 9, 26, 12);
+  const fresh = { createdDayKey: '2026-10-26', lastCompletedPeriodKey: null, lastCheckedPeriodKey: '2026-W44' };
+
+  it('renames any skill, trimmed; a blank name keeps the old one', () => {
+    const old = makeHabit({ name: 'Raed', createdDayKey: '2026-01-01', streakCount: 40 });
+    expect(applyHabitEdits(old, { name: '  Read  ', period: 'daily', difficulty: 'easy' }, now).name).toBe('Read');
+    expect(applyHabitEdits(old, { name: '   ', period: 'daily', difficulty: 'easy' }, now).name).toBe('Raed');
+  });
+
+  it("sets a daily's days any time, and all seven makes it a plain daily", () => {
+    const old = makeHabit({ createdDayKey: '2026-01-01' });
+    expect(applyHabitEdits(old, { name: 'x', period: 'daily', difficulty: 'easy', days: [4, 0] }, now).days).toEqual([0, 4]);
+    expect(applyHabitEdits(old, { name: 'x', period: 'daily', difficulty: 'easy', days: [0, 1, 2, 3, 4, 5, 6] }, now)).not.toHaveProperty('days');
+  });
+
+  it('keeps the period and difficulty of a skill past its first day', () => {
+    const old = makeHabit({ createdDayKey: '2026-01-01', period: 'daily', difficulty: 'easy' });
+    const edited = applyHabitEdits(old, { name: 'x', period: 'weekly', difficulty: 'hard' }, now);
+    expect(edited.period).toBe('daily');
+    expect(edited.difficulty).toBe('easy');
+  });
+
+  it('a fresh weekly becomes a daily stamped for today, its Ult dropped, damage type kept', () => {
+    const weekly = makeHabit({ ...fresh, period: 'weekly', damageType: 'magic', isUlt: true });
+    const edited = applyHabitEdits(weekly, { name: 'x', period: 'daily', difficulty: 'hard', days: [0, 2] }, now);
+    expect(edited.period).toBe('daily');
+    expect(edited.difficulty).toBe('hard');
+    expect(edited.days).toEqual([0, 2]);
+    expect(edited.lastCheckedPeriodKey).toBe('2026-10-26');
+    expect(edited.isUlt).toBe(false);
+    expect(edited.damageType).toBe('magic');
+  });
+
+  it('a fresh daily becomes a weekly with no days, its Special dropped', () => {
+    const daily = makeHabit({ ...fresh, lastCheckedPeriodKey: '2026-10-26', days: [0, 2], isSpecial: true });
+    const edited = applyHabitEdits(daily, { name: 'x', period: 'weekly', difficulty: 'easy', days: [0, 2] }, now);
+    expect(edited.period).toBe('weekly');
+    expect(edited).not.toHaveProperty('days');
+    expect(edited.lastCheckedPeriodKey).toBe('2026-W44');
+    expect(edited.isSpecial).toBe(false);
   });
 });

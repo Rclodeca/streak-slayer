@@ -72,7 +72,9 @@ export {
   statAtLevel,
 } from './leveling';
 
+export type { HabitEdits } from './habits';
 export {
+  applyHabitEdits,
   checkPaysExp,
   checksOn,
   createHabit,
@@ -91,6 +93,7 @@ export {
   rerollAllDamageTypes,
   rerollDamageType,
   resetLevelRewards,
+  setupEditable,
   skillBaseDamage,
 } from './habits';
 

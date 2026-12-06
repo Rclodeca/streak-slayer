@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import {
   dailyPeriodKey,
@@ -25,11 +26,11 @@ import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import type { StatIconName } from '../ui/statIcons';
 import { DAMAGE_TYPE_COLORS } from './damageTypeColors';
-import DayPicker from './DayPicker.vue';
+import HabitEditForm from './HabitEditForm.vue';
 import { rankNumeral } from './habitDisplay';
 import RankPips from './RankPips.vue';
 import SkillSigil from './SkillSigil.vue';
-import { ALL_DAYS, dayCountLabel } from './weekdays';
+import { dayCountLabel } from './weekdays';
 
 const props = defineProps<{ modelValue: boolean; habit: Habit }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
@@ -112,10 +113,6 @@ const isResting = computed(() => !isDueOn(props.habit, debugClockStore.now()));
 const overdriveRemaining = computed(() => overdriveUsesRemaining(props.habit, currentPeriodKey.value));
 const canOverdrive = computed(() => !isResting.value && isCompletedThisPeriod.value && overdriveRemaining.value > 0);
 
-// A daily's days are changed right here; each tap saves.
-function onDaysChange(days: number[]) {
-  habitStore.setHabitDays(props.habit.id, days);
-}
 // Each charge is dim until the skill lands, lit while it can be used, and
 // greyed once spent.
 function chargeState(n: number): 'used' | 'ready' | undefined {
@@ -133,10 +130,15 @@ function onOverdrive() {
 // today can't be removed until tomorrow.
 const confirmingRemove = ref(false);
 const removeLocked = computed(() => removalLocked(props.habit, dailyPeriodKey(debugClockStore.now())));
+// The pencil swaps the details for the edit form (name, days, and on its
+// first day Repeats and Difficulty); Save or Cancel swaps back.
+const editing = ref(false);
 watch(
   () => props.modelValue,
   (open) => {
-    if (!open) confirmingRemove.value = false;
+    if (open) return;
+    confirmingRemove.value = false;
+    editing.value = false;
   },
 );
 
@@ -149,15 +151,28 @@ function removeHabit() {
 <template>
   <Modal
     :model-value="modelValue"
-    :title="habit.name"
+    :title="editing ? 'Edit habit' : habit.name"
     @update:model-value="(value) => $emit('update:modelValue', value)"
   >
+    <template #header-actions>
+      <button v-if="!editing" type="button" class="edit-button" aria-label="Edit habit" @click="editing = true">
+        <Pencil :size="16" aria-hidden="true" />
+      </button>
+    </template>
+
+    <HabitEditForm v-if="editing" :habit="habit" @done="editing = false" />
+
+    <template v-else>
     <p class="skill-meta">
       <StatIcon :name="damageType.icon" />
       <span>{{ damageType.label }}</span>
       <template v-if="habit.period === 'weekly'">
         <span aria-hidden="true">·</span>
         <span>{{ periodLabel }}</span>
+      </template>
+      <template v-else-if="habit.days">
+        <span aria-hidden="true">·</span>
+        <span>{{ dayCountLabel(habit.days) }}</span>
       </template>
       <span aria-hidden="true">·</span>
       <span>{{ DIFFICULTY_LABELS[habit.difficulty] }}</span>
@@ -173,14 +188,6 @@ function removeHabit() {
         <span>{{ rankProgress }}{{ unit }}</span>
         <span v-if="nextMilestone !== undefined"><b>{{ rankNumeral(rank + 1) }}</b> at {{ nextMilestone }}{{ unit }}</span>
       </div>
-    </div>
-
-    <div v-if="habit.period === 'daily'" class="skill-days">
-      <div class="skill-days-label">
-        <span>Days</span>
-        <span>{{ dayCountLabel(habit.days) }}</span>
-      </div>
-      <DayPicker :model-value="habit.days ?? ALL_DAYS" @update:model-value="onDaysChange" />
     </div>
 
     <dl class="skill-sum" :class="{ resting: isResting }">
@@ -240,10 +247,30 @@ function removeHabit() {
         </div>
       </template>
     </div>
+    </template>
   </Modal>
 </template>
 
 <style scoped>
+/* The pencil sits beside the title, left of the × (44px to tap). */
+.edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  color: var(--text-h);
+}
+
 .skill-meta {
   display: flex;
   align-items: center;
