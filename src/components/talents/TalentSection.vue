@@ -86,7 +86,7 @@ watch(prestigeOpen, () =>
       <template v-else>
         <button type="button" class="open-tree primary-button" @click="treeOpen = true">Open tree</button>
         <Modal v-model="treeOpen" title="Talents" max-width="460px">
-          <div class="talent-modal-points"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span><CurrencyChips :gold="gold" :gems="accountStore.account.gems" show-zero /></div>
+          <div class="talent-modal-points"><span class="talent-points" role="img" :aria-label="runesLabel"><StatIcon name="runes" :size="16" />{{ runes }}</span></div>
           <TalentTree />
         </Modal>
         <Modal v-model="prestigeOpen" title="Prestige" max-width="460px">

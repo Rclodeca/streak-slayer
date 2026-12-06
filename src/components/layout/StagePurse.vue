@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { purseLifted } from '../../composables/usePurseLift';
 import { characterGold, talentPointsOf, talentsOpen } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -12,7 +13,8 @@ import StatIcon from '../ui/StatIcon.vue';
 // the way to get more: it asks AppShell to open the Challenges. A gain shows in the
 // gain popup over the tab bar, not here. On the Talents tab, once it is open, the
 // runes to spend take the +'s place, past its hairline, faintly aglow while there is
-// one (docs/mockups/talent-runes-right.html, J).
+// one (docs/mockups/talent-runes-right.html, J). While a popup that sells something
+// is open (Modal's `purse`), the plate sits lit above the dimming and the + takes no taps.
 defineEmits<{ 'get-gems': [] }>();
 
 const characterStore = useCharacterStore();
@@ -27,12 +29,12 @@ const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' :
 </script>
 
 <template>
-  <div class="stage-purse">
+  <div class="stage-purse" :class="{ lifted: purseLifted }">
     <span class="purse-plate" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
       <span class="purse-count"><StatIcon name="gold" :size="13" />{{ gold.toLocaleString('en-US') }}</span>
       <span class="purse-count">
         <StatIcon name="gems" :size="13" />{{ gems.toLocaleString('en-US') }}
-        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" @click="$emit('get-gems')">+</button>
+        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted" @click="$emit('get-gems')">+</button>
       </span>
       <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">
         <StatIcon name="runes" :size="13" />{{ runes }}
@@ -50,6 +52,16 @@ const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' :
   top: 0;
   left: calc(8px + env(safe-area-inset-left, 0px));
   z-index: 9;
+  pointer-events: none;
+}
+
+/* Above a popup's dimming (Modal, 1000), not a death screen (1100). A tap on it
+   falls through to the dimming and closes the popup like any tap outside. */
+.stage-purse.lifted {
+  z-index: 1001;
+}
+
+.stage-purse.lifted .purse-plus {
   pointer-events: none;
 }
 

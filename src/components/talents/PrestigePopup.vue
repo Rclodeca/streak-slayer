@@ -61,7 +61,7 @@ function confirm() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue && !!mark" max-width="420px" @update:model-value="close">
+  <Modal :model-value="modelValue && !!mark" purse max-width="420px" @update:model-value="close">
     <div v-if="mark && next" class="prestige-popup" :class="mark.rarity">
       <div class="prestige-scene">
         <span class="prestige-glow" aria-hidden="true" />

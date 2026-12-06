@@ -3,6 +3,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
+import { purseLifted } from '../../composables/usePurseLift';
 import Modal from './Modal.vue';
 
 enableAutoUnmount(afterEach);
@@ -37,5 +38,23 @@ describe('Modal as a sheet', () => {
     await nextTick();
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
     expect(document.body.querySelector<HTMLElement>('.modal-content')!.style.getPropertyValue('--drag')).toBe('0px');
+  });
+});
+
+describe('Modal with purse', () => {
+  it('lifts the purse while open, and lowers it on close or unmount', async () => {
+    const wrapper = mount(Modal, { props: { modelValue: true, purse: true }, attachTo: document.body });
+    expect(purseLifted.value).toBe(true);
+    await wrapper.setProps({ modelValue: false });
+    expect(purseLifted.value).toBe(false);
+    await wrapper.setProps({ modelValue: true });
+    expect(purseLifted.value).toBe(true);
+    wrapper.unmount();
+    expect(purseLifted.value).toBe(false);
+  });
+
+  it('leaves the purse dim without it', () => {
+    mount(Modal, { props: { modelValue: true }, attachTo: document.body });
+    expect(purseLifted.value).toBe(false);
   });
 });

@@ -41,7 +41,7 @@ function learn() {
 </script>
 
 <template>
-  <Modal :model-value="def !== null" title="Talent" max-width="360px" @update:model-value="emit('close')">
+  <Modal :model-value="def !== null" purse title="Talent" max-width="360px" @update:model-value="emit('close')">
     <div v-if="def && look" class="talent-popup">
       <div class="nhead n" :class="state">
         <span class="sock" :style="{ '--c': look.color }"><component :is="look.icon" :size="28" aria-hidden="true" /></span>

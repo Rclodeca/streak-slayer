@@ -4636,14 +4636,14 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   // The purse: gold and gems on brass plates, as earned things are.
-  :is(.talent-header, .talent-modal-points) .currency .count {
+  .talent-header .currency .count {
     @include brass-count;
     min-width: 26px;
     height: 26px;
     font-size: 0.95rem;
   }
 
-  :is(.talent-header, .talent-modal-points) .currency .count.zero {
+  .talent-header .currency .count.zero {
     color: var(--spent-text);
     background: $well;
     box-shadow: inset 2px 2px 0 var(--sunk-hi);

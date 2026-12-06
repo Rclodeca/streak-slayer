@@ -291,14 +291,15 @@ describe('TalentSection on desktop', () => {
     expect(wrapper.find('.talent-header .gems .count').classes()).toContain('zero');
   });
 
-  it('opens the tree in a modal on the button, with the gold and the plinths', async () => {
+  it('opens the tree in a modal on the button, with the runes but no gold, and the plinths', async () => {
     heroAt(9, { might: 2 }, 250);
     const wrapper = mountSection();
     await wrapper.find('.open-tree').trigger('click');
     expect(q('.talent-tree-view')).not.toBeNull();
     expect(q('.talent-tree-view .cell .nm')?.textContent).toBe('Executioner');
     expect(document.body.querySelectorAll('.talent-tree-view .pl')).toHaveLength(3);
-    expect(q('.talent-modal-points .gold .count')?.textContent).toBe('250');
+    expect(q('.talent-modal-points .talent-points')).not.toBeNull();
+    expect(q('.talent-modal-points .currency')).toBeNull();
   });
 
   it('is sealed under a lock before level 5, with no button', () => {

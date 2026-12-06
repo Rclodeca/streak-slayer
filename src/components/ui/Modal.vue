@@ -5,6 +5,7 @@
 
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { lockBodyScroll } from '../../composables/useBodyScrollLock';
+import { liftPurse } from '../../composables/usePurseLift';
 
 // `sheet`: docked to the bottom of the screen, full width, sliding up as it
 // opens and down as it closes; dragging its grab bar down far enough closes
@@ -14,8 +15,9 @@ import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 // the full-screen scenes too (the death screen's Get gems opens the Challenges).
 // `fit`: a sheet only as tall as what it holds, up to the usual height (a shop item).
 // `hideClose`: no ×, and no header row if there's no title, for a sheet with a Cancel of its own (it still closes on a tap outside or a drag down).
+// `purse`: the popup sells something, so the phone's purse stays lit above the dimming while it's open.
 // The `header-actions` slot puts buttons in the header, just left of the × (a skill's edit pencil).
-const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; fit?: boolean; over?: boolean; hideClose?: boolean }>(), {
+const props = withDefaults(defineProps<{ modelValue: boolean; title?: string; dismissible?: boolean; maxWidth?: string; scrollKey?: unknown; sheet?: boolean; tall?: boolean; fit?: boolean; over?: boolean; hideClose?: boolean; purse?: boolean }>(), {
   dismissible: true,
   maxWidth: '420px',
 });
@@ -36,6 +38,21 @@ watch(
   { immediate: true },
 );
 onBeforeUnmount(unlock);
+
+let releasePurse: (() => void) | null = null;
+function lowerPurse() {
+  releasePurse?.();
+  releasePurse = null;
+}
+watch(
+  () => props.modelValue && props.purse,
+  (lift) => {
+    if (lift && !releasePurse) releasePurse = liftPurse();
+    else if (!lift) lowerPurse();
+  },
+  { immediate: true },
+);
+onBeforeUnmount(lowerPurse);
 
 // A popup that shows queued entries one after another passes the entry as
 // `scrollKey`, so each new one opens at the top, not where the last was left.

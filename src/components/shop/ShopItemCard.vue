@@ -52,7 +52,7 @@ const gearFull = computed(
 </script>
 
 <template>
-  <Modal :model-value="item !== null" sheet fit hide-close max-width="460px" @update:model-value="emit('close')">
+  <Modal :model-value="item !== null" purse sheet fit hide-close max-width="460px" @update:model-value="emit('close')">
     <div v-if="item" class="shop-card" :class="`rarity-${item.rarity}`">
       <button
         v-if="pinnable"

@@ -71,7 +71,7 @@ function confirm() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" title="Streak Freeze" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" purse title="Streak Freeze" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
     <p class="picker-hint">Pick a habit to freeze. It rests on the days you set: no misses, no streak gained.</p>
 
     <div v-for="group in groups" :key="group.label" class="habit-group">

@@ -60,7 +60,7 @@ const pickedOpen = computed({
       <SkinCard v-for="tile in tilesFor('arena')" :key="tile.key" :tile="tile" :state="stateOf(tile)" scene @pick="picked = tile" />
     </div>
 
-    <Modal v-if="moreOpen" v-model="moreOpen" title="More heroes" sheet>
+    <Modal v-if="moreOpen" v-model="moreOpen" title="More heroes" sheet purse>
       <div class="shop-wares shop-vault">
         <p class="shop-note skin-hint">Worn the next time you play that class.</p>
         <template v-for="other in others" :key="other">

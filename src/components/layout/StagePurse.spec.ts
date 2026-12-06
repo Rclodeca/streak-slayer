@@ -3,6 +3,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { liftPurse } from '../../composables/usePurseLift';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useTabStore } from '../../store/tabStore';
@@ -32,6 +33,18 @@ describe('StagePurse', () => {
     expect(plus.attributes('aria-label')).toBe('Get gems');
     await plus.trigger('click');
     expect(wrapper.emitted('get-gems')).toHaveLength(1);
+  });
+
+  it('sits lit above a popup that sells something, its + taking no taps', async () => {
+    const wrapper = mount(StagePurse);
+    expect(wrapper.classes()).not.toContain('lifted');
+    const release = liftPurse();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.classes()).toContain('lifted');
+    expect(wrapper.find('button.purse-plus').attributes('disabled')).toBeDefined();
+    release();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.classes()).not.toContain('lifted');
   });
 
   describe('runes', () => {

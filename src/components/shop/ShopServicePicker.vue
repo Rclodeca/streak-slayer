@@ -64,7 +64,7 @@ function confirm() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" :title="NAMES[service]" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" purse :title="NAMES[service]" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
     <p class="picker-hint">{{ HINTS[service] }}</p>
 
     <template v-if="service !== 'enchant'">

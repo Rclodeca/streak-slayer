@@ -47,7 +47,7 @@ function wear() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" sheet fit max-width="460px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" purse sheet fit max-width="460px" @update:model-value="emit('update:modelValue', $event)">
     <div class="skin-popup" :class="{ scene }">
       <div class="skin-stage">
         <span v-if="state === 'worn'" class="skin-word current">Current</span>
