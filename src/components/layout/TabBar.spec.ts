@@ -14,6 +14,8 @@ import { useShopNews } from '../../composables/useShopNews';
 import { useRuneNews } from '../../composables/useRuneNews';
 import { useTalentPurchase } from '../../composables/useTalentPurchase';
 import { useTalentSeenStore } from '../../store/talentSeenStore';
+import { useSkinUnveilStore } from '../../store/skinUnveilStore';
+import { heroClassFor } from '../../game-engine';
 import TabBar from './TabBar.vue';
 
 enableAutoUnmount(afterEach);
@@ -256,5 +258,20 @@ describe('TabBar', () => {
       await wrapper.vm.$nextTick();
       expect(dot(wrapper).exists()).toBe(true);
     });
+  });
+
+  it('dots Hero for a home base or hero look waiting to play in there, not for an arena', async () => {
+    const wrapper = mount(TabBar);
+    const unveil = useSkinUnveilStore();
+    const look = () => tab(wrapper, 'hero').find('.tab-new[aria-label="A new look"]');
+    unveil.queue('arena', { skinId: null, from: 'stage/arena3', bought: true });
+    await wrapper.vm.$nextTick();
+    expect(look().exists()).toBe(false);
+    unveil.queue(heroClassFor(useCharacterStore().character), { skinId: null, from: 'player/skins/x', bought: true });
+    await wrapper.vm.$nextTick();
+    expect(look().exists()).toBe(true);
+    useTabStore().select('hero');
+    await wrapper.vm.$nextTick();
+    expect(look().exists()).toBe(false);
   });
 });
