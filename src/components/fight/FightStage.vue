@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { bossNumber, bossSkillMarks, effectiveStat, expToNextLevel, PERSONALITY_NAME } from '../../game-engine';
+import { bossName, bossNumber, bossSkillMarks, effectiveStat, expToNextLevel } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { setHitPlayer, useHitFeed } from '../../composables/useHitFeed';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -214,8 +214,8 @@ onBeforeUnmount(() => {
       <BossBar
         ref="bar"
         :sprite="bossSprite(boss)"
-        :name="PERSONALITY_NAME[boss.personality]"
-        :boss-index="bossNumber(boss)"
+        :name="bossName(boss)"
+        :boss-index="boss.dummy ? null : bossNumber(boss)"
         :current="bossHp"
         :max="boss.maxHealth"
         :hero-art="skins.heroArt.value"

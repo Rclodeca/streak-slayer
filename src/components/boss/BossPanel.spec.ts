@@ -4,7 +4,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, createRng, dailyPeriodKey, generateBoss } from '../../game-engine';
+import { addDaysToDayKey, createRng, dailyPeriodKey, generateBoss, makePracticeDummy } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { holdHp, setHitPlayer } from '../../composables/useHitFeed';
 import { useBossStore } from '../../store/bossStore';
@@ -62,6 +62,15 @@ describe('BossPanel', () => {
     const wrapper = mount(BossPanel);
     expect(wrapper.find('.boss-name').text()).toBe(`#${store.boss.index} Ethereal Sovereign`);
     expect(wrapper.find('.boss-name > .name-tail').text()).toBe('Sovereign');
+  });
+
+  it('names the Practice Dummy with no boss number, on the stage and in its details', async () => {
+    useBossStore().setBoss(makePracticeDummy());
+    const wrapper = mount(BossPanel);
+    expect(wrapper.find('.boss-name').text()).toBe('Practice Dummy');
+    await wrapper.find('.tap-boss').trigger('click');
+    expect(document.body.querySelector('.hero-name')?.textContent).toBe('Practice Dummy');
+    expect(document.body.querySelector('.hero-tag')).toBeNull();
   });
 
   it('shows the HP numbers inside the HP bar', () => {

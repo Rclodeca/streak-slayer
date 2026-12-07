@@ -21,7 +21,8 @@ import { spriteUrl } from '../ui/spriteUrl';
 const props = defineProps<{
   sprite: string;
   name: string;
-  bossIndex: number;
+  /** Null for the Practice Dummy, which shows no number. */
+  bossIndex: number | null;
   current: number;
   max: number;
   /** The hero's sprite path (useSkins: the class's art or its worn skin). */
@@ -71,7 +72,7 @@ const { popups: heroPopups, isHit: heroHit } = useDamagePopup(() => props.heroCu
       </span>
       <span class="side boss-side" :class="{ slain: phase === 'dying' }">
         <span class="label">
-          <span class="boss-number">#{{ bossIndex }}</span>
+          <span v-if="bossIndex !== null" class="boss-number">#{{ bossIndex }}</span>
           <span v-if="phase === 'dying'" class="bar-slain">Slain</span>
           <span v-else class="who-name">{{ name }}</span>
         </span>

@@ -12,7 +12,7 @@ import {
   formatCompact,
   effectiveResistAfterPen,
   itemBonusPercent,
-  PERSONALITY_NAME,
+  bossName,
   frenzyDaysLeft,
   reflectDaysLeft,
   undyingActive,
@@ -58,9 +58,9 @@ const doomDays = computed(() => doomDaysLeft(boss.value, currentDayKey.value));
 // The name's last word carries the tap cue's chevron, so a name that only
 // just fits its line never leaves the chevron alone on the next.
 const sprite = computed(() => bossSprite(boss.value));
-const bossName = computed(() => PERSONALITY_NAME[boss.value.personality]);
-const nameHead = computed(() => bossName.value.slice(0, bossName.value.lastIndexOf(' ') + 1));
-const nameTail = computed(() => bossName.value.slice(bossName.value.lastIndexOf(' ') + 1));
+const shownName = computed(() => bossName(boss.value));
+const nameHead = computed(() => shownName.value.slice(0, shownName.value.lastIndexOf(' ') + 1));
+const nameTail = computed(() => shownName.value.slice(shownName.value.lastIndexOf(' ') + 1));
 const { pressed, pressHandlers } = usePress();
 
 // A condensed, always-visible emoji stat line (effective numbers only) sits
@@ -138,7 +138,7 @@ const skillTiles = computed<StatTile[]>(() => [
       </template>
     </div>
     <div class="boss-block">
-      <h2 class="boss-name"><span class="boss-number">#{{ bossNumber(boss) }}</span> {{ nameHead }}<span class="name-tail">{{ nameTail }}</span></h2>
+      <h2 class="boss-name"><span v-if="!boss.dummy" class="boss-number">#{{ bossNumber(boss) }}</span> {{ nameHead }}<span class="name-tail">{{ nameTail }}</span></h2>
       <HealthBar :current="shownHealth" :max="boss.maxHealth" variant="boss" :marks="skillMarks" />
       <p class="stat-summary">
         <span><StatIcon name="physical" /> {{ formatCompact(physicalAttack) }}</span>
@@ -155,7 +155,7 @@ const skillTiles = computed<StatTile[]>(() => [
     </div>
     <div v-if="phase === 'dying'" class="slain-stamp" role="status">
       <strong class="slain-word">Slain</strong>
-      <span class="slain-name">{{ PERSONALITY_NAME[boss.personality] }}</span>
+      <span class="slain-name">{{ shownName }}</span>
     </div>
     <!-- The whole half is one button, clipped to its side of the stage's step. -->
     <button type="button" class="tap tap-boss" aria-label="Boss details" v-on="pressHandlers" @click="showDetails = true" />
@@ -167,8 +167,8 @@ const skillTiles = computed<StatTile[]>(() => [
           <img class="sprite" :srcset="spriteSrcset(sprite)" alt="Boss" />
         </div>
         <div class="hero-info">
-          <span class="hero-tag">Boss #{{ bossNumber(boss) }}</span>
-          <span class="hero-name">{{ PERSONALITY_NAME[boss.personality] }}</span>
+          <span v-if="!boss.dummy" class="hero-tag">Boss #{{ bossNumber(boss) }}</span>
+          <span class="hero-name">{{ shownName }}</span>
           <HealthBar :current="boss.health" :max="boss.maxHealth" variant="boss" :marks="skillMarks" />
           <div class="ledger">
             <div v-for="stat in statTiles" :key="stat.label" class="stat-tile">
