@@ -28,7 +28,9 @@ h1 { margin: 0 0 4px; text-align: center; font: 600 14px/1 'Cinzel', Georgia, se
 .sub { text-align: center; color: var(--text); }
 h2 { display: flex; align-items: baseline; gap: 10px; margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #3f405a; font: 600 12px/1 'Cinzel', Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-h); }
 h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
-.filters { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 0; background: var(--bg); }
+.filters-bar { position: sticky; top: 0; z-index: 2; padding: 14px 0 6px; background: var(--bg); }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 8px; }
+.filters button small { font: 600 11px/1 var(--sans); letter-spacing: 0; opacity: .7; }
 .filters button { min-height: 44px; padding: 0 14px; font: 600 11px/1 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--text); background: #232337; border: 1px solid #3f405a; clip-path: var(--px2); cursor: pointer; }
 .filters button.on { color: #20202e; background: #cdcedf; border-color: #cdcedf; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
@@ -79,9 +81,12 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
 <body>
 <div class="page">
 <h1>Item catalog</h1>
-<p class="sub">94 items · grouped by rarity, sorted by theme</p>
-<div class="filters"><button type="button" data-t="All" class="on">All</button><button type="button" data-t="Physical" class="">Physical</button><button type="button" data-t="Magic" class="">Magic</button><button type="button" data-t="True" class="">True</button><button type="button" data-t="Crit" class="">Crit</button><button type="button" data-t="Tank" class="">Tank</button><button type="button" data-t="Support" class="">Support</button><button type="button" data-t="All damage" class="">All damage</button><button type="button" data-t="Consumable" class="">Consumable</button></div>
-<section><h2>Common <small>16 · drops 75% at L1 · 41% at L10 · 9% at L30</small></h2><div class="grid"><article class="gear-row rarity-common" data-theme="Crit">
+<p class="sub">101 items · grouped by rarity, sorted by theme</p>
+<div class="filters-bar">
+<div class="filters" data-key="theme"><button type="button" data-t="All" class="on">All</button><button type="button" data-t="Physical" class="">Physical</button><button type="button" data-t="Magic" class="">Magic</button><button type="button" data-t="True" class="">True</button><button type="button" data-t="Crit" class="">Crit</button><button type="button" data-t="Tank" class="">Tank</button><button type="button" data-t="Support" class="">Support</button><button type="button" data-t="All damage" class="">All damage</button><button type="button" data-t="Consumable" class="">Consumable</button></div>
+<div class="filters" data-key="damage"><button type="button" data-t="Any damage" class="on">Any damage <small>101</small></button><button type="button" data-t="Physical" class="">Physical <small>20</small></button><button type="button" data-t="Magic" class="">Magic <small>19</small></button><button type="button" data-t="True" class="">True <small>10</small></button><button type="button" data-t="Mixed" class="">Mixed <small>11</small></button></div>
+</div>
+<section><h2>Common <small>16 · drops 75% at L1 · 41% at L10 · 9% at L30</small></h2><div class="grid"><article class="gear-row rarity-common" data-theme="Crit" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/lucky-dagger.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Lucky Dagger</span>
@@ -89,7 +94,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+2%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Crit">
+  </article><article class="gear-row rarity-common" data-theme="Crit" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/assassins-edge.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Assassin's Edge</span>
@@ -97,7 +102,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Magic">
+  </article><article class="gear-row rarity-common" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/apprentice-wand.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Apprentice's Hat</span>
@@ -105,7 +110,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+4%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Magic">
+  </article><article class="gear-row rarity-common" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/arcane-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Opal Staff</span>
@@ -113,7 +118,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Physical">
+  </article><article class="gear-row rarity-common" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/rusty-blade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Rusty Hatchet</span>
@@ -121,7 +126,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">Physical damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Physical">
+  </article><article class="gear-row rarity-common" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/steel-sword.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Steel Sword</span>
@@ -129,7 +134,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Physical damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Physical">
+  </article><article class="gear-row rarity-common" data-theme="Physical" data-damage="Mixed">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/battlemage-gauntlets.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Battlemage Gauntlets</span>
@@ -137,7 +142,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+4%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+4%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Support">
+  </article><article class="gear-row rarity-common" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/novices-charm.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Novice's Charm</span>
@@ -145,7 +150,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Support">
+  </article><article class="gear-row rarity-common" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/blessed-censer.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Blessed Censer</span>
@@ -153,7 +158,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Support">
+  </article><article class="gear-row rarity-common" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/lucky-coin.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Lucky Coffer</span>
@@ -161,7 +166,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Support">
+  </article><article class="gear-row rarity-common" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/shining-star.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Star Wand</span>
@@ -169,7 +174,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Tank">
+  </article><article class="gear-row rarity-common" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/padded-vest.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Leather Vest</span>
@@ -177,7 +182,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Tank">
+  </article><article class="gear-row rarity-common" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/chainmail-hauberk.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Leafmail Hauberk</span>
@@ -185,7 +190,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Tank">
+  </article><article class="gear-row rarity-common" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/iron-buckler.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Crusader Shield</span>
@@ -193,7 +198,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+75</span> <span class="gear-bonus-label">Armor</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="Tank">
+  </article><article class="gear-row rarity-common" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/ward-cloak.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Warding Robe</span>
@@ -201,7 +206,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+75</span> <span class="gear-bonus-label">Magic resist</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-common" data-theme="True">
+  </article><article class="gear-row rarity-common" data-theme="True" data-damage="True">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/bone-needle.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Crystal Needle</span>
@@ -209,7 +214,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">True damage</span></span></span>
       
     </div>
-  </article></div></section><section><h2>Uncommon <small>17 · drops 23% at L1 · 40% at L10 · 44% at L30</small></h2><div class="grid"><article class="gear-row rarity-uncommon" data-theme="Crit">
+  </article></div></section><section><h2>Uncommon <small>20 · drops 23% at L1 · 40% at L10 · 44% at L30</small></h2><div class="grid"><article class="gear-row rarity-uncommon" data-theme="Crit" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/eagle-eye-lens.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Seeker's Compass</span>
@@ -217,7 +222,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Magic">
+  </article><article class="gear-row rarity-uncommon" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/archmages-rod.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Archmage's Rod</span>
@@ -225,7 +230,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+13%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Magic">
+  </article><article class="gear-row rarity-uncommon" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/scholars-grimoire.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Scholar's Grimoire</span>
@@ -233,7 +238,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Magic penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Magic">
+  </article><article class="gear-row rarity-uncommon" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/hexed-ring.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Hexed Ring</span>
@@ -241,7 +246,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+16%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−5%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Physical">
+  </article><article class="gear-row rarity-uncommon" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/warlords-greatsword.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Warlord's Broadsword</span>
@@ -249,7 +254,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Physical">
+  </article><article class="gear-row rarity-uncommon" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/runed-warblade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Frostguard Blade</span>
@@ -257,7 +262,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+75</span> <span class="gear-bonus-label">Armor</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Physical">
+  </article><article class="gear-row rarity-uncommon" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/vampiric-fang.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Vampiric Fang</span>
@@ -265,7 +270,15 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Physical">
+  </article><article class="gear-row rarity-uncommon" data-theme="Physical" data-damage="Mixed">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/physical-magic-uncommon.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Runed Maul</span>
+      <span class="gear-tags"><span class="gear-rarity">uncommon</span><span class="tag">Physical</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
+      
+    </div>
+  </article><article class="gear-row rarity-uncommon" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/warded-longsword.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Warded Longsword</span>
@@ -273,7 +286,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+100</span> <span class="gear-bonus-label">Magic resist</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Support">
+  </article><article class="gear-row rarity-uncommon" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/sacred-chalice.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Sacred Chalice</span>
@@ -281,7 +294,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Support">
+  </article><article class="gear-row rarity-uncommon" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/rebirth-orb.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Rebirth Seed</span>
@@ -289,7 +302,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Support">
+  </article><article class="gear-row rarity-uncommon" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/serene-lotus-charm.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Serene Emerald</span>
@@ -297,7 +310,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Support">
+  </article><article class="gear-row rarity-uncommon" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/pilgrims-blessing.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Pilgrim's Staff</span>
@@ -305,7 +318,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Support">
+  </article><article class="gear-row rarity-uncommon" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/stalwart-sages-ring.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Stalwart Sage's Ring</span>
@@ -313,7 +326,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+100</span> <span class="gear-bonus-label">Magic resist</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Tank">
+  </article><article class="gear-row rarity-uncommon" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/plate-armor.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Plate Armor</span>
@@ -321,7 +334,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Tank">
+  </article><article class="gear-row rarity-uncommon" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/ironstride-greaves.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Ironstride Greaves</span>
@@ -329,7 +342,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="Tank">
+  </article><article class="gear-row rarity-uncommon" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/warding-sigil.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Warding Pendant</span>
@@ -337,7 +350,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Magic resist</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-uncommon" data-theme="True">
+  </article><article class="gear-row rarity-uncommon" data-theme="True" data-damage="True">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/silver-stiletto.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Frost Stiletto</span>
@@ -345,7 +358,23 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">True damage</span></span></span>
       
     </div>
-  </article></div></section><section><h2>Rare <small>28 · drops 2% at L1 · 18% at L10 · 40% at L30</small></h2><div class="grid"><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-uncommon" data-theme="True" data-damage="Mixed">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/physical-true-uncommon.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Tracker's Knife</span>
+      <span class="gear-tags"><span class="gear-rarity">uncommon</span><span class="tag">True</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">True damage</span></span></span>
+      
+    </div>
+  </article><article class="gear-row rarity-uncommon" data-theme="True" data-damage="Mixed">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/magic-true-uncommon.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Glintwood Spear</span>
+      <span class="gear-tags"><span class="gear-rarity">uncommon</span><span class="tag">True</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
+      
+    </div>
+  </article></div></section><section><h2>Rare <small>31 · drops 2% at L1 · 18% at L10 · 40% at L30</small></h2><div class="grid"><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/stormcaller-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Stormcaller Staff</span>
@@ -353,7 +382,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/void-crystal.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Void Orb</span>
@@ -361,7 +390,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+42%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/wyrmsage-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Wyrmsage Staff</span>
@@ -369,7 +398,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+32%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/galewind-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Galewind Staff</span>
@@ -377,7 +406,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+28%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">Magic penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+6%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Mixed">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/azure-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Azure Staff</span>
@@ -385,7 +414,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+28%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">True damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/chaos-conduit.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Pyromancer's Hat</span>
@@ -393,7 +422,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+34%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Magic penetration</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Magic">
+  </article><article class="gear-row rarity-rare" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/cinder-crown.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Astral Hat</span>
@@ -401,7 +430,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+38%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/executioners-axe.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Executioner's Axe</span>
@@ -409,7 +438,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+26%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/berserkers-fury.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Molten Fury</span>
@@ -417,15 +446,23 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+28%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Crit chance</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Mixed">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/chaos-blade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Chaos Blade</span>
       <span class="gear-tags"><span class="gear-rarity">rare</span><span class="tag">Physical</span></span>
-      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Mixed">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/physical-magic-rare.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Arcblade</span>
+      <span class="gear-tags"><span class="gear-rarity">rare</span><span class="tag">Physical</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
+      
+    </div>
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/berserkers-war-axe.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Berserker's War Axe</span>
@@ -433,7 +470,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+35%</span> <span class="gear-bonus-label">Physical damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/serrated-ripper.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Crystal Ripper</span>
@@ -441,7 +478,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+24%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Armor penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/piercing-fang-gauntlets.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Piercing Fang Gauntlets</span>
@@ -449,7 +486,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+35%</span> <span class="gear-bonus-label">Armor penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Physical">
+  </article><article class="gear-row rarity-rare" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/duelists-signet.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Duelist's Signet</span>
@@ -457,7 +494,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Crit chance</span></span><span class="gear-bonus"><span class="gear-bonus-value">+1%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/firebird-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Firebird Staff</span>
@@ -465,7 +502,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+2%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/crescent-crook.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Crescent Crook</span>
@@ -473,7 +510,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Magic resist</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/tome-of-insight.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Tome of Insight</span>
@@ -481,7 +518,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+16%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/penitents-hauberk.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Penitent's Cloak</span>
@@ -489,7 +526,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/font-of-renewal.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Staff of Renewal</span>
@@ -497,7 +534,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Support">
+  </article><article class="gear-row rarity-rare" data-theme="Support" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/adventurers-sigil.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Adventurer's Crest</span>
@@ -505,7 +542,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Tank">
+  </article><article class="gear-row rarity-rare" data-theme="Tank" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/dragons-heart.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Dragonscale Shield</span>
@@ -513,7 +550,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Physical damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Tank">
+  </article><article class="gear-row rarity-rare" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/bulwark-plate.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Bulwark Plate</span>
@@ -521,7 +558,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Healing</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Tank">
+  </article><article class="gear-row rarity-rare" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/juggernaut-carapace.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Juggernaut Carapace</span>
@@ -529,7 +566,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+450</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−10%</span> <span class="gear-bonus-label">Physical damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Tank">
+  </article><article class="gear-row rarity-rare" data-theme="Tank" data-damage="Physical">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/brawlers-ironhide.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Brawler's Harness</span>
@@ -537,7 +574,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+250</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="Tank">
+  </article><article class="gear-row rarity-rare" data-theme="Tank" data-damage="Magic">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/spellturner-mantle.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Spellturner Mantle</span>
@@ -545,7 +582,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+300</span> <span class="gear-bonus-label">Magic resist</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="True">
+  </article><article class="gear-row rarity-rare" data-theme="True" data-damage="True">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/truthseekers-bow.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Truthseeker's Bow</span>
@@ -553,7 +590,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+40%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="True">
+  </article><article class="gear-row rarity-rare" data-theme="True" data-damage="True">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/crystal-longbow.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Crystal Longbow</span>
@@ -561,7 +598,23 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+50%</span> <span class="gear-bonus-label">True damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-rare" data-theme="True">
+  </article><article class="gear-row rarity-rare" data-theme="True" data-damage="Mixed">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/physical-true-rare.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Bloodfletch Bow</span>
+      <span class="gear-tags"><span class="gear-rarity">rare</span><span class="tag">True</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+18%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+1%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
+      
+    </div>
+  </article><article class="gear-row rarity-rare" data-theme="True" data-damage="True">
+    <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/true-sustain-rare.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Royal Dagger</span>
+      <span class="gear-tags"><span class="gear-rarity">rare</span><span class="tag">True</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+38%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+5%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
+      
+    </div>
+  </article><article class="gear-row rarity-rare" data-theme="True" data-damage="True">
     <span class="gear-icon"><span class="gear-art"><img src="../../public/sprites/items/ascetics-beads.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Ascetic's Staff</span>
@@ -569,7 +622,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Magic resist</span></span><span class="gear-bonus"><span class="gear-bonus-value">+22%</span> <span class="gear-bonus-label">True damage</span></span></span>
       
     </div>
-  </article></div></section><section><h2>Epic <small>16 · drops 0% at L1 · 1% at L10 · 7% at L30</small></h2><div class="grid"><article class="gear-row rarity-epic" data-theme="Magic">
+  </article></div></section><section><h2>Epic <small>17 · drops 0% at L1 · 1% at L10 · 7% at L30</small></h2><div class="grid"><article class="gear-row rarity-epic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:0.00s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-0.97s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-1.94s"></i><span class="gear-art"><img src="../../public/sprites/items/voidcallers-scepter.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Voidcaller's Scepter</span>
@@ -577,7 +630,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+55%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       <span class="gear-effect">Magic crits deal 3× damage.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Magic">
+  </article><article class="gear-row rarity-epic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-0.63s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-1.60s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-2.57s"></i><span class="gear-art"><img src="../../public/sprites/items/runeforged-spellblade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Runeforged Spellblade</span>
@@ -585,7 +638,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+55%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Magic penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Healing</span></span></span>
       <span class="gear-effect">+10% magic damage per magic habit used today (max +30%).</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Magic">
+  </article><article class="gear-row rarity-epic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-1.26s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-2.23s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-3.20s"></i><span class="gear-art"><img src="../../public/sprites/items/starfall-staff.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Moonstar Staff</span>
@@ -593,7 +646,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+75%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−20%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">First magic habit each day always crits.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Physical">
+  </article><article class="gear-row rarity-epic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-1.89s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-2.86s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-3.83s"></i><span class="gear-art"><img src="../../public/sprites/items/godslayer-greatblade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Godslayer Greatblade</span>
@@ -601,7 +654,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+42%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+2%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       <span class="gear-effect">+30% damage to bosses above 75% HP.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Physical">
+  </article><article class="gear-row rarity-epic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-2.52s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-3.49s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-4.46s"></i><span class="gear-art"><img src="../../public/sprites/items/bloodthorn-blade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Bloodcrystal Blade</span>
@@ -609,7 +662,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+45%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+8%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       <span class="gear-effect">Crits heal 5% of max HP.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Physical">
+  </article><article class="gear-row rarity-epic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-3.15s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-4.12s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-5.09s"></i><span class="gear-art"><img src="../../public/sprites/items/worldbreaker-maul.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Worldbreaker Maul</span>
@@ -617,7 +670,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+55%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Armor penetration</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Support">
+  </article><article class="gear-row rarity-epic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-3.78s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-4.75s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-5.72s"></i><span class="gear-art"><img src="../../public/sprites/items/wellspring-crown.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Wellspring Crown</span>
@@ -625,7 +678,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+350</span> <span class="gear-bonus-label">Magic resist</span></span><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Healing</span></span></span>
       <span class="gear-effect">Overhealing from healing habits hits the boss as true damage.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Support">
+  </article><article class="gear-row rarity-epic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-4.41s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-5.38s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-6.35s"></i><span class="gear-art"><img src="../../public/sprites/items/titans-lifeblood.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Titan's Lifeblood</span>
@@ -633,7 +686,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Heals 50% more while below half HP.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Support">
+  </article><article class="gear-row rarity-epic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-5.04s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-6.01s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-6.98s"></i><span class="gear-art"><img src="../../public/sprites/items/sages-codex.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Sage's Codex</span>
@@ -641,7 +694,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Level-ups heal +12% of max HP.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Support">
+  </article><article class="gear-row rarity-epic" data-theme="Support" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-5.67s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-6.64s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-7.61s"></i><span class="gear-art"><img src="../../public/sprites/items/archons-halo.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Archon's Crown</span>
@@ -649,7 +702,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Tank">
+  </article><article class="gear-row rarity-epic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-6.30s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-7.27s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-8.24s"></i><span class="gear-art"><img src="../../public/sprites/items/aegis-of-the-unbroken.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Aegis of the Unbroken</span>
@@ -657,7 +710,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+35%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Magic resist</span></span></span>
       <span class="gear-effect">Immune to Wounds and Sunder.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Tank">
+  </article><article class="gear-row rarity-epic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-6.93s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-7.90s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-8.87s"></i><span class="gear-art"><img src="../../public/sprites/items/bloodbound-carapace.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Bloodbound Carapace</span>
@@ -665,7 +718,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+2%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       <span class="gear-effect">Bosses can't heal.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Tank">
+  </article><article class="gear-row rarity-epic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-7.56s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-8.53s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-9.50s"></i><span class="gear-art"><img src="../../public/sprites/items/dawnguard-helm.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Dawnguard Helm</span>
@@ -673,7 +726,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+300</span> <span class="gear-bonus-label">Armor</span></span></span>
       <span class="gear-effect">First hit each day deals half damage.</span>
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="Tank">
+  </article><article class="gear-row rarity-epic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-8.19s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-9.16s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-10.13s"></i><span class="gear-art"><img src="../../public/sprites/items/colossus-plate.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Colossus Plate</span>
@@ -681,7 +734,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+45%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+350</span> <span class="gear-bonus-label">Armor</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="True">
+  </article><article class="gear-row rarity-epic" data-theme="True" data-damage="True">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-8.82s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-9.79s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-10.76s"></i><span class="gear-art"><img src="../../public/sprites/items/sunpiercer-bow.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Frostpiercer Bow</span>
@@ -689,7 +742,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+60%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">Crit chance</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-epic" data-theme="True">
+  </article><article class="gear-row rarity-epic" data-theme="True" data-damage="True">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-9.45s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-10.42s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-11.39s"></i><span class="gear-art"><img src="../../public/sprites/items/void-arbalest.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Void Longbow</span>
@@ -697,7 +750,15 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+60%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       <span class="gear-effect">+5% crit chance per crit today (max +25%).</span>
     </div>
-  </article></div></section><section><h2>Relics <small>17 · side quests only</small></h2><div class="grid"><article class="gear-row rarity-relic" data-theme="All damage">
+  </article><article class="gear-row rarity-epic" data-theme="True" data-damage="Mixed">
+    <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-10.08s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-11.05s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-12.02s"></i><span class="gear-art"><img src="../../public/sprites/items/prism-epic.png" alt=""></span></span>
+    <div class="gear-text">
+      <span class="gear-name">Trinity Staff</span>
+      <span class="gear-tags"><span class="gear-rarity">epic</span><span class="tag">True</span></span>
+      <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+35%</span> <span class="gear-bonus-label">True damage</span></span></span>
+      <span class="gear-effect">The first hit of each type each day deals +50%.</span>
+    </div>
+  </article></div></section><section><h2>Relics <small>17 · side quests only</small></h2><div class="grid"><article class="gear-row rarity-relic" data-theme="All damage" data-damage="Mixed">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:0.00s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-0.97s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-1.94s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-2.91s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-3.88s"></i><span class="gear-art"><img src="../../public/sprites/items/glass-crown.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Glass Crown</span>
@@ -705,7 +766,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+55%</span> <span class="gear-bonus-label">All damage</span></span><span class="gear-bonus drawback"><span class="gear-bonus-value">−20%</span> <span class="gear-bonus-label">Max health</span></span></span>
       
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Crit">
+  </article><article class="gear-row rarity-relic" data-theme="Crit" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-0.63s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-1.60s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-2.57s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-3.54s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-4.51s"></i><span class="gear-art"><img src="../../public/sprites/items/magpie-charm.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Magpie's Diamond</span>
@@ -713,7 +774,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">Crit chance</span></span><span class="gear-bonus"><span class="gear-bonus-value">+2%</span> <span class="gear-bonus-label">Lifesteal</span></span><span class="gear-bonus"><span class="gear-bonus-value">+10%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Rare and epic items drop twice as often.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Magic">
+  </article><article class="gear-row rarity-relic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-1.26s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-2.23s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-3.20s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-4.17s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-5.14s"></i><span class="gear-art"><img src="../../public/sprites/items/quill-of-oaths.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Scroll of Oaths</span>
@@ -721,7 +782,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">EXP gain</span></span><span class="gear-bonus"><span class="gear-bonus-value">+25%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       <span class="gear-effect">Quests give double EXP.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Magic">
+  </article><article class="gear-row rarity-relic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-1.89s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-2.86s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-3.83s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-4.80s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-5.77s"></i><span class="gear-art"><img src="../../public/sprites/items/moonwell.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Moonwell Staff</span>
@@ -729,7 +790,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+28%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       <span class="gear-effect">Weekly habits are twice as strong.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Magic">
+  </article><article class="gear-row rarity-relic" data-theme="Magic" data-damage="Magic">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-2.52s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-3.49s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-4.46s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-5.43s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-6.40s"></i><span class="gear-art"><img src="../../public/sprites/items/dynamo-core.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Dynamo Rod</span>
@@ -737,7 +798,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+62%</span> <span class="gear-bonus-label">Magic damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">Crit chance</span></span></span>
       <span class="gear-effect">Overdrive uses deal full damage.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Physical">
+  </article><article class="gear-row rarity-relic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-3.15s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-4.12s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-5.09s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-6.06s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-7.03s"></i><span class="gear-art"><img src="../../public/sprites/items/first-blood.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">First Blood</span>
@@ -745,7 +806,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+36%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+3%</span> <span class="gear-bonus-label">Lifesteal</span></span></span>
       <span class="gear-effect">First hit on each boss always crits.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Physical">
+  </article><article class="gear-row rarity-relic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-3.78s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-4.75s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-5.72s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-6.69s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-7.66s"></i><span class="gear-art"><img src="../../public/sprites/items/headsmans-mark.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Headsman's Axe</span>
@@ -753,7 +814,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+32%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Armor penetration</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">+50% damage to bosses below 25% HP.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Physical">
+  </article><article class="gear-row rarity-relic" data-theme="Physical" data-damage="Physical">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-4.41s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-5.38s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-6.35s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-7.32s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-8.29s"></i><span class="gear-art"><img src="../../public/sprites/items/banner-of-endurance.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Standard of Endurance</span>
@@ -761,7 +822,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+32%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+30%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Streak milestones give double EXP.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Physical">
+  </article><article class="gear-row rarity-relic" data-theme="Physical" data-damage="Mixed">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-5.04s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-6.01s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-6.98s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-7.95s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-8.92s"></i><span class="gear-art"><img src="../../public/sprites/items/echoing-blade.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Echoing Scythe</span>
@@ -769,7 +830,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+36%</span> <span class="gear-bonus-label">Physical damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+36%</span> <span class="gear-bonus-label">Magic damage</span></span></span>
       <span class="gear-effect">Overkill damage carries into the next boss.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Support">
+  </article><article class="gear-row rarity-relic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-5.67s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-6.64s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-7.61s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-8.58s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-9.55s"></i><span class="gear-art"><img src="../../public/sprites/items/ember-heart.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Ember Heart</span>
@@ -777,7 +838,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+22%</span> <span class="gear-bonus-label">Healing</span></span></span>
       <span class="gear-effect">Heal 5% of max HP each day.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Support">
+  </article><article class="gear-row rarity-relic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-6.30s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-7.27s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-8.24s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-9.21s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-10.18s"></i><span class="gear-art"><img src="../../public/sprites/items/soul-lantern.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Soul Lantern</span>
@@ -785,7 +846,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+22%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+12%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       <span class="gear-effect">Heal 30% of max HP when a boss falls.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Support">
+  </article><article class="gear-row rarity-relic" data-theme="Support" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-6.93s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-7.90s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-8.87s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-9.84s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-10.81s"></i><span class="gear-art"><img src="../../public/sprites/items/censer-of-wrath.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Torch of Wrath</span>
@@ -793,7 +854,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+26%</span> <span class="gear-bonus-label">Healing</span></span><span class="gear-bonus"><span class="gear-bonus-value">+200</span> <span class="gear-bonus-label">Armor</span></span></span>
       <span class="gear-effect">Healing habits also hit the boss for half the amount.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Tank">
+  </article><article class="gear-row rarity-relic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-7.56s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-8.53s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-9.50s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-10.47s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-11.44s"></i><span class="gear-art"><img src="../../public/sprites/items/null-mirror.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Null Mirror</span>
@@ -801,7 +862,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+400</span> <span class="gear-bonus-label">Magic resist</span></span><span class="gear-bonus"><span class="gear-bonus-value">+35%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Immune to Reflect and Blind.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Tank">
+  </article><article class="gear-row rarity-relic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-8.19s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-9.16s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-10.13s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-11.10s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-12.07s"></i><span class="gear-art"><img src="../../public/sprites/items/scales-of-fate.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Coin of Fate</span>
@@ -809,7 +870,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+28%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+15%</span> <span class="gear-bonus-label">EXP gain</span></span></span>
       <span class="gear-effect">Boss skills have a 50% chance to fail.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="Tank">
+  </article><article class="gear-row rarity-relic" data-theme="Tank" data-damage="None">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-8.82s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-9.79s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-10.76s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-11.73s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-12.70s"></i><span class="gear-art"><img src="../../public/sprites/items/omen-hourglass.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Omen Hourglass</span>
@@ -817,7 +878,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+42%</span> <span class="gear-bonus-label">Max health</span></span><span class="gear-bonus"><span class="gear-bonus-value">+150</span> <span class="gear-bonus-label">Armor</span></span></span>
       <span class="gear-effect">Rend, Ravage and Doom take half as much.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="True">
+  </article><article class="gear-row rarity-relic" data-theme="True" data-damage="True">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-9.45s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-10.42s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-11.39s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-12.36s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-13.33s"></i><span class="gear-art"><img src="../../public/sprites/items/temperance-seal.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Temperance Seal</span>
@@ -825,7 +886,7 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
       <span class="gear-bonuses"><span class="gear-bonus"><span class="gear-bonus-value">+45%</span> <span class="gear-bonus-label">True damage</span></span><span class="gear-bonus"><span class="gear-bonus-value">+20%</span> <span class="gear-bonus-label">Max health</span></span></span>
       <span class="gear-effect">Resisted bad habits hit 50% harder.</span>
     </div>
-  </article><article class="gear-row rarity-relic" data-theme="True">
+  </article><article class="gear-row rarity-relic" data-theme="True" data-damage="True">
     <span class="gear-icon"><i class="spark" style="left:12%;top:14%;animation-duration:2.40s;animation-delay:-10.08s"></i><i class="spark own" style="left:87%;top:12%;animation-duration:2.95s;animation-delay:-11.05s"></i><i class="spark" style="left:88%;top:79%;animation-duration:3.50s;animation-delay:-12.02s"></i><i class="spark own" style="left:13%;top:82%;animation-duration:2.40s;animation-delay:-12.99s"></i><i class="spark" style="left:50%;top:8%;animation-duration:2.95s;animation-delay:-13.96s"></i><span class="gear-art"><img src="../../public/sprites/items/hunters-eye.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">Hunter's Eye</span>
@@ -836,11 +897,14 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
   </article></div></section>
 </div>
 <script>
-document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b));
-  const t = b.dataset.t;
-  document.querySelectorAll('.gear-row').forEach((c) => c.classList.toggle('hide', t !== 'All' && c.dataset.theme !== t));
-}));
+// The two rows combine: a card shows when it matches both.
+const picked = { theme: 'All', damage: 'Any damage' };
+document.querySelectorAll('.filters').forEach((row) => row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  row.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  picked[row.dataset.key] = b.dataset.t;
+  document.querySelectorAll('.gear-row').forEach((c) => c.classList.toggle('hide',
+    (picked.theme !== 'All' && c.dataset.theme !== picked.theme) || (picked.damage !== 'Any damage' && c.dataset.damage !== picked.damage)));
+})));
 </script>
 </body>
 </html>

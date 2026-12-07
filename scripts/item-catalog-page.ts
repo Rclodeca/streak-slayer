@@ -20,6 +20,15 @@ function theme(item: ItemDef): string {
   const top = [...item.bonuses].sort((a, b) => weight(b) - weight(a))[0];
   return top ? THEME_OF[top.stat] ?? top.stat : '—';
 }
+// Which damage types an item raises: one type, Mixed (two or more, or all damage), or None.
+const DAMAGE_OF: Record<string, string> = {
+  physicalDamage: 'Physical', armorPen: 'Physical', magicDamage: 'Magic', magicPen: 'Magic', trueDamage: 'True', allDamage: 'Mixed',
+};
+function damageKind(item: ItemDef): string {
+  const kinds = new Set(item.bonuses.filter((b) => (b.percent ?? 0) > 0 || (b.flat ?? 0) > 0).map((b) => DAMAGE_OF[b.stat]).filter(Boolean));
+  if (kinds.has('Mixed') || kinds.size > 1) return 'Mixed';
+  return [...kinds][0] ?? 'None';
+}
 const dropNote = (rarity: DropRarity) =>
   [1, 10, 30].map((level) => `${Math.round(dropRarityShares(level)[rarity] * 100)}% at L${level}`).join(' · ');
 const SECTIONS: { title: string; note: string; match: (i: ItemDef) => boolean }[] = [
@@ -48,7 +57,7 @@ function card(item: ItemDef, seed: number): string {
       : `<span class="gear-bonuses">${describeItemBonusParts(item)
           .map((p) => `<span class="gear-bonus${p.text.startsWith('−') ? ' drawback' : ''}"><span class="gear-bonus-value">${esc(p.text)}</span> <span class="gear-bonus-label">${esc(p.label)}</span></span>`)
           .join('')}</span>`;
-  return `<article class="gear-row rarity-${item.rarity}" data-theme="${theme(item)}">
+  return `<article class="gear-row rarity-${item.rarity}" data-theme="${theme(item)}" data-damage="${damageKind(item)}">
     <span class="gear-icon">${sparks(item.rarity, seed)}<span class="gear-art"><img src="${SPRITES}${item.icon}.png" alt=""></span></span>
     <div class="gear-text">
       <span class="gear-name">${esc(item.name)}</span>
@@ -66,6 +75,8 @@ const sections = SECTIONS.map((s) => {
   return `<section><h2>${s.title} <small>${items.length} · ${s.note}</small></h2><div class="grid">${items.map(card).join('')}</div></section>`;
 }).join('');
 const themes = ['All', 'Physical', 'Magic', 'True', 'Crit', 'Tank', 'Support', 'All damage', 'Consumable'];
+const damages = ['Any damage', 'Physical', 'Magic', 'True', 'Mixed'];
+const damageCount = (d: string) => ITEM_CATALOG.filter((i) => d === 'Any damage' || damageKind(i) === d).length;
 
 const html = `<!doctype html>
 <html lang="en">
@@ -97,7 +108,9 @@ h1 { margin: 0 0 4px; text-align: center; font: 600 14px/1 'Cinzel', Georgia, se
 .sub { text-align: center; color: var(--text); }
 h2 { display: flex; align-items: baseline; gap: 10px; margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #3f405a; font: 600 12px/1 'Cinzel', Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-h); }
 h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
-.filters { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 0; background: var(--bg); }
+.filters-bar { position: sticky; top: 0; z-index: 2; padding: 14px 0 6px; background: var(--bg); }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 8px; }
+.filters button small { font: 600 11px/1 var(--sans); letter-spacing: 0; opacity: .7; }
 .filters button { min-height: 44px; padding: 0 14px; font: 600 11px/1 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: var(--text); background: #232337; border: 1px solid #3f405a; clip-path: var(--px2); cursor: pointer; }
 .filters button.on { color: #20202e; background: #cdcedf; border-color: #cdcedf; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
@@ -149,15 +162,21 @@ h2 small { font: 500 14px/1 var(--sans); letter-spacing: 0; text-transform: none
 <div class="page">
 <h1>Item catalog</h1>
 <p class="sub">${ITEM_CATALOG.length} items · grouped by rarity, sorted by theme</p>
-<div class="filters">${themes.map((t, i) => `<button type="button" data-t="${t}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
+<div class="filters-bar">
+<div class="filters" data-key="theme">${themes.map((t, i) => `<button type="button" data-t="${t}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
+<div class="filters" data-key="damage">${damages.map((d, i) => `<button type="button" data-t="${d}" class="${i ? '' : 'on'}">${d} <small>${damageCount(d)}</small></button>`).join('')}</div>
+</div>
 ${sections}
 </div>
 <script>
-document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b));
-  const t = b.dataset.t;
-  document.querySelectorAll('.gear-row').forEach((c) => c.classList.toggle('hide', t !== 'All' && c.dataset.theme !== t));
-}));
+// The two rows combine: a card shows when it matches both.
+const picked = { theme: 'All', damage: 'Any damage' };
+document.querySelectorAll('.filters').forEach((row) => row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  row.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  picked[row.dataset.key] = b.dataset.t;
+  document.querySelectorAll('.gear-row').forEach((c) => c.classList.toggle('hide',
+    (picked.theme !== 'All' && c.dataset.theme !== picked.theme) || (picked.damage !== 'Any damage' && c.dataset.damage !== picked.damage)));
+})));
 </script>
 </body>
 </html>
