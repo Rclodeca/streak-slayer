@@ -38,9 +38,16 @@ export const ITEM_CATALOG: ItemDef[] = [
   { id: 'lucky-dagger', name: 'Lucky Dagger', icon: 'items/lucky-dagger', type: 'equipment', rarity: 'common', bonuses: [{ stat: 'critChance', percent: 2 }] },
   { id: 'assassins-edge', name: "Assassin's Edge", icon: 'items/assassins-edge', type: 'equipment', rarity: 'common', bonuses: [{ stat: 'critChance', percent: 5 }] },
   { id: 'eagle-eye-lens', name: "Seeker's Compass", icon: 'items/eagle-eye-lens', type: 'equipment', rarity: 'uncommon', bonuses: [{ stat: 'critChance', percent: 10 }] },
-  // --- The only two physical+magic hybrids that drop (Echoing Scythe is the third, a relic) ---
+  // --- True damage mixed with physical or magic, so true builds find more drops ---
+  { id: 'physical-true-uncommon', name: "Tracker's Knife", icon: 'items/physical-true-uncommon', type: 'equipment', rarity: 'uncommon', bonuses: [{ stat: 'physicalDamage', percent: 8 }, { stat: 'trueDamage', percent: 12 }] },
+  { id: 'magic-true-uncommon', name: 'Glintwood Spear', icon: 'items/magic-true-uncommon', type: 'equipment', rarity: 'uncommon', bonuses: [{ stat: 'magicDamage', percent: 8 }, { stat: 'trueDamage', percent: 12 }, { stat: 'critChance', percent: 5 }] },
+  { id: 'physical-true-rare', name: 'Bloodfletch Bow', icon: 'items/physical-true-rare', type: 'equipment', rarity: 'rare', bonuses: [{ stat: 'physicalDamage', percent: 18 }, { stat: 'trueDamage', percent: 25 }, { stat: 'lifesteal', percent: 1 }] },
+  { id: 'true-sustain-rare', name: 'Royal Dagger', icon: 'items/true-sustain-rare', type: 'equipment', rarity: 'rare', bonuses: [{ stat: 'trueDamage', percent: 38 }, { stat: 'healing', percent: 5 }, { stat: 'expGain', percent: 5 }] },
+  // --- Physical+magic hybrids that drop (Echoing Scythe is another, a relic) ---
   { id: 'battlemage-gauntlets', name: 'Battlemage Gauntlets', icon: 'items/battlemage-gauntlets', type: 'equipment', rarity: 'common', bonuses: [{ stat: 'physicalDamage', percent: 4 }, { stat: 'magicDamage', percent: 4 }] },
-  { id: 'chaos-blade', name: 'Chaos Blade', icon: 'items/chaos-blade', type: 'equipment', rarity: 'rare', bonuses: [{ stat: 'physicalDamage', percent: 15 }, { stat: 'magicDamage', percent: 15 }] },
+  { id: 'physical-magic-uncommon', name: 'Runed Maul', icon: 'items/physical-magic-uncommon', type: 'equipment', rarity: 'uncommon', bonuses: [{ stat: 'physicalDamage', percent: 8 }, { stat: 'magicDamage', percent: 8 }] },
+  { id: 'chaos-blade', name: 'Chaos Blade', icon: 'items/chaos-blade', type: 'equipment', rarity: 'rare', bonuses: [{ stat: 'physicalDamage', percent: 20 }, { stat: 'magicDamage', percent: 20 }] },
+  { id: 'physical-magic-rare', name: 'Arcblade', icon: 'items/physical-magic-rare', type: 'equipment', rarity: 'rare', bonuses: [{ stat: 'physicalDamage', percent: 18 }, { stat: 'magicDamage', percent: 18 }, { stat: 'critChance', percent: 8 }] },
   // --- Tank ---
   { id: 'padded-vest', name: 'Leather Vest', icon: 'items/padded-vest', type: 'equipment', rarity: 'common', bonuses: [{ stat: 'health', percent: 3 }] },
   { id: 'chainmail-hauberk', name: 'Leafmail Hauberk', icon: 'items/chainmail-hauberk', type: 'equipment', rarity: 'common', bonuses: [{ stat: 'health', percent: 6 }] },

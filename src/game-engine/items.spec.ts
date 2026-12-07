@@ -50,11 +50,11 @@ function hasPositive(item: ItemDef, stat: BoostableStat): boolean {
 }
 
 describe('ITEM_CATALOG', () => {
-  it('has 94 items with unique ids: 16 common, 17 uncommon, 28 rare, 16 epic, 17 relics', () => {
-    expect(ITEM_CATALOG).toHaveLength(94);
-    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(94);
+  it('has 100 items with unique ids: 16 common, 20 uncommon, 31 rare, 16 epic, 17 relics', () => {
+    expect(ITEM_CATALOG).toHaveLength(100);
+    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(100);
     const count = (rarity: string) => ITEM_CATALOG.filter((i) => i.rarity === rarity).length;
-    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 17, 28, 16, 17]);
+    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 16, 17]);
   });
 
   it('has no level gates left on any item', () => {
@@ -72,11 +72,11 @@ describe('ITEM_CATALOG', () => {
     }
   });
 
-  it('has at most 3 physical+magic hybrids and at most 2 armor+magicResist items', () => {
+  it('has at most 5 physical+magic hybrids and at most 2 armor+magicResist items', () => {
     const hybrids = ITEM_CATALOG.filter((i) => hasPositive(i, 'physicalDamage') && hasPositive(i, 'magicDamage'));
     const dualResist = ITEM_CATALOG.filter((i) => hasPositive(i, 'armor') && hasPositive(i, 'magicResist'));
     expect(hybrids.length).toBeGreaterThan(0);
-    expect(hybrids.length).toBeLessThanOrEqual(3);
+    expect(hybrids.length).toBeLessThanOrEqual(5);
     expect(dualResist.length).toBeGreaterThan(0);
     expect(dualResist.length).toBeLessThanOrEqual(2);
   });
@@ -109,6 +109,17 @@ describe('ITEM_CATALOG', () => {
   it('has an icon file for every catalog item', () => {
     const missing = ITEM_CATALOG.filter((item) => !existsSync(fileURLToPath(new URL(`../../public/sprites/${item.icon}.png`, import.meta.url))));
     expect(missing.map((item) => item.id)).toEqual([]);
+  });
+
+  it('gives the 2026-12-06 mixed and true items their stats, and Chaos Blade 20/20', () => {
+    const stats = (id: string) => Object.fromEntries(ITEM_CATALOG.find((i) => i.id === id)!.bonuses.map((b) => [b.stat, b.percent]));
+    expect(stats('physical-true-uncommon')).toEqual({ physicalDamage: 8, trueDamage: 12 });
+    expect(stats('magic-true-uncommon')).toEqual({ magicDamage: 8, trueDamage: 12, critChance: 5 });
+    expect(stats('physical-magic-uncommon')).toEqual({ physicalDamage: 8, magicDamage: 8 });
+    expect(stats('physical-true-rare')).toEqual({ physicalDamage: 18, trueDamage: 25, lifesteal: 1 });
+    expect(stats('physical-magic-rare')).toEqual({ physicalDamage: 18, magicDamage: 18, critChance: 8 });
+    expect(stats('true-sustain-rare')).toEqual({ trueDamage: 38, healing: 5, expGain: 5 });
+    expect(stats('chaos-blade')).toEqual({ physicalDamage: 20, magicDamage: 20 });
   });
 
   it('has true-damage items', () => {

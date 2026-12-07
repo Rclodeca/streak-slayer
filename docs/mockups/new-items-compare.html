@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>New item art check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@500;600;700&family=Cinzel:wght@500;600&display=swap" />
+<style>
+/* The user's art picks for the 2026-12-06 items beside the existing items they could be mixed up with, and Claude's swaps.
+   Pool tiles load from assets/ (local only). Art at 3 CSS px per art pixel so the shapes are easy to compare. */
+:root {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --line: #3f405a; --card: #232337;
+  --pick: #cdcedf; --clash: #e86154; --alt: #6cc47f;
+  --sans: 'Alegreya Sans', system-ui, sans-serif; --serif: 'Alegreya', Georgia, serif; --caps: 'Cinzel', Georgia, serif;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 16px 60px; background: var(--bg); color: var(--text); font: 500 16px/1.4 var(--sans); }
+.page { max-width: 980px; margin: 0 auto; }
+h1 { margin: 0 0 6px; text-align: center; font: 600 14px/1 var(--caps); letter-spacing: .32em; text-transform: uppercase; color: var(--text-h); }
+.sub { text-align: center; margin: 0 0 20px; }
+h2 { margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font: 600 12px/1 var(--caps); letter-spacing: .2em; text-transform: uppercase; color: var(--text-h); }
+.row { margin-bottom: 14px; padding: 12px; background: var(--card); clip-path: var(--px2); }
+.row h3 { margin: 0 0 4px; font: 600 18px/1.2 var(--serif); color: var(--text-h); }
+.row p { margin: 0 0 10px; }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.card { width: 130px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.art { width: 112px; height: 112px; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #2a2b45, #0b0b14 80%); border: 3px solid var(--line); clip-path: var(--px2); }
+.art img { width: 96px; height: 96px; image-rendering: pixelated; }
+.card.pick .art { border-color: var(--pick); }
+.card.clash .art { border-color: var(--clash); }
+.card.alt .art { border-color: var(--alt); }
+.label { font: 700 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.pick .label { color: var(--pick); }
+.clash .label { color: var(--clash); }
+.alt .label { color: var(--alt); }
+.who { font: 600 14px/1.2 var(--serif); color: var(--text-h); }
+.meta { font: 500 12.5px/1.25 var(--sans); opacity: .8; }
+.vs { align-self: center; font: 600 13px/1 var(--caps); opacity: .5; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>New item art check</h1>
+<p class="sub">Your pick (white) beside the existing item it could be mixed up with (red), and my swap (green).</p>
+
+<h2>Swap</h2>
+
+<div class="row">
+  <h3>#5 Arcblade · rare Physical + Magic</h3>
+  <p>The same purple glowing sword as Chaos Blade, which has the same type and rarity.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-weapons-pool/tile-31.png" alt=""></span><span class="who">Arcblade</span><span class="meta">W31 · Physical +18% · Magic +18% · Crit +8%</span></div>
+    <span class="vs">vs</span>
+    <div class="card clash"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/chaos-blade.png" alt=""></span><span class="who">Chaos Blade</span><span class="meta">rare · Physical +20% · Magic +20%</span></div>
+    <span class="vs">→</span>
+    <div class="card alt"><span class="label">Swap</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-swords-pool/tile-15.png" alt=""></span><span class="who">Arcblade</span><span class="meta">S15 · gold sparks, fits "arc"</span></div>
+  </div>
+</div>
+
+<div class="row">
+  <h3>#2 Glintwood Spear · uncommon Magic + True</h3>
+  <p>An ice-tipped spear, close to Azure Staff, which is also Magic + True. "Glintwood" reads like a wand.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-gaps-pool/tile-12.png" alt=""></span><span class="who">Glintwood Spear</span><span class="meta">G12 · Magic +8% · True +12% · Crit +5%</span></div>
+    <span class="vs">vs</span>
+    <div class="card clash"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/azure-staff.png" alt=""></span><span class="who">Azure Staff</span><span class="meta">rare · Magic +28% · True +18%</span></div>
+    <span class="vs">→</span>
+    <div class="card alt"><span class="label">Swap</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-staffs-crowns-pool/tile-31.png" alt=""></span><span class="who">Glintwood Wand</span><span class="meta">P31 · blue gem wand</span></div>
+  </div>
+</div>
+
+<h2>Rename only</h2>
+
+<div class="row">
+  <h3>#3 Runed Mace · uncommon Physical + Magic</h3>
+  <p>The art is a hammer, not a mace. Good art, it just needs another name.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-weapons-pool/tile-55.png" alt=""></span><span class="who">Runed Mace</span><span class="meta">W55</span></div>
+    <span class="vs">→</span>
+    <div class="card alt"><span class="label">Rename</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-weapons-pool/tile-55.png" alt=""></span><span class="who">Runed Maul</span><span class="meta">same art</span></div>
+  </div>
+</div>
+
+<h2>Fine, for reference</h2>
+
+<div class="row">
+  <h3>#7 Royal Dagger · rare True</h3>
+  <p>The only other true dagger is Frost Stiletto. Royal Dagger is a different shape and colour.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-gaps-pool/tile-34.png" alt=""></span><span class="who">Royal Dagger</span><span class="meta">G34 · True +38% · Healing +5% · EXP +5%</span></div>
+    <span class="vs">vs</span>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/silver-stiletto.png" alt=""></span><span class="who">Frost Stiletto</span><span class="meta">uncommon · True +18%</span></div>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/bone-needle.png" alt=""></span><span class="who">Crystal Needle</span><span class="meta">common · True +8%</span></div>
+  </div>
+</div>
+
+<div class="row">
+  <h3>#4 Bloodfletch Bow · rare Physical + True</h3>
+  <p>The fifth true bow, but the only red one, and the red signals its lifesteal.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-blood-scythes-pool/tile-64.png" alt=""></span><span class="who">Bloodfletch Bow</span><span class="meta">B64</span></div>
+    <span class="vs">vs</span>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/truthseekers-bow.png" alt=""></span><span class="who">Truthseeker's Bow</span><span class="meta">rare</span></div>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/crystal-longbow.png" alt=""></span><span class="who">Crystal Longbow</span><span class="meta">rare</span></div>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/sunpiercer-bow.png" alt=""></span><span class="who">Frostpiercer Bow</span><span class="meta">epic</span></div>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/void-arbalest.png" alt=""></span><span class="who">Void Longbow</span><span class="meta">epic</span></div>
+  </div>
+</div>
+
+<div class="row">
+  <h3>#6 Trinity Staff and #1 Tracker's Knife</h3>
+  <p>Neither looks like anything in the true or mixed sets. These are the only true and mixed staffs today.</p>
+  <div class="cards">
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-epic-variety/tile-16.png" alt=""></span><span class="who">Trinity Staff</span><span class="meta">E16 · epic</span></div>
+    <div class="card pick"><span class="label">Your pick</span><span class="art"><img src="../../assets/pixellab/2026-11-12-items-weapons-pool/tile-19.png" alt=""></span><span class="who">Tracker's Knife</span><span class="meta">W19 · uncommon</span></div>
+    <span class="vs">vs</span>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/azure-staff.png" alt=""></span><span class="who">Azure Staff</span><span class="meta">rare</span></div>
+    <div class="card"><span class="label">Existing</span><span class="art"><img src="../../public/sprites/items/ascetics-beads.png" alt=""></span><span class="who">Ascetic's Staff</span><span class="meta">rare</span></div>
+  </div>
+</div>
+</div>
+</body>
+</html>

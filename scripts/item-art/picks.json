@@ -1,5 +1,5 @@
 {
- "_about": "Final item art picks for the 94 catalog items (2026-11-12). tile = folder letter + tile number, see folders. fixes = tiles that need scripts/item-art/mirror-fix.cjs applied first. approvedByClick false = proposed by Claude and approved by the user as part of the rest are approved rule, not clicked. Source tiles live in the gitignored assets/pixellab folders.",
+ "_about": "Final item art picks for the 101 catalog items (2026-11-12). tile = folder letter + tile number, see folders. fixes = tiles that need scripts/item-art/mirror-fix.cjs applied first. approvedByClick false = proposed by Claude and approved by the user as part of the rest are approved rule, not clicked. Source tiles live in the gitignored assets/pixellab folders.",
  "folders": {
   "E": "assets/pixellab/2026-11-12-items-epic-variety",
   "W": "assets/pixellab/2026-11-12-items-weapons-pool",
@@ -882,6 +882,69 @@
    "renamed": false,
    "rarity": "relic",
    "icon": "items/glass-crown",
+   "approvedByClick": true
+  },
+  "physical-true-uncommon": {
+   "tile": "W19",
+   "name": "Tracker's Knife",
+   "oldName": "Tracker's Knife",
+   "renamed": false,
+   "rarity": "uncommon",
+   "icon": "items/physical-true-uncommon",
+   "approvedByClick": true
+  },
+  "magic-true-uncommon": {
+   "tile": "G12",
+   "name": "Glintwood Spear",
+   "oldName": "Glintwood Spear",
+   "renamed": false,
+   "rarity": "uncommon",
+   "icon": "items/magic-true-uncommon",
+   "approvedByClick": true
+  },
+  "physical-magic-uncommon": {
+   "tile": "W55",
+   "name": "Runed Maul",
+   "oldName": "Runed Maul",
+   "renamed": false,
+   "rarity": "uncommon",
+   "icon": "items/physical-magic-uncommon",
+   "approvedByClick": true
+  },
+  "physical-true-rare": {
+   "tile": "B64",
+   "name": "Bloodfletch Bow",
+   "oldName": "Bloodfletch Bow",
+   "renamed": false,
+   "rarity": "rare",
+   "icon": "items/physical-true-rare",
+   "approvedByClick": true
+  },
+  "physical-magic-rare": {
+   "tile": "W31",
+   "name": "Arcblade",
+   "oldName": "Arcblade",
+   "renamed": false,
+   "rarity": "rare",
+   "icon": "items/physical-magic-rare",
+   "approvedByClick": true
+  },
+  "true-sustain-rare": {
+   "tile": "G34",
+   "name": "Royal Dagger",
+   "oldName": "Royal Dagger",
+   "renamed": false,
+   "rarity": "rare",
+   "icon": "items/true-sustain-rare",
+   "approvedByClick": true
+  },
+  "prism-epic": {
+   "tile": "E16",
+   "name": "Trinity Staff",
+   "oldName": "Trinity Staff",
+   "renamed": false,
+   "rarity": "epic",
+   "icon": "items/prism-epic",
    "approvedByClick": true
   }
  }
