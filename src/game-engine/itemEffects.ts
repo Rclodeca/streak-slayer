@@ -49,8 +49,9 @@ export function bumpCritStreak(character: Character, currentDayKey: string): Cha
 /**
  * Product of the conditional damage/healing effects for this use of `habit`:
  * Giantslayer and Headsman's Mark (damage skills, by boss health), Moonwell
- * (weekly skills of any type), Spellweave (magic, by magic skills used today) and
- * Temperance Seal (a resisted bad skill). 1 when none apply.
+ * (weekly skills of any type), Spellweave (magic, by magic skills used today),
+ * Temperance Seal (a resisted bad skill) and Prism (the day's first hit of each
+ * damage type). 1 when none apply.
  */
 export function effectDamageMultiplier(character: Character, habit: Habit, boss: Boss, currentDayKey: string): number {
   const isDamage = habit.damageType !== 'healing';
@@ -63,7 +64,22 @@ export function effectDamageMultiplier(character: Character, habit: Habit, boss:
     multiplier *= 1 + E.SPELLWEAVE_PER_SKILL * spellweaveStacks(character, currentDayKey);
   }
   if (habit.isBad && hasItemEffect(character, 'temperance')) multiplier *= E.TEMPERANCE_MULTIPLIER;
+  if (prismReady(character, habit, currentDayKey)) multiplier *= E.PRISM_FIRST_HIT_MULTIPLIER;
   return multiplier;
+}
+
+const PRISM_DAY_KEY: Partial<Record<Habit['damageType'], DailyEffect>> = { physical: 'prismPhysical', magic: 'prismMagic', trueDamage: 'prismTrue' };
+
+/** Whether Prism boosts this use: the day's first skill of its damage type (never a heal). */
+export function prismReady(character: Character, habit: Habit, currentDayKey: string): boolean {
+  const key = PRISM_DAY_KEY[habit.damageType];
+  return key !== undefined && hasItemEffect(character, 'prism') && !effectUsedToday(character, key, currentDayKey);
+}
+
+/** Stamps Prism's day key for this use's damage type; the same character when Prism didn't fire. */
+export function stampPrism(character: Character, habit: Habit, currentDayKey: string): Character {
+  const key = PRISM_DAY_KEY[habit.damageType];
+  return key && prismReady(character, habit, currentDayKey) ? stampEffectDay(character, key, currentDayKey) : character;
 }
 
 /** Whether Starfall will force this use's crit: the day's first magic skill. */

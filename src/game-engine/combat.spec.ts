@@ -1526,6 +1526,24 @@ describe('completeHabit — item effects', () => {
     expect(hit(['starfall-staff'], { damageType: 'physical' }, { playerHasHit: true }).character.effectDayKeys).toBeUndefined();
   });
 
+  it('Prism hits ×1.5 on the first physical hit of the day, stamps it, and a magic hit after still gets it', () => {
+    const first = hit(['prism-epic'], { damageType: 'physical' }, { playerHasHit: true });
+    expect(first.character.effectDayKeys?.prismPhysical).toBe(DAY_KEY);
+    const second = completeHabit(first.character, makeHabit({ damageType: 'physical' }), [makeHabit({ damageType: 'physical' })], first.boss, DAY_KEY, noCritRng);
+    expect((first.damageDealt ?? 0) / (second.damageDealt ?? 0)).toBeCloseTo(E.PRISM_FIRST_HIT_MULTIPLIER, 6);
+    expect(second.character.effectDayKeys?.prismPhysical).toBe(DAY_KEY);
+    const magic = completeHabit(second.character, makeHabit({ damageType: 'magic' }), [makeHabit({ damageType: 'magic' })], second.boss, DAY_KEY, noCritRng);
+    expect(magic.character.effectDayKeys?.prismMagic).toBe(DAY_KEY);
+  });
+
+  it('Prism counts an Overdrive use as the first hit of its type', () => {
+    const habit = makeHabit({ isOverdrive: true, damageType: 'physical' });
+    const boss = makeBoss({ ...NO_RESIST, maxHealth: 100000, health: 100000 });
+    const character = makeCharacter({ equippedItemIds: ['prism-epic'] });
+    const used = overdriveHabit(character, habit, [habit], boss, DAY_KEY, DAY_KEY, noCritRng);
+    expect(used.character.effectDayKeys?.prismPhysical).toBe(DAY_KEY);
+  });
+
   it("Hunter's Eye crits ignore armor", () => {
     const armored = hit(['hunters-eye'], {}, { armor: 1000 }, alwaysCritRng).damageDealt ?? 0;
     const bare = hit(['hunters-eye'], {}, { armor: 0 }, alwaysCritRng).damageDealt ?? 0;

@@ -9,7 +9,7 @@ import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
 import { checksOn, crowdingFactor, dailyCheckFactor, rerollAllDamageTypes, skillBaseDamage } from './habits';
 import { activeHealBoost, addExpAndResolveLevelUps, effectiveCritChance, effectiveStat, itemStatMultiplier, statAtLevel } from './leveling';
-import { bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, effectUsedToday, hasItemEffect, isForcedCrit, stampEffectDay, starfallReady } from './itemEffects';
+import { bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, effectUsedToday, hasItemEffect, isForcedCrit, stampEffectDay, stampPrism, starfallReady } from './itemEffects';
 import { ITEM_CATALOG, itemBonusPercent, itemFlatBonus, rollItemDrops, rollScavengerDrop } from './items';
 import type { ItemDef } from './items';
 import { pickRandom, type Rng } from './rng';
@@ -332,7 +332,7 @@ function resolveCompletion(
     hasItemEffect(character, 'null-mirror') || !reflectActive(boss, currentDayKey) ? 0 : dealt * (TUNING.BOSS_SKILLS.REFLECT_PCT / 100);
   const netHealthChange = healed - reflected;
   const newHealth = Math.min(Math.max(character.currentHealth + netHealthChange, 0), maxHealth);
-  const stampedCharacter = starfall ? stampEffectDay(wovenCharacter, 'starfall', currentDayKey) : wovenCharacter;
+  const stampedCharacter = stampPrism(starfall ? stampEffectDay(wovenCharacter, 'starfall', currentDayKey) : wovenCharacter, habit, currentDayKey);
   // A crit raises Void Longbow's crit chance for the rest of today's hits, not this one.
   const streakCharacter = wasCrit ? bumpCritStreak(stampedCharacter, currentDayKey) : stampedCharacter;
   const newCharacter = netHealthChange !== 0 ? { ...streakCharacter, currentHealth: newHealth } : streakCharacter;

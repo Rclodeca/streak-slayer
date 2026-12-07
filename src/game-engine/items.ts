@@ -57,7 +57,8 @@ export type ItemEffectId =
   | 'echoing-blade'
   | 'scales-of-fate'
   | 'omen-hourglass'
-  | 'wellspring';
+  | 'wellspring'
+  | 'prism';
 
 // A negative percent is a drawback (e.g. -10 max health); enchanting never doubles it.
 // Enchanting doubles positive bonuses, except pen, which gets a flat +10 points.

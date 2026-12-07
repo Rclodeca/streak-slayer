@@ -123,8 +123,8 @@ export interface Character {
   // this run. undefined = none; a death starts a fresh run with none.
   earnedRelicIds?: string[];
   // The day key each once-a-day item effect last fired on (Dawnguard's halved
-  // hit, Starfall's crit, Ember Heart's heal) — see itemEffects.ts.
-  effectDayKeys?: { dawnguard?: string; starfall?: string; emberHeart?: string };
+  // hit, Starfall's crit, Ember Heart's heal, Prism's first hit of each type) — see itemEffects.ts.
+  effectDayKeys?: { dawnguard?: string; starfall?: string; emberHeart?: string; prismPhysical?: string; prismMagic?: string; prismTrue?: string };
   // The day key the menu's Undo was last used on — once a day, so undoing
   // and re-checking can't be used to reroll crits (see useUndoCheck).
   undoDayKey?: string;

@@ -111,6 +111,7 @@ export const ITEM_CATALOG: ItemDef[] = [
   { id: 'archons-halo', name: "Archon's Crown", icon: 'items/archons-halo', type: 'equipment', rarity: 'epic', bonuses: [{ stat: 'healing', percent: 30 }, { stat: 'expGain', percent: 15 }, { stat: 'magicDamage', percent: 10 }] },
   { id: 'sunpiercer-bow', name: 'Frostpiercer Bow', icon: 'items/sunpiercer-bow', type: 'equipment', rarity: 'epic', bonuses: [{ stat: 'trueDamage', percent: 60 }, { stat: 'critChance', percent: 12 }, { stat: 'health', percent: 15 }] },
   { id: 'void-arbalest', name: 'Void Longbow', icon: 'items/void-arbalest', type: 'equipment', rarity: 'epic', bonuses: [{ stat: 'trueDamage', percent: 60 }, { stat: 'critChance', percent: 10 }], effect: 'crit-streak', effectText: '+5% crit chance per crit today (max +25%).' },
+  { id: 'prism-epic', name: 'Trinity Staff', icon: 'items/prism-epic', type: 'equipment', rarity: 'epic', bonuses: [{ stat: 'physicalDamage', percent: 25 }, { stat: 'magicDamage', percent: 25 }, { stat: 'trueDamage', percent: 35 }], effect: 'prism', effectText: 'The first hit of each type each day deals +50%.' },
 
   // --- Relics: side quests only, effect-first ---
   { id: 'ember-heart', name: 'Ember Heart', icon: 'items/ember-heart', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'health', percent: 20 }, { stat: 'healing', percent: 22 }], effect: 'ember-heart', effectText: 'Heal 5% of max HP each day.' },

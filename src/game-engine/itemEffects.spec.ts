@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TUNING } from './constants/tuning';
 import { effectiveStat } from './leveling';
-import { applyDailyRegen, bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, hasItemEffect, isForcedCrit, spellweaveStacks } from './itemEffects';
+import { applyDailyRegen, bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, hasItemEffect, isForcedCrit, prismReady, spellweaveStacks, stampPrism } from './itemEffects';
 import type { Boss, Character, Habit } from './types';
 
 const DAY_KEY = '2026-01-01';
@@ -174,5 +174,26 @@ describe('applyDailyRegen', () => {
   it('is a no-op without Ember Heart', () => {
     const c = makeCharacter({ currentHealth: 10 });
     expect(applyDailyRegen(c, DAY_KEY)).toEqual({ character: c, healed: 0 });
+  });
+});
+
+describe('Prism', () => {
+  const c = makeCharacter({ equippedItemIds: ['prism-epic'] });
+  it('makes the first hit of each damage type each day ×1.5', () => {
+    for (const damageType of ['physical', 'magic', 'trueDamage'] as const) {
+      expect(effectDamageMultiplier(c, makeHabit({ damageType }), makeBoss(), DAY_KEY)).toBeCloseTo(E.PRISM_FIRST_HIT_MULTIPLIER, 10);
+    }
+    const physicalDone = { ...c, effectDayKeys: { prismPhysical: DAY_KEY } };
+    expect(effectDamageMultiplier(physicalDone, makeHabit({ damageType: 'physical' }), makeBoss(), DAY_KEY)).toBe(1);
+    expect(effectDamageMultiplier(physicalDone, makeHabit({ damageType: 'magic' }), makeBoss(), DAY_KEY)).toBeCloseTo(E.PRISM_FIRST_HIT_MULTIPLIER, 10);
+    const yesterday = { ...c, effectDayKeys: { prismPhysical: '2025-12-31' } };
+    expect(effectDamageMultiplier(yesterday, makeHabit({ damageType: 'physical' }), makeBoss(), DAY_KEY)).toBeCloseTo(E.PRISM_FIRST_HIT_MULTIPLIER, 10);
+  });
+
+  it('never fires on, or is stamped by, a heal skill, or without the item', () => {
+    const heal = makeHabit({ damageType: 'healing' });
+    expect(prismReady(c, heal, DAY_KEY)).toBe(false);
+    expect(stampPrism(c, heal, DAY_KEY)).toBe(c);
+    expect(prismReady(makeCharacter(), makeHabit({ damageType: 'physical' }), DAY_KEY)).toBe(false);
   });
 });

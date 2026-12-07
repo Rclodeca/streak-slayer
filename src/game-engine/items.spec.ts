@@ -50,11 +50,11 @@ function hasPositive(item: ItemDef, stat: BoostableStat): boolean {
 }
 
 describe('ITEM_CATALOG', () => {
-  it('has 100 items with unique ids: 16 common, 20 uncommon, 31 rare, 16 epic, 17 relics', () => {
-    expect(ITEM_CATALOG).toHaveLength(100);
-    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(100);
+  it('has 101 items with unique ids: 16 common, 20 uncommon, 31 rare, 17 epic, 17 relics', () => {
+    expect(ITEM_CATALOG).toHaveLength(101);
+    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(101);
     const count = (rarity: string) => ITEM_CATALOG.filter((i) => i.rarity === rarity).length;
-    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 16, 17]);
+    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 17, 17]);
   });
 
   it('has no level gates left on any item', () => {
@@ -72,11 +72,11 @@ describe('ITEM_CATALOG', () => {
     }
   });
 
-  it('has at most 5 physical+magic hybrids and at most 2 armor+magicResist items', () => {
+  it('has at most 6 physical+magic hybrids and at most 2 armor+magicResist items', () => {
     const hybrids = ITEM_CATALOG.filter((i) => hasPositive(i, 'physicalDamage') && hasPositive(i, 'magicDamage'));
     const dualResist = ITEM_CATALOG.filter((i) => hasPositive(i, 'armor') && hasPositive(i, 'magicResist'));
     expect(hybrids.length).toBeGreaterThan(0);
-    expect(hybrids.length).toBeLessThanOrEqual(5);
+    expect(hybrids.length).toBeLessThanOrEqual(6);
     expect(dualResist.length).toBeGreaterThan(0);
     expect(dualResist.length).toBeLessThanOrEqual(2);
   });
@@ -120,6 +120,7 @@ describe('ITEM_CATALOG', () => {
     expect(stats('physical-magic-rare')).toEqual({ physicalDamage: 18, magicDamage: 18, critChance: 8 });
     expect(stats('true-sustain-rare')).toEqual({ trueDamage: 38, healing: 5, expGain: 5 });
     expect(stats('chaos-blade')).toEqual({ physicalDamage: 20, magicDamage: 20 });
+    expect(stats('prism-epic')).toEqual({ physicalDamage: 25, magicDamage: 25, trueDamage: 35 });
   });
 
   it('has true-damage items', () => {
