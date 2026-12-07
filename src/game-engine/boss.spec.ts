@@ -27,11 +27,11 @@ type EmphasizedStat = 'health' | 'physicalAttack' | 'magicAttack' | 'armor' | 'm
 
 describe('bossBaseHealth', () => {
   it('grows boss HP in bands', () => {
-    const expected: [number, number][] = [[1, 650], [10, 5586.591], [12, 9010.612], [13, 10542.416], [15, 14431.513],
-      [20, 31640.343], [30, 152089.698], [31, 168819.565], [40, 431846.681], [60, 2902848.388]];
+    const expected: [number, number][] = [[1, 750], [10, 6446.066], [12, 10396.86], [13, 12164.326], [15, 16651.746],
+      [20, 36508.088], [30, 175488.114], [31, 194791.806], [40, 498284.632], [60, 3349440.447]];
     for (const [index, hp] of expected) expect(bossBaseHealth(index)).toBeCloseTo(hp, 2);
-    expect(bossBaseHealth(100) / 91176784.359).toBeCloseTo(1, 6);
-    expect(bossBaseHealth(20, 1.1)).toBeCloseTo(31640.343 * 1.1, 2);
+    expect(bossBaseHealth(100) / 105203981.953).toBeCloseTo(1, 6);
+    expect(bossBaseHealth(20, 1.1)).toBeCloseTo(36508.088 * 1.1, 2);
   });
 
   it('keeps every band rising faster than kills can level', () => {
@@ -644,7 +644,7 @@ describe('generateBoss — hidden attack lean', () => {
     // Seed 42 at index 5 was captured before the lean was added, and re-captured
     // when Reflect left the roll order, the boss health/attack curves eased, and
     // health moved to growth bands (a float-rounding change only, at boss 5),
-    // and again when the random boss crit roll left the generator. The art
+    // when the random boss crit roll left the generator, and when base boss HP rose to 750. The art
     // image is rolled after the lean, so it's set aside here too. The minimum
     // hit is off, since it would lift both attacks and hide a shifted roll.
     const { physicalShare, art, ...rest } = withMinHitPct(0, () => generateBoss(5, createRng(42)));
@@ -653,8 +653,8 @@ describe('generateBoss — hidden attack lean', () => {
     expect(rest).toEqual({
       index: 5,
       personality: 'warded',
-      maxHealth: 1846.742266679831,
-      health: 1846.742266679831,
+      maxHealth: 2130.856461553651,
+      health: 2130.856461553651,
       physicalAttack: 562.8261029047989,
       magicAttack: 605.1786344194317,
       armor: 206.2447934692112,

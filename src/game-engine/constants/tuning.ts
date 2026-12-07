@@ -80,7 +80,8 @@ export const TUNING = {
   // drawn from a power budget. x1.15 was the first pick for 13+; x1.16 is the
   // in-between if x1.17 drags. Every band must stay well above ~x1.05, or
   // kill EXP (BOSS_KILL_LEVEL_SHARE) can buy levels faster than bosses grow.
-  BASE_BOSS_HEALTH: 650,
+  // 650 -> 750 on 2026-12-06 to undo the rank rework's ~15% faster runs.
+  BASE_BOSS_HEALTH: 750,
   BOSS_HEALTH_GROWTH_BANDS: [
     [1, 1.27],
     [13, 1.17],

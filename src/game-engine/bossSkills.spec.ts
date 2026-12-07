@@ -123,15 +123,15 @@ describe('generateBoss — skills', () => {
   it('leaves every other stat as it was before skills existed, for a given seed', () => {
     // Seed 7 at boss 30, captured before skills were added, and re-captured when
     // Reflect left the roll order, the boss health/attack curves eased, and
-    // health moved to growth bands, and again when the random boss crit roll left the generator.
+    // health moved to growth bands, when the random boss crit roll left the generator, and when base boss HP rose to 750.
     const rest = generateBoss(30, createRng(7));
     delete rest.skills;
     delete rest.art; // rolled after the skills
     expect(rest).toEqual({
       index: 30,
       personality: 'balanced',
-      maxHealth: 150326.61496487504,
-      health: 150326.61496487504,
+      maxHealth: 173453.7864979327,
+      health: 173453.7864979327,
       physicalAttack: 3330.1023164743215,
       magicAttack: 3253.2245724686118,
       armor: 800.5216099753421,
