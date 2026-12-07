@@ -419,6 +419,9 @@ export interface Boss {
   undyingDayKey?: string;
   // The day key Doom lands on, set when it fires (see resolveDoom).
   doomDueDayKey?: string;
+  // The Practice Dummy, a fresh save's first boss (see makePracticeDummy):
+  // any check kills it, and the kill brings boss #1. Absent on every other boss.
+  dummy?: true;
 }
 
 // Rend is the 20% HP hit, Ravage the 40% one. Empower doubles one boss stat for

@@ -220,6 +220,36 @@ export const PERSONALITY_NAME: Record<Personality, string> = {
   wraith3x: 'Dread Wraith',
 };
 
+/** The name shown for a boss: the Practice Dummy's own, else its personality's. */
+export function bossName(boss: Pick<Boss, 'personality' | 'dummy'>): string {
+  return boss.dummy ? 'Practice Dummy' : PERSONALITY_NAME[boss.personality];
+}
+
+export const PRACTICE_DUMMY_HEALTH = 50;
+
+/**
+ * A fresh save's first boss, before boss #1: it never hits back, any check
+ * kills it (completeHabit), and the kill levels the hero to 2 and brings a
+ * normal boss 1 (resolveBossDefeatIfDead). It stands at power index 1, so
+ * everything read from the boss index (the purse, trials, the vault) reads
+ * as for boss 1. Its personality is only a placeholder for the stat tables.
+ */
+export function makePracticeDummy(): Boss {
+  return {
+    index: 1,
+    personality: 'balanced',
+    maxHealth: PRACTICE_DUMMY_HEALTH,
+    health: PRACTICE_DUMMY_HEALTH,
+    physicalAttack: 0,
+    magicAttack: 0,
+    armor: 0,
+    magicResist: 0,
+    lifestealPct: 0,
+    art: 0,
+    dummy: true,
+  };
+}
+
 /**
  * The art families. A family has several images; a new boss gets a random one
  * of its family's (`generateBoss`), so an armored boss is always a dark knight but

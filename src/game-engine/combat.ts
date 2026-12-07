@@ -8,7 +8,7 @@ import { bossGold, DEATH_SETBACK, REVIVE_GEMS } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
 import { checksOn, crowdingFactor, dailyCheckFactor, rerollAllDamageTypes, skillBaseDamage } from './habits';
-import { activeHealBoost, addExpAndResolveLevelUps, effectiveCritChance, effectiveStat, itemStatMultiplier, statAtLevel } from './leveling';
+import { activeHealBoost, addExpAndResolveLevelUps, effectiveCritChance, effectiveStat, expToNextLevel, itemStatMultiplier, statAtLevel } from './leveling';
 import { bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, effectUsedToday, hasItemEffect, isForcedCrit, stampEffectDay, stampPrism, starfallReady } from './itemEffects';
 import { ITEM_CATALOG, itemBonusPercent, itemFlatBonus, rollItemDrops, rollScavengerDrop } from './items';
 import type { ItemDef } from './items';
@@ -225,6 +225,10 @@ export function completeHabit(
   options: { isOverdriveUse?: boolean } = {},
 ): CombatResult {
   const result = resolveCompletion(character, habit, allHabits, boss, currentDayKey, rng, options);
+  // The Practice Dummy falls to any check, whatever the roll or damage type (a heal too).
+  if (boss.dummy) {
+    return { ...result, boss: { ...result.boss, health: 0, playerHasHit: true }, damageDealt: Math.max(result.damageDealt ?? 0, boss.health) };
+  }
   const skill = resolveBreakpoints(boss.health, result.boss, result.character, currentDayKey, rng);
   return { ...result, boss: skill.boss, character: skill.character, ...(skill.fired && { bossSkill: skill.fired }) };
 }
@@ -581,6 +585,14 @@ export function resolveBossDefeatIfDead(
 } {
   if (Math.round(boss.health) > 0) {
     return { character, boss, defeated: false, levelsGained: 0, itemsDropped: [], expReward: 0, goldReward: 0 };
+  }
+  // The Practice Dummy pays exactly the EXP left to the next level, and nothing
+  // else (no gold, drops or on-kill heals); boss #1 rises after it.
+  if (boss.dummy) {
+    const expReward = Math.max(0, expToNextLevel(character.level) - character.exp);
+    const { character: leveled, levelsGained } = addExpAndResolveLevelUps(character, expReward, currentDayKey);
+    const next = generateBoss(1, rng, undefined, bossAttackAnchorHealth(1, leveled.starterStats.health, leveled.level));
+    return { character: leveled, boss: next, defeated: true, levelsGained, itemsDropped: [], expReward, goldReward: 0 };
   }
   // Rolled before the drops, which read the leveled character.
   const expReward = bossExpReward(character.level, rng);

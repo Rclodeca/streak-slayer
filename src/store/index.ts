@@ -64,7 +64,7 @@ export function initializeStores(targetPinia: Pinia = getActivePinia() ?? pinia)
   characterStore.initFromSave(saved?.character ?? null, rng);
   // A run saved on the old EXP curve moves to its level on the new one, keeping its stats.
   characterStore.setCharacter(applyExpCurve(characterStore.character));
-  bossStore.initFromSave(saved?.boss ?? null, rng);
+  bossStore.initFromSave(saved?.boss ?? null);
   habitStore.initFromSave(saved?.habits ?? null, rng);
   activityLogStore.initFromSave(saved?.activityLog ?? null);
   questStore.initFromSave(saved?.quests ?? null);

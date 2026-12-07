@@ -2,7 +2,7 @@
 // randomization live here — everything delegates into `game-engine`.
 
 import { defineStore } from 'pinia';
-import { createRng, generateBoss, resolveBossDefeatIfDead } from '../game-engine';
+import { createRng, generateBoss, makePracticeDummy, resolveBossDefeatIfDead } from '../game-engine';
 import type { Boss, Character, Rng } from '../game-engine';
 
 export const useBossStore = defineStore('boss', {
@@ -10,9 +10,9 @@ export const useBossStore = defineStore('boss', {
     boss: generateBoss(1, createRng()) as Boss,
   }),
   actions: {
-    /** Hydrates from a save slice, or bootstraps the index-1 boss. */
-    initFromSave(saved: Boss | null, rng: Rng) {
-      this.boss = saved ?? generateBoss(1, rng);
+    /** Hydrates from a save slice, or starts a fresh save on the Practice Dummy. */
+    initFromSave(saved: Boss | null) {
+      this.boss = saved ?? makePracticeDummy();
     },
 
     /** Replaces the boss wholesale, e.g. after combat/defeat resolution elsewhere. */

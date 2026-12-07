@@ -30,6 +30,15 @@ Entry template:
 
 **Every background (fight-stage arenas, the Hero tab armory, future dungeons and shop backdrops) is 216 x 116 art px**, drawn at 2 CSS px per art pixel (432 x 232), held to the bottom of its box, sides cropped evenly on narrow phones. 116 rows is the phone fight stage's backdrop box at 390 wide (the painted scene's canvas height); the Hero tab's frame was raised to the same 232px. A notched iPhone's status-bar inset above it is a dark bar, not art. On the stage the hero's feet land on row 108 and the boss's on row 86; on the Hero tab the hero's feet are on row 101. Generate new backdrops at 216 x 116 directly. An older 216 x 108 tile is brought to size with the 8-row floor inpaint (`node scripts/pixellab-floor-pad.cjs <tile> <out-dir>`, then the `inpaint_image` call under "Run 6 extended to 216x116" below), which worked well; the 216x148 extension was horrible and must not be repeated. How-to: `docs/pixellab-scenes.md` section 1.
 
+## 2026-12-06: practice dummy (the tutorial first boss)
+
+**Run 1, `2026-12-06-practice-dummy/`, job bbf0bf8c-da06-4634-ae84-6f8a7228e6bc**
+- Tool + settings: `create_image_pro`, **85x85, transparent**, style = `assets/pixellab/2026-11-11-heroes/sheet.png` (upload 543862e9, all four aspects), no reference images, no palette, no seed. The same recipe as every boss run.
+- Description: `huge fantasy RPG boss filling the canvas, standing, facing forward: a tall wooden training dummy on a post, a straw-stuffed burlap sack head with stitched eyes, a painted red target on its chest, wooden peg arms, dented and nicked from practice, each one different`
+- Cost + candidates: **15 generations, 16 candidates** (387 remaining before the run, 372 after). Took 99s.
+- Why: the practice-dummy first boss (one-shot, levels the hero to 2) needs its own art. "menacing" was left out on purpose so it reads harmless; "huge ... filling the canvas" kept it at boss size, so no rerun needed for that.
+- Result: **good, boss-sized and in the bosses' look**, all brown burlap and wood with red targets, varied: 01 horned sack head, chained chest; 02 bucket helm, spiked wooden arms; 03 and 10 round shields and several targets; 04 mossy scarecrow; 05 stuck with arrows and swords; 06 bucket helm and patched steel plate; 07 and 13 fat round sack bodies with log arms (the friendliest); 08 torn cloth and a banner; 09 iron crown and pauldrons; 11 grinning scarecrow with a cloth cape and blades (the most sinister); 12 barrel body with straw burst; 14 bandaged arms, painted face; 15 bristling with blades; 16 barrel armor with shields on a wooden base. Clean tiles, no stray neighbours. Gallery: `gallery.html` (3x). **User pick (2026-12-06): tile 10** (round shields, three targets, sandbags at its feet), mirrored to face left like the other bosses (the `npm run boss-art` default).
+
 ## 2026-12-04: Large EXP Potion art (the old Double EXP, renamed)
 
 **Run 1, `2026-12-04-large-exp-potion/`, job f757dcbb-da05-48b8-aae0-480d96ea4d35**
