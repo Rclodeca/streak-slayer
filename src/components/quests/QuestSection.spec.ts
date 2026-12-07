@@ -9,6 +9,9 @@ import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useQuestStore } from '../../store/questStore';
+import { useHintStore } from '../../store/hintStore';
+import { useLevelUp } from '../../composables/useLevelUp';
+import Modal from '../ui/Modal.vue';
 import QuestSection from './QuestSection.vue';
 
 enableAutoUnmount(afterEach);
@@ -17,6 +20,7 @@ describe('QuestSection', () => {
   let pinia: ReturnType<typeof createPinia>;
 
   beforeEach(() => {
+    localStorage.clear();
     pinia = createPinia();
     setActivePinia(pinia);
   });
@@ -78,5 +82,53 @@ describe('QuestSection', () => {
     expect(wrapper.find('li.quest-item .pip').exists()).toBe(false);
     await wrapper.find('li.quest-item .strike').trigger('click');
     expect(useQuestStore().quests[0].doneDayKey).toBeDefined();
+  });
+  describe('the new task hint', () => {
+    const hint = () => document.body.querySelector('.spotlight-hint');
+    const tick = async (wrapper: ReturnType<typeof mountSection>) => {
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+    };
+
+    it('lights the + once Tasks opens; tapping it opens New task and the hint is seen for good', async () => {
+      openSection();
+      const wrapper = mountSection();
+      await tick(wrapper);
+      expect(hint()?.textContent).toContain('Swear a task');
+      expect(hint()?.textContent).toContain('Add something you need to do.');
+      expect(hint()?.textContent).toContain('Done by its deadline, it gives EXP.');
+      document.body.querySelector<HTMLButtonElement>('.hint-hole')!.click();
+      await tick(wrapper);
+      expect(useHintStore().seen.addTask).toBe(true);
+      expect(hint()).toBeNull();
+      expect(wrapper.findAllComponents(Modal).find((modal) => modal.props('title') === 'New task')?.props('modelValue')).toBe(true);
+    });
+
+    it('Got it puts it away for good', async () => {
+      openSection();
+      const wrapper = mountSection();
+      await tick(wrapper);
+      document.body.querySelector<HTMLButtonElement>('.hint-action')!.click();
+      await tick(wrapper);
+      expect(hint()).toBeNull();
+      expect(useHintStore().seen.addTask).toBe(true);
+    });
+
+    it('shows nothing while Tasks is sealed', async () => {
+      const wrapper = mountSection();
+      await tick(wrapper);
+      expect(hint()).toBeNull();
+    });
+
+    it('waits for the level-up popup', async () => {
+      openSection();
+      useLevelUp().record(1, 2, 0);
+      const wrapper = mountSection();
+      await tick(wrapper);
+      expect(hint()).toBeNull();
+      useLevelUp().dismiss();
+      await tick(wrapper);
+      expect(hint()).not.toBeNull();
+    });
   });
 });

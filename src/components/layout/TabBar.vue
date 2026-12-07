@@ -7,6 +7,7 @@ import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useQuestStore } from '../../store/questStore';
 import { useSkinUnveilStore } from '../../store/skinUnveilStore';
+import { useHintStore } from '../../store/hintStore';
 import { useTabStore } from '../../store/tabStore';
 import { useShopNews } from '../../composables/useShopNews';
 import { useRuneNews } from '../../composables/useRuneNews';
@@ -22,7 +23,8 @@ import { useSkins } from '../../composables/useSkins';
 // from a new item until the player has been to the Hero tab (useItemNews), or a new
 // home base or hero look waiting to play in there (useSkinUnveil; a hero look seen
 // on the stage first has played). An arena gets no dot: it plays on Habits or Tasks,
-// whose tabs carry counts. Skills counts the good skills still to do today: the
+// whose tabs carry counts. Tasks wears the dot from its unlock until the new
+// task hint is seen (QuestSection). Skills counts the good skills still to do today: the
 // dailies that are due and unchecked, and on a Sunday (the last day of the
 // Monday-start week) the unchecked weeklies too. Sealed (before their UNLOCK_LEVELS
 // level) Quests, Shop and Talents each
@@ -37,6 +39,7 @@ const shopNews = useShopNews();
 const itemNews = useItemNews();
 const unveilStore = useSkinUnveilStore();
 const skins = useSkins();
+const hintStore = useHintStore();
 const lookNew = computed(() => tabStore.tab !== 'hero' && !!(unveilStore.pending.home || unveilStore.pending[skins.heroClass.value]));
 
 const TABS = [
@@ -98,6 +101,7 @@ const skillsLeft = computed(() => {
       <Lock v-if="isSealed(tab.id)" :size="12" class="tab-lock" aria-hidden="true" />
       <span v-else-if="tab.id === 'skills' && skillsLeft" class="tab-count" aria-label="Left to do today"><span>{{ skillsLeft }}</span></span>
       <span v-else-if="tab.id === 'quests' && dueCount" class="tab-count"><span>{{ dueCount }}</span></span>
+      <span v-else-if="tab.id === 'quests' && !hintStore.seen.addTask" class="tab-new" role="img" aria-label="Something new in Tasks"><span /></span>
       <span v-else-if="tab.id === 'shop' && shopNews.any.value" class="tab-new" role="img" aria-label="Something new in the shop"><span /></span>
       <span v-else-if="tab.id === 'talents' && runeNews.isNew.value" class="tab-new" role="img" aria-label="A new rune"><span /></span>
       <span v-else-if="tab.id === 'hero' && itemNews.isNew.value" class="tab-new" role="img" aria-label="A new item"><span /></span>

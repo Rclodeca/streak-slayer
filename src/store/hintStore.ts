@@ -6,33 +6,43 @@
 import { defineStore } from 'pinia';
 import { storage } from './storage';
 
-/** The check-off hints: one for the first good habit due, one for the first bad habit. */
-export type HintId = 'checkGood' | 'checkBad';
+/** The check-off hints (the first good habit due, the first bad habit), and the first look at Tasks. */
+export type HintId = 'checkGood' | 'checkBad' | 'addTask';
 
 export const STORAGE_KEY = 'streak-slayer:hints:v1';
 
 type Seen = Record<HintId, boolean>;
 
-function loadSeen(): Seen | null {
+/** What's stored, and whether it was stored before the Tasks hint existed. */
+function loadSaved(): { seen: Seen; beforeAddTask: boolean } | null {
   try {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null');
-    return saved && typeof saved === 'object' ? { checkGood: saved.checkGood === true, checkBad: saved.checkBad === true } : null;
+    if (!saved || typeof saved !== 'object') return null;
+    return {
+      seen: { checkGood: saved.checkGood === true, checkBad: saved.checkBad === true, addTask: saved.addTask === true },
+      beforeAddTask: !('addTask' in saved),
+    };
   } catch {
     return null;
   }
 }
 
 export const useHintStore = defineStore('hint', {
-  state: () => ({ seen: loadSeen() ?? { checkGood: false, checkBad: false } }),
+  state: () => ({ seen: loadSaved()?.seen ?? { checkGood: false, checkBad: false, addTask: false } }),
   actions: {
     /**
      * Called once on load. With nothing saved yet, a save that already has
      * habits belongs to a player from before these hints, who doesn't need
-     * them; a brand-new player starts with every hint unseen.
+     * them; a brand-new player starts with every hint unseen. The Tasks hint
+     * came later: a player whose Tasks are already open on load has been
+     * there, so hints stored before it count it as seen.
      */
-    settle(hasHabits: boolean) {
-      if (loadSeen()) return;
-      this.seen = { checkGood: hasHabits, checkBad: hasHabits };
+    settle(hasHabits: boolean, questsAlreadyOpen: boolean) {
+      const saved = loadSaved();
+      if (saved && !saved.beforeAddTask) return;
+      this.seen = saved
+        ? { ...saved.seen, addTask: questsAlreadyOpen }
+        : { checkGood: hasHabits, checkBad: hasHabits, addTask: questsAlreadyOpen };
       this.persist();
     },
     markSeen(id: HintId) {

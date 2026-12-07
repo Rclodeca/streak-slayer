@@ -3,12 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { CalendarDays, Plus, Shield, Sun, Sword } from 'lucide-vue-next';
 import { isDueOn, periodKeyFor } from '../../game-engine';
 import type { Habit } from '../../game-engine';
-import { useDeathScreen } from '../../composables/useDeathScreen';
-import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { useMissedSkillsGate } from '../../composables/useMissedSkillsGate';
+import { useHintBlockers } from '../../composables/useHintBlockers';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
-import { useModalPriority } from '../../composables/useModalPriority';
-import { useQuestMissGate } from '../../composables/useQuestMissGate';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useHintStore } from '../../store/hintStore';
@@ -94,25 +90,8 @@ const openHabit = computed(() => habitStore.habits.find((habit) => habit.id === 
 // hint pointing at its strike button, on the first day it can be checked. It waits for any
 // popup to close first. See hintStore for who counts as new.
 const hintStore = useHintStore();
-const { isDead } = useDeathScreen();
-const { current: itemDropCurrent } = useItemDropQueue();
-const { hasPending: habitMissPending } = useMissedSkillsGate();
-const { hasPending: questMissPending } = useQuestMissGate();
-const { purseVisible, bossSkillVisible, questUnlockVisible, enchantRevealVisible, serviceDoneVisible } = useModalPriority();
-const popupOpen = computed(
-  () =>
-    showAddModal.value ||
-    openHabitId.value !== null ||
-    isDead.value ||
-    itemDropCurrent.value !== null ||
-    purseVisible.value ||
-    habitMissPending.value ||
-    questMissPending.value ||
-    bossSkillVisible.value ||
-    questUnlockVisible.value ||
-    enchantRevealVisible.value ||
-    serviceDoneVisible.value,
-);
+const hintBlocked = useHintBlockers();
+const popupOpen = computed(() => showAddModal.value || openHabitId.value !== null || hintBlocked.value);
 
 const checkHint = computed<{ id: HintId; habit: Habit } | null>(() => {
   if (popupOpen.value || offTab.value) return null;

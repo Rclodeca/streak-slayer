@@ -10,6 +10,7 @@ import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useQuestStore } from '../../store/questStore';
 import { useTabStore } from '../../store/tabStore';
+import { useHintStore } from '../../store/hintStore';
 import { useShopNews } from '../../composables/useShopNews';
 import { useRuneNews } from '../../composables/useRuneNews';
 import { useTalentPurchase } from '../../composables/useTalentPurchase';
@@ -45,6 +46,17 @@ describe('TabBar', () => {
     expect(useTabStore().tab).toBe('hero');
     expect(tab(wrapper, 'hero').classes()).toContain('selected');
     expect(tab(wrapper, 'skills').attributes('aria-selected')).toBe('false');
+  });
+
+  it('dots Tasks once it opens, until the new task hint is seen', async () => {
+    const sealed = mount(TabBar);
+    expect(tab(sealed, 'quests').find('.tab-new').exists()).toBe(false);
+    unseal();
+    const wrapper = mount(TabBar);
+    expect(tab(wrapper, 'quests').find('.tab-new').exists()).toBe(true);
+    useHintStore().markSeen('addTask');
+    await wrapper.vm.$nextTick();
+    expect(tab(wrapper, 'quests').find('.tab-new').exists()).toBe(false);
   });
 
   it('counts the quests due today or overdue, not the later or done ones', () => {

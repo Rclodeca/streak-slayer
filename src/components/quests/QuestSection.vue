@@ -3,14 +3,21 @@ import { computed, ref } from 'vue';
 import { Lock, Pencil, Plus, ScrollText } from 'lucide-vue-next';
 import { dailyPeriodKey, questsOpen, QUESTS_UNLOCK_LEVEL, TASK_GROUPS, taskGroupName } from '../../game-engine';
 import type { Difficulty, Quest, TaskGroup } from '../../game-engine';
+import { useCelebration } from '../../composables/useCelebration';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { useHintBlockers } from '../../composables/useHintBlockers';
+import { useLevelUp } from '../../composables/useLevelUp';
+import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
+import { useHintStore } from '../../store/hintStore';
 import { useQuestStore } from '../../store/questStore';
+import { useTabStore } from '../../store/tabStore';
 import StrikeButton from '../habits/StrikeButton.vue';
 import Modal from '../ui/Modal.vue';
 import SectionTitle from '../ui/SectionTitle.vue';
+import SpotlightHint from '../ui/SpotlightHint.vue';
 import QuestDetailModal from './QuestDetailModal.vue';
 import QuestForm from './QuestForm.vue';
 import SealedNotice from './SealedNotice.vue';
@@ -35,6 +42,34 @@ const showGroups = ref(false);
 const detailId = ref<string | null>(null);
 const detailQuest = computed(() => questStore.quests.find((q) => q.id === detailId.value) ?? null);
 const landingId = ref<string | null>(null);
+
+// A new player's first look at Tasks lights the + once (see hintStore). It
+// waits out the kill and the level-up popup that opened Tasks, any other
+// popup, and, on a phone, another tab (TabBar dots Tasks meanwhile).
+const hintStore = useHintStore();
+const hintBlocked = useHintBlockers();
+const { celebrating } = useCelebration();
+const { current: levelUpCurrent } = useLevelUp();
+const isPhone = usePhoneLayout();
+const tabStore = useTabStore();
+const addButton = ref<HTMLElement | null>(null);
+const showTaskHint = computed(
+  () =>
+    open.value &&
+    !hintStore.seen.addTask &&
+    !hintBlocked.value &&
+    !celebrating.value &&
+    levelUpCurrent.value === null &&
+    !showAdd.value &&
+    !showGroups.value &&
+    detailId.value === null &&
+    !(isPhone.value && tabStore.tab !== 'quests'),
+);
+
+function addFromHint() {
+  hintStore.markSeen('addTask');
+  showAdd.value = true;
+}
 
 // The group chips (docs/mockups/tasks-b-p2.html): All, then only the groups
 // that hold a task, so the row stays short. A filter whose last task is gone
@@ -101,7 +136,7 @@ function onCheckOff(quest: Quest) {
   <section class="quest-section" :class="{ locked: !open }">
     <div class="quest-header">
       <SectionTitle title="Tasks"><Lock v-if="!open" :size="18" class="section-icon lock-icon" /><ScrollText v-else :size="18" class="section-icon" /></SectionTitle>
-      <button v-if="open" type="button" class="add-button" aria-label="Add task" @click="showAdd = true"><Plus :size="16" /></button>
+      <button v-if="open" ref="addButton" type="button" class="add-button" aria-label="Add task" @click="showAdd = true"><Plus :size="16" /></button>
     </div>
     <p class="section-caption">Todos</p>
     <SealedNotice v-if="!open" :level="QUESTS_UNLOCK_LEVEL" />
@@ -160,6 +195,18 @@ function onCheckOff(quest: Quest) {
   </Modal>
 
   <TaskGroupsModal v-model="showGroups" />
+
+  <SpotlightHint
+    v-if="showTaskHint && addButton"
+    :target="addButton"
+    label="Add task"
+    title="Swear a task"
+    text="Add something you need to do."
+    rules="Done by its deadline, it gives EXP."
+    action="Got it"
+    @tap="addFromHint"
+    @dismiss="hintStore.markSeen('addTask')"
+  />
 
   <QuestDetailModal :quest="detailQuest" @close="detailId = null" />
 </template>

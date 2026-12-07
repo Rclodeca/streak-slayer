@@ -3,7 +3,7 @@
 // fresh) and wire up debounced localStorage persistence.
 
 import { createPinia, getActivePinia, setActivePinia, type Pinia } from 'pinia';
-import { applyBossAttackEase, applyExpCurve, applyExpCurveToAccount, applyRankRebalance, bossNumber, createRng, dailyPeriodKey, migrateLevelEvents, grantLevelRewards, migrateQuestUnlock, migrateShopGates, prestigeRank, pruneFrozenDays, seedTrials, withPrestige } from '../game-engine';
+import { applyBossAttackEase, applyExpCurve, applyExpCurveToAccount, applyRankRebalance, bossNumber, createRng, dailyPeriodKey, migrateLevelEvents, grantLevelRewards, migrateQuestUnlock, migrateShopGates, prestigeRank, pruneFrozenDays, questsOpen, seedTrials, withPrestige } from '../game-engine';
 import { useAccountStore } from './accountStore';
 import { useActivityLogStore } from './activityLogStore';
 import { useBossStore } from './bossStore';
@@ -99,7 +99,7 @@ export function initializeStores(targetPinia: Pinia = getActivePinia() ?? pinia)
   // After hydration too: wired earlier, loading the save's character would
   // read as a level-up and log gems for it.
   setupAccountTracking(targetPinia);
-  useHintStore(targetPinia).settle(habitStore.habits.length > 0);
+  useHintStore(targetPinia).settle(habitStore.habits.length > 0, questsOpen(characterStore.character));
   useShopSeenStore(targetPinia).settle(habitStore.habits.length > 0);
 
   return { characterStore, bossStore, habitStore, activityLogStore, questStore, accountStore };
