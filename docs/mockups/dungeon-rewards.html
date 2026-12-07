@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreakSlayer — Dungeon rewards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" />
+<style>
+/* Three looks for the Rewards section on a dungeon's enter screen (the rest is
+   dungeons-2.html): the relic, a guaranteed epic, the dungeon's arena skin and
+   the gold for all six bosses. Base styles copied from dungeons-2.html. */
+
+/* Dungeons, round two: A's doorways for the list (the catalog), C's title cards
+   for everything else. Each boss pays gold (twice a normal kill on a first
+   clear, once after), boss 5 drops an epic, boss 6 the dungeon's relic. No
+   waiting-boss card. Buttons by job: silver free main action, midnight the one
+   purchase, stone second choices, crimson leaving. Pixel-cut, Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 900px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 22px; max-width: 560px; font-size: 14.5px; }
+.lede b { color: #ece8de; }
+.opt { width: 390px; max-width: 100%; margin: 0 auto; }
+.ctl { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.ctl button { min-height: 40px; padding: 0 14px; background: #1a1a2e; color: #dfe0f0; border: 0; cursor: pointer; font: 700 13px 'Alegreya Sans'; letter-spacing: .04em;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; }
+.ctl .dev { width: 100%; text-align: center; font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #6c6c88; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --brass-solid: #c7a560;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --gem: #6fd6ea; --coin: #f0c64e; --blood: #c4626a;
+  --epic: #b57be8; --relic: #e58b4a;
+  --struck-card: #1d1d30; --struck-hi: #2a2a42; --struck-lo: #121220; --struck-ink: #7c7c94;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --arch: polygon(0 100%, 0 34%, 6% 34%, 6% 22%, 12% 22%, 12% 14%, 20% 14%, 20% 8%, 30% 8%, 30% 4%, 40% 4%, 40% 0, 60% 0, 60% 4%, 70% 4%, 70% 8%, 80% 8%, 80% 14%, 88% 14%, 88% 22%, 94% 22%, 94% 34%, 100% 34%, 100% 100%);
+  position: relative; width: 390px; max-width: 100%; height: 780px; overflow: hidden; background: var(--bg); color: var(--text);
+  outline: 1px solid #000; border-radius: 4px; display: flex; flex-direction: column;
+}
+.phone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.phone img { image-rendering: pixelated; }
+.sil { filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); opacity: .9; }
+
+/* ---------- The app: stage, cards, tabs ---------- */
+.head { position: relative; flex: none; height: 232px; overflow: hidden; background: #07080c; border-bottom: 3px solid var(--card-lip); transition: box-shadow .3s; }
+.head .room { position: absolute; left: -21px; bottom: 0; width: 432px; max-width: none; transition: filter .3s; }
+.head .hero { position: absolute; left: 40px; bottom: 30px; width: 128px; height: 128px; }
+.head .boss { position: absolute; right: 52px; bottom: 30px; width: 128px; height: 128px; transform: scaleX(-1); transition: opacity .25s; }
+.head .boss.big { width: 150px; height: 150px; right: 44px; }
+.head .boss.hit { opacity: 0; }
+.pl { position: absolute; z-index: 2; background: rgba(7,8,12,.88); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52, inset -2px -2px 0 #0c0f15; color: #f0f3f7; }
+.purse { left: 8px; top: 8px; display: flex; gap: 10px; padding: 7px 10px; font: 700 14px 'Alegreya', serif; }
+.purse span { display: flex; align-items: center; gap: 4px; }
+.purse svg { width: 14px; height: 14px; }
+.purse .g svg { color: var(--coin); } .purse .m svg { color: var(--gem); }
+.strip { position: absolute; z-index: 3; right: 4px; top: 6px; display: flex; flex-direction: column; }
+.strip button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: #dbe2ee; cursor: pointer; padding: 0; }
+.strip button svg { width: 22px; height: 22px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 0 #000); }
+.strip .castle.lit { color: var(--brass); }
+.strip .pip { position: absolute; right: 7px; top: 8px; width: 8px; height: 8px; background: var(--brass); box-shadow: 0 0 0 2px #07080c; }
+.bars { position: absolute; z-index: 2; bottom: 8px; display: flex; flex-direction: column; gap: 3px; padding: 5px 8px 6px; min-width: 132px; }
+.bars.h { left: 8px; } .bars.b { right: 8px; text-align: right; }
+.bars .nm { font: 700 12.5px 'Alegreya', serif; color: #f0f3f7; display: flex; justify-content: space-between; gap: 8px; }
+.bars .nm small { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .08em; color: #9a9ab8; }
+.hp { position: relative; height: 6px; background: #050509; }
+.hp i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9555f; transition: width .3s; }
+.bars.h .hp i { background: #5fbf7a; }
+.behind { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.behind i { height: 58px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); height: 60px; background: #0e0e19; border-top: 2px solid #232337; }
+.tabs span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 700 10.5px 'Alegreya Sans'; letter-spacing: .04em; color: #8a8aa6; }
+.tabs span.on { color: var(--moon); }
+
+/* ---------- Shared pieces ---------- */
+.veil { position: absolute; inset: 0; z-index: 10; background: rgba(4,4,10,.72); }
+.modal { position: absolute; z-index: 11; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 52px); bottom: calc(env(safe-area-inset-bottom) + 8px);
+  display: flex; flex-direction: column; background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; animation: rise .2s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.m-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 12px; border-bottom: 2px solid #0e0e19; }
+.medal { width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); flex: none; }
+.m-head .ttl { flex: 1; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #f0f3f7; }
+.m-head .ttl small { display: block; font: 700 11px 'Alegreya Sans'; letter-spacing: .14em; color: #9a9ab8; margin-top: 2px; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--moon); cursor: pointer; flex: none; }
+.m-body { flex: 1; overflow-y: auto; padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: #3f405a transparent; }
+.m-body > * { flex-shrink: 0; }
+.label { font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #9a9ab8; margin: 6px 0 0; }
+.card { position: relative; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); color: var(--text); }
+.nm2 { font: 700 17px/1.2 'Alegreya', serif; color: var(--text-h); }
+.line { font-size: 13.5px; color: #a6a6c4; }
+.st { font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); display: inline-flex; align-items: center; gap: 4px; }
+.st svg { width: 13px; height: 13px; stroke-width: 3; }
+.st.dim { color: #8a8aa6; }
+.m svg, svg.m { color: var(--gem); } .g svg, svg.g { color: var(--coin); }
+.relic-ic { width: 32px; height: 32px; flex: none; }
+
+/* Buttons by job (src/assets/scss/themes/ashen.scss, docs/mockups/button-by-place.html) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; cursor: pointer; width: 100%;
+  font: 700 15px 'Alegreya Sans'; letter-spacing: .05em; clip-path: var(--px2); background-clip: padding-box; transition: transform .07s; }
+.btn:active { transform: translateY(3px); border-bottom-color: transparent; }
+.btn svg { width: 16px; height: 16px; }
+/* silver: a free main action (Enter, Return) */
+.btn.silver { color: #20202e; background: #cdcedf; box-shadow: inset 0 2px 0 rgba(255,255,255,.4); border-bottom: 3px solid #828398; }
+/* midnight: the one purchase on the screen (Unlock, Revive) */
+.btn.midnight { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
+  box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -2px 0 rgba(0,0,0,.22); border-bottom: 3px solid #0c1530; }
+/* stone: second choices (Stay, Rise again, Leave the dungeon) */
+.btn.stone { color: var(--moon); background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); border-bottom: 3px solid #161622; }
+/* crimson: the confirm that costs you (Leave) */
+.btn.crimson { color: #eaeaf1; background: #8a2a20; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.18); border-bottom: 3px solid #3e1410; }
+.btn .fee { display: inline-flex; align-items: center; gap: 3px; font-family: 'Alegreya', serif; }
+.btn .fee svg { width: 14px; height: 14px; color: var(--gem); }
+/* the coin plate: a price tag on a tile */
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #2a2416; color: #fff4dc; clip-path: var(--px2); font: 700 13.5px 'Alegreya', serif; }
+.tag svg { width: 13px; height: 13px; }
+
+/* Full screens (gate, clear, fall) */
+.scr { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; scrollbar-width: none;
+  background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%); animation: fade .25s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+.scr > * { flex-shrink: 0; }
+.scr .acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.scr .back { position: absolute; left: 6px; top: calc(env(safe-area-inset-top) + 6px); z-index: 2; }
+.dn-line { margin: 0; text-align: center; font: 500 14.5px 'Alegreya', serif; color: #a6a6c4; }
+.relic { display: flex; align-items: center; gap: 10px; padding: 9px 10px; box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo), inset 0 0 0 3px color-mix(in srgb, var(--relic) 45%, #000); }
+.relic .rn { font: 700 15px 'Alegreya', serif; color: #f1b483; }
+.relic .rs { font-size: 12.5px; color: #a6a6c4; }
+.relic .rf { font-size: 13px; color: var(--text-h); }
+.relic .tagr { margin-left: auto; align-self: flex-start; }
+.loss { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.loss div { display: flex; justify-content: space-between; font-size: 14px; }
+.loss div b { color: #e2a0a5; font-weight: 700; }
+.dialog { position: absolute; z-index: 30; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 10px; animation: fade .15s; }
+.dialog h3 { margin: 0; font: 700 18px 'Alegreya', serif; color: var(--text-h); text-align: center; }
+.dialog p { margin: 0; font-size: 14px; text-align: center; color: #a6a6c4; }
+.dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.veil.top { z-index: 29; }
+.toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: #07080c; color: var(--moon); padding: 8px 14px; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52; font: 700 13px 'Alegreya Sans'; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 40; display: flex; gap: 6px; align-items: center; }
+.toast svg { width: 14px; height: 14px; }
+.toast.show { opacity: 1; }
+.trans { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
+.trans:empty { display: none; }
+
+/* ---------- The list: A's doorways ---------- */
+.dcard { display: flex; gap: 12px; padding: 10px 12px 10px 10px; cursor: pointer; }
+.dcard .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.dcard.locked { background: var(--struck-card); box-shadow: inset 2px 2px 0 var(--struck-hi), inset -2px -2px 0 var(--struck-lo); cursor: default; }
+.dcard.locked .nm2 { color: var(--struck-ink); }
+.door { position: relative; width: 58px; height: 74px; flex: none; clip-path: var(--arch); background: #3c3b63; }
+.door::before { content: ''; position: absolute; inset: 4px 4px 0; clip-path: var(--arch); background: radial-gradient(70% 60% at 50% 100%, #1c1c33, #06060b); }
+.door img { position: absolute; left: 50%; bottom: 0; width: 52px; height: 52px; transform: translateX(-50%) scaleX(-1); }
+.door .lk { position: absolute; inset: 0; display: grid; place-items: center; color: #6c6c88; }
+.locked .door { background: #24243a; }
+.cleared .door { background: color-mix(in srgb, var(--brass) 55%, #2d2c50); }
+.mini-relic { display: inline-flex; align-items: center; gap: 5px; font: 700 12.5px 'Alegreya', serif; color: #f1b483; }
+.mini-relic img { width: 22px; height: 22px; }
+
+/* ---------- Everything else: C's title cards ---------- */
+.card-t { text-align: center; padding: 8px 0 4px; }
+.rule { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--brass); }
+.rule::before, .rule::after { content: ''; height: 2px; width: 70px; background: linear-gradient(90deg, transparent, var(--brass-solid)); }
+.rule::after { transform: scaleX(-1); }
+.rule i { width: 6px; height: 6px; background: var(--brass); transform: rotate(45deg); }
+.big { margin: 10px 0; font: 700 30px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: var(--text-h); text-shadow: 0 2px 0 #000; }
+.big.brass { color: var(--brass); }
+.big.ash { color: #c9a0a4; }
+.ledger { display: flex; flex-direction: column; }
+.lr { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 4px; border-bottom: 2px solid #1c1c30; }
+.lr .rn { width: 26px; font: 700 13px 'Cinzel', serif; color: #8a8aa6; text-align: center; }
+.lr .lm { width: 36px; height: 36px; display: grid; place-items: end center; overflow: hidden; background: #0a0a12; clip-path: var(--px2); flex: none; }
+.lr .lm img { width: 34px; height: 34px; transform: scaleX(-1); }
+.lr .ln { flex: 1; font: 700 14.5px 'Alegreya', serif; color: var(--text-h); }
+.lr .ln.q { color: #6c6c88; letter-spacing: .2em; }
+.lr .gp { font: 700 13.5px 'Alegreya', serif; display: inline-flex; gap: 3px; align-items: center; color: var(--text-h); min-width: 52px; justify-content: flex-end; }
+.lr .gp svg { width: 13px; height: 13px; color: var(--coin); }
+/* what boss 5 and boss 6 carry, beside the gold */
+.rw { width: 28px; height: 28px; flex: none; display: grid; place-items: center; clip-path: var(--px2); background: #0a0a12; }
+.rw.epic { box-shadow: inset 0 0 0 2px var(--epic); color: var(--epic); }
+.rw.epic svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.rw.relic-rw { box-shadow: inset 0 0 0 2px var(--relic); }
+.rw.relic-rw img { width: 24px; height: 24px; }
+.label.grp { font: 600 12px 'Cinzel', serif; letter-spacing: .18em; color: #c8c8dc; margin-top: 8px; }
+.rwd { display: flex; flex-direction: column; padding: 4px 12px; }
+.rwd .rr { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.rwd .rr + .rr { border-top: 2px solid var(--card-lo); }
+.rwd .ri { width: 28px; display: grid; place-items: center; }
+.rwd .ri svg { width: 20px; height: 20px; }
+.rwd .rt { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.rwd .rt small { display: block; font: 500 12.5px 'Alegreya Sans'; color: #a6a6c4; }
+.rwd .gp { font: 700 16px 'Alegreya', serif; color: var(--text-h); }
+.lr.now { background: color-mix(in srgb, var(--moon) 8%, transparent); }
+.lr.now .rn { color: var(--moon); }
+.lr.slain .ln { color: var(--struck-ink); text-decoration: line-through; text-decoration-color: rgba(223,224,240,.3); }
+.lr.slain .lm img { opacity: .35; filter: grayscale(1); }
+.lr.slain .rn { color: var(--brass); }
+.lr.slain .gp, .lr.slain .rw { opacity: .4; }
+.lr.fell { background: rgba(196,98,106,.12); }
+.lr.fell .rn { color: var(--blood); }
+.titlec .bg { position: absolute; inset: 0; background: #030305; animation: bgC var(--dur) ease forwards; }
+@keyframes bgC { 0% { opacity: 0; } 15%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.titlec .in { position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%); text-align: center; opacity: 0; animation: inC var(--dur) ease forwards; }
+@keyframes inC { 0%, 22% { opacity: 0; letter-spacing: .02em; } 45%, 70% { opacity: 1; letter-spacing: .12em; } 82%, 100% { opacity: 0; letter-spacing: .14em; } }
+.titlec .in .big { font-size: 28px; }
+.titlec .in .rule::before, .titlec .in .rule::after { animation: ruleC var(--dur) ease forwards; width: 0; }
+@keyframes ruleC { 0%, 25% { width: 0; } 50%, 100% { width: 90px; } }
+.titlec .in small { display: block; margin-top: 10px; font: 700 12px 'Alegreya Sans'; letter-spacing: .24em; text-transform: uppercase; color: #9a9ab8; }
+.phone.inside .head { box-shadow: inset 0 0 0 3px var(--brass-solid), inset 0 0 0 5px #07080c, inset 0 0 50px rgba(0,0,0,.55); }
+.corner { position: absolute; z-index: 2; width: 12px; height: 12px; background: var(--brass); }
+.corner.tl { left: 0; top: 0; } .corner.tr { right: 0; top: 0; } .corner.bl { left: 0; bottom: 0; } .corner.br { right: 0; bottom: 0; }
+.mark { left: 50%; top: 10px; transform: translateX(-50%); padding: 4px 12px 5px; text-align: center; font: 700 11px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: var(--text-h); box-shadow: inset 0 0 0 2px var(--brass-solid); }
+.mark b { display: block; font: 700 15px 'Alegreya', serif; color: var(--brass); letter-spacing: .06em; }
+.phone.inside .purse { top: 46px; }
+
+.page { max-width: 1340px; }
+.row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.opt { width: 390px; max-width: 100%; margin: 0; }
+.opt h2 { font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 4px; text-transform: uppercase; text-align: center; }
+.opt > p { margin: 0 0 12px; font-size: 14.5px; text-align: center; min-height: 80px; }
+.phone { height: 844px; }
+.phone .scr { position: absolute; }
+.card-t { padding: 0; }
+.card-t .big { font-size: 26px; margin: 6px 0; }
+.lr { min-height: 42px; }
+
+/* shared reward bits */
+.phone svg.skin-ic { color: #8fc3e8 !important; width: 26px; height: 26px; }
+.B .also .ic.skin svg.skin-ic { width: 20px; height: 20px; }
+.ep-sil { image-rendering: pixelated; filter: brightness(0) drop-shadow(0 0 1px var(--epic)) drop-shadow(0 0 1px var(--epic)) drop-shadow(0 0 4px rgba(181,123,232,.55)); }
+.arena-th { display: block; object-fit: cover; object-position: 50% 70%; image-rendering: pixelated; }
+.rar { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; }
+.rar.relic-c { color: #f58a35; } .rar.epic-c { color: var(--epic); } .rar.skin-c { color: #8fc3e8; } .rar.gold-c { color: var(--coin); }
+
+/* ---------- A · Loot row ---------- */
+.A .loot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.A .lt { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.A .lt .fr { width: 100%; aspect-ratio: 1; display: grid; place-items: center; background: #0a0a12; clip-path: var(--px2); box-shadow: inset 0 0 0 2px var(--c), inset 0 0 18px color-mix(in srgb, var(--c) 30%, transparent); overflow: hidden; }
+.A .lt .fr img { width: 62%; height: 62%; image-rendering: pixelated; }
+.A .lt .fr img.arena-th { width: 100%; height: 100%; }
+.A .lt .fr svg { width: 34px; height: 34px; color: var(--coin); }
+.A .lt b { font: 700 13px/1.15 'Alegreya', serif; color: var(--text-h); }
+.A .lt.relic { --c: #f58a35; } .A .lt.epic { --c: var(--epic); } .A .lt.skin { --c: #8fc3e8; } .A .lt.gold { --c: #7a6224; }
+.A .rline { padding: 8px 10px; font-size: 13px; color: #a6a6c4; }
+.A .rline b { font: 700 14px 'Alegreya', serif; color: #f1b483; }
+
+/* ---------- B · Relic first ---------- */
+.B .show { display: flex; gap: 12px; align-items: center; padding: 12px; box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo), inset 0 0 0 3px color-mix(in srgb, #f58a35 55%, #000);
+  background: radial-gradient(90% 120% at 0% 50%, rgba(245,138,53,.22), transparent 60%), var(--card); }
+.B .show .big-ic { width: 64px; height: 64px; flex: none; display: grid; place-items: center; background: #0a0a12; clip-path: var(--px2); box-shadow: inset 0 0 0 2px #f58a35, inset 0 0 16px rgba(245,138,53,.45); }
+.B .show .big-ic img { width: 52px; height: 52px; image-rendering: pixelated; }
+.B .show .rn { font: 700 17px 'Alegreya', serif; color: #f1b483; }
+.B .show .rs { font-size: 12.5px; color: #a6a6c4; }
+.B .show .rf { font-size: 13px; color: var(--text-h); }
+.B .also { display: flex; flex-direction: column; padding: 2px 12px; }
+.B .also .ar { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+.B .also .ar + .ar { border-top: 2px solid var(--card-lo); }
+.B .also .ic { width: 36px; height: 30px; display: grid; place-items: center; flex: none; background: #0a0a12; clip-path: var(--px2); overflow: hidden; }
+.B .also .ic.epic { box-shadow: inset 0 0 0 2px var(--epic); }
+.B .also .ic.epic img { width: 24px; height: 24px; }
+.B .also .ic.skin { box-shadow: inset 0 0 0 2px #8fc3e8; }
+.B .also .ic.skin img { width: 100%; height: 100%; }
+.B .also .ic.gold { background: none; }
+.B .also .ic.gold svg { width: 22px; height: 22px; color: var(--coin); }
+.B .also .t { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.B .also .t small { display: block; font: 500 12.5px 'Alegreya Sans'; color: #a6a6c4; }
+
+/* ---------- C · Spoils plate ---------- */
+.C .plate { padding: 10px 10px 6px; background: linear-gradient(#24233f, #1c1b33); clip-path: var(--px2); box-shadow: inset 0 0 0 2px var(--brass-solid), inset 0 0 0 4px #0e0e19; }
+.C .plate .ph { display: flex; align-items: center; gap: 8px; justify-content: center; font: 600 12px 'Cinzel', serif; letter-spacing: .22em; text-transform: uppercase; color: var(--brass); margin: 2px 0 8px; }
+.C .plate .ph::before, .C .plate .ph::after { content: ''; height: 2px; flex: 1; max-width: 80px; background: linear-gradient(90deg, transparent, var(--brass-solid)); }
+.C .plate .ph::after { transform: scaleX(-1); }
+.C .sp { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px 4px 0; border-top: 2px solid #12121f; }
+.C .sp:first-of-type { border-top: 0; }
+.C .sp .bar { width: 4px; align-self: stretch; background: var(--c); flex: none; }
+.C .sp .ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; background: #0a0a12; clip-path: var(--px2); overflow: hidden; }
+.C .sp .ic img { width: 34px; height: 34px; image-rendering: pixelated; }
+.C .sp .ic img.arena-th { width: 100%; height: 100%; }
+.C .sp .ic svg { width: 24px; height: 24px; color: var(--coin); }
+.C .sp .t { flex: 1; min-width: 0; font: 700 15px/1.2 'Alegreya', serif; color: var(--text-h); }
+.C .sp .t small { display: block; font: 500 12.5px 'Alegreya Sans'; color: #a6a6c4; }
+.C .sp .rar { align-self: flex-start; margin-top: 6px; }
+.C .sp.relic { --c: #f58a35; } .C .sp.relic .t { color: #f1b483; }
+.C .sp.epic { --c: var(--epic); } .C .sp.skin { --c: #8fc3e8; } .C .sp.gold { --c: #7a6224; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Dungeon rewards</h1>
+  <p class="lede">The Rewards section on a dungeon's enter screen, three ways. The four rewards are the <b>relic</b> (boss VI), a <b>guaranteed epic</b> (boss V, kept hidden), the dungeon's <b>arena skin</b>, and the <b>gold</b> for all six. Shown on a first visit to the Drowned Crypt at boss #23. Scroll inside a phone if its Enter is below the fold.</p>
+  <div class="row" id="opts"></div>
+</div>
+<script>
+const S = '../../public/sprites/';
+const I = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+const ICON = {
+  coin: I('<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>'),
+  left: I('<path d="m15 18-6-6 6-6"/>'),
+};
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const bossGold = (index) => Math.round(40 + 10 * index);
+const D = { name: 'The Drowned Crypt', line: 'The bells still ring below.', arena: 'arena3.png', tint: 'hue-rotate(175deg) saturate(.5) brightness(.75)',
+  bosses: [['Drowned Squire', 'wraith/1'], ['Bell Wraith', 'wraith/2'], ['The Weeping Abbot', 'hooded'], ['Lantern Hag', 'wraith/3'], ['Grave Choir', 'wraith/2'], ['The Drowned King', 'wraith/4']],
+  relic: { id: 'soul-lantern', name: 'Soul Lantern', stats: '+22% healing · +12% EXP', fx: 'Heal 30% of max HP when a boss falls.' } };
+const COUNTER = 23;
+const goldAt = (i) => 2 * bossGold(COUNTER - 1 + i);
+const total = D.bosses.reduce((a, _, i) => a + goldAt(i), 0).toLocaleString('en-US');
+const src = (p) => `${S}bosses/${p}.png`;
+const relicImg = `${S}items/${D.relic.id}.png`;
+const epicSil = `<img class="ep-sil" src="${S}items/chaos-blade.png" alt="" />`;
+// The arena skin stays a surprise: a picture-frame icon, not the art.
+const arenaTh = `<svg class="skin-ic" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`;
+const rule = '<div class="rule"><i></i></div>';
+
+function carry(i) {
+  if (i === 4) return `<span class="rw epic">${epicSil.replace('class="ep-sil"', 'class="ep-sil" style="width:20px;height:20px"')}</span>`;
+  if (i === 5) return `<span class="rw relic-rw"><img src="${relicImg}" alt="" /></span>`;
+  return '';
+}
+const ledger = () => `<div class="ledger">${D.bosses.map(([n, p], i) => `<div class="lr ${i === 0 ? 'now' : ''}"><span class="rn">${ROMAN[i]}</span><span class="lm"><img class="${i === 0 ? '' : 'sil'}" src="${src(p)}" alt="" /></span><span class="ln ${i === 0 ? '' : 'q'}">${i === 0 ? n : '???'}</span>${carry(i)}<span class="gp">${ICON.coin}${goldAt(i)}</span></div>`).join('')}</div>`;
+const titleCard = () => `<div class="card-t">${rule}<div class="big">The<br/>Drowned Crypt</div>${rule}<p class="dn-line" style="margin-top:6px">${D.line}</p></div>`;
+
+const OPT = {
+  A: {
+    name: 'A · Loot row',
+    note: 'Four tiles in a row, each in its rarity frame, like a loot reveal. Most valuable first. The relic\'s stats sit in one line under the row.',
+    html: () => `<div class="label grp">Rewards</div>
+      <div class="loot">
+        <div class="lt relic"><span class="fr"><img src="${relicImg}" alt="" /></span><b>${D.relic.name}</b><span class="rar relic-c">Relic</span></div>
+        <div class="lt epic"><span class="fr">${epicSil}</span><b>Guaranteed</b><span class="rar epic-c">Epic</span></div>
+        <div class="lt skin"><span class="fr">${arenaTh}</span><b>Exclusive</b><span class="rar skin-c">Arena Skin</span></div>
+        <div class="lt gold"><span class="fr">${ICON.coin}</span><b>${total}</b><span class="rar gold-c">Gold</span></div>
+      </div>
+      <div class="card rline"><b>${D.relic.name}</b> · ${D.relic.stats}<br/>${D.relic.fx}</div>`,
+  },
+  B: {
+    name: 'B · Relic first',
+    note: 'The relic is the prize: a lit showcase card with its art large. The other three sit under it as a plain list: what else the dungeon pays.',
+    html: () => `<div class="label grp">Rewards</div>
+      <div class="card show"><span class="big-ic"><img src="${relicImg}" alt="" /></span><div><span class="rar relic-c">Relic</span><div class="rn">${D.relic.name}</div><div class="rs">${D.relic.stats}</div><div class="rf">${D.relic.fx}</div></div></div>
+      <div class="card also">
+        <div class="ar"><span class="ic epic">${epicSil}</span><span class="t">1 Guaranteed Epic</span></div>
+        <div class="ar"><span class="ic skin">${arenaTh}</span><span class="t">Exclusive Arena Skin</span></div>
+        <div class="ar"><span class="ic gold">${ICON.coin}</span><span class="t">${total} Gold</span></div>
+      </div>`,
+  },
+  C: {
+    name: 'C · Spoils plate',
+    note: 'One brass-framed plate, the rewards listed by worth like item rows, each with its rarity stripe and tag. The relic row carries its stats.',
+    html: () => `<div class="plate"><div class="ph">Rewards</div>
+        <div class="sp relic"><span class="bar"></span><span class="ic"><img src="${relicImg}" alt="" /></span><span class="t">${D.relic.name}<small>${D.relic.stats}<br/>${D.relic.fx}</small></span><span class="rar relic-c">Relic</span></div>
+        <div class="sp epic"><span class="bar"></span><span class="ic">${epicSil}</span><span class="t">Guaranteed Epic</span><span class="rar epic-c">Epic</span></div>
+        <div class="sp skin"><span class="bar"></span><span class="ic">${arenaTh}</span><span class="t">Exclusive Arena Skin</span><span class="rar skin-c">Skin</span></div>
+        <div class="sp gold"><span class="bar"></span><span class="ic">${ICON.coin}</span><span class="t">${total} Gold</span><span class="rar gold-c">Gold</span></div>
+      </div>`,
+  },
+};
+
+const root = document.getElementById('opts');
+for (const key of ['A', 'B', 'C']) {
+  const o = OPT[key];
+  const el = document.createElement('div');
+  el.className = 'opt';
+  el.innerHTML = `<h2>${o.name}</h2><p>${o.note}</p>
+    <div class="phone ${key}"><div class="scr"><button type="button" class="x back" aria-label="Back">${ICON.left}</button>
+      ${titleCard()}${ledger()}${o.html()}<div class="acts"><button type="button" class="btn silver">Enter</button></div></div></div>`;
+  root.appendChild(el);
+}
+</script>
+</body>
+</html>

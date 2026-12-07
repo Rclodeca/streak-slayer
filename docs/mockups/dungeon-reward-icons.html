@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreakSlayer — Clear reward icons</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" />
+<style>
+/* Three ideas each for the hidden epic and the arena skin in a dungeon's Clear
+   rewards, shown in the real block (dungeons-2.html). The relic is drawn as
+   the shop draws it: tier socket, rarity rim round the art, glow, five sparks.
+   Base styles copied from dungeons-2.html. */
+
+/* Dungeons, round two: A's doorways for the list (the catalog), C's title cards
+   for everything else. Each boss pays gold (twice a normal kill on a first
+   clear, once after), boss 5 drops an epic, boss 6 the dungeon's relic. No
+   waiting-boss card. Buttons by job: silver free main action, midnight the one
+   purchase, stone second choices, crimson leaving. Pixel-cut, Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 900px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 22px; max-width: 560px; font-size: 14.5px; }
+.lede b { color: #ece8de; }
+.opt { width: 390px; max-width: 100%; margin: 0 auto; }
+.ctl { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.ctl button { min-height: 40px; padding: 0 14px; background: #1a1a2e; color: #dfe0f0; border: 0; cursor: pointer; font: 700 13px 'Alegreya Sans'; letter-spacing: .04em;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; }
+.ctl .dev { width: 100%; text-align: center; font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #6c6c88; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --brass-solid: #c7a560;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --gem: #6fd6ea; --coin: #f0c64e; --blood: #c4626a;
+  --epic: #b57be8; --relic: #f58a35;
+  --struck-card: #1d1d30; --struck-hi: #2a2a42; --struck-lo: #121220; --struck-ink: #7c7c94;
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --arch: polygon(0 100%, 0 34%, 6% 34%, 6% 22%, 12% 22%, 12% 14%, 20% 14%, 20% 8%, 30% 8%, 30% 4%, 40% 4%, 40% 0, 60% 0, 60% 4%, 70% 4%, 70% 8%, 80% 8%, 80% 14%, 88% 14%, 88% 22%, 94% 22%, 94% 34%, 100% 34%, 100% 100%);
+  position: relative; width: 390px; max-width: 100%; height: 780px; overflow: hidden; background: var(--bg); color: var(--text);
+  outline: 1px solid #000; border-radius: 4px; display: flex; flex-direction: column;
+}
+.phone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.phone img { image-rendering: pixelated; }
+.sil { filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); opacity: .9; }
+
+/* ---------- The app: stage, cards, tabs ---------- */
+.head { position: relative; flex: none; height: 232px; overflow: hidden; background: #07080c; border-bottom: 3px solid var(--card-lip); transition: box-shadow .3s; }
+.head .room { position: absolute; left: -21px; bottom: 0; width: 432px; max-width: none; transition: filter .3s; }
+.head .hero { position: absolute; left: 40px; bottom: 30px; width: 128px; height: 128px; }
+.head .boss { position: absolute; right: 52px; bottom: 30px; width: 128px; height: 128px; transform: scaleX(-1); transition: opacity .25s; }
+.head .boss.big { width: 150px; height: 150px; right: 44px; }
+.head .boss.hit { opacity: 0; }
+.pl { position: absolute; z-index: 2; background: rgba(7,8,12,.88); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52, inset -2px -2px 0 #0c0f15; color: #f0f3f7; }
+.purse { left: 8px; top: 8px; display: flex; gap: 10px; padding: 7px 10px; font: 700 14px 'Alegreya', serif; }
+.purse span { display: flex; align-items: center; gap: 4px; }
+.purse svg { width: 14px; height: 14px; }
+.purse .g svg { color: var(--coin); } .purse .m svg { color: var(--gem); }
+.strip { position: absolute; z-index: 3; right: 4px; top: 6px; display: flex; flex-direction: column; }
+.strip button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: #dbe2ee; cursor: pointer; padding: 0; }
+.strip button svg { width: 22px; height: 22px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 0 #000); }
+.strip .castle.lit { color: var(--brass); }
+.strip .pip { position: absolute; right: 7px; top: 8px; width: 8px; height: 8px; background: var(--brass); box-shadow: 0 0 0 2px #07080c; }
+.bars { position: absolute; z-index: 2; bottom: 8px; display: flex; flex-direction: column; gap: 3px; padding: 5px 8px 6px; min-width: 132px; }
+.bars.h { left: 8px; } .bars.b { right: 8px; text-align: right; }
+.bars .nm { font: 700 12.5px 'Alegreya', serif; color: #f0f3f7; display: flex; justify-content: space-between; gap: 8px; }
+.bars .nm small { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .08em; color: #9a9ab8; }
+.hp { position: relative; height: 6px; background: #050509; }
+.hp i { position: absolute; left: 0; top: 0; bottom: 0; background: #d9555f; transition: width .3s; }
+.bars.h .hp i { background: #5fbf7a; }
+.behind { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.behind i { height: 58px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); height: 60px; background: #0e0e19; border-top: 2px solid #232337; }
+.tabs span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 700 10.5px 'Alegreya Sans'; letter-spacing: .04em; color: #8a8aa6; }
+.tabs span.on { color: var(--moon); }
+
+/* ---------- Shared pieces ---------- */
+.veil { position: absolute; inset: 0; z-index: 10; background: rgba(4,4,10,.72); }
+.modal { position: absolute; z-index: 11; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 52px); bottom: calc(env(safe-area-inset-bottom) + 8px);
+  display: flex; flex-direction: column; background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; animation: rise .2s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.m-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 12px; border-bottom: 2px solid #0e0e19; }
+.medal { width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); flex: none; }
+.m-head .ttl { flex: 1; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #f0f3f7; }
+.m-head .ttl small { display: block; font: 700 11px 'Alegreya Sans'; letter-spacing: .14em; color: #9a9ab8; margin-top: 2px; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--moon); cursor: pointer; flex: none; }
+.m-body { flex: 1; overflow-y: auto; padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: #3f405a transparent; }
+.m-body > * { flex-shrink: 0; }
+.label { font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #9a9ab8; margin: 6px 0 0; }
+.card { position: relative; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); color: var(--text); }
+.nm2 { font: 700 17px/1.2 'Alegreya', serif; color: var(--text-h); }
+.line { font-size: 13.5px; color: #a6a6c4; }
+.st { font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); display: inline-flex; align-items: center; gap: 4px; }
+.st svg { width: 13px; height: 13px; stroke-width: 3; }
+.st.dim { color: #8a8aa6; }
+.m svg, svg.m { color: var(--gem); } .g svg, svg.g { color: var(--coin); }
+.relic-ic { width: 32px; height: 32px; flex: none; }
+
+/* Buttons by job (src/assets/scss/themes/ashen.scss, docs/mockups/button-by-place.html) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; cursor: pointer; width: 100%;
+  font: 700 15px 'Alegreya Sans'; letter-spacing: .05em; clip-path: var(--px2); background-clip: padding-box; transition: transform .07s; }
+.btn:active { transform: translateY(3px); border-bottom-color: transparent; }
+.btn svg { width: 16px; height: 16px; }
+/* silver: a free main action (Enter, Return) */
+.btn.silver { color: #20202e; background: #cdcedf; box-shadow: inset 0 2px 0 rgba(255,255,255,.4); border-bottom: 3px solid #828398; }
+/* midnight: the one purchase on the screen (Unlock, Revive) */
+.btn.midnight { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
+  box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -2px 0 rgba(0,0,0,.22); border-bottom: 3px solid #0c1530; }
+/* stone: second choices (Stay, Rise again, Leave the dungeon) */
+.btn.stone { color: var(--moon); background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); border-bottom: 3px solid #161622; }
+/* crimson: the confirm that costs you (Leave) */
+.btn.crimson { color: #eaeaf1; background: #8a2a20; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.18); border-bottom: 3px solid #3e1410; }
+.btn .fee { display: inline-flex; align-items: center; gap: 3px; font-family: 'Alegreya', serif; }
+.btn .fee svg { width: 14px; height: 14px; color: var(--gem); }
+/* the coin plate: a price tag on a tile */
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #2a2416; color: #fff4dc; clip-path: var(--px2); font: 700 13.5px 'Alegreya', serif; }
+.tag svg { width: 13px; height: 13px; }
+
+/* Full screens (gate, clear, fall) */
+.scr { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; scrollbar-width: none;
+  background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%); animation: fade .25s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+.scr > * { flex-shrink: 0; }
+.scr .acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.scr .back { position: absolute; left: 6px; top: calc(env(safe-area-inset-top) + 6px); z-index: 2; }
+.dn-line { margin: 0; text-align: center; font: 500 14.5px 'Alegreya', serif; color: #a6a6c4; }
+.relic { display: flex; align-items: center; gap: 10px; padding: 9px 10px; box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo), inset 0 0 0 3px color-mix(in srgb, var(--relic) 45%, #000); }
+.relic .rn { font: 700 15px 'Alegreya', serif; color: #f1b483; }
+.relic .rs { font-size: 12.5px; color: #a6a6c4; }
+.relic .rf { font-size: 13px; color: var(--text-h); }
+.relic .tagr { margin-left: auto; align-self: flex-start; }
+.loss { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.loss div { display: flex; justify-content: space-between; font-size: 14px; }
+.loss div b { color: #e2a0a5; font-weight: 700; }
+.dialog { position: absolute; z-index: 30; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 10px; animation: fade .15s; }
+.dialog h3 { margin: 0; font: 700 18px 'Alegreya', serif; color: var(--text-h); text-align: center; }
+.dialog p { margin: 0; font-size: 14px; text-align: center; color: #a6a6c4; }
+.dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.veil.top { z-index: 29; }
+.toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: #07080c; color: var(--moon); padding: 8px 14px; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52; font: 700 13px 'Alegreya Sans'; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 40; display: flex; gap: 6px; align-items: center; }
+.toast svg { width: 14px; height: 14px; }
+.toast.show { opacity: 1; }
+.trans { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
+.trans:empty { display: none; }
+
+/* ---------- The list: A's doorways ---------- */
+.dcard { display: flex; gap: 12px; padding: 10px 12px 10px 10px; cursor: pointer; }
+.dcard .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.dcard.locked { background: var(--struck-card); box-shadow: inset 2px 2px 0 var(--struck-hi), inset -2px -2px 0 var(--struck-lo); cursor: default; }
+.dcard.locked .nm2 { color: var(--struck-ink); }
+.door { position: relative; width: 58px; height: 74px; flex: none; clip-path: var(--arch); background: #3c3b63; }
+.door::before { content: ''; position: absolute; inset: 4px 4px 0; clip-path: var(--arch); background: radial-gradient(70% 60% at 50% 100%, #1c1c33, #06060b); }
+.door img { position: absolute; left: 50%; bottom: 0; width: 52px; height: 52px; transform: translateX(-50%) scaleX(-1); }
+.door .lk { position: absolute; inset: 0; display: grid; place-items: center; color: #6c6c88; }
+.locked .door { background: #24243a; }
+.cleared .door { background: color-mix(in srgb, var(--brass) 55%, #2d2c50); }
+.mini-relic { display: inline-flex; align-items: center; gap: 5px; font: 700 12.5px 'Alegreya', serif; color: #f1b483; }
+.mini-relic img { width: 22px; height: 22px; }
+
+/* ---------- Everything else: C's title cards ---------- */
+.card-t { text-align: center; padding: 8px 0 4px; }
+.rule { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--brass); }
+.rule::before, .rule::after { content: ''; height: 2px; width: 70px; background: linear-gradient(90deg, transparent, var(--brass-solid)); }
+.rule::after { transform: scaleX(-1); }
+.rule i { width: 6px; height: 6px; background: var(--brass); transform: rotate(45deg); }
+h2.big, .big { margin: 8px 0; font: 700 28px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: var(--text-h); text-shadow: 0 2px 0 #000; }
+.big.brass { color: var(--brass); }
+.big.ash { color: #c9a0a4; }
+.ledger { display: flex; flex-direction: column; }
+.lr { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 2px 4px; border-bottom: 2px solid #1c1c30; }
+.lr .rn { width: 26px; font: 700 13px 'Cinzel', serif; color: #8a8aa6; text-align: center; }
+.lr .lm { width: 36px; height: 36px; display: grid; place-items: end center; overflow: hidden; background: #0a0a12; clip-path: var(--px2); flex: none; }
+.lr .lm img { width: 34px; height: 34px; transform: scaleX(-1); }
+.lr .ln { flex: 1; font: 700 14.5px 'Alegreya', serif; color: var(--text-h); }
+.lr .ln.q { color: #6c6c88; letter-spacing: .2em; }
+.lr .gp { font: 700 13.5px 'Alegreya', serif; display: inline-flex; gap: 3px; align-items: center; color: var(--text-h); min-width: 52px; justify-content: flex-end; }
+.lr .gp svg { width: 13px; height: 13px; color: var(--coin); }
+/* what boss 5 and boss 6 carry, beside the gold */
+.rw { width: 36px; height: 36px; flex: none; --d: 3px; }
+.rw img { width: 32px; height: 32px; }
+.rw .q { font-size: 18px; }
+.label.grp { font: 600 12px 'Cinzel', serif; letter-spacing: .18em; color: #c8c8dc; margin: 6px 0 -2px; }
+/* An epic you don't see yet: an item's shape, black, rimmed in epic purple. */
+/* An item socket as the shop draws it (ashen.scss tier-socket): the well fills
+   with the rarity's light, edged in a brighter line. */
+.sock { position: relative; display: grid; place-items: center; clip-path: var(--px3); --d: 4px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rarity) var(--tier), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rarity) calc(var(--tier) + 30%), #000), inset var(--d) var(--d) 0 rgba(0,0,0,.5), inset calc(-1 * var(--d)) calc(-1 * var(--d)) 0 color-mix(in srgb, var(--rarity) var(--tier), #000); }
+.sock.epic { --rarity: var(--epic); --tier: 52%; }
+.sock.relic { --rarity: var(--relic); --tier: 68%; }
+/* the art as the shop's catalog-art: a dark rarity rim round the silhouette and a soft rarity glow */
+.sock img { --rim: color-mix(in srgb, var(--rarity) 55%, #000); image-rendering: pixelated;
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent)); }
+/* ItemSparks: twinkling pluses in the corners, three for epic, five for relic */
+.spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; color: #fff; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; animation: item-spark 2.4s ease-in-out infinite; }
+.spark.own { color: var(--rarity); }
+@keyframes item-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+/* the epic stays sealed: its socket lit, no art, a question mark */
+.sock .q { font: 700 24px/1 'Alegreya', serif; color: #f0e2ff; text-shadow: 0 0 6px rgba(181,123,232,.9), 0 1px 0 #000; }
+.rar { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--relic); }
+/* Rewards, relic first: the relic lit and large, then what else the dungeon pays */
+.show { display: flex; gap: 12px; align-items: center; padding: 12px;
+  background: radial-gradient(90% 120% at 0% 50%, rgba(245,138,53,.2), transparent 60%), var(--card);
+  box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo), inset 0 0 0 3px color-mix(in srgb, var(--relic) 55%, #000); }
+.show .big-ic { width: 76px; height: 76px; flex: none; }
+.show .big-ic img { width: 48px; height: 48px; }
+.show .rn { font: 700 17px/1.2 'Alegreya', serif; color: #f1b483; }
+.show .rs { font-size: 12.5px; color: #a6a6c4; }
+.show .rf { font-size: 13px; color: var(--text-h); }
+.also { display: flex; flex-direction: column; padding: 0 12px; }
+.also .ar { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.also .ar + .ar { border-top: 2px solid var(--card-lo); }
+.also .ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+/* the arena skin: the Wardrobe's Arena icon (crossed swords) in the looks' colour, in a plain socket */
+.also .ic.skin { clip-path: var(--px3); color: #8d9bd1; background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000), inset 4px 4px 0 #080811, inset -4px -4px 0 color-mix(in srgb, #8d9bd1 30%, #171823); }
+.also .ic.skin svg { width: 20px; height: 20px; }
+.also .ic.gold { background: none; color: var(--coin); }
+.also .ic.gold svg { width: 22px; height: 22px; }
+.also .t { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.also .ar.owned .t { color: var(--struck-ink); }
+.also .ar.owned .ic { opacity: .45; }
+.lr.now { background: color-mix(in srgb, var(--moon) 8%, transparent); }
+.lr.now .rn { color: var(--moon); }
+.lr.slain .ln { color: var(--struck-ink); text-decoration: line-through; text-decoration-color: rgba(223,224,240,.3); }
+.lr.slain .lm img { opacity: .35; filter: grayscale(1); }
+.lr.slain .rn { color: var(--brass); }
+.lr.slain .gp, .lr.slain .rw { opacity: .4; }
+.lr.fell { background: rgba(196,98,106,.12); }
+.lr.fell .rn { color: var(--blood); }
+.titlec .bg { position: absolute; inset: 0; background: #030305; animation: bgC var(--dur) ease forwards; }
+@keyframes bgC { 0% { opacity: 0; } 15%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.titlec .in { position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%); text-align: center; opacity: 0; animation: inC var(--dur) ease forwards; }
+@keyframes inC { 0%, 22% { opacity: 0; letter-spacing: .02em; } 45%, 70% { opacity: 1; letter-spacing: .12em; } 82%, 100% { opacity: 0; letter-spacing: .14em; } }
+.titlec .in .big { font-size: 28px; }
+.titlec .in .rule::before, .titlec .in .rule::after { animation: ruleC var(--dur) ease forwards; width: 0; }
+@keyframes ruleC { 0%, 25% { width: 0; } 50%, 100% { width: 90px; } }
+.titlec .in small { display: block; margin-top: 10px; font: 700 12px 'Alegreya Sans'; letter-spacing: .24em; text-transform: uppercase; color: #9a9ab8; }
+.phone.inside .head { box-shadow: inset 0 0 0 3px var(--brass-solid), inset 0 0 0 5px #07080c, inset 0 0 50px rgba(0,0,0,.55); }
+.corner { position: absolute; z-index: 2; width: 12px; height: 12px; background: var(--brass); }
+.corner.tl { left: 0; top: 0; } .corner.tr { right: 0; top: 0; } .corner.bl { left: 0; bottom: 0; } .corner.br { right: 0; bottom: 0; }
+.mark { left: 50%; top: 10px; transform: translateX(-50%); padding: 4px 12px 5px; text-align: center; font: 700 11px 'Cinzel', serif; letter-spacing: .14em; text-transform: uppercase; color: var(--text-h); box-shadow: inset 0 0 0 2px var(--brass-solid); }
+.mark b { display: block; font: 700 15px 'Alegreya', serif; color: var(--brass); letter-spacing: .06em; }
+.phone.inside .purse { top: 46px; }
+
+.page { max-width: 1340px; }
+.row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.opt { width: 390px; max-width: 100%; margin: 0; }
+.opt h2 { font: 600 13px 'Cinzel', serif; letter-spacing: .2em; color: #ece8de; margin: 0 0 4px; text-transform: uppercase; text-align: center; }
+.opt > p { margin: 0 0 12px; font-size: 14.5px; text-align: center; min-height: 100px; }
+.opt > p b { color: #ece8de; }
+.panel { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%); outline: 1px solid #000; border-radius: 4px;
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --brass-solid: #c7a560;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --gem: #6fd6ea; --coin: #f0c64e; --epic: #b57be8; --relic: #f58a35; --struck-ink: #7c7c94;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px)); color: var(--text); }
+.panel svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.panel svg.px { stroke: none; shape-rendering: crispEdges; }
+.label.grp { margin: 0 0 -2px; }
+.also .ic { width: 40px; height: 40px; position: relative; }
+.also .ic svg.px { width: 32px; height: 32px; }
+/* E1: the socket lit and empty, its sparks waiting */
+.also .ic.e-empty::after { content: ''; position: absolute; inset: 10px; background: radial-gradient(circle, rgba(220,190,255,.55), transparent 70%); animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; } }
+/* E3: mist turning in the socket */
+.also .ic.e-mist { overflow: hidden; }
+.also .ic.e-mist i { position: absolute; inset: -6px; background: conic-gradient(from 0deg, transparent, rgba(200,160,255,.55), transparent 40%, rgba(150,100,230,.5), transparent 75%); animation: turn 5s linear infinite; filter: blur(3px); }
+@keyframes turn { to { transform: rotate(1turn); } }
+/* skins: a plain socket in the looks' blue-grey */
+.also .ic.skin { clip-path: var(--px3); color: #8d9bd1; background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000), inset 4px 4px 0 #080811, inset -4px -4px 0 color-mix(in srgb, #8d9bd1 30%, #171823); display: grid; place-items: center; }
+.also .ic.skin svg:not(.px) { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Clear reward icons</h1>
+  <p class="lede">The relic now as the shop draws it. Under it, three ideas each for the <b>hidden epic</b> and the <b>arena skin</b>, paired 1–3. Mix and match: say e.g. "epic 2, skin 1".</p>
+  <div class="row" id="opts"></div>
+</div>
+<script>
+const S = '../../public/sprites/';
+const coin = '<svg viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></svg>';
+const shirt = '<svg viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>';
+// Pixel pieces on a 16-grid: [x, y, w, h, colour].
+const px = (rects) => `<svg class="px" viewBox="0 0 16 16">${rects.map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('')}</svg>`;
+const CHEST = px([
+  [2, 2, 12, 1, '#120a10'], [1, 3, 1, 11, '#120a10'], [14, 3, 1, 11, '#120a10'], [2, 14, 12, 1, '#120a10'],
+  [2, 3, 12, 1, '#7a5238'], [2, 4, 12, 3, '#563622'], [1, 7, 14, 1, '#b57be8'], [2, 8, 12, 6, '#422816'], [2, 13, 12, 1, '#2c1a0e'],
+  [4, 3, 1, 4, '#b57be8'], [11, 3, 1, 4, '#b57be8'], [4, 8, 1, 6, '#8a58c0'], [11, 8, 1, 6, '#8a58c0'],
+  [7, 6, 2, 4, '#f0e2ff'], [7, 8, 2, 1, '#3a2350'], [5, 3, 1, 1, '#a07454'],
+]);
+const STAGE = px([
+  [1, 1, 14, 14, '#0b0b14'], [2, 2, 12, 7, '#232544'], [2, 2, 12, 2, '#1a1b33'], [11, 3, 2, 2, '#c9cbe6'],
+  [3, 6, 2, 3, '#2f3156'], [6, 5, 1, 4, '#2f3156'], [9, 6, 3, 3, '#2f3156'],
+  [2, 9, 12, 1, '#8d9bd1'], [2, 10, 12, 4, '#3b3d63'], [3, 9, 4, 2, '#5a5c8a'], [9, 9, 4, 2, '#5a5c8a'], [3, 11, 4, 1, '#2a2c48'], [9, 11, 4, 1, '#2a2c48'],
+]);
+const CURTAIN = px([
+  [1, 1, 14, 14, '#0b0b14'], [6, 3, 4, 11, '#f0e2c0'], [7, 3, 2, 11, '#fff6dc'],
+  [1, 1, 14, 2, '#8a3b5e'], [1, 3, 14, 1, '#5e2440'], [2, 2, 1, 1, '#d2bb85'], [7, 2, 2, 1, '#d2bb85'], [13, 2, 1, 1, '#d2bb85'],
+  [2, 4, 5, 10, '#6a2848'], [9, 4, 5, 10, '#6a2848'], [3, 4, 1, 10, '#4a1830'], [5, 4, 1, 10, '#4a1830'], [10, 4, 1, 10, '#4a1830'], [12, 4, 1, 10, '#4a1830'],
+  [6, 4, 1, 10, '#8a3b5e'], [9, 4, 1, 10, '#8a3b5e'], [1, 14, 14, 1, '#2a2416'],
+]);
+const SPOTS = [[12, 14], [87, 12], [88, 79], [13, 82], [50, 8]];
+const sparks = (n, seed) => SPOTS.slice(0, n).map(([x, y], i) => `<i class="spark ${i % 2 ? 'own' : ''}" style="left:${x}%;top:${y}%;animation-duration:${2.4 + (i % 3) * .55}s;animation-delay:${-(i * .97 + seed * .63)}s"></i>`).join('');
+const relic = { id: 'soul-lantern', name: 'Soul Lantern', stats: '+22% healing · +12% EXP', fx: 'Heal 30% of max HP when a boss falls.' };
+const showcase = (seed) => `<div class="card show"><span class="big-ic sock relic">${sparks(5, seed)}<img class="item-art" src="${S}items/${relic.id}.png" alt="" /></span><div><span class="rar">Relic</span><div class="rn">${relic.name}</div><div class="rs">${relic.stats}</div><div class="rf">${relic.fx}</div></div></div>`;
+
+const OPTS = [
+  { n: 1, epicName: 'Lit, empty socket', epicNote: 'the epic socket glowing with nothing in it yet, its three sparks waiting',
+    epic: (seed) => `<span class="ic sock epic e-empty">${sparks(3, seed)}</span>`,
+    skinName: 'Little stage', skinNote: 'a tiny pixel arena (night sky, floor, two plinths), any arena, not this one',
+    skin: `<span class="ic skin">${STAGE}</span>` },
+  { n: 2, epicName: 'Sealed chest', epicNote: 'a small pixel chest, purple-banded, locked: you open it at boss V',
+    epic: (seed) => `<span class="ic sock epic">${CHEST}</span>`,
+    skinName: 'Drawn curtain', skinNote: 'a stage with its curtains shut and light in the gap: a look still under wraps',
+    skin: `<span class="ic skin">${CURTAIN}</span>` },
+  { n: 3, epicName: 'Turning mist', epicNote: 'purple mist turning in the socket, something not yet formed',
+    epic: (seed) => `<span class="ic sock epic e-mist"><i></i></span>`,
+    skinName: 'Wardrobe shirt', skinNote: 'the shirt the app already uses for looks (the Wardrobe, statIcons skins)',
+    skin: `<span class="ic skin">${shirt}</span>` },
+];
+
+const root = document.getElementById('opts');
+for (const o of OPTS) {
+  const el = document.createElement('div');
+  el.className = 'opt';
+  el.innerHTML = `<h2>${o.n} · ${o.epicName} / ${o.skinName}</h2><p><b>Epic ${o.n}:</b> ${o.epicNote}.<br/><b>Skin ${o.n}:</b> ${o.skinNote}.</p>
+    <div class="panel"><div class="label grp">Clear rewards</div>${showcase(o.n)}
+      <div class="card also">
+        <div class="ar">${o.epic(o.n)}<span class="t">1 Guaranteed Epic</span></div>
+        <div class="ar">${o.skin}<span class="t">Exclusive Arena Skin</span></div>
+        <div class="ar"><span class="ic gold">${coin}</span><span class="t">3,420 Gold</span></div>
+      </div></div>`;
+  root.appendChild(el);
+}
+</script>
+</body>
+</html>
