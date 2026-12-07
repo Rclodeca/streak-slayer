@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { CalendarDays, Plus, Shield, Sun, Sword } from 'lucide-vue-next';
 import { isDueOn, periodKeyFor } from '../../game-engine';
 import type { Habit } from '../../game-engine';
+import { useCheckHint } from '../../composables/useCheckHint';
 import { useHintBlockers } from '../../composables/useHintBlockers';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useDebugClockStore } from '../../store/debugClockStore';
@@ -93,18 +94,8 @@ const hintStore = useHintStore();
 const hintBlocked = useHintBlockers();
 const popupOpen = computed(() => showAddModal.value || openHabitId.value !== null || hintBlocked.value);
 
-const checkHint = computed<{ id: HintId; habit: Habit } | null>(() => {
-  if (popupOpen.value || offTab.value) return null;
-  const now = debugClockStore.now();
-  for (const id of ['checkGood', 'checkBad'] as const) {
-    if (hintStore.seen[id]) continue;
-    const habit = habitStore.habits.find(
-      (h) => h.isBad === (id === 'checkBad') && isDueOn(h, now) && h.lastCompletedPeriodKey !== periodKeyFor(h.period, now),
-    );
-    if (habit) return { id, habit };
-  }
-  return null;
-});
+const owedCheckHint = useCheckHint();
+const checkHint = computed<{ id: HintId; habit: Habit } | null>(() => (popupOpen.value || offTab.value ? null : owedCheckHint.value));
 
 const listEl = ref<HTMLElement | null>(null);
 const resistEl = ref<HTMLElement | null>(null);

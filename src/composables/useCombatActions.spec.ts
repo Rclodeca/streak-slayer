@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -1385,6 +1385,22 @@ describe('useCombatActions', () => {
       expect(useAccountStore().account.gems).toBe(STARTING_GEMS);
       expect(useActivityLogStore().entries.find((e) => e.kind === 'challenge-completed')).toBeUndefined();
       expect(useToast().current.value).toBeNull();
+    });
+
+    it('the Practice Dummy counts toward no kill trial', () => {
+      const characterStore = useCharacterStore();
+      take('bosses');
+      take('untouched');
+      take('feats');
+      characterStore.setCharacter({ ...characterStore.character, critChance: 1 });
+      useBossStore().setBoss(makePracticeDummy());
+
+      useCombatActions().checkOffHabit(strikeHabit({ damageType: 'trueDamage' }).id);
+
+      expect(useBossStore().boss.dummy).toBeUndefined();
+      expect(entryOf('bosses')?.count).toBe(0);
+      expect(entryOf('untouched')?.count).toBe(0);
+      expect(entryOf('feats')?.marks ?? []).toEqual([]);
     });
 
     it("claiming pays the rung's gems, its gold at the current boss, and medium EXP, using no weekly slot, once", () => {

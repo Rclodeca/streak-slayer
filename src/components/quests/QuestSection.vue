@@ -3,10 +3,9 @@ import { computed, ref } from 'vue';
 import { Lock, Pencil, Plus, ScrollText } from 'lucide-vue-next';
 import { dailyPeriodKey, questsOpen, QUESTS_UNLOCK_LEVEL, TASK_GROUPS, taskGroupName } from '../../game-engine';
 import type { Difficulty, Quest, TaskGroup } from '../../game-engine';
-import { useCelebration } from '../../composables/useCelebration';
+import { useCheckHint } from '../../composables/useCheckHint';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { useHintBlockers } from '../../composables/useHintBlockers';
-import { useLevelUp } from '../../composables/useLevelUp';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -44,12 +43,12 @@ const detailQuest = computed(() => questStore.quests.find((q) => q.id === detail
 const landingId = ref<string | null>(null);
 
 // A new player's first look at Tasks lights the + once (see hintStore). It
-// waits out the kill and the level-up popup that opened Tasks, any other
-// popup, and, on a phone, another tab (TabBar dots Tasks meanwhile).
+// waits out any popup (the kill and level-up that opened Tasks among them)
+// and, on a phone, another tab (TabBar dots Tasks meanwhile). On a computer
+// both lists are on screen, so it waits behind the Habits list's check-off hint.
 const hintStore = useHintStore();
 const hintBlocked = useHintBlockers();
-const { celebrating } = useCelebration();
-const { current: levelUpCurrent } = useLevelUp();
+const owedCheckHint = useCheckHint();
 const isPhone = usePhoneLayout();
 const tabStore = useTabStore();
 const addButton = ref<HTMLElement | null>(null);
@@ -58,12 +57,10 @@ const showTaskHint = computed(
     open.value &&
     !hintStore.seen.addTask &&
     !hintBlocked.value &&
-    !celebrating.value &&
-    levelUpCurrent.value === null &&
     !showAdd.value &&
     !showGroups.value &&
     detailId.value === null &&
-    !(isPhone.value && tabStore.tab !== 'quests'),
+    (isPhone.value ? tabStore.tab === 'quests' : owedCheckHint.value === null),
 );
 
 function addFromHint() {

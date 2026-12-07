@@ -389,7 +389,8 @@ export function useCombatActions() {
     bossStore.setBoss(defeatResult.boss);
     handOutLevelRewards();
 
-    reportTrial({ type: 'boss-defeated', boss: slain, byTrueSkill: habit.damageType === 'trueDamage', byCrit: result.wasCrit ?? false });
+    // The Practice Dummy is practice: it counts toward no kill trial.
+    if (!slain.dummy) reportTrial({ type: 'boss-defeated', boss: slain, byTrueSkill: habit.damageType === 'trueDamage', byCrit: result.wasCrit ?? false });
     if (defeatResult.itemsDropped.length > 0) reportTrial({ type: 'items-found', rarities: defeatResult.itemsDropped.map((item) => item.rarity) });
     reportTrial({ type: 'state-changed', habits: habitStore.habits });
 

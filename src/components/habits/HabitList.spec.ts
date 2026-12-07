@@ -10,6 +10,7 @@ import { TUNING } from '../../game-engine/constants/tuning';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useHintStore } from '../../store/hintStore';
+import { useLevelUp } from '../../composables/useLevelUp';
 import HabitList from './HabitList.vue';
 import { WEEKDAY_SHORT } from './weekdays';
 
@@ -248,6 +249,18 @@ describe('HabitList', () => {
     mountList();
     await nextTick();
     expect(document.body.querySelector('.spotlight-hint')).toBeNull();
+  });
+
+  it('waits for the level-up popup, which a first kill always brings', async () => {
+    useHintStore().markSeen('checkGood');
+    addDaily(undefined, { isBad: true });
+    useLevelUp().record(1, 2, 0);
+    mountList();
+    await nextTick();
+    expect(document.body.querySelector('.spotlight-hint')).toBeNull();
+    useLevelUp().dismiss();
+    await nextTick();
+    expect(document.body.querySelector('.spotlight-hint')?.textContent).toContain('If you give in');
   });
 
   it('shows no check-off hint to a player who has seen it', async () => {

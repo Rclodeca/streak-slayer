@@ -3,12 +3,13 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { addDaysToDayKey, dailyPeriodKey } from '../../game-engine';
+import { addDaysToDayKey, createRng, dailyPeriodKey } from '../../game-engine';
 import type { TrialEntry } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useQuestStore } from '../../store/questStore';
+import { useHabitStore } from '../../store/habitStore';
 import { useHintStore } from '../../store/hintStore';
 import { useLevelUp } from '../../composables/useLevelUp';
 import Modal from '../ui/Modal.vue';
@@ -118,6 +119,17 @@ describe('QuestSection', () => {
       const wrapper = mountSection();
       await tick(wrapper);
       expect(hint()).toBeNull();
+    });
+
+    it("on a computer, waits behind the Habits list's check-off hint", async () => {
+      openSection();
+      useHabitStore().addHabit('Lift', 'daily', 'hard', false, createRng());
+      const wrapper = mountSection();
+      await tick(wrapper);
+      expect(hint()).toBeNull();
+      useHintStore().markSeen('checkGood');
+      await tick(wrapper);
+      expect(hint()?.textContent).toContain('Swear a task');
     });
 
     it('waits for the level-up popup', async () => {
