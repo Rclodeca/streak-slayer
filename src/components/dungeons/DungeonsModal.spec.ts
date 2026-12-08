@@ -4,7 +4,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { bossGold, createRng, generateBoss } from '../../game-engine';
+import { addDungeonKeys, bossGold, createRng, dungeonKeys, generateBoss } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -38,7 +38,7 @@ describe('DungeonsModal', () => {
 
   it('an unbought dungeon shows Enter ◆200 and one tap buys and enters', async () => {
     const wrapper = await open();
-    expect(text('.dcard .tag')).toBe('200');
+    expect(text('.dcard .tag')).toBe('1 or 200');
     await pickCrypt();
     expect(text('.dungeon-enter .acts button')).toBe('Enter 200');
     (document.body.querySelector('.dungeon-enter .acts button') as HTMLElement).click();
@@ -48,11 +48,45 @@ describe('DungeonsModal', () => {
     expect(wrapper.emitted('entered')?.[0]).toEqual(['crypt']);
   });
 
+  it('the sheet head shows the keys held, 0 too, and an unbought door offers a key or gems', async () => {
+    await open();
+    expect(text('.dungeon-keys')).toBe('0');
+    expect(document.body.querySelector('.dungeon-keys')?.classList.contains('empty')).toBe(true);
+    useAccountStore().setAccount(addDungeonKeys(useAccountStore().account, 2));
+    await nextTick();
+    expect(text('.dungeon-keys')).toBe('2');
+    expect(document.body.querySelector('.dungeon-keys')?.classList.contains('empty')).toBe(false);
+    expect(text('.dcard .tag')).toBe('1 or 200');
+  });
+
+  it('holding a key, an unbought door shows the keys and Enter spends one, not gems', async () => {
+    useAccountStore().setAccount(addDungeonKeys(useAccountStore().account, 1));
+    const wrapper = await open();
+    await pickCrypt();
+    expect(text('.dungeon-enter .dungeon-keys')).toBe('1');
+    expect(text('.dungeon-enter .acts button')).toBe('Enter 1');
+    expect(document.body.querySelector('.dungeon-enter .acts .key-fee')).not.toBeNull();
+    (document.body.querySelector('.dungeon-enter .acts button') as HTMLElement).click();
+    await nextTick();
+    expect(dungeonKeys(useAccountStore().account)).toBe(0);
+    expect(useAccountStore().account.gems).toBe(250);
+    expect(useBossStore().boss.dungeon).toEqual({ id: 'crypt', slot: 0 });
+    expect(wrapper.emitted('entered')?.[0]).toEqual(['crypt']);
+  });
+
+  it('with no key the door still shows the keys, at 0, and Enter costs gems', async () => {
+    await open();
+    await pickCrypt();
+    expect(text('.dungeon-enter .dungeon-keys')).toBe('0');
+    expect(text('.dungeon-enter .acts button')).toBe('Enter 200');
+  });
+
   it('a bought dungeon shows Enter', async () => {
     await open({ bought: true });
     expect(document.body.querySelector('.dcard .tag')).toBeNull();
     await pickCrypt();
     expect(text('.dungeon-enter .acts button')).toBe('Enter');
+    expect(document.body.querySelector('.dungeon-enter .dungeon-keys')).toBeNull();
   });
 
   it("a cleared dungeon's doorway shows ✓ Cleared where the price sits", async () => {

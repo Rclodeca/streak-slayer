@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Dungeon keys</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Dungeon keys: a rare gift (1 free, a couple in packs) that opens one dungeon for good.
+   Never sold: gems still open a dungeon directly. Pixel-cut on Midnight, list and title card
+   as built (DungeonsModal.vue), the win popup as ItemBoughtReveal. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1240px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; font-size: 15px; }
+button { font: inherit; }
+svg { flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; max-width: 375px; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+
+.phone {
+  --text: #d3d4e4; --text-h: #f4f4fa; --dim: #a6a6c4; --label: #9a9ab8; --brass: #d2bb85;
+  --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --gem: #6fd6ea; --key: #e9c46a; --relic: #f1b483;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --arch: polygon(0 30%, 6% 16%, 16% 6%, 30% 0, 70% 0, 84% 6%, 94% 16%, 100% 30%, 100% 100%, 0 100%);
+  position: relative; width: 375px; max-width: 100%; height: 720px; overflow: hidden; display: flex; flex-direction: column;
+  background: #0d0e17; color: var(--text); border-radius: 28px; outline: 1px solid #000; box-shadow: 0 0 0 6px #1a1a24;
+}
+.dimmed { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #161624 0 58px, #11121b 58px 70px); }
+.dimmed::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.62); }
+
+/* the Dungeons sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 6px; }
+.sheet-h h3 { margin: 0; font: 700 15px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-h); }
+.keys { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #5a4a26, inset -2px -2px 0 #15110a; font: 800 14px 'Alegreya Sans'; }
+.keys svg { width: 15px; height: 15px; color: var(--key); }
+.card { position: relative; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.dcard { display: flex; gap: 12px; padding: 10px 12px 10px 10px; }
+.door { position: relative; width: 58px; height: 74px; flex: none; clip-path: var(--arch); background: #3c3b63; display: grid; place-items: end center; }
+.door img { width: 52px; image-rendering: pixelated; margin-bottom: 2px; }
+.sil { filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); opacity: .9; }
+.door .lk { position: absolute; inset: 0; display: grid; place-items: center; color: #6c6c88; }
+.locked .door { background: #24243a; }
+.locked .nm2 { color: #77778f; }
+.mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.nm2 { color: var(--text-h); font: 700 17px/1.2 'Alegreya', serif; }
+.line { color: var(--dim); font-size: 13.5px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.mini-relic { display: inline-flex; align-items: center; gap: 5px; color: var(--relic); font: 700 12.5px 'Alegreya', serif; }
+.mini-relic img { width: 20px; image-rendering: pixelated; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); font: 800 13px 'Alegreya Sans'; }
+.tag svg { width: 13px; height: 13px; }
+.tag .gem { color: var(--gem); }
+.tag .key { color: var(--key); }
+.tag.k { color: #fff4dc; background: #2a2416; line-height: 1; }
+.tag .key, .tag .gem, .key-ic { display: inline-flex; }
+.tag .key svg, .tag .gem svg, .key-ic svg { display: block; }
+.btn.blue .fee.key-chip { padding: 3px 8px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); font: 800 13px/1 'Alegreya Sans'; }
+.btn.blue .fee.key-chip svg { width: 13px; height: 13px; color: var(--key); }
+.tag.or { gap: 6px; }
+.tag.or i { font-style: normal; color: #8f8770; font-weight: 600; }
+
+/* the title card */
+.scr { position: absolute; inset: 0; padding: 54px 16px 22px; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(ellipse 90% 50% at 50% 0%, #20223a, #0d0e17 70%); }
+.back { position: absolute; left: 8px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--dim); }
+.card-t { text-align: center; padding: 8px 0 4px; }
+.rule { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.rule::before, .rule::after { content: ''; width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #6a6a8a); }
+.rule::after { transform: scaleX(-1); }
+.rule i { width: 6px; height: 6px; background: var(--brass); transform: rotate(45deg); }
+.big { margin: 8px 0; color: var(--text-h); font: 700 28px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 0 #000; }
+.dn-line { margin: 8px 0 0; color: var(--dim); font: 500 14.5px 'Alegreya', serif; }
+.ghost { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ghost .card { height: 46px; opacity: .55; }
+.ghost .card.tall { height: 120px; }
+.ghost small { text-align: center; color: #5d5d78; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; clip-path: var(--px2); font: 700 17px 'Alegreya Sans'; }
+.btn svg { width: 15px; height: 15px; }
+.btn .fee { display: inline-flex; align-items: center; gap: 4px; font-family: 'Alegreya', serif; }
+.btn.blue { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%); box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -3px 0 #0c1530; }
+.btn.blue .fee svg { color: var(--gem); }
+.btn.gold { color: #2a1d06; background: linear-gradient(#f4dc95, #e0b956 50%, #b78a2c); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 0 #7a5716; }
+.btn.gold .fee svg { color: #5c3f0a; }
+.btn.stone { color: #dfe0f0; background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1), inset 0 -3px 0 #1d1d31; min-height: 44px; font-size: 15px; }
+.btn.stone .fee svg { color: var(--gem); }
+
+/* the key won popup (ItemBoughtReveal shape) */
+.reveal { position: absolute; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 22px 18px 18px; text-align: center; }
+.rv-ttl { font: 700 11px 'Alegreya Sans'; letter-spacing: .24em; text-transform: uppercase; color: var(--key); }
+.rv-icon { width: 96px; height: 96px; margin: 14px auto 10px; display: grid; place-items: center; clip-path: var(--px3); background: radial-gradient(circle at 50% 45%, #5a4416, #0a0c12 72%); box-shadow: inset 3px 3px 0 #b8902e, inset -3px -3px 0 #4a3510; color: var(--key); }
+.rv-icon svg { width: 52px; height: 52px; filter: drop-shadow(0 0 8px rgba(233,196,106,.6)); }
+.rv-name { margin: 0; font: 900 22px 'Cinzel', serif; letter-spacing: .1em; color: #fff; text-transform: uppercase; text-shadow: 0 0 12px rgba(233,196,106,.6), 0 2px 0 #000; }
+.rv-line { margin: 6px 0 0; color: var(--dim); font: 500 15px 'Alegreya', serif; }
+.rv-from { margin: 10px 0 0; color: var(--label); font-size: 13px; }
+.reveal .btn { width: 100%; margin-top: 16px; }
+.toggle { display: flex; justify-content: center; gap: 0; margin: -14px auto 26px; }
+.toggle button { min-height: 40px; padding: 0 16px; border: 0; color: #a6a6c4; background: #232337; clip-path: var(--px2, none); font: 700 14px 'Alegreya Sans'; cursor: pointer; }
+.toggle button.on { color: #fff4dc; background: #3a3a5e; }
+.toggle span { align-self: center; margin-right: 10px; font: 600 12px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: #8f8ca8; }
+body.nokey .k1, body:not(.nokey) .k0 { display: none !important; }
+
+/* keys */
+.tag.or { line-height: 1; }
+.tag.or .part { display: inline-flex; align-items: center; gap: 4px; }
+.keys.empty { color: #8f8ca8; background: #1b1b28; box-shadow: inset 2px 2px 0 #2c2c40, inset -2px -2px 0 #0e0e16; }
+.keys.empty svg { color: #6c6c88; }
+.keys { line-height: 1; padding: 4px 9px; }
+.keys svg { display: block; }
+.scr .keys { position: absolute; right: 14px; top: 20px; z-index: 2; }
+.btn { position: relative; }
+.btn.blue:not(.lockd) { cursor: pointer; }
+.fly { position: absolute; z-index: 20; color: var(--key); pointer-events: none; transform-origin: 50% 50%; filter: drop-shadow(0 0 6px rgba(233,196,106,.8)); }
+.fly svg { display: block; width: 100%; height: 100%; }
+.spark { position: absolute; z-index: 19; width: 4px; height: 4px; background: #ffe7a3; pointer-events: none; }
+.fade { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; align-content: center; gap: 18px; background: #05050a; opacity: 0; pointer-events: none; text-align: center; }
+.fade.on { pointer-events: auto; }
+.fade h3 { margin: 0; font: 700 26px/1.15 'Cinzel', serif; letter-spacing: .1em; color: #f4f4fa; text-transform: uppercase; }
+.fade button { min-height: 44px; padding: 0 18px; border: 0; color: #dfe0f0; background: #38385c; clip-path: var(--px2); font: 700 15px 'Alegreya Sans'; cursor: pointer; opacity: 0; transition: opacity .3s; }
+.fade.done button { opacity: 1; }
+.hint { text-align: center; margin: 10px 0 0; font-size: 13px; color: #8f8ca8; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Dungeon keys</h1>
+  <p class="lede">A key opens one dungeon for good. Keys are gifts only (one free, a couple in packs) and never sold. An unopened door's tag offers both prices; Enter uses a key when you hold one, gems when you don't.</p>
+  <div class="toggle"><span>Keys held</span><button type="button" class="on" data-k="1">1</button><button type="button" data-k="0">0</button></div>
+
+  <div class="row">
+    <figure>
+      <h2>1 · The list</h2>
+      <p class="note">Your keys in the sheet's head, dim at 0. Every unopened door shows both prices: "1 or 200".</p>
+      <div class="phone" id="mainList"></div>
+    </figure>
+    <figure>
+      <h2>2 · Enter</h2>
+      <p class="note">Your keys again, top right, where the key comes from. Enter shows the key if you hold one, else the gems. With a key, tap Enter: it lifts out of your keys, flies into the button and turns.</p>
+      <div class="phone" id="mainCard"></div>
+      <p class="hint" id="hint">Tap Enter to play it.</p>
+    </figure>
+    <figure>
+      <h2>3 · A key won</h2>
+      <p class="note">Shown as the relic reveal is: from the free gift, prestige or a pack. Terse, and says where it came from.</p>
+      <div class="phone">
+        <div class="dimmed"></div>
+        <div class="reveal">
+          <span class="rv-ttl">Key won</span>
+          <div class="rv-icon" data-i="key"></div>
+          <p class="rv-name">Dungeon Key</p>
+          <p class="rv-line">Opens any door, for good.</p>
+          <p class="rv-from">Gift for Prestige II</p>
+          <button type="button" class="btn blue">Onward</button>
+        </div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+};
+
+let held = 1;
+const chip = (n) => `<span class="keys${n ? '' : ' empty'}">${ICON.key}<b class="n">${n}</b></span>`;
+const doorTag = (n) => `<span class="tag or"><span class="part"><span class="key">${ICON.key}</span>1</span><i>or</i><span class="part"><span class="gem">${ICON.gem}</span>200</span></span>`;
+
+const list = (n) => `
+  <div class="dimmed"></div>
+  <div class="sheet">
+    <div class="sheet-h"><h3>Dungeons</h3>${chip(n)}</div>
+    <div class="card dcard">
+      <span class="door"><img class="sil" src="../../public/sprites/bosses/wraith/4.png" alt="" /></span>
+      <div class="mid">
+        <span class="nm2">The Drowned Crypt</span>
+        <span class="line">The bells still ring below.</span>
+        <div class="foot">
+          <span class="mini-relic"><img src="../../public/sprites/items/soul-lantern.png" alt="" />Drowned Bell</span>
+          ${doorTag(n)}
+        </div>
+      </div>
+    </div>
+    <div class="card dcard locked">
+      <span class="door"><span class="lk">${ICON.lock}</span></span>
+      <div class="mid">
+        <span class="nm2">More to come</span>
+        <span class="line">Other doors are still sealed.</span>
+      </div>
+    </div>
+  </div>`;
+
+const enterBtn = (n) => (n
+  ? `<button type="button" class="btn blue" id="enter">Enter <span class="fee key-chip"><span class="key-ic">${ICON.key}</span>1</span></button>`
+  : `<button type="button" class="btn blue" id="enter">Enter <span class="fee">${ICON.gem}200</span></button>`);
+
+const card = (n) => `
+  <div class="scr">
+    <span class="back">${ICON.back}</span>
+    ${chip(n)}
+    <div class="card-t">
+      <div class="rule"><i></i></div>
+      <h2 class="big">The<br>Drowned Crypt</h2>
+      <div class="rule"><i></i></div>
+      <p class="dn-line">The bells still ring below.</p>
+    </div>
+    <div class="ghost"><div class="card tall"></div><div class="card"></div><small>Ledger and Clear rewards, as built</small></div>
+    <div class="acts">${enterBtn(n)}</div>
+  </div>
+  <div class="fade"><h3>The<br>Drowned Crypt</h3><button type="button" id="replay">Replay</button></div>`;
+
+function render() {
+  document.getElementById('mainList').innerHTML = list(held);
+  document.getElementById('mainCard').innerHTML = card(held);
+  document.getElementById('hint').textContent = held ? 'Tap Enter to play it.' : 'No key held: Enter spends gems, no key flight.';
+  document.getElementById('enter').addEventListener('click', enter);
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let busy = false;
+
+async function enter() {
+  if (busy) return;
+  busy = true;
+  const phone = document.getElementById('mainCard');
+  const btn = document.getElementById('enter');
+  const fade = phone.querySelector('.fade');
+  const pr = phone.getBoundingClientRect();
+  if (held) {
+    const from = phone.querySelector('.scr .keys');
+    const a = from.querySelector('svg').getBoundingClientRect();
+    const slot = btn.querySelector('.key-ic');
+    const b = slot.querySelector('svg').getBoundingClientRect();
+
+    // 1. the key lifts out of your keys; the count drops to 0
+    const fly = document.createElement('span');
+    fly.className = 'fly';
+    fly.innerHTML = ICON.key;
+    Object.assign(fly.style, { left: `${a.left - pr.left}px`, top: `${a.top - pr.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+    phone.appendChild(fly);
+    from.querySelector('svg').style.visibility = 'hidden';
+    slot.style.visibility = 'hidden';
+    await fly.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-10px) scale(1.7) rotate(-15deg)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished;
+    from.classList.add('empty');
+    from.querySelector('.n').textContent = '0';
+    from.querySelector('svg').style.visibility = '';
+
+    // 2. it arcs down into the button's slot
+    const dx = b.left - a.left + (b.width - a.width) / 2;
+    const dy = b.top - a.top + (b.height - a.height) / 2;
+    await fly.animate([
+      { transform: 'translate(0, -10px) scale(1.7) rotate(-15deg)' },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 70}px) scale(2) rotate(-40deg)`, offset: 0.4 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${b.width / a.width}) rotate(0deg)` },
+    ], { duration: 720, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished;
+
+    // 3. it turns in the lock: click, a flash, a few sparks
+    await fly.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${b.width / a.width}) rotate(0deg)` },
+      { transform: `translate(${dx}px, ${dy}px) scale(${(b.width / a.width) * 1.25}) rotate(90deg)` },
+    ], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;
+    btn.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 360 });
+    const cx = b.left - pr.left + b.width / 2;
+    const cy = b.top - pr.top + b.height / 2;
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      Object.assign(s.style, { left: `${cx - 2}px`, top: `${cy - 2}px` });
+      phone.appendChild(s);
+      const ang = (i / 8) * Math.PI * 2;
+      s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * 28}px, ${Math.sin(ang) * 22}px)`, opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished.then(() => s.remove());
+    }
+    await wait(380);
+  } else {
+    btn.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 140 });
+    await wait(160);
+  }
+
+  // 4. the title-card fade, as built
+  await fade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease', fill: 'forwards' }).finished;
+  phone.querySelectorAll('.fly').forEach((f) => f.remove());
+  fade.classList.add('on', 'done');
+  fade.querySelector('#replay').addEventListener('click', () => { busy = false; render(); });
+}
+
+render();
+document.querySelectorAll('[data-i]').forEach((el) => el.insertAdjacentHTML('afterbegin', ICON[el.dataset.i]));
+document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.toggle button').forEach((o) => o.classList.toggle('on', o === b));
+  held = Number(b.dataset.k);
+  busy = false;
+  render();
+}));
+</script>
+</body>
+</html>

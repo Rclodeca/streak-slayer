@@ -23,6 +23,7 @@
     --dg-card-lo: #191a28;
     --dg-coin: #f0c64e;
     --dg-gem: #6fd6ea;
+    --dg-key: #e9c46a;
     --dg-blood: #c4626a;
     --dg-epic: #b57be8;
     --dg-relic: #f58a35;
@@ -75,6 +76,17 @@
       .gem {
         color: var(--dg-gem);
       }
+
+      .key {
+        color: var(--dg-key);
+      }
+
+      i {
+        font-style: normal;
+        font-weight: 600;
+        color: #8f8770;
+        margin-inline: 2px;
+      }
     }
 
     .fee {
@@ -86,6 +98,76 @@
       svg {
         color: var(--dg-gem);
       }
+    }
+  }
+
+  // The keys held (docs/mockups/dungeon-keys.html): in the list's head and on an
+  // unbought door, dim at 0. Dark in every theme, like the doorway tags.
+  .dungeon-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    color: #fff4dc;
+    background: #2a2416;
+    clip-path: var(--px2);
+    box-shadow:
+      inset 2px 2px 0 #5a4a26,
+      inset -2px -2px 0 #15110a;
+    font: 800 14px/1 var(--sans);
+
+    svg {
+      display: block;
+      color: #e9c46a;
+    }
+
+    &.empty {
+      color: #8f8ca8;
+      background: #1b1b28;
+      box-shadow:
+        inset 2px 2px 0 #2c2c40,
+        inset -2px -2px 0 #0e0e16;
+
+      svg {
+        color: #6c6c88;
+      }
+    }
+  }
+
+  // In the list's head it sits clear of the ×, which the header pins to its right edge.
+  .modal-header .dungeon-keys {
+    margin-left: auto;
+    margin-right: 2.25rem;
+  }
+
+  // A key spent: it flies from the keys held into Enter and turns, then sparks.
+  .key-fly {
+    position: fixed;
+    z-index: 1101;
+    color: #e9c46a;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    filter: drop-shadow(0 0 6px rgba(233, 196, 106, 0.8));
+
+    svg {
+      display: block;
+    }
+  }
+
+  .key-spark {
+    position: fixed;
+    z-index: 1101;
+    width: 4px;
+    height: 4px;
+    background: #ffe7a3;
+    pointer-events: none;
+    animation: key-spark 0.42s ease-out forwards;
+  }
+
+  @keyframes key-spark {
+    to {
+      transform: translate(var(--dx), var(--dy));
+      opacity: 0;
     }
   }
 
@@ -219,6 +301,15 @@
       margin-inline: auto;
     }
 
+    > .dungeon-keys {
+      position: absolute;
+      right: 14px;
+      top: calc(env(safe-area-inset-top) + 17px);
+      z-index: 2;
+      width: auto;
+      margin: 0;
+    }
+
     .back {
       position: absolute;
       left: 6px;
@@ -255,6 +346,27 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+
+    // The key's price sits in its own small box, as on the doorway tag.
+    .key-fee {
+      gap: 4px;
+      padding: 3px 8px;
+      color: #fff4dc;
+      background: #2a2416;
+      clip-path: var(--px2);
+      font: 800 13px/1 var(--sans);
+
+      svg {
+        display: block;
+        width: 13px;
+        height: 13px;
+        color: var(--dg-key);
+      }
+
+      &.waiting svg {
+        visibility: hidden;
+      }
+    }
   }
 
   .dungeon-stone {
