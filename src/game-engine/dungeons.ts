@@ -41,8 +41,8 @@ export interface DungeonDef {
   skinId: string;
 }
 
-// Placeholders until the spec's §10 lands: the Toll name, the relic, boss
-// III's art (the old `hooded` sprite) and the arena (a tinted stage/arena3).
+// Placeholders until the spec's §10 lands: the Toll name, the relic and the
+// arena (a tinted stage/arena3). The bosses use crypt/1-6, no repeats, in boss order.
 export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'crypt',
@@ -52,12 +52,12 @@ export const DUNGEONS: readonly DungeonDef[] = [
     arena: 'stage/arena3',
     tint: 'hue-rotate(175deg) saturate(.5) brightness(.6)',
     bosses: [
-      { name: 'Drowned Squire', sprite: 'bosses/wraith/1' },
-      { name: 'Bell Wraith', sprite: 'bosses/wraith/2' },
-      { name: 'The Weeping Abbot', sprite: 'bosses/hooded' },
-      { name: 'Lantern Hag', sprite: 'bosses/wraith/3' },
-      { name: 'Grave Choir', sprite: 'bosses/wraith/2' },
-      { name: 'The Drowned King', sprite: 'bosses/wraith/4' },
+      { name: 'Hollow Reaper', sprite: 'bosses/crypt/1' },
+      { name: 'Bell Wraith', sprite: 'bosses/crypt/2' },
+      { name: 'Sunken Warden', sprite: 'bosses/crypt/3' },
+      { name: 'Tide Reaper', sprite: 'bosses/crypt/4' },
+      { name: 'Ghostfire Regent', sprite: 'bosses/crypt/5' },
+      { name: 'The Drowned King', sprite: 'bosses/crypt/6' },
     ],
     signature: 'toll',
     set: ['doom', 'wounds', 'sever'],

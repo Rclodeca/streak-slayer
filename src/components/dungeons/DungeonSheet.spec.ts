@@ -45,7 +45,7 @@ describe('DungeonSheet', () => {
     mount(DungeonSheet, { props: { modelValue: true } });
     await nextTick();
     expect(document.body.querySelectorAll('.dungeon-sheet .lr.slain')).toHaveLength(2);
-    expect(document.body.querySelector('.dungeon-sheet .lr.now .ln')?.textContent).toBe('The Weeping Abbot');
+    expect(document.body.querySelector('.dungeon-sheet .lr.now .ln')?.textContent).toBe('Sunken Warden');
     const earned = 2 * bossGold(23) + 2 * bossGold(24);
     const total = earned + [2, 3, 4, 5].reduce((sum, i) => sum + 2 * bossGold(23 + i), 0);
     expect(text('.dungeon-sheet .clear-rewards .ar:last-child .t')).toBe(`${earned.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} Gold`);

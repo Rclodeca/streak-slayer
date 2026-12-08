@@ -14,8 +14,8 @@ describe('bossSprite', () => {
   });
 
   it('a dungeon boss wears its catalog sprite', () => {
-    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 2 } })).toBe('bosses/hooded');
-    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 5 } })).toBe('bosses/wraith/4');
+    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 2 } })).toBe('bosses/crypt/3');
+    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 5 } })).toBe('bosses/crypt/6');
   });
 
   it('gives the Practice Dummy its own image, built at both sizes', () => {
@@ -47,7 +47,7 @@ describe('bossSprite', () => {
 describe('bossArenaDrop', () => {
   it('drops only the tall bosses, by whole art pixels, and names only real images', () => {
     expect(bossArenaDrop('bosses/warlord/1')).toBe(8);
-    expect(bossArenaDrop('bosses/arcane/2')).toBe(4);
+    expect(bossArenaDrop('bosses/wraith/2')).toBe(4);
     expect(bossArenaDrop('bosses/dragon/1')).toBe(0);
     for (const family of Object.keys(BOSS_ART_COUNT) as BossFamily[]) {
       for (let n = 1; n <= 12; n++) {

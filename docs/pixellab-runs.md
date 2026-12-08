@@ -30,6 +30,22 @@ Entry template:
 
 **Every background (fight-stage arenas, the Hero tab armory, future dungeons and shop backdrops) is 216 x 116 art px**, drawn at 2 CSS px per art pixel (432 x 232), held to the bottom of its box, sides cropped evenly on narrow phones. 116 rows is the phone fight stage's backdrop box at 390 wide (the painted scene's canvas height); the Hero tab's frame was raised to the same 232px. A notched iPhone's status-bar inset above it is a dark bar, not art. On the stage the hero's feet land on row 108 and the boss's on row 86; on the Hero tab the hero's feet are on row 101. Generate new backdrops at 216 x 116 directly. An older 216 x 108 tile is brought to size with the 8-row floor inpaint (`node scripts/pixellab-floor-pad.cjs <tile> <out-dir>`, then the `inpaint_image` call under "Run 6 extended to 216x116" below), which worked well; the 216x148 extension was horrible and must not be repeated. How-to: `docs/pixellab-scenes.md` section 1.
 
+## 2026-12-08: Drowned Crypt boss art (replace boss III's old `hooded`, boss V's repeat)
+
+**Run 1, `2026-12-08-crypt-bosses/`, job 68d6d422-6630-4e0c-8766-e25401c33347**
+- Tool + settings: `create_image_pro`, **85x85, transparent**, style = `assets/pixellab/2026-11-11-bosses/sheet.png` (upload fa75346f, all four aspects; the same sheet the wraith run "a" used), no reference images, no palette, no seed.
+- Description: `huge menacing fantasy RPG bosses filling the canvas, standing, facing forward: weeping hooded abbot in tattered grey robes holding a tolling bell, drowned knight in rusted armour trailing seaweed and water, ghostly choir singer wraith with an open mouth and a lantern, bloated drowned priest in chains with a dripping censer`
+- Cost + candidates: **15 generations, 16 candidates** (372 before, 357 after). Took 67s.
+- Why: the Crypt's boss III (The Weeping Abbot) still uses the old online `hooded` sprite and boss V (Grave Choir) reuses boss II's wraith. Same wording pattern as wraith run "a" (`2026-11-11-bosses-run-a`), with four crypt figures in place of troll/dragon/naga/wraith.
+- Result: 4 of each type, rows in order. 01-04 hooded abbot with a bell (01, 02 bell on a staff; 03, 04 two bells), 05-08 drowned knight in rusted armour with seaweed (05, 06 horned helms), 09-12 choir wraith with a lantern (10-12 teal and ghostly, 09 grey), 13-16 fat chained drowned priest with a censer. All clean and in the wraiths' look. Looked at in a 4x contact sheet; gallery `gallery.html` opened. Not shipped yet: the user picks.
+
+**Run 2, `2026-12-08-more-wraiths/`, job aeea7c5d-0590-4003-93ee-78ccfde94b63** (same day, after the user asked for more wraiths)
+- Tool + settings: same as run 1 above: `create_image_pro`, **85x85, transparent**, style = `assets/pixellab/2026-11-11-bosses/sheet.png` (upload fa75346f, all four aspects), no references, palette or seed.
+- Description: `huge menacing fantasy RPG bosses filling the canvas, standing, facing forward: ghostly hooded reaper wraith with a scythe, tattered cloaked wraith with a glowing skull staff, armoured hooded wraith with chains and a lantern, spectral wraith king with a burning crown and flowing shroud`
+- Cost + candidates: **15 generations, 16 candidates** (357 before, 342 after). Took 112s.
+- Why: more wraith art in the original wraiths' look (wraith run "a", `2026-11-11-bosses-run-a`), to give the Crypt's bosses their own sprites.
+- Result: 4 of each type, rows in order. 01-04 scythe reapers in purple shrouds with gold armour trim (01 holds two scythes), 05-08 skull-staff wraiths (green, green, blue and purple flames), 09-12 armoured hooded figures with chains and a lantern (brown, all alike), 13-16 flame-crowned wraith kings with a sword (orange, green, dark green, blue). Looked at in a 4x contact sheet; gallery opened. Not shipped yet: the user picks.
+
 ## 2026-12-06: practice dummy (the tutorial first boss)
 
 **Run 1, `2026-12-06-practice-dummy/`, job bbf0bf8c-da06-4634-ae84-6f8a7228e6bc**

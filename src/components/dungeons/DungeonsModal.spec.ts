@@ -126,6 +126,6 @@ describe('DungeonsModal', () => {
   it('an unseen boss reads ???', async () => {
     await open({ bought: true, beaten: [0, 1] });
     await pickCrypt();
-    expect(all('.dungeon-enter .lr .ln')).toEqual(['Drowned Squire', 'Bell Wraith', '???', '???', '???', '???']);
+    expect(all('.dungeon-enter .lr .ln')).toEqual(['Hollow Reaper', 'Bell Wraith', '???', '???', '???', '???']);
   });
 });

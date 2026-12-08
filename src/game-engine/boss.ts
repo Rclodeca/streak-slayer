@@ -264,7 +264,7 @@ export const BOSS_ART_COUNT: Record<BossFamily, number> = {
   armored: 4,
   warded: 4,
   brute: 4,
-  arcane: 9,
+  arcane: 5,
   warlord: 7,
   dragon: 5,
   serpent: 4,

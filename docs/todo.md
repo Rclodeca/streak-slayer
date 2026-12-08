@@ -20,7 +20,7 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 - Dungeons system (and relic rework to match)
 - Dungeons catalog
 - Dungeons, the Drowned Crypt (design docs/superpowers/specs/2026-12-07-dungeons-design.md):
-  - Replace boss III's art (The Weeping Abbot still uses the old online `hooded` sprite)
+  - Boss art done 2026-12-08: all six are `crypt/1-6` (old wraith art I-III and VI, `2026-12-08-more-wraiths` 02 and 14 for IV-V, drawn flipped); the liches took over the road's wraith family, the dark wizards are the arcane family; bosses renamed to fit: Hollow Reaper, Bell Wraith, Sunken Warden, Tide Reaper, Ghostfire Regent, The Drowned King
   - Finalize the Crypt relic: name, art and stats (the bell theme may not stay; the Toll-mark effect does)
   - Name the Toll skill (placeholder)
   - The Crypt's arena art and its arena skin

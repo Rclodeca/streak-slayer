@@ -22,10 +22,6 @@ export function bossSprite(boss: { personality: Personality; index: number; art?
 // rest never reach it. At 8px their feet tuck under the hero's name, which is
 // drawn over them.
 const ARENA_DROP: Partial<Record<string, number>> = {
-  'bosses/arcane/1': 8,
-  'bosses/arcane/2': 4,
-  'bosses/arcane/3': 8,
-  'bosses/arcane/4': 4,
   'bosses/armored/1': 8,
   'bosses/armored/2': 8,
   'bosses/armored/3': 8,
@@ -33,6 +29,12 @@ const ARENA_DROP: Partial<Record<string, number>> = {
   'bosses/brute/1': 8,
   'bosses/brute/2': 8,
   'bosses/brute/3': 8,
+  'bosses/crypt/1': 8,
+  'bosses/crypt/2': 8,
+  'bosses/crypt/3': 8,
+  'bosses/crypt/4': 8,
+  'bosses/crypt/5': 8,
+  'bosses/crypt/6': 8,
   'bosses/dummy/1': 8,
   'bosses/serpent/1': 8,
   'bosses/serpent/2': 8,
@@ -44,9 +46,9 @@ const ARENA_DROP: Partial<Record<string, number>> = {
   'bosses/warlord/5': 8,
   'bosses/warlord/6': 8,
   'bosses/wraith/1': 8,
-  'bosses/wraith/2': 8,
+  'bosses/wraith/2': 4,
   'bosses/wraith/3': 8,
-  'bosses/wraith/4': 8,
+  'bosses/wraith/4': 4,
 };
 
 /** How much lower (CSS px) a boss sprite stands on the phone's arena than the rest. */

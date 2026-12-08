@@ -21,7 +21,7 @@ describe('the Drowned Crypt catalog', () => {
     expect(crypt.set).toEqual(['doom', 'wounds', 'sever']);
     expect(crypt.relicId).toBe('drowned-bell');
     expect(crypt.skinId).toBe('arena-drowned-crypt');
-    expect(crypt.bosses.map((b) => b.name)).toEqual(['Drowned Squire', 'Bell Wraith', 'The Weeping Abbot', 'Lantern Hag', 'Grave Choir', 'The Drowned King']);
+    expect(crypt.bosses.map((b) => b.name)).toEqual(['Hollow Reaper', 'Bell Wraith', 'Sunken Warden', 'Tide Reaper', 'Ghostfire Regent', 'The Drowned King']);
   });
 
   it('toll never rolls on a road boss', () => {
@@ -75,7 +75,7 @@ describe('dungeon bosses', () => {
   });
 
   it('a dungeon boss goes by its catalog name, a road boss by its kind', () => {
-    expect(dungeonBossName(makeDungeonBoss(crypt, 2, 25, 30, createRng(4), a))).toBe('The Weeping Abbot');
+    expect(dungeonBossName(makeDungeonBoss(crypt, 2, 25, 30, createRng(4), a))).toBe('Sunken Warden');
     expect(dungeonBossName(generateBoss(25, createRng(4)))).toBeUndefined();
   });
 });

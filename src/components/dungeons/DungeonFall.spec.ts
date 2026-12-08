@@ -44,8 +44,8 @@ describe('DungeonFall', () => {
     mount(DungeonFall);
     await nextTick();
     expect(text('.dungeon-fall .big')).toBe('Fallen');
-    expect(text('.dungeon-fall .dn-line')).toBe('The Weeping Abbot keeps the Drowned Crypt.');
-    expect(document.body.querySelector('.dungeon-fall .lr.fell .ln')?.textContent).toBe('The Weeping Abbot');
+    expect(text('.dungeon-fall .dn-line')).toBe('Sunken Warden keeps the Drowned Crypt.');
+    expect(document.body.querySelector('.dungeon-fall .lr.fell .ln')?.textContent).toBe('Sunken Warden');
     expect(text('.dungeon-fall .cost .cost-label')).toBe("You'll lose");
     expect(text('.dungeon-fall .cost .drop-name')).toBe('Rusty Hatchet');
     expect([...document.body.querySelectorAll('.dungeon-fall .losses li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['−1 level', '−40 gold']);
