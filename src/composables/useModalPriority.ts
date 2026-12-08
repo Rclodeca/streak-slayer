@@ -10,7 +10,7 @@
 // buttons (confirmed via manual testing — see the quests design spec's
 // review notes). This centralizes the precedence order so it's declared
 // once instead of re-derived pairwise per modal:
-// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / item bought / look bought.
+// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / look bought > item bought.
 // Boss skill, level up, quest unlock, talent unlock, the enchant reveal and service done also wait out a kill or level-up
 // still playing on the panels (useCelebration), as does the item drop popup itself.
 
@@ -138,8 +138,8 @@ export function useModalPriority() {
   /** True while a reroll's popup is waiting and nothing higher-priority is up. */
   const serviceDoneVisible = computed(() => serviceDone.value !== null && shopPopupClear.value);
 
-  /** True while a rare-or-better item just bought is on show and nothing higher-priority is up. */
-  const boughtRevealVisible = computed(() => bought.value !== null && shopPopupClear.value);
+  /** True while a rare-or-better item just bought (or a relic won) is on show and nothing higher-priority is up. A won relic follows its dungeon's won arena. */
+  const boughtRevealVisible = computed(() => bought.value !== null && shopPopupClear.value && boughtLook.value === null);
 
   /** True while a look just bought is on show and nothing higher-priority is up. */
   const lookRevealVisible = computed(() => boughtLook.value !== null && shopPopupClear.value);

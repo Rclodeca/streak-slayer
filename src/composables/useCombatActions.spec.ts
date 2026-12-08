@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, bossGold, dungeonDef, generateBoss, makeDungeonBoss, markFor, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, bossGold, dungeonDef, generateBoss, ITEM_CATALOG, makeDungeonBoss, markFor, maxEquipSlots, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -23,6 +23,7 @@ import { useCombatActions } from './useCombatActions';
 import { setupAccountTracking } from '../store/plugins/accountTracking';
 import { getActivePinia } from 'pinia';
 import { useDeathScreen } from './useDeathScreen';
+import { useShop } from './useShop';
 import { useSkins } from './useSkins';
 import { useRetiredHero } from './useRetiredHero';
 import { useHoodedFigure } from './useHoodedFigure';
@@ -1646,12 +1647,13 @@ describe('useCombatActions', () => {
       const { characterStore, bossStore, accountStore, habit, run } = atSlot(5);
       const { checkOffHabit, pendingClear } = useCombatActions();
       const result = checkOffHabit(habit.id);
-      expect(pendingClear.value).toEqual({ id: 'crypt', start: run.start, beatenBefore: [], skinId: 'arena-drowned-crypt' });
+      expect(pendingClear.value).toEqual({ id: 'crypt', start: run.start, beatenBefore: [], skinId: 'arena-drowned-crypt', relicId: 'drowned-bell' });
       expect(characterStore.character.dungeonRun).toBeUndefined();
       expect(bossStore.boss.dungeon).toBeUndefined();
       expect(bossStore.boss.index).toBe(run.start + 6);
-      expect(result.itemsDropped.map((item) => item.id)).toContain('drowned-bell');
-      expect(result.droppedBy).toBe('Drowned King');
+      // The relic waits for the clear screen's Return: nothing drops at the kill.
+      expect(result.itemsDropped).toEqual([]);
+      expect(characterStore.character.equippedItemIds).not.toContain('drowned-bell');
       expect(accountStore.account.ownedSkinIds).toContain('arena-drowned-crypt');
       expect(accountStore.account.wornSkins?.arena).toBeUndefined();
       pendingClear.value = null;
@@ -1666,6 +1668,38 @@ describe('useCombatActions', () => {
       expect(pendingClear.value).toBeNull();
       expect(useSkins().bought.value?.id).toBe('arena-drowned-crypt');
       expect(useSkins().offerWear.value).toBe(true);
+      useSkins().dismissBought();
+      useShop().dismissBought();
+    });
+
+    it("Return then shows the relic won, worn when a slot is open", () => {
+      const { characterStore, habit } = atSlot(5);
+      const { checkOffHabit, returnFromClear } = useCombatActions();
+      checkOffHabit(habit.id);
+      expect(useShop().bought.value).toBeNull();
+      returnFromClear();
+      expect(useShop().bought.value?.id).toBe('drowned-bell');
+      expect(useShop().won.value).toBe(true);
+      expect(characterStore.character.equippedItemIds).toContain('drowned-bell');
+      useShop().dismissBought();
+      expect(useItemDropQueue().current.value).toBeNull();
+      useSkins().dismissBought();
+    });
+
+    it('with every slot full, the relic shows first and Make room follows', () => {
+      const { characterStore, habit } = atSlot(5);
+      const full = ITEM_CATALOG.filter((item) => item.rarity === 'common').slice(0, maxEquipSlots(characterStore.character)).map((item) => item.id);
+      characterStore.setCharacter({ ...characterStore.character, ownedItemIds: full, equippedItemIds: full });
+      const { checkOffHabit, returnFromClear } = useCombatActions();
+      checkOffHabit(habit.id);
+      returnFromClear();
+      expect(useShop().bought.value?.id).toBe('drowned-bell');
+      expect(characterStore.character.equippedItemIds).not.toContain('drowned-bell');
+      expect(useItemDropQueue().current.value).toBeNull();
+      useShop().dismissBought();
+      expect(useItemDropQueue().current.value?.id).toBe('drowned-bell');
+      expect(useItemDropQueue().droppedBy.value).toBe('Drowned King');
+      useItemDropQueue().clear();
       useSkins().dismissBought();
     });
 

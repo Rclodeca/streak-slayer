@@ -63,6 +63,7 @@ import {
   markTrialClaimed,
   HERO_CLASSES,
   heroClassFor,
+  dungeonDef,
   ITEM_CATALOG,
   isDueOn,
   itemDoubleFactor,
@@ -110,6 +111,7 @@ import { useHoodedFigure } from './useHoodedFigure';
 import { useBossSkillCard } from './useBossSkillCard';
 import { playHit } from './useHitFeed';
 import { useItemDropQueue } from './useItemDropQueue';
+import { useShop } from './useShop';
 import { useSkins } from './useSkins';
 import { useToast } from './useToast';
 import { useUndoCheck } from './useUndoCheck';
@@ -132,12 +134,14 @@ const FALL_BEAT_MS = 500;
 // The dungeon whose last boss just fell, while its clear screen is up (see
 // returnFromClear): with where the run started and what was beaten before it,
 // so the screen can show what each boss paid once the run itself is gone, and
-// the arena skin a first clear won, shown on its reveal screen at Return.
+// what the clear won, shown at Return: the arena skin on its reveal screen,
+// then the relic on its own (then Make room, if no slot is open).
 export interface ClearedRun {
   id: DungeonId;
   start: number;
   beatenBefore: number[];
   skinId?: string;
+  relicId?: string;
 }
 const pendingClear = ref<ClearedRun | null>(null);
 
@@ -421,14 +425,17 @@ export function useCombatActions() {
     bossStore.setBoss(defeatResult.boss);
     if (dungeonKill) {
       const run = beforeDefeat.dungeonRun!;
-      if (dungeonKill.cleared) pendingClear.value = { id: run.id, start: run.start, beatenBefore: run.beatenBefore ?? [], ...(dungeonKill.skinId && { skinId: dungeonKill.skinId }) };
+      const relic = dungeonKill.cleared ? dungeonKill.bonusItems.find((item) => item.rarity === 'relic') : undefined;
+      if (dungeonKill.cleared) pendingClear.value = { id: run.id, start: run.start, beatenBefore: run.beatenBefore ?? [], ...(dungeonKill.skinId && { skinId: dungeonKill.skinId }), ...(relic && { relicId: relic.id }) };
     }
     handOutLevelRewards();
 
-    const itemsDropped = [...defeatResult.itemsDropped, ...(dungeonKill?.bonusItems ?? [])];
+    const found = [...defeatResult.itemsDropped, ...(dungeonKill?.bonusItems ?? [])];
+    // A clear's relic waits for the clear screen's Return (returnFromClear).
+    const itemsDropped = dungeonKill?.cleared ? found.filter((item) => item.rarity !== 'relic') : found;
     // The Practice Dummy is practice: it counts toward no kill trial.
     if (!slain.dummy) reportTrial({ type: 'boss-defeated', boss: slain, byTrueSkill: habit.damageType === 'trueDamage', byCrit: result.wasCrit ?? false });
-    if (itemsDropped.length > 0) reportTrial({ type: 'items-found', rarities: itemsDropped.map((item) => item.rarity) });
+    if (found.length > 0) reportTrial({ type: 'items-found', rarities: found.map((item) => item.rarity) });
     reportTrial({ type: 'state-changed', habits: habitStore.habits });
     refreshMark();
 
@@ -923,11 +930,13 @@ export function useCombatActions() {
     refreshMark();
   }
 
-  /** The clear screen's Return: closes it (the road boss is already back on the stage), then a first clear's arena skin shows on its reveal screen, offering Wear. */
+  /** The clear screen's Return: closes it (the road boss is already back on the stage), then a first clear's arena skin shows on its reveal screen, offering Wear, then the relic on its own (useShop's showWon). */
   function returnFromClear(): void {
-    const skinId = pendingClear.value?.skinId;
+    const cleared = pendingClear.value;
     pendingClear.value = null;
-    if (skinId) useSkins().showWon(skinId);
+    if (cleared?.skinId) useSkins().showWon(cleared.skinId);
+    const relic = cleared?.relicId && ITEM_CATALOG.find((item) => item.id === cleared.relicId);
+    if (relic) useShop().showWon(relic, dungeonDef(cleared.id).bosses.at(-1)!.name.replace(/^The /, ''));
   }
 
   return {

@@ -1,21 +1,26 @@
 <script setup lang="ts">
 import { UserRound } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { useModalPriority } from '../../composables/useModalPriority';
 import { useShop } from '../../composables/useShop';
+import { useCharacterStore } from '../../store/characterStore';
 import ItemSparks from '../ui/ItemSparks.vue';
 
 // A rare-or-better item just bought, on its own screen (docs/mockups/shop-bought.html, B):
 // it drops into a big socket over rays in its rarity's colour, with its name
 // and Worn, until the player taps anywhere. Common and uncommon buys show in the
-// toast instead (useShop). Mounted once in AppShell.
-const { bought, dismissBought } = useShop();
+// toast instead (useShop). A cleared dungeon's relic shows here too, won: Worn
+// only if a slot was open, else Make room follows Onward. Mounted once in AppShell.
+const { bought, won, dismissBought } = useShop();
 const { boughtRevealVisible } = useModalPriority();
+const characterStore = useCharacterStore();
+const worn = computed(() => !!bought.value && characterStore.character.equippedItemIds.includes(bought.value.id));
 const baseUrl = import.meta.env.BASE_URL;
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="boughtRevealVisible && bought" class="bought-reveal" :class="`rarity-${bought.rarity}`" role="dialog" aria-modal="true" :aria-label="`${bought.name} bought`" @click="dismissBought">
+    <div v-if="boughtRevealVisible && bought" class="bought-reveal" :class="`rarity-${bought.rarity}`" role="dialog" aria-modal="true" :aria-label="`${bought.name} ${won ? 'won' : 'bought'}`" @click="dismissBought">
       <span class="rays" aria-hidden="true" />
       <span class="kicker">Yours</span>
       <span class="socket">
@@ -24,7 +29,7 @@ const baseUrl = import.meta.env.BASE_URL;
       </span>
       <strong class="name">{{ bought.name }}</strong>
       <span class="rarity">{{ bought.rarity }}</span>
-      <span class="worn"><UserRound :size="14" aria-hidden="true" />Worn</span>
+      <span v-if="worn" class="worn"><UserRound :size="14" aria-hidden="true" />Worn</span>
       <button type="button" class="onward primary-button" @click.stop="dismissBought">Onward</button>
     </div>
   </Teleport>

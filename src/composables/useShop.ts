@@ -65,13 +65,17 @@ const TONIC_TONES: Record<TonicId, string> = {
 const TOAST_RARITIES: ItemRarity[] = ['common', 'uncommon'];
 /** The item just bought, on show in ItemBoughtReveal until the player moves on. */
 const bought = ref<ItemDef | null>(null);
+// The item on show was won, not bought (a dungeon's relic, see showWon), and
+// the boss it came from, for Make room if no slot is open when it closes.
+const won = ref(false);
+const wonFrom = ref<string | undefined>();
 
 export function useShop() {
   const characterStore = useCharacterStore();
   const accountStore = useAccountStore();
   const debugClockStore = useDebugClockStore();
   const activityLogStore = useActivityLogStore();
-  const { offerItem } = useItemDropQueue();
+  const { offerItem, enqueueDrops } = useItemDropQueue();
   const toast = useToast();
 
   /** Today's key, read fresh. `dayTick` makes a computed reading it follow a real day turnover. */
@@ -129,8 +133,24 @@ export function useShop() {
     else bought.value = item;
   }
 
+  /**
+   * Shows an item won (a cleared dungeon's relic, already owned) on the reveal
+   * screen: worn at once into an open slot, else Make room follows the reveal.
+   */
+  function showWon(item: ItemDef, droppedBy?: string) {
+    const { character } = characterStore;
+    if (character.equippedItemIds.length < maxEquipSlots(character)) characterStore.equipItem(item.id);
+    bought.value = item;
+    won.value = true;
+    wonFrom.value = droppedBy;
+  }
+
   function dismissBought() {
+    const item = bought.value;
+    const toPlace = won.value && item && !characterStore.character.equippedItemIds.includes(item.id);
     bought.value = null;
+    won.value = false;
+    if (toPlace) enqueueDrops([item], wonFrom.value);
   }
 
   /** Buys an item from the permanent shop, as payOrOffer. False (nothing spent or offered) unless its row reads `buy`. */
@@ -188,5 +208,5 @@ export function useShop() {
     return true;
   }
 
-  return { week, daysLeft, todayKey, ensureStock, buy, pin, canPin, buyFromCatalog, restock, restockRow, buyTonic, tonic, bought, dismissBought };
+  return { week, daysLeft, todayKey, ensureStock, buy, pin, canPin, buyFromCatalog, restock, restockRow, buyTonic, tonic, bought, won, showWon, dismissBought };
 }

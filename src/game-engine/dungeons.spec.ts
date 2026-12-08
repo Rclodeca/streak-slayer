@@ -191,6 +191,19 @@ describe('the run lifecycle', () => {
     expect(killThrough(lost, 5).last.bonusItems.map((i) => i.id)).toContain('drowned-bell');
   });
 
+  it('the last kill drops no road items: the relic is all it gives', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      let state = enter(start());
+      for (let slot = 0; slot < 5; slot++) {
+        const r = kill(state, 11 + slot);
+        state = { character: r.character, boss: r.boss, account: r.account };
+      }
+      const last = kill(state, seed);
+      expect(last.itemsDropped).toEqual([]);
+      expect(last.character.ownedItemIds).toEqual([...state.character.ownedItemIds, 'drowned-bell']);
+    }
+  });
+
   it('a kill before the last moves to the next dungeon boss', () => {
     const s = enter(start());
     const r = kill(s);

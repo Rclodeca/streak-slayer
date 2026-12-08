@@ -201,17 +201,20 @@ export function resolveDungeonKill(
 
   const def = dungeonDef(run.id);
   const slot = boss.dungeon.slot;
+  const cleared = slot === D.BOSSES - 1;
   const progress = progressOf(account, run.id);
   const beaten = progress.beaten ?? [];
   const goldReward = dungeonGold(account, boss);
-  let hero: Character = { ...result.character, gold: characterGold(result.character) - bossGold(boss.index) + goldReward };
+  // The last boss drops no road items: its relic is the whole prize.
+  const itemsDropped = cleared ? [] : result.itemsDropped;
+  const ownedItemIds = cleared ? result.character.ownedItemIds.filter((id) => !result.itemsDropped.some((item) => item.id === id)) : result.character.ownedItemIds;
+  let hero: Character = { ...result.character, ownedItemIds, gold: characterGold(result.character) - bossGold(boss.index) + goldReward };
 
   const bonusItems: ItemDef[] = [];
   if (slot === def.epicSlot && !beaten.includes(slot)) {
     const epics = ITEM_CATALOG.filter((item) => item.rarity === 'epic' && !hero.ownedItemIds.includes(item.id));
     if (epics.length > 0) bonusItems.push(pickRandom(epics, rng));
   }
-  const cleared = slot === D.BOSSES - 1;
   const relic = ITEM_CATALOG.find((item) => item.id === def.relicId);
   if (cleared && relic && !hero.ownedItemIds.includes(relic.id)) bonusItems.push(relic);
   hero = { ...hero, ownedItemIds: [...hero.ownedItemIds, ...bonusItems.map((item) => item.id)] };
@@ -232,7 +235,7 @@ export function resolveDungeonKill(
     next = carried > 0 ? spendPassedBreakpoints({ ...generated, health: generated.health - carried }) : generated;
     hero = clearMarksIfUnsourced({ ...hero, dungeonRun: { ...run, slot: slot + 1 } }, next);
   }
-  return { ...result, character: hero, boss: next, goldReward, account: paid, cleared, bonusItems, ...(skinId && { skinId }) };
+  return { ...result, character: hero, boss: next, itemsDropped, goldReward, account: paid, cleared, bonusItems, ...(skinId && { skinId }) };
 }
 
 /** Leaves the dungeon partway: the waiting road boss comes back at the counter, and the dungeon starts over at boss I next time. */

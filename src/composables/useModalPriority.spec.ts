@@ -5,6 +5,8 @@ import { useBossSkillCard } from './useBossSkillCard';
 import { useCelebration } from './useCelebration';
 import { useDeathScreen } from './useDeathScreen';
 import { useServices } from './useServices';
+import { useShop } from './useShop';
+import { useSkins } from './useSkins';
 import { useItemDropQueue } from './useItemDropQueue';
 import { useMissedSkillsGate } from './useMissedSkillsGate';
 import { useModalPriority } from './useModalPriority';
@@ -100,6 +102,20 @@ describe('useModalPriority', () => {
       expect(useModalPriority().enchantRevealVisible.value).toBe(false);
       characterStore.setCharacter({ ...characterStore.character, questsUnlocked: true, talentsUnlocked: false });
       expect(useModalPriority().enchantRevealVisible.value).toBe(false);
+    });
+  });
+
+  describe('boughtRevealVisible', () => {
+    it("a won relic waits for the won arena's reveal to close", () => {
+      const characterStore = useCharacterStore();
+      characterStore.setCharacter({ ...characterStore.character, level: 30, questsUnlocked: true, talentsUnlocked: true, ownedItemIds: ['drowned-bell'] });
+      useSkins().showWon('arena-drowned-crypt');
+      useShop().showWon(ITEM_CATALOG.find((item) => item.id === 'drowned-bell')!);
+      expect(useModalPriority().lookRevealVisible.value).toBe(true);
+      expect(useModalPriority().boughtRevealVisible.value).toBe(false);
+      useSkins().dismissBought();
+      expect(useModalPriority().boughtRevealVisible.value).toBe(true);
+      useShop().dismissBought();
     });
   });
 
