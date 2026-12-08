@@ -218,6 +218,7 @@ export { DEFAULT_SCENE_ART, MYTHIC_SKIN_IDS, SKIN_CATALOG, buySkin, heroArt, sce
 export { prestigeAccount, prestigeRun } from './prestigeRun';
 export { DUNGEONS, dungeonDef, dungeonSkills, makeDungeonBoss } from './dungeons';
 export type { DungeonDef } from './dungeons';
+export { DUNGEON_RELIC_IDS, clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, markSource, tollActive } from './toll';
 export { buyFreeze, freezeCost, pruneFrozenDays } from './freeze';
 export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';

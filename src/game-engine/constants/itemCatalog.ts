@@ -127,6 +127,8 @@ export const ITEM_CATALOG: ItemDef[] = [
   { id: 'dynamo-core', name: 'Dynamo Rod', icon: 'items/dynamo-core', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'magicDamage', percent: 62 }, { stat: 'critChance', percent: 12 }], effect: 'dynamo', effectText: 'Overdrive uses deal full damage.' },
   { id: 'banner-of-endurance', name: 'Standard of Endurance', icon: 'items/banner-of-endurance', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'physicalDamage', percent: 32 }, { stat: 'health', percent: 30 }], effect: 'banner', effectText: 'Streak milestones give double EXP.' },
   { id: 'null-mirror', name: 'Null Mirror', icon: 'items/null-mirror', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'magicResist', flat: 400 }, { stat: 'health', percent: 35 }], effect: 'null-mirror', effectText: 'Immune to Reflect and Blind.' },
+  // The Drowned Crypt's relic (Toll in the hero's favour). Name, art and stats are placeholders (dungeons spec §10).
+  { id: 'drowned-bell', name: 'Drowned Bell', icon: 'items/soul-lantern', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'health', percent: 25 }, { stat: 'healing', percent: 20 }], effect: 'drowned-bell', effectText: 'One skill a day is marked: it hits twice as hard.', dungeon: true },
   // Exception: physical + magic hybrid.
   { id: 'echoing-blade', name: 'Echoing Scythe', icon: 'items/echoing-blade', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'physicalDamage', percent: 36 }, { stat: 'magicDamage', percent: 36 }], effect: 'echoing-blade', effectText: 'Overkill damage carries into the next boss.' },
   // Exception: all damage types, paid for in health.

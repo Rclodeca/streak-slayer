@@ -159,6 +159,8 @@ export function bossSkillEffectText(skill: BossSkillId, doomShare: number = S.DO
       return doomShare === 50 ? 'Half your HP' : doomShare === 25 ? 'A quarter of your HP' : `${doomShare}% of your HP`;
     case 'undying':
       return `Can't fall below ${S.UNDYING_FLOOR_PCT}%`;
+    case 'toll':
+      return 'One skill a day hits twice, both ways';
     default:
       return undefined;
   }

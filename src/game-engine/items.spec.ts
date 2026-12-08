@@ -50,11 +50,11 @@ function hasPositive(item: ItemDef, stat: BoostableStat): boolean {
 }
 
 describe('ITEM_CATALOG', () => {
-  it('has 101 items with unique ids: 16 common, 20 uncommon, 31 rare, 17 epic, 17 relics', () => {
-    expect(ITEM_CATALOG).toHaveLength(101);
-    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(101);
+  it('has 102 items with unique ids: 16 common, 20 uncommon, 31 rare, 17 epic, 18 relics', () => {
+    expect(ITEM_CATALOG).toHaveLength(102);
+    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(102);
     const count = (rarity: string) => ITEM_CATALOG.filter((i) => i.rarity === rarity).length;
-    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 17, 17]);
+    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 17, 18]);
   });
 
   it('has no level gates left on any item', () => {
@@ -420,9 +420,9 @@ describe('relics', () => {
     expect(itemById('magpie-charm').effectText).toBe('Rare and epic items drop twice as often.');
   });
 
-  const relicIds = ITEM_CATALOG.filter((i) => i.rarity === 'relic').map((i) => i.id);
+  const relicIds = ITEM_CATALOG.filter((i) => i.rarity === 'relic' && !i.dungeon).map((i) => i.id);
 
-  it('availableRelics offers every relic from level 1', () => {
+  it('availableRelics offers every road relic from level 1', () => {
     expect(availableRelics(makeCharacter({ level: 1 })).map((i) => i.id)).toEqual(relicIds);
   });
 

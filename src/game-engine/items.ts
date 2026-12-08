@@ -58,7 +58,8 @@ export type ItemEffectId =
   | 'scales-of-fate'
   | 'omen-hourglass'
   | 'wellspring'
-  | 'prism';
+  | 'prism'
+  | 'drowned-bell';
 
 // A negative percent is a drawback (e.g. -10 max health); enchanting never doubles it.
 // Enchanting doubles positive bonuses, except pen, which gets a flat +10 points.
@@ -77,6 +78,7 @@ export interface ItemDef {
   bonuses: ItemBonus[]; // empty for a pure consumable (none are in the catalog now)
   effect?: ItemEffectId;
   effectText?: string; // short plain line saying what the effect does, e.g. "+30% damage to bosses above 75% HP."
+  dungeon?: true; // a dungeon's relic: first found only by clearing it (see dungeons.ts), never in the weekly stock
 }
 
 export const DROP_RARITIES: DropRarity[] = ['common', 'uncommon', 'rare', 'epic'];
@@ -269,10 +271,10 @@ export function unownedDroppableItems(character: Character): ItemDef[] {
   return ITEM_CATALOG.filter((item) => item.rarity !== 'relic' && !character.ownedItemIds.includes(item.id) && shares[item.rarity] > 0);
 }
 
-/** Relics the shop may stock: not yet earned this run (earned is earned, even if later dropped) and not owned. */
+/** Relics the weekly shop may stock: not a dungeon's, not yet earned this run (earned is earned, even if later dropped) and not owned. */
 export function availableRelics(character: Character): ItemDef[] {
   const earned = character.earnedRelicIds ?? [];
-  return ITEM_CATALOG.filter((item) => item.rarity === 'relic' && !earned.includes(item.id) && !character.ownedItemIds.includes(item.id));
+  return ITEM_CATALOG.filter((item) => item.rarity === 'relic' && !item.dungeon && !earned.includes(item.id) && !character.ownedItemIds.includes(item.id));
 }
 
 /** Marks a relic earned for the run; the same character back for anything else or a relic already recorded. */
