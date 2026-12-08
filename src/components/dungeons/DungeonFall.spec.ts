@@ -40,21 +40,21 @@ describe('DungeonFall', () => {
 
   afterEach(() => useDeathScreen().dismiss());
 
-  it('a fall in a dungeon shows Fallen, "<boss> keeps the Drowned Crypt.", the ledger and the Rising again costs card with level, gold and item', async () => {
+  it('a fall in a dungeon shows Fallen, "<boss> keeps the Drowned Crypt.", the ledger and the lose card with level, gold and item', async () => {
     mount(DungeonFall);
     await nextTick();
     expect(text('.dungeon-fall .big')).toBe('Fallen');
     expect(text('.dungeon-fall .dn-line')).toBe('The Weeping Abbot keeps the Drowned Crypt.');
     expect(document.body.querySelector('.dungeon-fall .lr.fell .ln')?.textContent).toBe('The Weeping Abbot');
-    expect(text('.dungeon-fall .cost .cost-label')).toBe('Rising again costs');
+    expect(text('.dungeon-fall .cost .cost-label')).toBe("You'll lose");
     expect(text('.dungeon-fall .cost .drop-name')).toBe('Rusty Hatchet');
     expect([...document.body.querySelectorAll('.dungeon-fall .losses li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['−1 level', '−40 gold']);
   });
 
-  it('its buttons are Revive at half HP ◆30 and Rise again', async () => {
+  it('its buttons are Revive and keep everything ◆30 and Continue', async () => {
     mount(DungeonFall);
     await nextTick();
-    expect([...document.body.querySelectorAll('.dungeon-fall .acts button')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Revive at half HP 30', 'Rise again']);
+    expect([...document.body.querySelectorAll('.dungeon-fall .acts button')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Revive and keep everything 30', 'Continue']);
     (document.body.querySelector('.dungeon-fall .dungeon-stone') as HTMLElement).click();
     await nextTick();
     expect(useCharacterStore().character.dungeonRun).toBeUndefined();

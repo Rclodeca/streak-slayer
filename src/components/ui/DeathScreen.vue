@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { ChevronsDown } from 'lucide-vue-next';
-import { ITEM_CATALOG, PERSONALITY_NAME, REVIVE_GEMS, bossNumber, deathToll, formatCompact, heroClassFor, reviveState } from '../../game-engine';
+import { ITEM_CATALOG, PERSONALITY_NAME, REVIVE_GEMS, bossNumber, deathToll, formatCompact, heroClassFor, itemDoubleFactor, reviveState } from '../../game-engine';
 import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useMissedSkillsGate } from '../../composables/useMissedSkillsGate';
 import { useQuestMissGate } from '../../composables/useQuestMissGate';
@@ -12,15 +13,19 @@ import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { bossSprite } from '../boss/bossSprites';
+import StagePurse from '../layout/StagePurse.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
 import { spriteSrcset, spriteUrl } from './spriteUrl';
+import ItemLines from './ItemLines.vue';
 import StatIcon from './StatIcon.vue';
 
 // A death opens straight on the choice, over the whole screen
-// (docs/mockups/app-ui-pass.html, death): what rising again costs in one card (it names
-// the item it drops), and at the foot the keys: Revive at half HP for gems, brass,
-// with Rise again under it. Short of gems, a line says why and Get gems opens the
-// Challenges over this screen.
+// (docs/mockups/app-ui-pass.html, death; docs/mockups/death-purse-stats.html): what you'll
+// lose in one card (the item it drops, with its stats), and at the foot the keys: Revive and
+// keep everything for gems, with Continue under it. Short of gems the revive key stays,
+// dimmed with its price red, and a small Get gems link above it opens the Challenges over
+// this screen. On a phone the purse hangs lit over the top
+// left, so you see what you hold (the live one sits under this screen, in the app shell).
 const { isDead, isPreview, revealed, dismiss } = useDeathScreen();
 // The screen waits while the daily update or a missed quest is still to land
 // (their popups show first), so a revive never meets a hit queued that day.
@@ -33,6 +38,7 @@ const bossStore = useBossStore();
 const characterStore = useCharacterStore();
 
 const showGems = ref(false);
+const isPhone = usePhoneLayout();
 
 const baseUrl = import.meta.env.BASE_URL;
 const skins = useSkins();
@@ -41,15 +47,14 @@ const boss = computed(() => bossStore.boss);
 // The gem revive: open on every fall while the gems cover it. A preview reads
 // the hero as fallen.
 const revival = computed(() => reviveState(isPreview.value ? { ...characterStore.character, currentHealth: 0 } : characterStore.character, accountStore.account.gems));
-const gemsHeld = computed(() => Math.min(accountStore.account.gems, REVIVE_GEMS));
-// What "Rise again" will take; each loss shows only when above zero.
+// What Continue will take; each loss shows only when above zero.
 const toll = computed(() => deathToll(characterStore.character));
 // The item picked at the fall (markFallItem), while still worn; a preview shows the first worn item.
 const fallItem = computed(() => {
   const id = isPreview.value ? characterStore.character.equippedItemIds[0] : characterStore.character.fallItemId;
   return id && characterStore.character.equippedItemIds.includes(id) ? ITEM_CATALOG.find((item) => item.id === id) : undefined;
 });
-const rarityLabel = computed(() => (fallItem.value ? fallItem.value.rarity.charAt(0).toUpperCase() + fallItem.value.rarity.slice(1) : ''));
+const fallFactor = computed(() => (fallItem.value ? itemDoubleFactor(characterStore.character, fallItem.value.id) : 1));
 
 let releaseScrollLock: (() => void) | null = null;
 function unlock() {
@@ -86,12 +91,11 @@ onBeforeUnmount(unlock);
         <p class="by">{{ PERSONALITY_NAME[boss.personality] }} · Boss {{ bossNumber(boss) }}</p>
 
         <section v-if="fallItem || toll.levels || toll.gold || toll.items" class="path rise-path">
-          <p class="cost-label">Rising again costs</p>
+          <p class="cost-label">You'll lose</p>
           <div v-if="fallItem" class="drop" :style="{ '--rarity': `var(--rarity-${fallItem.rarity})` }">
             <span class="drop-frame"><img :src="`${baseUrl}sprites/${fallItem.icon}.png`" alt="" /></span>
             <span class="drop-text">
-              <small class="drop-rarity">{{ rarityLabel }}</small>
-              <strong class="drop-name">{{ fallItem.name }}</strong>
+              <ItemLines :item="fallItem" :factor="fallFactor" short />
               <span class="drop-tag">Dropped</span>
             </span>
           </div>
@@ -103,20 +107,14 @@ onBeforeUnmount(unlock);
         </section>
 
         <div class="acts">
-          <button v-if="revival === 'buy'" type="button" class="revive-button" @click="isPreview ? dismiss() : revive()">
-            Revive at half HP<span class="revive-price" :aria-label="`${REVIVE_GEMS} gems`"><StatIcon name="gems" :size="15" />{{ REVIVE_GEMS }}</span>
+          <button v-if="revival === 'short'" type="button" class="gems-link" @click="showGems = true">Get gems</button>
+          <button v-if="revival === 'buy' || revival === 'short'" type="button" class="revive-button" :disabled="revival === 'short'" @click="isPreview ? dismiss() : revive()">
+            Revive and keep everything<span v-if="revival === 'short'" class="sr-only">, not enough gems</span><span class="revive-price" :aria-label="`${REVIVE_GEMS} gems`"><StatIcon name="gems" :size="15" />{{ REVIVE_GEMS }}</span>
           </button>
-          <template v-else-if="revival === 'short'">
-            <p class="short">Get more gems to revive at half HP</p>
-            <p class="gems-held">
-              <span class="count">{{ gemsHeld }} / {{ REVIVE_GEMS }}<StatIcon name="gems" :size="15" /></span>
-              <span class="bar" aria-hidden="true"><i :style="{ width: `${(gemsHeld / REVIVE_GEMS) * 100}%` }" /></span>
-            </p>
-            <button type="button" class="gems-button" @click="showGems = true">Get gems</button>
-          </template>
-          <button type="button" class="rise-button" @click="isPreview ? dismiss() : restart()">Rise again</button>
+          <button type="button" class="rise-button" @click="isPreview ? dismiss() : restart()">Continue</button>
         </div>
       </div>
+      <StagePurse v-if="isPhone" inert />
     </div>
     <TrialsModal v-if="shown" v-model="showGems" over />
   </Teleport>
@@ -238,8 +236,8 @@ onBeforeUnmount(unlock);
   text-transform: uppercase;
 }
 
-/* The keys at the screen's foot: the brass revive (or, short of gems, why and Get
-   gems), and Rise again under it as a plain outlined key. */
+/* The keys at the screen's foot: the midnight revive key (short of gems: dimmed, with a
+   Get gems link above it), and Continue under it as a plain stone key. */
 .acts {
   display: flex;
   flex-direction: column;
@@ -248,8 +246,7 @@ onBeforeUnmount(unlock);
   padding-top: 16px;
 }
 
-.revive-button,
-.gems-button {
+.revive-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,46 +281,37 @@ onBeforeUnmount(unlock);
   color: #6fd6ea;
 }
 
-.short {
-  margin: 0;
-  text-align: center;
-  font-size: 14.5px;
-  color: #d3d4e4;
+/* Short of gems the key stays but is out of reach: dimmed (still readable), its price
+   red like any price you can't pay, with Get gems as a small link above it. */
+.revive-button:disabled {
+  opacity: 0.7;
 }
 
-.gems-held {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0;
+.revive-button:disabled .revive-price,
+.revive-button:disabled .revive-price :deep(.stat-icon) {
+  color: #ef8a7c;
 }
 
-.gems-held .count {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--icon-gem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.gems-held .bar {
-  position: relative;
-  flex: 1;
-  max-width: 160px;
-  height: 10px;
-  background: #222338;
-  box-shadow:
-    inset 0 0 0 1px #3a3b5c,
-    inset 0 2px 0 rgba(0, 0, 0, 0.35);
-  clip-path: var(--px2);
-}
-
-.gems-held .bar i {
+.sr-only {
   position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--icon-gem);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gems-link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--icon-gem);
+  font: 700 14.5px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .rise-button {
@@ -340,7 +328,8 @@ onBeforeUnmount(unlock);
   clip-path: var(--px2);
 }
 
-/* The item the fall drops, named, in its rarity's colour. */
+/* The item the fall drops, with its stats (ItemLines, icon and number only): the rarity
+   above the name, the bonuses in a row, the effect in its rarity's colour. */
 .drop {
   display: flex;
   align-items: center;
@@ -370,15 +359,39 @@ onBeforeUnmount(unlock);
   min-width: 0;
 }
 
-.drop-rarity {
-  color: var(--rarity);
-  font: 600 12.5px var(--sans);
+.drop-text :deep(.gear-text) {
+  gap: 3px;
 }
 
-.drop-name {
+.drop-text :deep(.gear-tags) {
+  order: -1;
+}
+
+.drop-text :deep(.gear-name) {
   color: var(--text-h);
   font: 700 17px/1.15 var(--serif);
   overflow-wrap: anywhere;
+}
+
+.drop-text :deep(.gear-rarity) {
+  color: var(--rarity);
+  font: 600 12.5px var(--sans);
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+
+.drop-text :deep(.gear-bonuses) {
+  gap: 3px 14px;
+  margin-top: 2px;
+}
+
+.drop-text :deep(.gear-bonus) {
+  gap: 5px;
+  font: 700 14.5px var(--sans);
+}
+
+.drop-text :deep(.gear-effect) {
+  font: italic 500 13.5px/1.25 var(--sans);
 }
 
 .drop-tag {

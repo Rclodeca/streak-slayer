@@ -15,6 +15,8 @@ import StatIcon from '../ui/StatIcon.vue';
 // runes to spend take the +'s place, past its hairline, faintly aglow while there is
 // one (docs/mockups/talent-runes-right.html, J). While a popup that sells something
 // is open (Modal's `purse`), the plate sits lit above the dimming and the + takes no taps.
+// `inert` (the death screen's copy): the + takes no taps and the runes stay out.
+const props = defineProps<{ inert?: boolean }>();
 defineEmits<{ 'get-gems': [] }>();
 
 const characterStore = useCharacterStore();
@@ -23,18 +25,18 @@ const gold = computed(() => characterGold(characterStore.character));
 const gems = computed(() => accountStore.account.gems);
 const tabStore = useTabStore();
 const runes = computed(() =>
-  tabStore.tab === 'talents' && talentsOpen(characterStore.character) ? talentPointsOf(characterStore.character) : null,
+  !props.inert && tabStore.tab === 'talents' && talentsOpen(characterStore.character) ? talentPointsOf(characterStore.character) : null,
 );
 const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' : 'runes'}`);
 </script>
 
 <template>
-  <div class="stage-purse" :class="{ lifted: purseLifted }">
+  <div class="stage-purse" :class="{ lifted: purseLifted || inert }">
     <span class="purse-plate" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
       <span class="purse-count"><StatIcon name="gold" :size="13" />{{ gold.toLocaleString('en-US') }}</span>
       <span class="purse-count">
         <StatIcon name="gems" :size="13" />{{ gems.toLocaleString('en-US') }}
-        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted" @click="$emit('get-gems')">+</button>
+        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted || inert" @click="$emit('get-gems')">+</button>
       </span>
       <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">
         <StatIcon name="runes" :size="13" />{{ runes }}

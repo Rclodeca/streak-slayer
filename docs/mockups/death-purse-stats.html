@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Death screen: purse and item stats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The death screen as built (2026-12-07): both scenes are the live app in its own in-memory save
+   (screen-frame.html), side by side. Left: the hero can afford the revive. Right: short of gems.
+   Pick the item the fall drops with the buttons. Dev server only:
+   /streak-slayer/docs/mockups/death-purse-stats.html */
+:root { --bg: #0b0b12; --text: #d3d4e4; --text-h: #ece8de; --line: #22233a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.4 'Alegreya Sans', system-ui, sans-serif; padding: 20px 16px 50px; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: var(--text-h); margin: 0 0 6px; text-transform: uppercase; }
+.sub { text-align: center; margin: 0 auto 14px; max-width: 760px; font-size: 14.5px; }
+.bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+.bar button { min-height: 44px; padding: 0 14px; font: 700 14px 'Alegreya Sans'; color: var(--text); background: #191a28; border: 2px solid #3f405a; cursor: pointer; }
+.bar button.on { color: #11121b; background: #dfe0f0; border-color: #dfe0f0; }
+.pair { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+.col { width: 390px; max-width: 100%; }
+.col h3 { margin: 0 0 6px; text-align: center; font: 700 12px 'Alegreya Sans'; letter-spacing: .18em; text-transform: uppercase; color: #9a9ab8; }
+.frame { display: block; width: 390px; max-width: 100%; height: 844px; border: 2px solid var(--line); background: #11121b; }
+.notes { max-width: 760px; margin: 14px auto 0; font-size: 14px; }
+.notes li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Death screen</h1>
+<p class="sub">The purse hangs lit over the screen (top left), the dropped item spells out its stats, and the keys say what they do.</p>
+<div class="bar" id="items">
+  <button type="button" data-i="godslayer-greatblade" class="on">Godslayer Greatblade</button>
+  <button type="button" data-i="runeforged-spellblade">Runeforged Spellblade</button>
+  <button type="button" data-i="aegis-of-the-unbroken">Aegis of the Unbroken</button>
+  <button type="button" data-i="bloodthorn-blade">Bloodcrystal Blade</button>
+</div>
+<div class="pair">
+  <div class="col"><h3>Has gems</h3><iframe class="frame" id="has" title="Has gems"></iframe></div>
+  <div class="col"><h3>Short of gems</h3><iframe class="frame" id="short" title="Short of gems"></iframe></div>
+</div>
+<ul class="notes">
+  <li><b>Purse:</b> the stage purse (gold, gems, the +), lit over the death screen. The + takes no taps here, as on buy popups. Phone only.</li>
+  <li><b>Item stats:</b> rarity above the name, each bonus as its icon and number, the effect line, and the Dropped tag.</li>
+  <li><b>Heading:</b> "You'll lose", over the item, levels and gold the fall takes.</li>
+  <li><b>Keys:</b> "Revive and keep everything" with its price, "Continue" under it. Short of gems the revive key is dimmed and a small "Get gems" link sits above it.</li>
+</ul>
+
+<script>
+const FRAME = '/streak-slayer/screen-frame.html';
+const ids = (doc) => doc.querySelector('#app')?.__vue_app__?.config.globalProperties.$pinia?._s;
+
+// Hides the dev toggle and makes the chosen item the one the fall drops.
+function boot(frame, pick) {
+  frame.addEventListener('load', () => {
+    const tick = setInterval(() => {
+      const doc = frame.contentDocument;
+      if (!doc || !ids(doc) || !doc.querySelector('.death-layer .setback')) return;
+      clearInterval(tick);
+      const st = doc.createElement('style'); st.textContent = '.dev-toggle { display: none !important; }'; doc.head.appendChild(st);
+      const ch = ids(doc).get('character');
+      ch.$patch({ character: { ...ch.character, equippedItemIds: [pick()], fallItemId: pick() } });
+    }, 100);
+  });
+}
+
+let item = 'godslayer-greatblade';
+const frames = [['fire', document.getElementById('has')], ['fire-short', document.getElementById('short')]];
+frames.forEach(([, f]) => boot(f, () => item));
+const load = () => frames.forEach(([scene, f]) => { f.src = `${FRAME}?s=${scene}&r=${Date.now()}`; });
+document.querySelectorAll('#items button').forEach((b) => (b.onclick = () => {
+  item = b.dataset.i;
+  document.querySelectorAll('#items button').forEach((x) => x.classList.toggle('on', x === b));
+  load();
+}));
+load();
+</script>
+</body>
+</html>

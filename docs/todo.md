@@ -33,6 +33,7 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 ## Monetization
 - ~~Overall model~~ decided 2026-11-19: one-time dungeon + character packs, gems on sale from launch day, no ads, web version retired (shop-economy §2, with the store rules)
 - Purchase flow UI
+- Gem purchase page (not built): once it exists, link the + on the phone purse to it. The death screen's purse + is a dead button until then (its "Get gems" link opens the Challenges)
 - Payments infra: Apple In-App Purchase + Google Play Billing only, gems tracked on the server, Restore Purchases button (shop-economy §2 store rules)
 - Pro mode: parked until after launch, only if the game does well
 - Skin packs (one-time, real money): maybe, after launch

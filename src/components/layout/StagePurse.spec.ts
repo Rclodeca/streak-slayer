@@ -47,6 +47,23 @@ describe('StagePurse', () => {
     expect(wrapper.classes()).not.toContain('lifted');
   });
 
+  describe('inert (the death screen\'s copy)', () => {
+    it('sits lit with its + taking no taps', () => {
+      const wrapper = mount(StagePurse, { props: { inert: true } });
+      expect(wrapper.classes()).toContain('lifted');
+      expect(wrapper.find('button.purse-plus').attributes('disabled')).toBeDefined();
+    });
+
+    it('keeps the runes out on the Talents tab', () => {
+      const characterStore = useCharacterStore();
+      characterStore.setCharacter({ ...characterStore.character, level: 9, talentPoints: 3 });
+      useTabStore().select('talents');
+      const wrapper = mount(StagePurse, { props: { inert: true } });
+      expect(wrapper.find('.purse-runes').exists()).toBe(false);
+      expect(wrapper.find('button.purse-plus').exists()).toBe(true);
+    });
+  });
+
   describe('runes', () => {
     function withRunes(level: number, talentPoints: number) {
       const characterStore = useCharacterStore();

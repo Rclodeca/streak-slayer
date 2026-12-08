@@ -14,8 +14,8 @@ import DungeonLedger from './DungeonLedger.vue';
 
 // A fall inside a dungeon (docs/mockups/dungeons-2.html), in the death screen's
 // place: "Fallen" on the dungeon's title card, the ledger with the boss that
-// won lit red, the death screen's "Rising again costs" card, then Revive at
-// half HP (stays in the dungeon) or Rise again (the setback, then the road
+// won lit red, the death screen's "You'll lose" card, then Revive and keep
+// everything (stays in the dungeon) or Continue (the setback, then the road
 // boss as it was; see resolveDungeonDeath). Waits, as the death screen does,
 // for the day's misses and quests to land first.
 const { isDead, revealed } = useDeathScreen();
@@ -50,7 +50,7 @@ const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
       </div>
       <DungeonLedger :def="def" ctx="fall" :current="run.slot" :start="run.start" :first-beaten="run.beatenBefore ?? []" :skin-owned="skinOwned" />
       <section v-if="fallItem || toll.levels || toll.gold" class="card cost">
-        <p class="cost-label">Rising again costs</p>
+        <p class="cost-label">You'll lose</p>
         <div v-if="fallItem" class="drop" :style="{ '--rarity': `var(--rarity-${fallItem.rarity})` }">
           <span class="drop-frame"><img :src="baseSpriteUrl(fallItem.icon)" alt="" /></span>
           <span class="drop-text">
@@ -66,9 +66,9 @@ const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
       </section>
       <div class="acts">
         <button type="button" class="dungeon-buy" :disabled="revival !== 'buy'" @click="revive()">
-          Revive at half HP <span class="fee"><Gem :size="14" />{{ REVIVE_GEMS }}</span>
+          Revive and keep everything <span class="fee"><Gem :size="14" />{{ REVIVE_GEMS }}</span>
         </button>
-        <button type="button" class="dungeon-stone" @click="restart()">Rise again</button>
+        <button type="button" class="dungeon-stone" @click="restart()">Continue</button>
       </div>
     </div>
   </Teleport>
