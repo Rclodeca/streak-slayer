@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Prestige in a dungeon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Prestige while inside a dungeon: prestiging starts a new hero, so the run ends.
+   Two ways to say so. Pixel-cut on Midnight; the prestige popup as built (PrestigePopup.vue),
+   the dialog as the dungeon's Leave confirm (DungeonSheet.vue). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 900px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 640px; font-size: 15px; }
+button { font: inherit; }
+svg { flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; max-width: 375px; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+.pick { color: #d2bb85; font-weight: 800; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --code-bg: #202030; --sunk-hi: #0f1018; --sunk-lo: #2c2c47;
+  --moon: #dfe0f0; --brass: #d2bb85; --dim: #8384a0; --spent: #686877;
+  --phys: #e86154; --health: #c33a2e; --exp: #d8b46a; --gem: #6fd6ea; --coin: #f0c64e;
+  --c: #5f95e6; --d: #1f3c70; --g: rgba(95,149,230,.5);
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 375px; max-width: 100%; height: 760px; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden;
+  background: repeating-linear-gradient(0deg, #161624 0 58px, #11121b 58px 70px); color: var(--text); border-radius: 28px; outline: 1px solid #000; box-shadow: 0 0 0 6px #1a1a24;
+}
+.phone::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.62); }
+
+/* the prestige popup, as built */
+.modal { position: relative; width: 100%; background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 0 16px 18px; }
+.scene { position: relative; height: 150px; margin: 0 -16px; overflow: hidden; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center 78% / 432px auto no-repeat; image-rendering: pixelated; border-bottom: 3px solid #0e0e19; }
+.scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10,10,20,.6), rgba(10,10,20,.25)); }
+.scene > * { z-index: 2; }
+.glow { position: absolute; inset: 0; z-index: 1 !important; background: radial-gradient(ellipse 45% 70% at 50% 80%, var(--g), transparent 70%); }
+.pedestal { position: absolute; left: 50%; bottom: 30px; width: 92px; height: 22px; margin-left: -46px; clip-path: var(--px2); background: linear-gradient(#55566f, #33344a); box-shadow: inset 0 3px 0 #77788f, inset 0 -3px 0 #1d1e2c; }
+.statue { position: absolute; left: 50%; bottom: 48px; margin-left: -32px; width: 64px; height: 64px; image-rendering: pixelated; filter: grayscale(1) brightness(1.05) contrast(1.15) drop-shadow(0 0 4px rgba(0,0,0,.9)); }
+.stamp { position: absolute; left: calc(50% + 30px); top: 30px; padding: 2px 8px; font: 900 10px 'Cinzel', serif; letter-spacing: .26em; color: #c9c3b0; text-transform: uppercase; border: 2px solid #6d6a5f; transform: rotate(-6deg); background: rgba(10,10,16,.8); }
+.plaque { position: absolute; left: 12px; top: 12px; display: inline-flex; flex-direction: column; align-items: center; padding: 5px 12px 6px; background: #0b0c14; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a52, inset -2px -2px 0 #09090f; }
+.plaque .who { font: 600 13px 'Cinzel', serif; letter-spacing: .16em; color: #b9b9c8; text-transform: uppercase; }
+.plaque .meta { font: 700 11px 'Alegreya Sans'; color: var(--spent); }
+.badge-row { display: flex; justify-content: center; margin: -32px 0 4px; position: relative; z-index: 3; }
+.plate { display: inline-grid; place-items: center; width: 64px; height: 64px; color: #fff; clip-path: var(--px3); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 40%, #0a0c12), #0a0c12 75%); box-shadow: inset 3px 3px 0 var(--c), inset -3px -3px 0 var(--d); font: 900 26px/1 'Cinzel', serif; text-shadow: 0 0 10px var(--c), 0 2px 0 var(--d); }
+.center { text-align: center; }
+.ttl { font: 700 11px/1.2 'Alegreya Sans'; letter-spacing: .2em; text-transform: uppercase; color: var(--c); }
+.rank-name { font: 900 22px/1.1 'Cinzel', serif; letter-spacing: .1em; color: #fff; text-shadow: 0 0 12px var(--c), 0 2px 0 #000; }
+.gains { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 0; }
+.gain { padding: 7px 0 6px; text-align: center; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.gain svg { width: 16px; height: 16px; display: block; margin: 0 auto 3px; }
+.gain b { display: block; font: 800 15px 'Alegreya Sans'; color: var(--text-h); }
+.gain small { font-size: 12px; color: var(--dim); }
+.warn { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--text); }
+.warn b { color: var(--text-h); }
+.price { display: flex; justify-content: center; align-items: center; gap: 5px; margin: 8px 0 0; font: 800 17px 'Alegreya Sans'; color: #fff4dc; }
+.price svg { color: var(--coin); width: 16px; height: 16px; }
+.choice { display: grid; grid-template-columns: 1fr 1.7fr; gap: 8px; margin-top: 12px; }
+.cancel { min-height: 52px; border: 0; background: var(--card); color: var(--text-h); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -4px 0 var(--card-lo); font: 700 16px 'Alegreya Sans'; }
+.go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 0; color: #fff; background: linear-gradient(color-mix(in srgb, var(--c) 85%, #fff), var(--c) 45%, var(--d)); clip-path: var(--px3); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), inset 0 -4px 0 var(--d); font: 900 15px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; text-shadow: 0 2px 0 var(--d); }
+.go svg { width: 18px; height: 18px; }
+
+/* A: the Leave confirm's dialog, over the popup */
+.veil { position: absolute; inset: 0; z-index: 10; background: rgba(4,4,10,.72); }
+.dialog { position: absolute; z-index: 11; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.dialog .medal { align-self: center; width: 44px; height: 44px; display: grid; place-items: center; color: var(--brass); background: #0b0c14; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #4d4c7e, inset -2px -2px 0 #09090f; }
+.dialog .medal svg { width: 22px; height: 22px; }
+.dialog h3 { margin: 0; font: 700 18px 'Alegreya', serif; color: var(--text-h); text-align: center; }
+.dialog p { margin: 0; font-size: 14px; text-align: center; color: #a6a6c4; }
+.dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; clip-path: var(--px2); font: 700 16px 'Alegreya Sans'; }
+.btn.stone { color: var(--moon); background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1), inset 0 -3px 0 #1d1d31; }
+.btn.prest { color: #fff; background: linear-gradient(color-mix(in srgb, var(--c) 85%, #fff), var(--c) 45%, var(--d)); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 var(--d); font: 900 13px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 2px 0 var(--d); }
+.btn svg { width: 16px; height: 16px; }
+
+/* B: a line in the popup itself */
+.inrun { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; margin-top: 10px; padding: 8px 12px; clip-path: var(--px2); background: linear-gradient(100deg, #3a2328, var(--card) 75%); box-shadow: inset 2px 2px 0 #7a3c44, inset -2px -2px 0 var(--card-lo); }
+.inrun .sock { width: 40px; height: 40px; display: grid; place-items: center; color: #e0a0a6; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #7a3c44, inset -2px -2px 0 #2a1418; }
+.inrun .sock svg { width: 20px; height: 20px; }
+.inrun .nm { margin: 0; font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.inrun .ln { margin: 0; font-size: 13px; color: #d9b3b7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Prestige in a dungeon</h1>
+  <p class="lede">Prestiging starts a new hero at level 1, so a dungeon run in progress ends: back to boss I next time. Bosses already beaten still pay 1x gold, as after Leave. Two ways to say so.</p>
+
+  <div class="row">
+    <figure>
+      <h2>A · Ask at the tap <span class="pick">· my pick</span></h2>
+      <p class="note">The prestige popup as it is. Tapping Prestige in a dungeon brings up the Leave confirm's dialog over it. Stay goes back to the popup; Prestige goes on.</p>
+      <div class="phone">
+        <div class="modal" id="popA"></div>
+        <div class="veil"></div>
+        <div class="dialog" role="alertdialog">
+          <span class="medal" data-i="castle"></span>
+          <h3>Leave the Drowned Crypt?</h3>
+          <p>Prestiging now ends your run. You'll start over at boss&nbsp;I.</p>
+          <div class="two">
+            <button type="button" class="btn stone">Stay</button>
+            <button type="button" class="btn prest"><span data-i="crown"></span>Prestige</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <h2>B · Said in the popup</h2>
+      <p class="note">No second step: a red card above the price says the run ends, and Prestige goes straight on. Quieter, but easier to miss.</p>
+      <div class="phone">
+        <div class="modal" id="popB"></div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  castle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5V3"/><path d="M14 5V3"/><path d="M15 21v-3a3 3 0 0 0-6 0v3"/><path d="M18 3v8"/><path d="M18 5H6"/><path d="M22 11H2"/><path d="M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9"/><path d="M6 3v8"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>',
+  sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 13L2 9Z"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>',
+};
+
+function popup(inRun) {
+  return `
+    <div class="scene">
+      <span class="glow"></span>
+      <span class="plaque"><span class="who">Ashka</span><span class="meta">Warrior · Lv 42 · Boss 33</span></span>
+      <span class="pedestal"></span>
+      <img class="statue" src="../../public/sprites/player/warrior.png" alt="" />
+      <span class="stamp">Retired</span>
+    </div>
+    <div class="badge-row"><span class="plate">II</span></div>
+    <p class="center ttl" style="margin:4px 0 0">Prestige II</p>
+    <p class="center rank-name" style="margin:2px 0 0">Veteran</p>
+    <div class="gains">
+      <div class="gain"><span style="color:var(--phys)">${ICON.sword}</span><b>+10%</b><small>damage</small></div>
+      <div class="gain"><span style="color:var(--health)">${ICON.heart}</span><b>+10%</b><small>max HP</small></div>
+      <div class="gain"><span style="color:var(--exp)">${ICON.star}</span><b>+10%</b><small>EXP</small></div>
+      <div class="gain"><span style="color:var(--gem)">${ICON.gem}</span><b>50</b><small>gems</small></div>
+    </div>
+    ${inRun ? `<div class="inrun"><span class="sock">${ICON.castle}</span><div><p class="nm">The Drowned Crypt · 3/6</p><p class="ln">Prestiging ends the run. You'll start over at boss&nbsp;I.</p></div></div>` : ''}
+    <p class="warn">Ashka begins again at <b>level 1</b>.</p>
+    <p class="price">${ICON.coin}12,400</p>
+    <div class="choice">
+      <button type="button" class="cancel">Cancel</button>
+      <button type="button" class="go">${ICON.crown}Prestige</button>
+    </div>`;
+}
+document.getElementById('popA').innerHTML = popup(false);
+document.getElementById('popB').innerHTML = popup(true);
+document.querySelectorAll('[data-i]').forEach((el) => (el.innerHTML = ICON[el.dataset.i]));
+</script>
+</body>
+</html>
