@@ -197,6 +197,15 @@ describe('BossPanel', () => {
       expect(await tile()).toEqual({ label: 'Drowned Bell', note: 'One skill a day is marked: it hits twice as hard.' });
     });
 
+    it('shows no mark tile while no skill is marked today', async () => {
+      marked({ toll: true });
+      useCharacterStore().setCharacter({ ...useCharacterStore().character, marks: [] });
+      const wrapper = mount(BossPanel);
+      await wrapper.find('button.tap-boss').trigger('click');
+      expect([...document.body.querySelectorAll('.skill-tile .tile-label')].map((l) => l.textContent?.trim())).not.toContain('Toll');
+      wrapper.unmount();
+    });
+
     it('shows no mark tile without Toll or the bell', async () => {
       marked({});
       expect(await tile()).toBeUndefined();

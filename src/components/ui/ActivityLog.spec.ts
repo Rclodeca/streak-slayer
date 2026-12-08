@@ -104,7 +104,7 @@ describe('ActivityLog — boss skills', () => {
     [{ kind: 'boss-skill', skill: 'sunder', outcome: 'landed' }, 'Sundered · 2 days Armor and magic resist halved'],
     [{ kind: 'boss-skill', skill: 'doom', outcome: 'landed', pct: 50 }, 'Doom · 3 days Half your HP'],
     [{ kind: 'boss-skill', skill: 'doom', outcome: 'landed', pct: 25 }, 'Doom · 3 days A quarter of your HP'],
-    [{ kind: 'boss-skill', skill: 'toll', outcome: 'landed' }, 'Toll One skill a day hits twice, both ways'],
+    [{ kind: 'boss-skill', skill: 'toll', outcome: 'landed' }, "Toll One skill a day hits twice, but miss it and you'll get hit twice"],
     [{ kind: 'boss-skill', skill: 'undying', outcome: 'landed' }, 'Undying · today Can\'t fall below 10%'],
     [{ kind: 'boss-skill', skill: 'empower', outcome: 'landed', stat: 'armor' }, 'Empower Armor doubled'],
     [{ kind: 'boss-skill', skill: 'empower', outcome: 'landed', stat: 'magicAttack' }, 'Empower Magic attack doubled'],

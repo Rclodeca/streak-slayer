@@ -160,7 +160,7 @@ export function bossSkillEffectText(skill: BossSkillId, doomShare: number = S.DO
     case 'undying':
       return `Can't fall below ${S.UNDYING_FLOOR_PCT}%`;
     case 'toll':
-      return 'One skill a day hits twice, both ways';
+      return "One skill a day hits twice, but miss it and you'll get hit twice";
     default:
       return undefined;
   }

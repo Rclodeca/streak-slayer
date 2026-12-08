@@ -60,15 +60,17 @@ const frenzyDays = computed(() => frenzyDaysLeft(boss.value, currentDayKey.value
 const reflectDays = computed(() => reflectDaysLeft(boss.value, currentDayKey.value));
 const undying = computed(() => undyingActive(boss.value, currentDayKey.value));
 const doomDays = computed(() => doomDaysLeft(boss.value, currentDayKey.value));
-// The Toll mark (toll.ts), shown only here: today's marked habit, under Toll or the Drowned Bell.
+// The Toll mark (toll.ts), shown only here: today's marked habit, under Toll or
+// the Drowned Bell, while one is marked (none once every habit was checked).
 const habitStore = useHabitStore();
 const BELL = ITEM_CATALOG.find((item) => item.id === 'drowned-bell')!;
 const mark = computed(() => {
   if (!markSource(characterStore.character, boss.value)) return undefined;
   const id = markFor(characterStore.character, currentDayKey.value);
   const habit = id ? habitStore.habits.find((h) => h.id === id) : undefined;
+  if (!habit) return undefined;
   const toll = tollActive(boss.value);
-  return { label: toll ? 'Toll' : BELL.name, note: toll ? bossSkillEffectText('toll') : BELL.effectText, value: habit?.name ?? 'Tomorrow' };
+  return { label: toll ? 'Toll' : BELL.name, note: toll ? bossSkillEffectText('toll') : BELL.effectText, value: habit.name };
 });
 
 // The name's last word carries the tap cue's chevron, so a name that only
