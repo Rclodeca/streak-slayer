@@ -11,6 +11,7 @@ import PrestigeButton from '../debug/PrestigeButton.vue';
 import AddGoldButton from '../debug/AddGoldButton.vue';
 import DropItemButton from '../debug/DropItemButton.vue';
 import SkipToLastBossButton from '../debug/SkipToLastBossButton.vue';
+import ResetDungeonsButton from '../debug/ResetDungeonsButton.vue';
 import PopupPreview from '../debug/PopupPreview.vue';
 import FightStage from '../fight/FightStage.vue';
 import SkipDayButton from '../debug/SkipDayButton.vue';
@@ -190,6 +191,7 @@ watch(
       <PrestigeButton v-if="isDev && devTools.on" />
       <DropItemButton v-if="isDev && devTools.on" />
       <SkipToLastBossButton v-if="isDev && devTools.on" />
+      <ResetDungeonsButton v-if="isDev && devTools.on" />
       <PopupPreview v-if="isDev && devTools.on" />
       <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
         <component :is="topBar">
