@@ -10,6 +10,7 @@ export type {
   Breakpoint,
   Character,
   DamageType,
+  DungeonId,
   TonicId,
   WeeklyStock,
   WeeklyWare,
@@ -214,6 +215,8 @@ export {
 export type { SkinDef, SkinKind, SkinSlot } from './skins';
 export { DEFAULT_SCENE_ART, MYTHIC_SKIN_IDS, SKIN_CATALOG, buySkin, heroArt, sceneArt, skinOffered, skinSlot, skinState, skinsFor, wearSkin, wornSkin } from './skins';
 export { prestigeAccount, prestigeRun } from './prestigeRun';
+export { DUNGEONS, dungeonDef } from './dungeons';
+export type { DungeonDef } from './dungeons';
 export { buyFreeze, freezeCost, pruneFrozenDays } from './freeze';
 export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';

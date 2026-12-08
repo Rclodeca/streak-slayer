@@ -211,6 +211,14 @@ export interface Character {
   // The last day a bad habit was checked off — Perfect day and Clean slate
   // read it when the day ends.
   lastBadCheckDayKey?: string;
+  // The dungeon run under way (see dungeons.ts): which dungeon, which boss
+  // (0-5), the road boss's power index at entry, and the road boss itself,
+  // waiting with its HP % and used skills. A fresh character has none, so a
+  // prestige ends a run.
+  dungeonRun?: { id: DungeonId; slot: number; start: number; waiting: Boss };
+  // The daily marked habits of Toll and the Drowned Bell (see toll.ts), newest
+  // last. Undefined while nothing marks.
+  marks?: { dayKey: string; habitId: string }[];
 }
 
 /** An old save's one-off trial (before the trial sets). */
@@ -422,11 +430,17 @@ export interface Boss {
   // The Practice Dummy, a fresh save's first boss (see makePracticeDummy):
   // any check kills it, and the kill brings boss #1. Absent on every other boss.
   dummy?: true;
+  // A dungeon's boss: which dungeon, and which of its six (0-5). Absent on a road boss.
+  dungeon?: { id: DungeonId; slot: number };
 }
 
 // Rend is the 20% HP hit, Ravage the 40% one. Empower doubles one boss stat for
 // good, Ascend all four; both only roll in a boss's last slot.
-export type BossSkillId = 'wounds' | 'bloodlust' | 'reflect' | 'frenzy' | 'blind' | 'sever' | 'mend' | 'rend' | 'doom' | 'sunder' | 'undying' | 'ravage' | 'empower' | 'ascend';
+// Toll is a dungeon's signature skill (the Drowned Crypt): it never rolls on the road.
+export type BossSkillId = 'wounds' | 'bloodlust' | 'reflect' | 'frenzy' | 'blind' | 'sever' | 'mend' | 'rend' | 'doom' | 'sunder' | 'undying' | 'ravage' | 'empower' | 'ascend' | 'toll';
+
+/** A dungeon in the catalog (see dungeons.ts). */
+export type DungeonId = 'crypt';
 
 /** The boss stats Empower and Ascend double. */
 export type BossStat = 'physicalAttack' | 'magicAttack' | 'armor' | 'magicResist';

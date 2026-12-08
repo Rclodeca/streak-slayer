@@ -6,7 +6,7 @@ import { LEVEL_GEM_MILESTONES, LOGIN_BONUS, purseSet, STARTING_GEMS } from './co
 import { ITEM_CATALOG } from './constants/itemCatalog';
 import { expCurveLevel } from './leveling';
 import type { SkinSlot } from './skins';
-import type { TaskGroup, WeeklyStock } from './types';
+import type { DungeonId, TaskGroup, WeeklyStock } from './types';
 
 export interface Account {
   gems: number;
@@ -44,6 +44,10 @@ export interface Account {
   // This week's four on the Wares side (see stockWeek in shop.ts). Missing
   // until the Wares side is first shown.
   weeklyStock?: WeeklyStock;
+  // Each dungeon's account-wide progress (see dungeons.ts): bought, the bosses
+  // (0-5) beaten at least once (their first kill pays 2x gold), and cleared.
+  // Kept through every prestige. Missing = none.
+  dungeons?: Partial<Record<DungeonId, { bought?: true; beaten?: number[]; cleared?: true }>>;
 }
 
 export function createAccount(): Account {

@@ -29,6 +29,7 @@ const SKILL: Record<BossSkillId, { name: string; icon: StatIconName }> = {
   ravage: { name: 'Ravage', icon: 'bossHit' },
   empower: { name: 'Empower', icon: 'empower' },
   ascend: { name: 'Ascend', icon: 'ascend' },
+  toll: { name: 'Toll', icon: 'toll' },
 };
 
 interface Card {

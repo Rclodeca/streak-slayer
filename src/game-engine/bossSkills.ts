@@ -256,6 +256,9 @@ function applySkill(skill: BossSkillId, boss: Boss, character: Character, curren
     }
     case 'ascend':
       return landed({ boss: doubleStats(boss, S.DOUBLED_STATS) });
+    case 'toll':
+      // Its mark is picked in toll.ts, which reads the fired slot.
+      return landed();
   }
 }
 

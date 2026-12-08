@@ -358,7 +358,7 @@ export const TUNING = {
   ARMOR_MAGIC_PEN_CAP_PCT: 90,
   // Late-game boss skills, fired at HP breakpoints (see bossSkills.ts).
   BOSS_SKILLS: {
-    UNLOCK_INDEX: { wounds: 15, bloodlust: 15, blind: 15, sever: 15, mend: 15, reflect: 15, frenzy: 15, rend: 20, doom: 20, sunder: 20, undying: 20, ravage: 25, empower: 20, ascend: 25 } as Record<BossSkillId, number>,
+    UNLOCK_INDEX: { wounds: 15, bloodlust: 15, blind: 15, sever: 15, mend: 15, reflect: 15, frenzy: 15, rend: 20, doom: 20, sunder: 20, undying: 20, ravage: 25, empower: 20, ascend: 25, toll: Number.POSITIVE_INFINITY /* dungeon only: never rolls on the road */ } as Record<BossSkillId, number>,
     // [first boss index of the band, weights for 0/1/2/3 skills]; fixed bands, no blending.
     COUNT_BANDS: [[15, [65, 35, 0, 0]], [20, [45, 35, 20, 0]], [25, [30, 40, 30, 0]], [30, [25, 30, 35, 10]]] as [number, number[]][],
     SLOTS: { 1: [0.5], 2: [0.75, 0.25], 3: [0.75, 0.5, 0.25] } as Record<number, Breakpoint[]>,
@@ -378,6 +378,10 @@ export const TUNING = {
     SUNDER_FACTOR: 0.5,
     UNDYING_FLOOR_PCT: 10,
   },
+  // Dungeons (see dungeons.ts): six bosses each, made at the road's counter
+  // with every stat x1.1; a boss slot's first kill on the account pays 2x
+  // gold; every boss fires its dungeon's signature skill at 75%.
+  DUNGEONS: { BOSSES: 6, STAT_FACTOR: 1.1, FIRST_GOLD_FACTOR: 2, SIGNATURE_AT: 0.75 as const },
   // How many items a boss kill drops (always at least one): percent odds of
   // 1, 2 or 3 at a player level, blended linearly between rows; every level
   // past the last row uses it. Mostly 2 by level 14, 3 never past 10%.

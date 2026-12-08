@@ -2,6 +2,7 @@ import {
   ArrowBigUpDash,
   Backpack,
   BellOff,
+  BellRing,
   Bandage,
   Calendar,
   Coins,
@@ -103,6 +104,7 @@ export const STAT_ICONS = {
   undying: { icon: InfinityIcon, color: 'var(--icon-steel)' },
   empower: { icon: ArrowBigUpDash, color: 'var(--dmg-physical)' },
   ascend: { icon: ChevronsUp, color: 'var(--dmg-physical)' },
+  toll: { icon: BellRing, color: 'var(--icon-violet)' },
   skillFailed: { icon: BellOff, color: 'var(--icon-gold)' },
 } as const;
 
