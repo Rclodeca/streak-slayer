@@ -111,9 +111,9 @@ function previewBossSkills() {
 
 function previewDaily() {
   const rng = createRng();
-  missedSkills.queueMiss(createHabit('Meditate', 'daily', 'medium', false, rng), 'preview');
-  missedSkills.queueMiss(createHabit('Read a chapter', 'weekly', 'hard', false, rng), 'preview');
-  missedSkills.queueReward(createHabit('Skip dessert', 'daily', 'easy', true, rng), 'preview');
+  missedSkills.queueMiss(createHabit('Meditate', 'daily', 'medium', false, rng), 'preview', 'preview');
+  missedSkills.queueMiss(createHabit('Read a chapter', 'weekly', 'hard', false, rng), 'preview', 'preview');
+  missedSkills.queueReward(createHabit('Skip dessert', 'daily', 'easy', true, rng), 'preview', 'preview');
 }
 
 // Today's purse again, even if it was claimed: Claim pays it for real.

@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { addDaysToDayKey, createRng, dailyPeriodKey, dayOfWeekIndex, periodKeyFor, weekDayKeys } from '../game-engine';
+import { addDaysToDayKey, createRng, dailyPeriodKey, dayOfWeekIndex, generateBoss, markFor, periodKeyFor, weekDayKeys } from '../game-engine';
 import type { TrialEntry } from '../game-engine';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useBossStore } from '../store/bossStore';
@@ -71,7 +71,7 @@ describe('useDailyRollover', () => {
     const habit = useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
     characterStore.setCharacter({ ...characterStore.character, currentHealth: 1000 });
     bossStore.setBoss({ ...bossStore.boss, doomDueDayKey: dailyPeriodKey(new Date()) });
-    useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
 
     useDailyRollover(new Date());
 
@@ -133,6 +133,7 @@ describe('useDailyRollover', () => {
         difficulty: habit.difficulty,
         period: habit.period,
         periodKeyToStamp: currentPeriodKey,
+        dayKey: yesterdayKey,
         outcome: 'penalty',
       },
     ]);
@@ -266,6 +267,7 @@ describe('useDailyRollover', () => {
         difficulty: habit.difficulty,
         period: habit.period,
         periodKeyToStamp: currentPeriodKey,
+        dayKey: yesterdayKey,
         outcome: 'reward',
       },
     ]);
@@ -694,4 +696,22 @@ describe('useDailyRollover — a miss before a freeze', () => {
 
     expect(useMissedSkillsGate().misses.value.map((m) => m.habitId)).toEqual([habit.id]);
   });
+
+  it('the day turn picks a new mark while Toll is up', () => {
+    const characterStore = useCharacterStore();
+    const habit = useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
+    useBossStore().setBoss({ ...generateBoss(23, createRng(5)), skills: [{ at: 0.75, skill: 'toll', spent: true, fired: true }] });
+    const now = new Date();
+    useDailyRollover(now);
+    expect(markFor(characterStore.character, dailyPeriodKey(now))).toBe(habit.id);
+  });
+
+  it('no mark is picked without Toll or the bell', () => {
+    const characterStore = useCharacterStore();
+    useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
+    useBossStore().setBoss(generateBoss(23, createRng(5)));
+    useDailyRollover(new Date());
+    expect(characterStore.character.marks).toBeUndefined();
+  });
+
 });

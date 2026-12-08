@@ -60,7 +60,7 @@ describe('useDailyPurse', () => {
   });
 
   it('shows before the Daily update, which waits for the claim', () => {
-    useMissedSkillsGate().queueMiss(createHabit('Meditate', 'daily', 'medium', false, createRng(1)), TODAY);
+    useMissedSkillsGate().queueMiss(createHabit('Meditate', 'daily', 'medium', false, createRng(1)), TODAY, TODAY);
     useDailyPurse().notice(TODAY);
     const { purseVisible, habitMissVisible } = useModalPriority();
     expect(purseVisible.value).toBe(true);

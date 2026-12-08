@@ -45,8 +45,14 @@ import {
   addDaysToDayKey,
   dailyPeriodKey,
   deathToll,
+  clearMarksIfUnsourced,
+  dungeonDef,
+  ensureMark,
   enterDungeon as enterDungeonRun,
   leaveDungeon as leaveDungeonRun,
+  markFactors,
+  resolveDungeonDeath,
+  resolveDungeonKill,
   DEFAULT_HERO_NAME,
   effectiveCritChance,
   effectiveStat,
@@ -104,6 +110,7 @@ import { useHoodedFigure } from './useHoodedFigure';
 import { useBossSkillCard } from './useBossSkillCard';
 import { playHit } from './useHitFeed';
 import { useItemDropQueue } from './useItemDropQueue';
+import { useSkins } from './useSkins';
 import { useToast } from './useToast';
 import { useUndoCheck } from './useUndoCheck';
 
@@ -260,7 +267,7 @@ export function useCombatActions() {
   function applyReward(
     habitId: string,
     stampPeriodKey?: string,
-    options: { isOverdriveUse?: boolean } = {},
+    options: { isOverdriveUse?: boolean; markDayKey?: string } = {},
   ): RewardResult {
     const habit = habitStore.habits.find((h) => h.id === habitId);
     if (!habit) return { itemsDropped: [] };
@@ -272,9 +279,11 @@ export function useCombatActions() {
     // duration always runs in days, even for a weekly habit. See
     // healingMultiplier/activeWoundsEffect in game-engine/combat.ts.
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
+    // The Toll mark of the day this blow belongs to (a recap's is yesterday's); an Overdrive use is never marked.
+    const markFactor = options.isOverdriveUse ? 1 : markFactors(characterStore.character, bossBefore, habit.id, options.markDayKey ?? currentDayKey).dealt;
     const result = options.isOverdriveUse
       ? overdriveHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, currentPeriodKey, rng)
-      : completeHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, rng);
+      : completeHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, rng, { markFactor });
 
     const updatedHabit: Habit = stampPeriodKey
       ? { ...result.updatedHabit, lastCompletedPeriodKey: stampPeriodKey, lastCheckedPeriodKey: stampPeriodKey }
@@ -377,9 +386,14 @@ export function useCombatActions() {
 
     const beforeDefeat = characterStore.character;
     const slain = bossStore.boss;
-    const defeatResult = resolveBossDefeatIfDead(characterStore.character, slain, rng, dailyPeriodKey(debugClockStore.now()));
+    // A dungeon boss pays its dungeon's gold and first-time rewards (see resolveDungeonKill).
+    const dungeonKill = beforeDefeat.dungeonRun && slain.dungeon
+      ? resolveDungeonKill(beforeDefeat, slain, accountStore.account, rng, dailyPeriodKey(debugClockStore.now()))
+      : undefined;
+    const defeatResult = dungeonKill ?? resolveBossDefeatIfDead(characterStore.character, slain, rng, dailyPeriodKey(debugClockStore.now()));
     if (!defeatResult.defeated) {
       reportTrial({ type: 'state-changed', habits: habitStore.habits });
+      refreshMark();
       return { itemsDropped: [] };
     }
 
@@ -392,14 +406,34 @@ export function useCombatActions() {
     logLevelUpIfAny(beforeDefeat, defeatResult.character);
     characterStore.setCharacter(defeatResult.character);
     bossStore.setBoss(defeatResult.boss);
+    if (dungeonKill) {
+      accountStore.setAccount(dungeonKill.account);
+      // The first clear's arena skin goes on at once, like a bought one, and plays in on the stage.
+      if (dungeonKill.skinId) useSkins().wear('arena', dungeonKill.skinId);
+      if (dungeonKill.cleared) pendingClear.value = slain.dungeon!.id;
+    }
     handOutLevelRewards();
 
+    const itemsDropped = [...defeatResult.itemsDropped, ...(dungeonKill?.bonusItems ?? [])];
     // The Practice Dummy is practice: it counts toward no kill trial.
     if (!slain.dummy) reportTrial({ type: 'boss-defeated', boss: slain, byTrueSkill: habit.damageType === 'trueDamage', byCrit: result.wasCrit ?? false });
-    if (defeatResult.itemsDropped.length > 0) reportTrial({ type: 'items-found', rarities: defeatResult.itemsDropped.map((item) => item.rarity) });
+    if (itemsDropped.length > 0) reportTrial({ type: 'items-found', rarities: itemsDropped.map((item) => item.rarity) });
     reportTrial({ type: 'state-changed', habits: habitStore.habits });
+    refreshMark();
 
-    return { itemsDropped: defeatResult.itemsDropped, droppedBy: PERSONALITY_NAME[slain.personality] };
+    const droppedBy = slain.dungeon ? dungeonDef(slain.dungeon.id).bosses[slain.dungeon.slot].name : PERSONALITY_NAME[slain.personality];
+    return { itemsDropped, droppedBy };
+  }
+
+  /**
+   * Keeps the Toll mark in step (see toll.ts): today's habit is picked once a
+   * fired Toll or the worn Drowned Bell marks, and the marks go once nothing
+   * does. Run after every blow, boss swap, gear change and day turn.
+   */
+  function refreshMark(now: Date = debugClockStore.now()): void {
+    const boss = bossStore.boss;
+    const marked = clearMarksIfUnsourced(ensureMark(characterStore.character, boss, habitStore.habits, now, rng), boss);
+    if (marked !== characterStore.character) characterStore.setCharacter(marked);
   }
 
   /**
@@ -468,7 +502,7 @@ export function useCombatActions() {
    *
    * Returns whether the hero fell.
    */
-  function applyPenalty(habitId: string, stampPeriodKey?: string, fromRecap = false): boolean {
+  function applyPenalty(habitId: string, stampPeriodKey?: string, fromRecap = false, markDayKey?: string): boolean {
     const habit = habitStore.habits.find((h) => h.id === habitId);
     if (!habit) return false;
 
@@ -476,7 +510,9 @@ export function useCombatActions() {
     const bossBefore = bossStore.boss;
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
     const hitCountDayKey = fromRecap ? addDaysToDayKey(currentDayKey, -1) : undefined;
-    const result = missHabit(characterStore.character, habit, bossBefore, currentDayKey, rng, hitCountDayKey);
+    // Toll's 2x on the marked habit of the day this miss belongs to.
+    const markFactor = markFactors(characterStore.character, bossBefore, habit.id, markDayKey ?? hitCountDayKey ?? currentDayKey).taken;
+    const result = missHabit(characterStore.character, habit, bossBefore, currentDayKey, rng, hitCountDayKey, markFactor);
 
     const updatedHabit: Habit = stampPeriodKey
       ? { ...result.updatedHabit, lastCompletedPeriodKey: stampPeriodKey, lastCheckedPeriodKey: stampPeriodKey }
@@ -537,8 +573,8 @@ export function useCombatActions() {
    * was never an active tap, so completion status for the period stays
    * untouched (`lastCheckedPeriodKey` is stamped separately by the gate).
    */
-  function checkMissedHabit(habitId: string): void {
-    applyPenalty(habitId, undefined, true);
+  function checkMissedHabit(habitId: string, dayKey?: string): void {
+    applyPenalty(habitId, undefined, true, dayKey);
   }
 
   /**
@@ -546,8 +582,8 @@ export function useCombatActions() {
    * habit counterpart to `checkMissedHabit`, called the same way from
    * `useMissedSkillsGate.acknowledge()`.
    */
-  function checkAvoidedHabit(habitId: string): RewardResult {
-    const result = applyReward(habitId);
+  function checkAvoidedHabit(habitId: string, dayKey?: string): RewardResult {
+    const result = applyReward(habitId, undefined, { markDayKey: dayKey ?? addDaysToDayKey(dailyPeriodKey(debugClockStore.now()), -1) });
     if (habitStore.habits.find((h) => h.id === habitId)?.isBad) reportTrial({ type: 'bad-resisted' });
     return result;
   }
@@ -701,7 +737,12 @@ export function useCombatActions() {
    */
   function restart(): void {
     const toll = deathToll(characterStore.character);
-    const deathResult = characterStore.resolvePlayerDeathIfDead(bossStore.boss, rng);
+    // A fall in a dungeon ends the run: the setback, then the waiting road boss as it was (see resolveDungeonDeath).
+    const fallen = characterStore.character;
+    const deathResult = fallen.dungeonRun && Math.round(fallen.currentHealth) <= 0
+      ? { ...resolveDungeonDeath(fallen, rng), died: true }
+      : characterStore.resolvePlayerDeathIfDead(bossStore.boss, rng);
+    if (fallen.dungeonRun && deathResult.died) characterStore.setCharacter(deathResult.character);
     if (deathResult.died) {
       bossStore.setBoss(deathResult.boss);
       activityLogStore.addEntry({ kind: 'fell', levels: toll.levels, gold: toll.gold, ...(deathResult.lostItem && { itemName: deathResult.lostItem.name }) });
@@ -710,6 +751,7 @@ export function useCombatActions() {
       clearCelebration();
       clearLevelUp();
       clearBossSkills();
+      refreshMark();
     }
     dismissDeathScreen();
   }
@@ -855,6 +897,7 @@ export function useCombatActions() {
     characterStore.setCharacter(result.character);
     bossStore.setBoss(result.boss);
     clearBossSkills();
+    refreshMark();
     return true;
   }
 
@@ -865,6 +908,7 @@ export function useCombatActions() {
     characterStore.setCharacter(result.character);
     bossStore.setBoss(result.boss);
     clearBossSkills();
+    refreshMark();
   }
 
   /** The clear screen's Return: closes it (the road boss is already back on the stage). */
@@ -877,6 +921,7 @@ export function useCombatActions() {
     leaveDungeon,
     pendingClear,
     returnFromClear,
+    refreshMark,
     checkOffHabit,
     checkMissedHabit,
     checkAvoidedHabit,

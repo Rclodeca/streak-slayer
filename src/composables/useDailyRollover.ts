@@ -24,7 +24,7 @@
 // Periods a skill's streak freeze covered are passed over the same way. If
 // it only rested since, there's nothing to resolve and it's just stamped.
 
-import { applyDailyRegen, dailyPeriodKey, daysBetweenDayKeys, isDueOn, periodKeyFor } from '../game-engine';
+import { applyDailyRegen, dailyPeriodKey, daysBetweenDayKeys, isDueOn, periodKeyFor, weekDayKeys } from '../game-engine';
 import type { Habit } from '../game-engine';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
@@ -90,11 +90,13 @@ export function useDailyRollover(now: Date = new Date()): void {
     const resolved = periodToResolve(habit, now);
     if (resolved !== undefined && habit.lastCompletedPeriodKey !== resolved.key) {
       // Not completed in the preceding period: a miss for a good habit, but
-      // the win condition (avoided) for a bad one.
+      // the win condition (avoided) for a bad one. `dayKey` is the day it
+      // belongs to, for its Toll mark: a daily's own day, a weekly's last day.
+      const dayKey = habit.period === 'daily' ? resolved.key : weekDayKeys(new Date(now.getTime() - resolved.back * 7 * MS_PER_DAY)).at(-1)!;
       if (habit.isBad) {
-        queueReward(habit, currentPeriodKey);
+        queueReward(habit, currentPeriodKey, dayKey);
       } else {
-        queueMiss(habit, currentPeriodKey);
+        queueMiss(habit, currentPeriodKey, dayKey);
       }
       continue; // stamping deferred until the outcome is acknowledged
     }
@@ -134,4 +136,6 @@ export function useDailyRollover(now: Date = new Date()): void {
   // queued, otherwise when the last popup's OK runs them (see
   // useMissedSkillsGate/useQuestMissGate acknowledge).
   if (!hasPending.value && !questMissesPending.value) combat.landDoom(todayKey);
+  // Today's Toll mark, while a fired Toll or the Drowned Bell marks.
+  combat.refreshMark(now);
 }

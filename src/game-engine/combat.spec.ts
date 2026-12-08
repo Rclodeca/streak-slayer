@@ -1786,3 +1786,29 @@ describe('boss skill effects in combat', () => {
     expect(missHabit(makeCharacter({ currentHealth: 1000 }), makeHabit(), boss, '2026-01-03', forcePhysicalNoCrit).boss.health).toBe(500);
   });
 });
+
+describe('the Toll mark in combat', () => {
+  it('a marked check deals twice', () => {
+    const boss = makeBoss({ maxHealth: 100000, health: 100000 });
+    const habit = makeHabit();
+    const plain = completeHabit(makeCharacter(), habit, [habit], boss, DAY_KEY, noCritRng, { markFactor: 1 });
+    const marked = completeHabit(makeCharacter(), habit, [habit], boss, DAY_KEY, noCritRng, { markFactor: 2 });
+    expect(marked.damageDealt).toBeCloseTo(plain.damageDealt! * 2);
+  });
+
+  it('a marked healing check heals twice', () => {
+    const habit = makeHabit({ damageType: 'healing' });
+    const hurt = makeCharacter({ currentHealth: 1 });
+    const plain = completeHabit(hurt, habit, [habit], makeBoss(), DAY_KEY, noCritRng);
+    const marked = completeHabit(hurt, habit, [habit], makeBoss(), DAY_KEY, noCritRng, { markFactor: 2 });
+    expect(marked.character.currentHealth - 1).toBeCloseTo((plain.character.currentHealth - 1) * 2);
+  });
+
+  it('a marked miss hits twice', () => {
+    const hero = makeCharacter({ currentHealth: 50 });
+    const habit = makeHabit();
+    const plain = missHabit(hero, habit, makeBoss(), DAY_KEY, noCritRng);
+    const marked = missHabit(hero, habit, makeBoss(), DAY_KEY, noCritRng, undefined, 2);
+    expect(50 - marked.character.currentHealth).toBeCloseTo((50 - plain.character.currentHealth) * 2);
+  });
+});

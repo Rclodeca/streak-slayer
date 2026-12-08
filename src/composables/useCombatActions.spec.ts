@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, generateBoss, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, bossGold, dungeonDef, generateBoss, makeDungeonBoss, markFor, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -566,7 +566,7 @@ describe('useCombatActions', () => {
     characterStore.character = { ...characterStore.character, currentHealth: 1 };
     bossStore.setBoss({ ...bossStore.boss, physicalAttack: 1000, magicAttack: 1000, index: 3, doomDueDayKey: today });
 
-    useMissedSkillsGate().queueMiss(habit, periodKeyFor('daily', useDebugClockStore().now()));
+    useMissedSkillsGate().queueMiss(habit, periodKeyFor('daily', useDebugClockStore().now()), addDaysToDayKey(dailyPeriodKey(useDebugClockStore().now()), -1));
     useQuestMissGate().queueMiss(quest);
     useMissedSkillsGate().acknowledge();
     expect(useDeathScreen().isDead.value).toBe(true);
@@ -1602,6 +1602,90 @@ describe('useCombatActions', () => {
       expect(bossStore.boss.dungeon).toBeUndefined();
       expect(bossStore.boss.index).toBe(road.index);
       expect(bossStore.boss.health).toBeCloseTo(road.health);
+    });
+
+    /** Puts the run at boss `slot`, one HP from death, with a good daily to land the blow. */
+    function atSlot(slot: number) {
+      const { characterStore, bossStore, accountStore } = onRoad();
+      const { enterDungeon } = useCombatActions();
+      enterDungeon('crypt');
+      const run = characterStore.character.dungeonRun!;
+      characterStore.setCharacter({ ...characterStore.character, dungeonRun: { ...run, slot } });
+      const boss = makeDungeonBoss(dungeonDef('crypt'), slot, run.start + slot, bossNumber(run.waiting) + slot, createRng(8), 100);
+      bossStore.setBoss({ ...boss, health: 1, skills: [] });
+      const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng());
+      useHabitStore().updateHabit({ ...habit, damageType: 'physical' });
+      return { characterStore, bossStore, accountStore, habit, run };
+    }
+
+    it('a dungeon kill pays dungeon gold, queues bonus items and moves the run', () => {
+      const { characterStore, bossStore, habit, run } = atSlot(4);
+      const index = bossStore.boss.index;
+      const result = useCombatActions().checkOffHabit(habit.id);
+      expect(result.itemsDropped.some((item) => item.rarity === 'epic')).toBe(true);
+      expect(characterStore.character.dungeonRun?.slot).toBe(5);
+      expect(bossStore.boss.dungeon).toEqual({ id: 'crypt', slot: 5 });
+      expect(bossStore.boss.index).toBe(run.start + 5);
+      const logged = useActivityLogStore().entries.find((e) => e.kind === 'boss-defeated');
+      expect(logged && 'gold' in logged && logged.gold).toBe(2 * bossGold(index));
+    });
+
+    it('the clearing kill sets pendingClear and returns the road boss', () => {
+      const { characterStore, bossStore, accountStore, habit, run } = atSlot(5);
+      const { checkOffHabit, pendingClear } = useCombatActions();
+      const result = checkOffHabit(habit.id);
+      expect(pendingClear.value).toBe('crypt');
+      expect(characterStore.character.dungeonRun).toBeUndefined();
+      expect(bossStore.boss.dungeon).toBeUndefined();
+      expect(bossStore.boss.index).toBe(run.start + 6);
+      expect(result.itemsDropped.map((item) => item.id)).toContain('drowned-bell');
+      expect(accountStore.account.ownedSkinIds).toContain('arena-drowned-crypt');
+      expect(accountStore.account.wornSkins?.arena).toBe('arena-drowned-crypt');
+      pendingClear.value = null;
+    });
+
+    it('Rise again in a dungeon uses resolveDungeonDeath', () => {
+      const { characterStore, bossStore, run } = atSlot(2);
+      characterStore.setCharacter({ ...characterStore.character, currentHealth: 0 });
+      useCombatActions().restart();
+      expect(characterStore.character.dungeonRun).toBeUndefined();
+      expect(bossStore.boss.dungeon).toBeUndefined();
+      expect(bossStore.boss.index).toBe(run.start + 2);
+      expect(bossStore.boss.health / bossStore.boss.maxHealth).toBeCloseTo(run.waiting.health / run.waiting.maxHealth);
+    });
+
+    it('recap miss of a marked habit hits twice', () => {
+      const characterStore = useCharacterStore();
+      const bossStore = useBossStore();
+      const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng());
+      const today = dailyPeriodKey(useDebugClockStore().now());
+      const yesterday = addDaysToDayKey(today, -1);
+      const boss = { ...generateBoss(23, createRng(5)), physicalAttack: 30, magicAttack: 30, lifestealPct: 0, skills: [{ at: 0.75 as const, skill: 'toll' as const, spent: true as const, fired: true as const }] };
+      const hero = { ...characterStore.character, heroPending: false, level: 30, currentHealth: 5000, starterStats: { ...characterStore.character.starterStats, health: 5000 } };
+      const lost = (marks?: { dayKey: string; habitId: string }[]) => {
+        characterStore.setCharacter({ ...hero, ...(marks && { marks }) });
+        bossStore.setBoss(boss);
+        useCombatActions().checkMissedHabit(habit.id, yesterday);
+        return 5000 - characterStore.character.currentHealth;
+      };
+      const plain = lost();
+      expect(plain).toBeGreaterThan(0);
+      expect(lost([{ dayKey: yesterday, habitId: habit.id }])).toBeCloseTo(plain * 2);
+      expect(lost([{ dayKey: today, habitId: habit.id }])).toBeCloseTo(plain);
+    });
+
+    it('a check that fires Toll marks a habit today', () => {
+      const characterStore = useCharacterStore();
+      const bossStore = useBossStore();
+      characterStore.setCharacter({ ...characterStore.character, heroPending: false });
+      const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng());
+      useHabitStore().addHabit('Walk', 'daily', 'medium', false, createRng());
+      useHabitStore().updateHabit({ ...habit, damageType: 'trueDamage' });
+      const boss = generateBoss(23, createRng(5));
+      bossStore.setBoss({ ...boss, health: boss.maxHealth * 0.75 + 0.5, skills: [{ at: 0.75, skill: 'toll' }] });
+      useCombatActions().checkOffHabit(habit.id);
+      expect(bossStore.boss.skills?.[0].fired).toBe(true);
+      expect(markFor(characterStore.character, dailyPeriodKey(useDebugClockStore().now()))).toBeDefined();
     });
 
     it('returnFromClear clears pendingClear', () => {

@@ -118,7 +118,7 @@ describe('DeathScreen', () => {
 
   it('waits while the daily update is still to land, then opens', async () => {
     const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng(9));
-    useMissedSkillsGate().queueMiss(habit, '2026-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2026-01-02', '2026-01-01');
     mountWith([]);
     await nextTick();
     expect(document.querySelector('.death-layer')).toBeNull();

@@ -48,6 +48,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useStageFocused } from '../../composables/useStageFocused';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
+import { useCombatActions } from '../../composables/useCombatActions';
 import { useDevToolsStore } from '../../store/devToolsStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { useTabStore } from '../../store/tabStore';
@@ -114,6 +115,12 @@ const cornerRoom = computed(
     (tabStore.tab === 'hero' || tabStore.tab === 'talents' || tabStore.tab === 'shop' || !stageFocused.value),
 );
 const trialsInMenu = computed(() => !isPhone.value || !cornerRoom.value);
+// The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
+const { refreshMark } = useCombatActions();
+watch(
+  () => characterStore.character.equippedItemIds,
+  () => refreshMark(),
+);
 const scrollBody = ref<HTMLElement | null>(null);
 watch(
   () => tabStore.tab,

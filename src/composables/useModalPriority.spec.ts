@@ -63,7 +63,7 @@ describe('useModalPriority', () => {
     it('is false while a habit miss is pending', () => {
       showReveal();
       const habit = useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
-      useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+      useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
       expect(useModalPriority().enchantRevealVisible.value).toBe(false);
     });
 
@@ -133,7 +133,7 @@ describe('useModalPriority', () => {
       const habitStore = useHabitStore();
       const questStore = useQuestStore();
       const habit = habitStore.addHabit('Meditate', 'daily', 'medium', false, createRng());
-      useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+      useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
       const quest = questStore.addQuest('Clean garage', 'medium', '2026-01-01');
       useQuestMissGate().queueMiss(quest);
 
@@ -224,7 +224,7 @@ describe('useModalPriority', () => {
     it('is false while a habit miss is pending', () => {
       useBossSkillCard().showBossSkill({ skill: 'rend', outcome: 'landed', amount: 12 });
       const habit = useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
-      useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+      useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
       expect(useModalPriority().bossSkillVisible.value).toBe(false);
     });
 

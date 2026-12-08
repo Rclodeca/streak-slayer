@@ -2,8 +2,11 @@
 
 import { enableAutoUnmount, shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
+import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCharacterStore } from '../../store/characterStore';
+import { useHabitStore } from '../../store/habitStore';
+import { createRng } from '../../game-engine';
 import { useFocusModeStore } from '../../store/focusModeStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { useTabStore } from '../../store/tabStore';
@@ -263,4 +266,15 @@ describe('AppShell', () => {
       expect(logPopup().find('activity-log-stub').attributes('bare')).toBe('true');
     });
   });
+
+  it('putting on the Drowned Bell marks a habit for today', async () => {
+    const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng());
+    shallowMount(AppShell);
+    const characterStore = useCharacterStore();
+    characterStore.setCharacter({ ...characterStore.character, ownedItemIds: [...characterStore.character.ownedItemIds, 'drowned-bell'] });
+    characterStore.equipItem('drowned-bell');
+    await nextTick();
+    expect(characterStore.character.marks?.[0].habitId).toBe(habit.id);
+  });
+
 });

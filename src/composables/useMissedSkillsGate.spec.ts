@@ -35,12 +35,12 @@ describe('useMissedSkillsGate', () => {
   it('queueMiss adds a pending penalty entry visible from a separate call', () => {
     const habit = useHabitStore().addHabit('Meditate', 'daily', 'medium', false, createRng());
 
-    useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
 
     const { misses, rewards, hasPending } = useMissedSkillsGate();
     expect(hasPending.value).toBe(true);
     expect(misses.value).toEqual([
-      { habitId: habit.id, habitName: 'Meditate', difficulty: 'medium', period: 'daily', periodKeyToStamp: '2024-01-02', outcome: 'penalty' },
+      { habitId: habit.id, habitName: 'Meditate', difficulty: 'medium', period: 'daily', periodKeyToStamp: '2024-01-02', dayKey: '2024-01-01', outcome: 'penalty' },
     ]);
     expect(rewards.value).toEqual([]);
   });
@@ -48,12 +48,12 @@ describe('useMissedSkillsGate', () => {
   it('queueReward adds a pending reward entry visible from a separate call', () => {
     const habit = useHabitStore().addHabit('Skip dessert', 'daily', 'medium', true, createRng());
 
-    useMissedSkillsGate().queueReward(habit, '2024-01-02');
+    useMissedSkillsGate().queueReward(habit, '2024-01-02', '2024-01-01');
 
     const { misses, rewards, hasPending } = useMissedSkillsGate();
     expect(hasPending.value).toBe(true);
     expect(rewards.value).toEqual([
-      { habitId: habit.id, habitName: 'Skip dessert', difficulty: 'medium', period: 'daily', periodKeyToStamp: '2024-01-02', outcome: 'reward' },
+      { habitId: habit.id, habitName: 'Skip dessert', difficulty: 'medium', period: 'daily', periodKeyToStamp: '2024-01-02', dayKey: '2024-01-01', outcome: 'reward' },
     ]);
     expect(misses.value).toEqual([]);
   });
@@ -66,7 +66,7 @@ describe('useMissedSkillsGate', () => {
     const habit = habitStore.addHabit('Meditate', 'daily', 'medium', false, createRng());
     const healthBefore = characterStore.character.currentHealth;
 
-    useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
     useMissedSkillsGate().acknowledge();
 
     const updatedHabit = habitStore.habits.find((h) => h.id === habit.id);
@@ -90,7 +90,7 @@ describe('useMissedSkillsGate', () => {
     bossStore.setBoss({ ...bossStore.boss, health: 1_000_000 });
     const bossHealthBefore = bossStore.boss.health;
 
-    useMissedSkillsGate().queueReward(habit, '2024-01-02');
+    useMissedSkillsGate().queueReward(habit, '2024-01-02', '2024-01-01');
     useMissedSkillsGate().acknowledge();
 
     const updatedHabit = habitStore.habits.find((h) => h.id === habit.id);
@@ -112,7 +112,7 @@ describe('useMissedSkillsGate', () => {
     const bossHealthBefore = bossStore.boss.health;
 
     const { queueMiss, toggleOverride, acknowledge } = useMissedSkillsGate();
-    queueMiss(habit, '2024-01-02');
+    queueMiss(habit, '2024-01-02', '2024-01-01');
     toggleOverride(habit.id); // "I actually did this" — flip penalty -> reward
     acknowledge();
 
@@ -138,7 +138,7 @@ describe('useMissedSkillsGate', () => {
     const bossHealthBefore = bossStore.boss.health;
 
     const { queueReward, toggleOverride, acknowledge } = useMissedSkillsGate();
-    queueReward(habit, '2024-01-02');
+    queueReward(habit, '2024-01-02', '2024-01-01');
     toggleOverride(habit.id); // "I actually did this" — flip reward -> penalty
     acknowledge();
 
@@ -157,7 +157,7 @@ describe('useMissedSkillsGate', () => {
     const habit = habitStore.addHabit('Meditate', 'daily', 'medium', false, createRng());
     const { queueMiss, isOverridden, toggleOverride, acknowledge } = useMissedSkillsGate();
 
-    queueMiss(habit, '2024-01-02');
+    queueMiss(habit, '2024-01-02', '2024-01-01');
     expect(isOverridden(habit.id)).toBe(false);
     toggleOverride(habit.id);
     expect(isOverridden(habit.id)).toBe(true);
@@ -194,8 +194,8 @@ describe('useMissedSkillsGate', () => {
     const { bible, floss } = setUpLethalMissAndFullHeal();
 
     const { queueMiss, toggleOverride, acknowledge } = useMissedSkillsGate();
-    queueMiss(bible, '2024-01-02'); // queued first, but a penalty
-    queueMiss(floss, '2024-01-02');
+    queueMiss(bible, '2024-01-02', '2024-01-01'); // queued first, but a penalty
+    queueMiss(floss, '2024-01-02', '2024-01-01');
     toggleOverride(floss.id); // "I did this" — the heal is a reward
     acknowledge();
 
@@ -208,8 +208,8 @@ describe('useMissedSkillsGate', () => {
     const { bible, floss } = setUpLethalMissAndFullHeal();
 
     const { queueMiss, toggleOverride, acknowledge } = useMissedSkillsGate();
-    queueMiss(bible, '2024-01-02');
-    queueMiss(floss, '2024-01-02');
+    queueMiss(bible, '2024-01-02', '2024-01-01');
+    queueMiss(floss, '2024-01-02', '2024-01-01');
     toggleOverride(floss.id);
     acknowledge();
 
@@ -225,7 +225,7 @@ describe('useMissedSkillsGate', () => {
     characterStore.setCharacter({ ...characterStore.character, currentHealth: 1000 });
     bossStore.setBoss({ ...bossStore.boss, doomDueDayKey: dailyPeriodKey(new Date()) });
 
-    useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
     useMissedSkillsGate().acknowledge();
 
     const entries = useActivityLogStore().entries;
@@ -244,7 +244,7 @@ describe('useMissedSkillsGate', () => {
     bossStore.setBoss({ ...bossStore.boss, health: 1, doomDueDayKey: dailyPeriodKey(new Date()) });
     const slainIndex = bossStore.boss.index;
 
-    useMissedSkillsGate().queueReward(habit, '2024-01-02');
+    useMissedSkillsGate().queueReward(habit, '2024-01-02', '2024-01-01');
     useMissedSkillsGate().acknowledge();
 
     expect(bossStore.boss.index).toBe(slainIndex + 1);
@@ -261,7 +261,7 @@ describe('useMissedSkillsGate', () => {
     characterStore.setCharacter({ ...characterStore.character, currentHealth: 1000 });
     bossStore.setBoss({ ...bossStore.boss, doomDueDayKey: dailyPeriodKey(new Date()) });
 
-    useMissedSkillsGate().queueMiss(habit, '2024-01-02');
+    useMissedSkillsGate().queueMiss(habit, '2024-01-02', '2024-01-01');
     useQuestMissGate().queueMiss(quest);
     useMissedSkillsGate().acknowledge();
 

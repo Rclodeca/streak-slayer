@@ -225,7 +225,7 @@ export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';
 export { migrateShopGates, SHOP_GATES, shopGateOpen, shopGatePending, unlockShopGates } from './shopUnlocks';
 export type { ShopGate } from './shopUnlocks';
-export { CATALOG_ALL, DEATH_SETBACK, DUNGEON_GEMS, FREEZE, GOLD_POUCHES, ITEM_PRICES, LOGIN_BONUS, PIN_CAP, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, RESTOCK_GOLD, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseSet, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold } from './constants/economy';
+export { bossGold, CATALOG_ALL, DEATH_SETBACK, DUNGEON_GEMS, FREEZE, GOLD_POUCHES, ITEM_PRICES, LOGIN_BONUS, PIN_CAP, PRESTIGE_GEMS, RESTOCK_CAP, RESTOCK_GEMS, RESTOCK_GOLD, REVIVE_GEMS, SKIN_PRICES, STARTING_GEMS, STARTING_GOLD, WEEKLY_STOCK, catalogPrice, dealPrice, pouchGold, purseSet, sellPrice, servicePrice, slotPrice, prestigeGold, talentRankGold, tonicPrice, trialGold } from './constants/economy';
 export type { PouchSize, StockBand, StockCount, StockRules } from './constants/economy';
 
 export { buyCatalog, buyWeekly, canPinMore, catalogEntries, catalogState, drawStock, pinWare, restockState, restockWeek, sellItem, stockBand, stockWeek, weekDaysLeft, weeklyPrice, weeklyState } from './shop';

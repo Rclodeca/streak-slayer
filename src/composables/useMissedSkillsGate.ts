@@ -38,6 +38,8 @@ interface PendingOutcome {
   difficulty: Difficulty;
   period: Period;
   periodKeyToStamp: string;
+  // The day the outcome belongs to, whose Toll mark it reads (see toll.ts).
+  dayKey: string;
   outcome: 'penalty' | 'reward';
 }
 
@@ -46,7 +48,7 @@ const overridden = ref<Set<string>>(new Set());
 
 export function useMissedSkillsGate() {
   const habitStore = useHabitStore();
-  const { checkMissedHabit, checkAvoidedHabit, landDoom } = useCombatActions();
+  const { checkMissedHabit, checkAvoidedHabit, landDoom, refreshMark } = useCombatActions();
   const { enqueueDrops } = useItemDropQueue();
   const { hasPending: questMissesPending } = useQuestMissGate();
 
@@ -72,8 +74,8 @@ export function useMissedSkillsGate() {
     return pending.value.some((item) => item.habitId === habitId);
   }
 
-  /** Records a good-habit miss for `habit`, stamping `periodKeyToStamp` once acknowledged. */
-  function queueMiss(habit: Habit, periodKeyToStamp: string) {
+  /** Records a good-habit miss for `habit` on `dayKey`, stamping `periodKeyToStamp` once acknowledged. */
+  function queueMiss(habit: Habit, periodKeyToStamp: string, dayKey: string) {
     if (isPending(habit.id)) return;
     pending.value.push({
       habitId: habit.id,
@@ -81,12 +83,13 @@ export function useMissedSkillsGate() {
       difficulty: habit.difficulty,
       period: habit.period,
       periodKeyToStamp,
+      dayKey,
       outcome: 'penalty',
     });
   }
 
-  /** Records a bad-habit avoidance reward for `habit`, stamping `periodKeyToStamp` once acknowledged. */
-  function queueReward(habit: Habit, periodKeyToStamp: string) {
+  /** Records a bad-habit avoidance reward for `habit` on `dayKey`, stamping `periodKeyToStamp` once acknowledged. */
+  function queueReward(habit: Habit, periodKeyToStamp: string, dayKey: string) {
     if (isPending(habit.id)) return;
     pending.value.push({
       habitId: habit.id,
@@ -94,6 +97,7 @@ export function useMissedSkillsGate() {
       difficulty: habit.difficulty,
       period: habit.period,
       periodKeyToStamp,
+      dayKey,
       outcome: 'reward',
     });
   }
@@ -127,9 +131,9 @@ export function useMissedSkillsGate() {
 
     for (const { item, effectiveOutcome } of rewardsFirst) {
       if (effectiveOutcome === 'penalty') {
-        checkMissedHabit(item.habitId);
+        checkMissedHabit(item.habitId, item.dayKey);
       } else {
-        const result = checkAvoidedHabit(item.habitId);
+        const result = checkAvoidedHabit(item.habitId, item.dayKey);
         if (result.itemsDropped.length > 0) enqueueDrops(result.itemsDropped, result.droppedBy);
       }
       const habit = habitStore.habits.find((h) => h.id === item.habitId);
@@ -143,6 +147,7 @@ export function useMissedSkillsGate() {
     // they kill takes its Doom with it). A missed quest still queued lands
     // first too: its popup (next by priority) lands the Doom instead.
     if (!questMissesPending.value) landDoom();
+    refreshMark();
   }
 
   return { misses, rewards, hasPending, queueMiss, queueReward, isOverridden, toggleOverride, acknowledge };
