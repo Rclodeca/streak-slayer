@@ -52,11 +52,11 @@ describe('DungeonSheet', () => {
     expect(text('.dungeon-leave')).toBe('Leave the dungeon');
   });
 
-  it('the sheet is only as tall as what it holds, with Leave pinned at its foot', async () => {
+  it('the sheet is only as tall as what it holds, up to the tall height so it never scrolls, with Leave pinned at its foot', async () => {
     mount(DungeonSheet, { props: { modelValue: true } });
     await nextTick();
     expect(document.body.querySelector('.modal-content')?.classList.contains('fit')).toBe(true);
-    expect(document.body.querySelector('.modal-content')?.classList.contains('tall')).toBe(false);
+    expect(document.body.querySelector('.modal-content')?.classList.contains('tall')).toBe(true);
     expect(text('.modal-footer .dungeon-leave')).toBe('Leave the dungeon');
   });
 

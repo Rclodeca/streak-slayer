@@ -42,7 +42,7 @@ function leave() {
 </script>
 
 <template>
-  <Modal v-if="run && def" :model-value="modelValue" :title="def.name" sheet fit @update:model-value="(open) => !open && close()">
+  <Modal v-if="run && def" :model-value="modelValue" :title="def.name" sheet fit tall @update:model-value="(open) => !open && close()">
     <div class="dungeon-sheet">
       <p class="sheet-count">{{ run.slot + 1 }}/{{ def.bosses.length }}</p>
       <DungeonLedger :def="def" ctx="sheet" :current="run.slot" :start="run.start" :first-beaten="beatenBefore" :skin-owned="skinOwned" />
