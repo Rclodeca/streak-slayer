@@ -132,6 +132,16 @@ export function dungeonBought(account: Account, id: DungeonId): boolean {
   return progressOf(account, id).bought === true;
 }
 
+/** The dungeon keys the account holds. */
+export function dungeonKeys(account: Account): number {
+  return account.keys ?? 0;
+}
+
+/** The account holding `keys` more dungeon keys. */
+export function addDungeonKeys(account: Account, keys: number): Account {
+  return { ...account, keys: dungeonKeys(account) + keys };
+}
+
 /** The base health a boss at `power` sizes its attack against, for this hero (see bossAttackAnchorHealth). */
 function anchorFor(character: Character, power: number): number {
   return bossAttackAnchorHealth(power, character.starterStats.health, character.level);
@@ -150,15 +160,16 @@ export function dungeonGold(account: Account, boss: Boss): number {
 }
 
 /**
- * Goes into a dungeon: buys it first when it isn't bought (DUNGEON_GEMS), then
- * parks the road boss (its HP % and used skills kept) and brings boss I at the
- * road's counter. Null when a run is already on or the gems are short.
+ * Goes into a dungeon: opens it first when it isn't bought, with a held key or
+ * else DUNGEON_GEMS, then parks the road boss (its HP % and used skills kept)
+ * and brings boss I at the road's counter. Null when a run is already on or,
+ * with no key, the gems are short.
  */
 export function enterDungeon(character: Character, boss: Boss, account: Account, id: DungeonId, rng: Rng): { character: Character; boss: Boss; account: Account } | null {
   if (character.dungeonRun) return null;
   let paid = account;
   if (!dungeonBought(account, id)) {
-    const spent = spendGems(account, DUNGEON_GEMS);
+    const spent = dungeonKeys(account) > 0 ? addDungeonKeys(account, -1) : spendGems(account, DUNGEON_GEMS);
     if (!spent) return null;
     paid = withProgress(spent, id, { ...progressOf(spent, id), bought: true });
   }

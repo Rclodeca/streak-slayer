@@ -48,6 +48,9 @@ export interface Account {
   // (0-5) beaten at least once (their first kill pays 2x gold), and cleared.
   // Kept through every prestige. Missing = none.
   dungeons?: Partial<Record<DungeonId, { bought?: true; beaten?: number[]; cleared?: true }>>;
+  // Dungeon keys held: each opens one dungeon for good, used ahead of gems
+  // (see enterDungeon). Gifts only, never sold. Missing = 0.
+  keys?: number;
 }
 
 export function createAccount(): Account {

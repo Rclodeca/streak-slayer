@@ -6,7 +6,7 @@ import { rollBossSkills } from './bossSkills';
 import { createCharacter } from './character';
 import { bossGold } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
-import { dungeonBossName, dungeonDef, dungeonGold, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+import { addDungeonKeys, dungeonBossName, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 import { createRng } from './rng';
 import type { Boss, Character } from './types';
 
@@ -130,6 +130,26 @@ describe('the run lifecycle', () => {
     expect(again.account.gems).toBe(50);
     expect(enterDungeon(inside.character, inside.boss, inside.account, 'crypt', createRng(1))).toBeNull();
     expect(enterDungeon(s.character, s.boss, { ...s.account, gems: 150 }, 'crypt', createRng(1))).toBeNull();
+  });
+
+  it('a held key opens a dungeon in place of gems, and only an unbought one', () => {
+    const s = start(250);
+    expect(dungeonKeys(s.account)).toBe(0);
+    const keyed = { ...s, account: addDungeonKeys(s.account, 1) };
+    expect(dungeonKeys(keyed.account)).toBe(1);
+    const inside = enter(keyed);
+    expect(dungeonKeys(inside.account)).toBe(0);
+    expect(inside.account.gems).toBe(250);
+    expect(inside.account.dungeons?.crypt?.bought).toBe(true);
+
+    // Bought already: a key held is kept.
+    const left = leaveDungeon(inside.character);
+    const again = enter({ character: left.character, boss: left.boss, account: addDungeonKeys(inside.account, 1) });
+    expect(dungeonKeys(again.account)).toBe(1);
+
+    // A key opens it with no gems at all.
+    const broke = { ...start(0), account: addDungeonKeys(start(0).account, 1) };
+    expect(enter(broke).account.dungeons?.crypt?.bought).toBe(true);
   });
 
   it('first-time gold is paid once per slot across runs', () => {
