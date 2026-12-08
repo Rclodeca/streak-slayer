@@ -55,7 +55,7 @@ Normal play is one long road of bosses that only grow bigger numbers. A dungeon 
 **Death**
 - The mock's "Fallen" screen, with the death screen's "Rising again costs" card.
 - "Revive at half HP ◆30" (midnight) keeps the player in the dungeon.
-- "Rise again" (stone) ends the dungeon and sends the player straight back to the waiting boss, as it was (rescaled to the counter, keeping its HP %). The player loses a level and a random equipped item, as in a normal death. Unlike a road death, the boss isn't replaced and there's no boss-power setback. **(my call)** No gold is lost, since the user named only the level and the item; the fall card shows the level and item only.
+- "Rise again" (stone) ends the dungeon and sends the player straight back to the waiting boss, as it was (rescaled to the counter, keeping its HP %). The player loses a level, a random equipped item and the gold share, as in a normal death (`DEATH_SETBACK`). Unlike a road death, the boss isn't replaced and there's no boss-power setback.
 
 **Clear**
 - Killing boss VI shows "Dungeon cleared": the ledger, the Clear rewards card, then silver "Return", which fades back to the road.
@@ -70,7 +70,7 @@ Normal play is one long road of bosses that only grow bigger numbers. A dungeon 
 - The 2× is never explained on screen. The enter screen simply shows what each boss will pay, so bosses already beaten show 1×.
 
 **Once only**
-- **Boss V**, the first time it dies, drops a guaranteed epic, unnamed on screen. It's an epic the player doesn't own or hold. **(my call)** If they already have every epic, it drops nothing.
+- **Boss V**, the first time it dies, drops a guaranteed epic, unnamed on screen. It's an epic the player doesn't own or hold. There's always one: a hero holds at most 8 items, so they can't have every epic.
 - **Boss VI**, on the first clear, gives the dungeon's **exclusive arena skin**. The skin's art isn't shown before it's won.
 
 **The relic.** Boss VI drops the dungeon's relic, on any clear, but only if the player doesn't own or hold it. No duplicates. So a replay is a free way to get the relic back after it's lost, instead of buying it from the permanent shop. Relics never drop from normal bosses, and each dungeon's themed relic is first found only in that dungeon (economy rework). Once found, it joins the permanent shop like any found relic.
@@ -139,8 +139,14 @@ The usual blockers still apply (Aegis blocks Wounds, Omen Hourglass halves Doom,
 - The account and character stores: dungeons bought, and per dungeon which bosses have been beaten and whether it's been cleared (account-level); the active run (which dungeon, which boss, the waiting boss).
 - New UI: the castle button, the dungeon list, the enter, clear and fall screens, the in-dungeon sheet, the stage marker. Reuse `DeathScreen.vue` for the fall.
 
-## 10. Left to the builder
+## 10. Still to decide (the user's)
+
+- **Boss III art:** The Weeping Abbot uses the old `hooded` sprite, which is the old online art. Replace it with new art.
+- **The Crypt's relic:** name, art and stats aren't final. The user may not like the bell theme. The effect (the Toll mark, 2×, no downside) stays.
+- **Names:** "Toll" is a placeholder.
+- **The Crypt's arena:** new art, plus its arena skin.
+
+## 11. Left to the builder
 
 - How the dungeon run and waiting boss are stored, and save conversion for old saves.
 - How the stage marker and the lit castle fit the current pinned stage and Focus strip.
-- The bell relic's stats, in line with other relics (they must be worth wearing on stats alone).

@@ -19,6 +19,11 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 - Skins: build more, set prices, the mythic skin, gold-bought skins
 - Dungeons system (and relic rework to match)
 - Dungeons catalog
+- Dungeons, the Drowned Crypt (design docs/superpowers/specs/2026-12-07-dungeons-design.md):
+  - Replace boss III's art (The Weeping Abbot still uses the old online `hooded` sprite)
+  - Finalize the Crypt relic: name, art and stats (the bell theme may not stay; the Toll-mark effect does)
+  - Name the Toll skill (placeholder)
+  - The Crypt's arena art and its arena skin
 - Hero unlock decision (deferred 2026-11-19): is Ranger free, unlocked by play, or paid; which couple of heroes are sold; what unique gameplay each has
 - Unlockable heroes: build, after the decision
 - Original art pass: mostly done, needs a review
