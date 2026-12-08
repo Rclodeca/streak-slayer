@@ -1407,13 +1407,14 @@ describe('useCombatActions', () => {
       expect(entryOf('feats')?.marks ?? []).toEqual([]);
     });
 
-    it("claiming pays the rung's gems, its gold at the current boss, and medium EXP, using no weekly slot, once", () => {
+    it("claiming pays the rung's gems, and its gold at the current boss, once, with no EXP", () => {
       const characterStore = useCharacterStore();
       const bossStore = useBossStore();
       take('bosses', { count: 1 });
       bossStore.setBoss({ ...bossStore.boss, index: 10 });
       characterStore.setCharacter({ ...characterStore.character, gold: 0, prestige: 2 });
       const questWeekBefore = characterStore.character.questWeek;
+      const expBefore = characterStore.character.exp;
       const { claimTrial } = useCombatActions();
 
       claimTrial('bosses');
@@ -1423,9 +1424,10 @@ describe('useCombatActions', () => {
       expect(useAccountStore().account.gems).toBe(STARTING_GEMS + 4);
       expect(characterStore.character.gold).toBe(trialGold(0.5, 10));
       expect(characterStore.character.questWeek).toBe(questWeekBefore);
+      expect(characterStore.character.exp).toBe(expBefore);
       const logged = useActivityLogStore().entries.filter((e) => e.kind === 'challenge-completed');
       expect(logged).toHaveLength(1);
-      expect(logged[0]).toMatchObject({ name: 'Bosses slain: Slay a boss', amount: questSlotExp(20, 'medium', 0), gems: 4, gold: trialGold(0.5, 10) });
+      expect(logged[0]).toMatchObject({ name: 'Bosses slain: Slay a boss', gems: 4, gold: trialGold(0.5, 10) });
       // The gain strip says what it paid; no note on top.
       expect(useToast().current.value).toBeNull();
     });

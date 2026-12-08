@@ -222,25 +222,16 @@ export function useCombatActions() {
   }
 
   /**
-   * Pays one trial rung: its gems, its gold (boss kills at the current boss and
-   * prestige, read now), and EXP as a medium quest at the current weekly slot,
-   * without using that slot up.
+   * Pays one trial rung: its gems and its gold (boss kills at the current boss
+   * and prestige, read now). No EXP.
    */
   function payTrialRung(setId: TrialSetId, rung: TrialRung): void {
     accountStore.addGems(rung.gems);
     const gold = trialGold(rung.goldKills ?? 0, bossStore.boss.index);
     if (gold > 0) characterStore.setCharacter({ ...characterStore.character, gold: characterGold(characterStore.character) + gold });
 
-    const before = characterStore.character;
-    const week = questWeekFor(before.questWeek, weeklyPeriodKey(debugClockStore.now()));
-    const amount = questRewardExp(before, 'medium', week.completed);
-    const { character } = addExpAndResolveLevelUps(before, amount, dailyPeriodKey(debugClockStore.now()));
-    logLevelUpIfAny(before, character);
-    characterStore.setCharacter(character);
-    handOutLevelRewards();
-
     const name = `${getTrialSet(setId).name}: ${rung.deed}`;
-    activityLogStore.addEntry({ kind: 'challenge-completed', name, amount, gems: rung.gems, ...(gold > 0 && { gold }) });
+    activityLogStore.addEntry({ kind: 'challenge-completed', name, gems: rung.gems, ...(gold > 0 && { gold }) });
   }
 
   /**
