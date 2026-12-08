@@ -3,8 +3,8 @@ import { DUNGEONS } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 
-// Wipes every dungeon's beaten and cleared marks (bought stays), and takes back
-// its relic and arena skin, to test a first clear again.
+// Wipes every dungeon's progress, bought too (so it must be paid for again),
+// and takes back its relic and arena skin, to test a first clear again.
 const accountStore = useAccountStore();
 const characterStore = useCharacterStore();
 
@@ -12,9 +12,8 @@ function reset() {
   const { account } = accountStore;
   const skinIds = DUNGEONS.map((def) => def.skinId);
   const relicIds = DUNGEONS.map((def) => def.relicId);
-  const dungeons = Object.fromEntries(Object.entries(account.dungeons ?? {}).map(([id, progress]) => [id, { ...(progress?.bought && { bought: true as const }) }]));
   const wornSkins = Object.fromEntries(Object.entries(account.wornSkins ?? {}).filter(([, id]) => !skinIds.includes(id!)));
-  accountStore.setAccount({ ...account, dungeons, ownedSkinIds: (account.ownedSkinIds ?? []).filter((id) => !skinIds.includes(id)), wornSkins });
+  accountStore.setAccount({ ...account, dungeons: {}, ownedSkinIds: (account.ownedSkinIds ?? []).filter((id) => !skinIds.includes(id)), wornSkins });
   relicIds.forEach((id) => characterStore.discardItem(id));
   const { character } = characterStore;
   characterStore.setCharacter({ ...character, earnedRelicIds: character.earnedRelicIds?.filter((id) => !relicIds.includes(id)) });
