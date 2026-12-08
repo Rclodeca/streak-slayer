@@ -23,6 +23,7 @@ import { useCombatActions } from './useCombatActions';
 import { setupAccountTracking } from '../store/plugins/accountTracking';
 import { getActivePinia } from 'pinia';
 import { useDeathScreen } from './useDeathScreen';
+import { useSkins } from './useSkins';
 import { useRetiredHero } from './useRetiredHero';
 import { useHoodedFigure } from './useHoodedFigure';
 import { useItemDropQueue } from './useItemDropQueue';
@@ -1645,15 +1646,27 @@ describe('useCombatActions', () => {
       const { characterStore, bossStore, accountStore, habit, run } = atSlot(5);
       const { checkOffHabit, pendingClear } = useCombatActions();
       const result = checkOffHabit(habit.id);
-      expect(pendingClear.value).toEqual({ id: 'crypt', start: run.start, beatenBefore: [] });
+      expect(pendingClear.value).toEqual({ id: 'crypt', start: run.start, beatenBefore: [], skinId: 'arena-drowned-crypt' });
       expect(characterStore.character.dungeonRun).toBeUndefined();
       expect(bossStore.boss.dungeon).toBeUndefined();
       expect(bossStore.boss.index).toBe(run.start + 6);
       expect(result.itemsDropped.map((item) => item.id)).toContain('drowned-bell');
       expect(result.droppedBy).toBe('Drowned King');
       expect(accountStore.account.ownedSkinIds).toContain('arena-drowned-crypt');
-      expect(accountStore.account.wornSkins?.arena).toBe('arena-drowned-crypt');
+      expect(accountStore.account.wornSkins?.arena).toBeUndefined();
       pendingClear.value = null;
+    });
+
+    it("the clear screen's Return shows the won arena on its reveal screen, offering Wear", () => {
+      const { habit } = atSlot(5);
+      const { checkOffHabit, pendingClear, returnFromClear } = useCombatActions();
+      checkOffHabit(habit.id);
+      expect(useSkins().bought.value).toBeNull();
+      returnFromClear();
+      expect(pendingClear.value).toBeNull();
+      expect(useSkins().bought.value?.id).toBe('arena-drowned-crypt');
+      expect(useSkins().offerWear.value).toBe(true);
+      useSkins().dismissBought();
     });
 
     it('Rise again in a dungeon uses resolveDungeonDeath', () => {

@@ -8,8 +8,10 @@ import { useSkins } from '../../composables/useSkins';
 // A look just bought, on its own screen (docs/mockups/spend-feedback.html, 1A): the
 // item reveal's (ItemBoughtReveal) rays, in the gems' colour, behind the look in a
 // big frame, with its name and Worn, until the player taps anywhere. It's worn at
-// once; its place plays it in when next on screen (useSkinUnveil). Mounted once in AppShell.
-const { bought, dismissBought } = useSkins();
+// once; its place plays it in when next on screen (useSkinUnveil). A look won (a
+// dungeon's arena) isn't worn yet: Wear puts it on, Onward leaves it in the wardrobe.
+// Mounted once in AppShell.
+const { bought, offerWear, wearShown, dismissBought } = useSkins();
 const { lookRevealVisible } = useModalPriority();
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -26,7 +28,7 @@ const kind = computed(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="lookRevealVisible && bought" class="bought-reveal" role="dialog" aria-modal="true" :aria-label="`${bought.name} bought`" @click="dismissBought">
+    <div v-if="lookRevealVisible && bought" class="bought-reveal" role="dialog" aria-modal="true" :aria-label="`${bought.name} ${offerWear ? 'won' : 'bought'}`" @click="dismissBought">
       <span class="rays" aria-hidden="true" />
       <span class="kicker">Yours</span>
       <span class="socket" :class="{ scene }">
@@ -34,8 +36,9 @@ const kind = computed(() => {
       </span>
       <strong class="name">{{ bought.name }}</strong>
       <span class="rarity">{{ kind }}</span>
-      <span class="worn"><UserRound :size="14" aria-hidden="true" />Worn</span>
-      <button type="button" class="onward primary-button" @click.stop="dismissBought">Onward</button>
+      <span v-if="!offerWear" class="worn"><UserRound :size="14" aria-hidden="true" />Worn</span>
+      <button v-if="offerWear" type="button" class="wear primary-button" @click.stop="wearShown"><UserRound :size="16" aria-hidden="true" />Wear</button>
+      <button type="button" class="onward" :class="offerWear ? 'cancel-button' : 'primary-button'" @click.stop="dismissBought">Onward</button>
     </div>
   </Teleport>
 </template>
@@ -149,12 +152,25 @@ const kind = computed(() => {
   animation: rise 0.4s 0.45s both;
 }
 
-.onward {
+.onward,
+.wear {
   position: relative;
   width: 200px;
   min-height: 48px;
   margin-top: 18px;
   animation: rise 0.4s 0.6s both;
+}
+
+/* Won: Wear first, Onward under it. */
+.wear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.wear + .onward {
+  margin-top: 8px;
 }
 
 @keyframes fade-in {
@@ -191,6 +207,7 @@ const kind = computed(() => {
   .name,
   .rarity,
   .worn,
+  .wear,
   .onward {
     animation: none;
   }

@@ -131,11 +131,13 @@ const rng = createRng();
 const FALL_BEAT_MS = 500;
 // The dungeon whose last boss just fell, while its clear screen is up (see
 // returnFromClear): with where the run started and what was beaten before it,
-// so the screen can show what each boss paid once the run itself is gone.
+// so the screen can show what each boss paid once the run itself is gone, and
+// the arena skin a first clear won, shown on its reveal screen at Return.
 export interface ClearedRun {
   id: DungeonId;
   start: number;
   beatenBefore: number[];
+  skinId?: string;
 }
 const pendingClear = ref<ClearedRun | null>(null);
 
@@ -418,10 +420,8 @@ export function useCombatActions() {
     characterStore.setCharacter(defeatResult.character);
     bossStore.setBoss(defeatResult.boss);
     if (dungeonKill) {
-      // The first clear's arena skin goes on at once, like a bought one, and plays in on the stage.
-      if (dungeonKill.skinId) useSkins().wear('arena', dungeonKill.skinId);
       const run = beforeDefeat.dungeonRun!;
-      if (dungeonKill.cleared) pendingClear.value = { id: run.id, start: run.start, beatenBefore: run.beatenBefore ?? [] };
+      if (dungeonKill.cleared) pendingClear.value = { id: run.id, start: run.start, beatenBefore: run.beatenBefore ?? [], ...(dungeonKill.skinId && { skinId: dungeonKill.skinId }) };
     }
     handOutLevelRewards();
 
@@ -923,9 +923,11 @@ export function useCombatActions() {
     refreshMark();
   }
 
-  /** The clear screen's Return: closes it (the road boss is already back on the stage). */
+  /** The clear screen's Return: closes it (the road boss is already back on the stage), then a first clear's arena skin shows on its reveal screen, offering Wear. */
   function returnFromClear(): void {
+    const skinId = pendingClear.value?.skinId;
     pendingClear.value = null;
+    if (skinId) useSkins().showWon(skinId);
   }
 
   return {

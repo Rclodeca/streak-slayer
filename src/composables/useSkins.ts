@@ -2,7 +2,8 @@
 // hero, the home base and the arena is drawn with, and buying or wearing one
 // with the account's gems. The testing backdrop toggles (debugBackdropStore)
 // override the worn backdrops while set. A look bought shows on its own screen
-// (LookBoughtReveal), and every look put on is queued to play in where it lives
+// (LookBoughtReveal), as does one won (a dungeon's arena), there with Wear in
+// place of Worn; and every look put on is queued to play in where it lives
 // (useSkinUnveil) the next time that place is on screen.
 
 import { computed, ref } from 'vue';
@@ -16,6 +17,8 @@ import { useSkinUnveilStore } from '../store/skinUnveilStore';
 
 /** The look just bought, on its reveal screen until the player taps on. */
 const bought = ref<SkinDef | null>(null);
+/** The look on show was won, not bought: it isn't worn yet, and the screen offers Wear. */
+const offerWear = ref(false);
 
 export function useSkins() {
   const accountStore = useAccountStore();
@@ -73,9 +76,29 @@ export function useSkins() {
     return true;
   }
 
-  function dismissBought() {
-    bought.value = null;
+  /** Shows a look already owned (won, as a dungeon's arena) on the reveal screen, not worn. */
+  function showWon(skinId: string) {
+    const skin = SKIN_CATALOG.find((entry) => entry.id === skinId);
+    if (!skin) return;
+    bought.value = skin;
+    offerWear.value = true;
   }
 
-  return { heroClass, heroArtFor, heroArt: heroArtNow, homeArt, arenaArt, buy, wear, bought, dismissBought };
+  /** The won look's Wear: puts it on, to play in with its name like a bought one, and closes the screen. */
+  function wearShown() {
+    const skin = bought.value;
+    if (skin) {
+      const slot = skinSlot(skin);
+      const from = artIn(slot);
+      if (accountStore.wearSkin(slot, skin.id)) queueUnveil(slot, skin.id, from, true);
+    }
+    dismissBought();
+  }
+
+  function dismissBought() {
+    bought.value = null;
+    offerWear.value = false;
+  }
+
+  return { heroClass, heroArtFor, heroArt: heroArtNow, homeArt, arenaArt, buy, wear, bought, offerWear, showWon, wearShown, dismissBought };
 }

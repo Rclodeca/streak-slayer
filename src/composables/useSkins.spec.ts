@@ -81,6 +81,22 @@ describe('useSkins', () => {
     expect(skins.bought.value).toBeNull();
   });
 
+  it("shows a won look on its reveal screen, not worn, with Wear to put it on", () => {
+    useCharacterStore().setCharacter(createCharacter(createRng(1), 'cleric'));
+    useAccountStore().account.ownedSkinIds = [arenaSkin.id];
+    const skins = useSkins();
+    skins.showWon(arenaSkin.id);
+    expect(skins.bought.value?.id).toBe(arenaSkin.id);
+    expect(skins.offerWear.value).toBe(true);
+    expect(useAccountStore().account.wornSkins?.arena).toBeUndefined();
+    expect(useSkinUnveilStore().pending).toEqual({});
+    skins.wearShown();
+    expect(useAccountStore().account.wornSkins?.arena).toBe(arenaSkin.id);
+    expect(useSkinUnveilStore().pending.arena).toEqual({ skinId: arenaSkin.id, from: 'stage/arena6b', bought: true });
+    expect(skins.bought.value).toBeNull();
+    expect(skins.offerWear.value).toBe(false);
+  });
+
   it('queues a look worn too, and not another class\'s hero look, unseen this run', () => {
     useCharacterStore().setCharacter(createCharacter(createRng(1), 'warrior'));
     useAccountStore().account.gems = 500;
