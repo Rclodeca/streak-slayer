@@ -89,6 +89,16 @@ describe('DungeonsModal', () => {
     expect(document.body.querySelector('.dungeon-enter .dungeon-keys')).toBeNull();
   });
 
+  it('a bought, uncleared doorway shows the best so far where the price sits', async () => {
+    await open({ bought: true, beaten: [0, 1] });
+    expect(text('.dcard .foot .st')).toBe('Best 2/6');
+  });
+
+  it('bought with no boss beaten reads Best 0/6', async () => {
+    await open({ bought: true });
+    expect(text('.dcard .foot .st')).toBe('Best 0/6');
+  });
+
   it("a cleared dungeon's doorway shows ✓ Cleared where the price sits", async () => {
     await open({ bought: true, beaten: [0, 1, 2, 3, 4, 5], cleared: true });
     expect(text('.dcard .foot .st')).toBe('Cleared');

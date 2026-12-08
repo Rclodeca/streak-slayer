@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Dungeon list states</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Dungeon keys: a rare gift (1 free, a couple in packs) that opens one dungeon for good.
+   Never sold: gems still open a dungeon directly. Pixel-cut on Midnight, list and title card
+   as built (DungeonsModal.vue), the win popup as ItemBoughtReveal. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1240px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; font-size: 15px; }
+button { font: inherit; }
+svg { flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; max-width: 375px; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+
+.phone {
+  --text: #d3d4e4; --text-h: #f4f4fa; --dim: #a6a6c4; --label: #9a9ab8; --brass: #d2bb85;
+  --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --gem: #6fd6ea; --key: #e9c46a; --relic: #f1b483;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --arch: polygon(0 30%, 6% 16%, 16% 6%, 30% 0, 70% 0, 84% 6%, 94% 16%, 100% 30%, 100% 100%, 0 100%);
+  position: relative; width: 375px; max-width: 100%; height: 720px; overflow: hidden; display: flex; flex-direction: column;
+  background: #0d0e17; color: var(--text); border-radius: 28px; outline: 1px solid #000; box-shadow: 0 0 0 6px #1a1a24;
+}
+.dimmed { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #161624 0 58px, #11121b 58px 70px); }
+.dimmed::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.62); }
+
+/* the Dungeons sheet */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 6px; }
+.sheet-h h3 { margin: 0; font: 700 15px 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-h); }
+.keys { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #5a4a26, inset -2px -2px 0 #15110a; font: 800 14px 'Alegreya Sans'; }
+.keys svg { width: 15px; height: 15px; color: var(--key); }
+.card { position: relative; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.dcard { display: flex; gap: 12px; padding: 10px 12px 10px 10px; }
+.door { position: relative; width: 58px; height: 74px; flex: none; clip-path: var(--arch); background: #3c3b63; display: grid; place-items: end center; }
+.door img { width: 52px; image-rendering: pixelated; margin-bottom: 2px; }
+.sil { filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); opacity: .9; }
+.door .lk { position: absolute; inset: 0; display: grid; place-items: center; color: #6c6c88; }
+.locked .door { background: #24243a; }
+.locked .nm2 { color: #77778f; }
+.mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.nm2 { color: var(--text-h); font: 700 17px/1.2 'Alegreya', serif; }
+.line { color: var(--dim); font-size: 13.5px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.mini-relic { display: inline-flex; align-items: center; gap: 5px; color: var(--relic); font: 700 12.5px 'Alegreya', serif; }
+.mini-relic img { width: 20px; image-rendering: pixelated; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); font: 800 13px 'Alegreya Sans'; }
+.tag svg { width: 13px; height: 13px; }
+.tag .gem { color: var(--gem); }
+.tag .key { color: var(--key); }
+.tag.k { color: #fff4dc; background: #2a2416; line-height: 1; }
+.tag .key, .tag .gem, .key-ic { display: inline-flex; }
+.tag .key svg, .tag .gem svg, .key-ic svg { display: block; }
+.btn.blue .fee.key-chip { padding: 3px 8px; color: #fff4dc; background: #2a2416; clip-path: var(--px2); font: 800 13px/1 'Alegreya Sans'; }
+.btn.blue .fee.key-chip svg { width: 13px; height: 13px; color: var(--key); }
+.tag.or { gap: 6px; }
+.tag.or i { font-style: normal; color: #8f8770; font-weight: 600; }
+
+/* the title card */
+.scr { position: absolute; inset: 0; padding: 54px 16px 22px; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(ellipse 90% 50% at 50% 0%, #20223a, #0d0e17 70%); }
+.back { position: absolute; left: 8px; top: 10px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--dim); }
+.card-t { text-align: center; padding: 8px 0 4px; }
+.rule { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.rule::before, .rule::after { content: ''; width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #6a6a8a); }
+.rule::after { transform: scaleX(-1); }
+.rule i { width: 6px; height: 6px; background: var(--brass); transform: rotate(45deg); }
+.big { margin: 8px 0; color: var(--text-h); font: 700 28px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 0 #000; }
+.dn-line { margin: 8px 0 0; color: var(--dim); font: 500 14.5px 'Alegreya', serif; }
+.ghost { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ghost .card { height: 46px; opacity: .55; }
+.ghost .card.tall { height: 120px; }
+.ghost small { text-align: center; color: #5d5d78; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; clip-path: var(--px2); font: 700 17px 'Alegreya Sans'; }
+.btn svg { width: 15px; height: 15px; }
+.btn .fee { display: inline-flex; align-items: center; gap: 4px; font-family: 'Alegreya', serif; }
+.btn.blue { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%); box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -3px 0 #0c1530; }
+.btn.blue .fee svg { color: var(--gem); }
+.btn.gold { color: #2a1d06; background: linear-gradient(#f4dc95, #e0b956 50%, #b78a2c); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 0 #7a5716; }
+.btn.gold .fee svg { color: #5c3f0a; }
+.btn.stone { color: #dfe0f0; background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1), inset 0 -3px 0 #1d1d31; min-height: 44px; font-size: 15px; }
+.btn.stone .fee svg { color: var(--gem); }
+
+/* the key won popup (ItemBoughtReveal shape) */
+.reveal { position: absolute; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); background: var(--frame); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo); padding: 22px 18px 18px; text-align: center; }
+.rv-ttl { font: 700 11px 'Alegreya Sans'; letter-spacing: .24em; text-transform: uppercase; color: var(--key); }
+.rv-icon { width: 96px; height: 96px; margin: 14px auto 10px; display: grid; place-items: center; clip-path: var(--px3); background: radial-gradient(circle at 50% 45%, #5a4416, #0a0c12 72%); box-shadow: inset 3px 3px 0 #b8902e, inset -3px -3px 0 #4a3510; color: var(--key); }
+.rv-icon svg { width: 52px; height: 52px; filter: drop-shadow(0 0 8px rgba(233,196,106,.6)); }
+.rv-name { margin: 0; font: 900 22px 'Cinzel', serif; letter-spacing: .1em; color: #fff; text-transform: uppercase; text-shadow: 0 0 12px rgba(233,196,106,.6), 0 2px 0 #000; }
+.rv-line { margin: 6px 0 0; color: var(--dim); font: 500 15px 'Alegreya', serif; }
+.rv-from { margin: 10px 0 0; color: var(--label); font-size: 13px; }
+.reveal .btn { width: 100%; margin-top: 16px; }
+
+/* the doorway states, as built (dungeons.scss .st / .tag) */
+.st { display: inline-flex; align-items: center; gap: 4px; color: var(--brass); font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+.st svg { width: 13px; height: 13px; display: block; }
+.st.dim { color: #8a8aa6; }
+.st.dim b { color: #c9c9dc; font-weight: 800; }
+.tag.or { line-height: 1; }
+.tag.or .part { display: inline-flex; align-items: center; gap: 4px; }
+.tag .key svg, .tag .gem svg { display: block; }
+.keys { line-height: 1; padding: 4px 9px; }
+.keys svg { display: block; }
+.legend { margin: 10px 0 0; display: grid; gap: 4px; font-size: 13px; color: #8f8ca8; }
+.legend b { color: #c9c9dc; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Dungeon list states</h1>
+  <p class="lede">A doorway has three states: unbought (the price), bought but not cleared, and cleared. A run can't be continued (leaving or falling starts over at boss I, and inside a run the castle opens the run's sheet), so the middle state says how far you've got, or just that it's open. The second and third names are stand-ins.</p>
+
+  <div class="row">
+    <figure>
+      <h2>A · Best so far <span class="pick">· my pick</span></h2>
+      <p class="note">The most bosses ever beaten there, dim, where the price sat. It leads into Cleared at 6/6. Bought with none beaten shows "Best 0/6".</p>
+      <div class="phone" id="optA"></div>
+    </figure>
+    <figure>
+      <h2>B · Open</h2>
+      <p class="note">An unlocked padlock and "Open": only says it's paid for. Simpler, but the missing price already says as much.</p>
+      <div class="phone" id="optB"></div>
+    </figure>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+};
+
+const DOORS = [
+  { name: 'The Drowned Crypt', line: 'The bells still ring below.', sprite: 'bosses/wraith/4', relic: 'Drowned Bell', icon: 'items/soul-lantern', state: 'cleared' },
+  { name: "Serpent's Deep", line: 'The water rises every day.', sprite: 'bosses/wraith/2', relic: 'Tide Charm', icon: 'items/omen-hourglass', state: 'open', best: 2 },
+  { name: 'The Ash Vault', line: 'Nothing burns twice.', sprite: 'bosses/wraith/3', relic: 'Ember Seal', icon: 'items/glass-crown', state: 'buy' },
+];
+
+function mark(door, variant) {
+  if (door.state === 'cleared') return `<span class="st">${ICON.check}Cleared</span>`;
+  if (door.state === 'buy') return `<span class="tag or"><span class="part"><span class="key">${ICON.key}</span>1</span><i>or</i><span class="part"><span class="gem">${ICON.gem}</span>200</span></span>`;
+  return variant === 'A' ? `<span class="st dim">Best <b>${door.best}/6</b></span>` : `<span class="st dim">${ICON.unlock}Open</span>`;
+}
+
+const list = (variant) => `
+  <div class="dimmed"></div>
+  <div class="sheet">
+    <div class="sheet-h"><h3>Dungeons</h3><span class="keys">${ICON.key}1</span></div>
+    ${DOORS.map((d) => `
+      <div class="card dcard">
+        <span class="door"><img class="${d.state === 'cleared' ? '' : 'sil'}" src="../../public/sprites/${d.sprite}.png" alt="" /></span>
+        <div class="mid">
+          <span class="nm2">${d.name}</span>
+          <span class="line">${d.line}</span>
+          <div class="foot">
+            <span class="mini-relic"><img src="../../public/sprites/${d.icon}.png" alt="" />${d.relic}</span>
+            ${mark(d, variant)}
+          </div>
+        </div>
+      </div>`).join('')}
+    <div class="card dcard locked">
+      <span class="door"><span class="lk">${ICON.lock}</span></span>
+      <div class="mid">
+        <span class="nm2">More to come</span>
+        <span class="line">Other doors are still sealed.</span>
+      </div>
+    </div>
+  </div>`;
+
+document.getElementById('optA').innerHTML = list('A');
+document.getElementById('optB').innerHTML = list('B');
+</script>
+</body>
+</html>

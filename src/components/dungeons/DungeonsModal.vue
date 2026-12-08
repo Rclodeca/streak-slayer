@@ -19,7 +19,9 @@ import { goldThrough } from './dungeonGold';
 // good and goes in, with a held key if there is one (docs/mockups/dungeon-keys.html),
 // else gems. The keys held show in the list's head and on an unbought door,
 // where a key spent flies from them into Enter and turns. `entered` fires once
-// the run has begun (the shell plays the title-card fade).
+// the run has begun (the shell plays the title-card fade). A bought dungeon not
+// yet cleared shows its best so far (docs/mockups/dungeon-list-states.html, A):
+// runs always start at boss I, so the bosses ever beaten are the furthest it got.
 defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; entered: [id: DungeonId] }>();
 
@@ -120,6 +122,7 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
           <div class="foot">
             <span class="mini-relic"><img :src="baseSpriteUrl(relicOf(def).icon)" alt="" />{{ relicOf(def).name }}</span>
             <span v-if="stateOf(def) === 'cleared'" class="st"><Check :size="13" :stroke-width="3" />Cleared</span>
+            <span v-else-if="stateOf(def) === 'open'" class="st dim">Best <b>{{ (progress(def).beaten ?? []).length }}/{{ def.bosses.length }}</b></span>
             <span v-else-if="stateOf(def) === 'buy'" class="tag"><KeyRound :size="13" class="key" />1<i> or </i><Gem :size="13" class="gem" />{{ DUNGEON_GEMS }}</span>
           </div>
         </div>
