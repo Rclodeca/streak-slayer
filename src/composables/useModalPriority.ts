@@ -10,7 +10,7 @@
 // buttons (confirmed via manual testing — see the quests design spec's
 // review notes). This centralizes the precedence order so it's declared
 // once instead of re-derived pairwise per modal:
-// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / look bought > item bought.
+// death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / look bought > item bought > key won.
 // Boss skill, level up, quest unlock, talent unlock, the enchant reveal and service done also wait out a kill or level-up
 // still playing on the panels (useCelebration), as does the item drop popup itself.
 
@@ -19,6 +19,7 @@ import { questUnlockPending, talentUnlockPending } from '../game-engine';
 import { useBossSkillCard } from './useBossSkillCard';
 import { useCelebration } from './useCelebration';
 import { useDeathScreen } from './useDeathScreen';
+import { useDungeonKeys } from './useDungeonKeys';
 import { useItemDropQueue } from './useItemDropQueue';
 import { useLevelUp } from './useLevelUp';
 import { useMissedSkillsGate } from './useMissedSkillsGate';
@@ -42,6 +43,7 @@ export function useModalPriority() {
   const { due: purseDue } = useDailyPurse();
   const { bought } = useShop();
   const { bought: boughtLook } = useSkins();
+  const { won: wonKey } = useDungeonKeys();
 
   /**
    * True when the day's purse is still to claim, ahead of the Daily update. It
@@ -144,6 +146,9 @@ export function useModalPriority() {
   /** True while a look just bought is on show and nothing higher-priority is up. */
   const lookRevealVisible = computed(() => boughtLook.value !== null && shopPopupClear.value);
 
+  /** True while a dungeon key just given is on show, after any item or look reveal. */
+  const keyRevealVisible = computed(() => wonKey.value !== null && shopPopupClear.value && bought.value === null && boughtLook.value === null);
 
-  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible, boughtRevealVisible, lookRevealVisible, shopPopupClear };
+
+  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible, boughtRevealVisible, lookRevealVisible, keyRevealVisible, shopPopupClear };
 }

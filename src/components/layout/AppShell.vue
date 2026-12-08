@@ -12,6 +12,7 @@ import AddGoldButton from '../debug/AddGoldButton.vue';
 import DropItemButton from '../debug/DropItemButton.vue';
 import SkipToLastBossButton from '../debug/SkipToLastBossButton.vue';
 import ResetDungeonsButton from '../debug/ResetDungeonsButton.vue';
+import AddKeyButton from '../debug/AddKeyButton.vue';
 import PopupPreview from '../debug/PopupPreview.vue';
 import FightStage from '../fight/FightStage.vue';
 import SkipDayButton from '../debug/SkipDayButton.vue';
@@ -31,6 +32,7 @@ import DungeonSheet from '../dungeons/DungeonSheet.vue';
 import TitleCardFade from '../dungeons/TitleCardFade.vue';
 import DungeonClear from '../dungeons/DungeonClear.vue';
 import DungeonFall from '../dungeons/DungeonFall.vue';
+import KeyWonReveal from '../dungeons/KeyWonReveal.vue';
 import { useTitleCard } from '../../composables/useTitleCard';
 import TalentSection from '../talents/TalentSection.vue';
 import TalentUnlockPopup from '../talents/TalentUnlockPopup.vue';
@@ -174,6 +176,7 @@ watch(
     <ServiceDonePopup />
     <ItemBoughtReveal />
     <LookBoughtReveal />
+    <KeyWonReveal />
     <GameToast><GainPopup /></GameToast>
     <QuestMissPopup />
     <BossSkillPopup />
@@ -192,6 +195,7 @@ watch(
       <DropItemButton v-if="isDev && devTools.on" />
       <SkipToLastBossButton v-if="isDev && devTools.on" />
       <ResetDungeonsButton v-if="isDev && devTools.on" />
+      <AddKeyButton v-if="isDev && devTools.on" />
       <PopupPreview v-if="isDev && devTools.on" />
       <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
         <component :is="topBar">
