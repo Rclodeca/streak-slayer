@@ -4,7 +4,9 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, createRng, dailyPeriodKey, generateBoss, makePracticeDummy } from '../../game-engine';
+import { addDaysToDayKey, bossSkillEffectText, createRng, dailyPeriodKey, generateBoss, makePracticeDummy } from '../../game-engine';
+import { useCharacterStore } from '../../store/characterStore';
+import { useHabitStore } from '../../store/habitStore';
 import { useCelebration } from '../../composables/useCelebration';
 import { holdHp, setHitPlayer } from '../../composables/useHitFeed';
 import { useBossStore } from '../../store/bossStore';
@@ -165,5 +167,41 @@ describe('BossPanel', () => {
       expect(mount(BossPanel).find('.stat-summary .doom').text()).toBe('2d');
     });
   });
+
+  describe('the Toll mark', () => {
+    const todayKey = () => dailyPeriodKey(new Date());
+    function marked(over: { bell?: boolean; toll?: boolean }) {
+      const habit = useHabitStore().addHabit('Read 20 pages', 'daily', 'medium', false, createRng());
+      const characterStore = useCharacterStore();
+      const bell = over.bell ? { ownedItemIds: ['drowned-bell'], equippedItemIds: ['drowned-bell'] } : {};
+      characterStore.setCharacter({ ...characterStore.character, ...bell, marks: [{ dayKey: todayKey(), habitId: habit.id }] });
+      const store = useBossStore();
+      store.setBoss({ ...generateBoss(23, createRng(4)), ...(over.toll && { skills: [{ at: 0.75 as const, skill: 'toll' as const, spent: true as const, fired: true as const }] }) });
+    }
+    async function tile() {
+      const wrapper = mount(BossPanel);
+      await wrapper.find('button.tap-boss').trigger('click');
+      const found = Array.from(document.body.querySelectorAll('.skill-tile')).find((t) => t.querySelector('.tile-value')?.textContent?.trim() === 'Read 20 pages');
+      const read = found && { label: found.querySelector('.tile-label')?.textContent?.trim(), note: found.querySelector('.tile-note')?.textContent?.trim() };
+      wrapper.unmount();
+      return read;
+    }
+
+    it("the boss modal names today's marked skill", async () => {
+      marked({ toll: true });
+      expect(await tile()).toEqual({ label: 'Toll', note: bossSkillEffectText('toll') });
+    });
+
+    it('the bell alone shows the mark too', async () => {
+      marked({ bell: true });
+      expect(await tile()).toEqual({ label: 'Drowned Bell', note: 'One skill a day is marked: it hits twice as hard.' });
+    });
+
+    it('shows no mark tile without Toll or the bell', async () => {
+      marked({});
+      expect(await tile()).toBeUndefined();
+    });
+  });
+
 });
 

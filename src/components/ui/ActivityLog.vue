@@ -205,6 +205,10 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
           <StatIcon name="sunder" class="log-icon" /> Sundered · 2 days
           <span class="log-effect">{{ bossSkillEffectText('sunder') }}</span>
         </template>
+        <template v-else-if="entry.kind === 'boss-skill' && entry.skill === 'toll'">
+          <StatIcon name="toll" class="log-icon" /> Toll
+          <span class="log-effect">{{ bossSkillEffectText('toll') }}</span>
+        </template>
         <template v-else-if="entry.kind === 'boss-skill' && entry.skill === 'doom'">
           <StatIcon name="doom" class="log-icon" /> Doom · 3 days
           <span class="log-effect">{{ bossSkillEffectText('doom', entry.pct) }}</span>

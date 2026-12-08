@@ -58,6 +58,9 @@ function cardFor(fired: FiredBossSkill): Card {
       return { name, icon, line: `${bossSkillEffectText('doom', fired.pct)} · ${S.DOOM_DELAY_DAYS} days` };
     case 'undying':
       return { name, icon, line: `${bossSkillEffectText('undying')} · today` };
+    case 'toll':
+      // Runs until the boss falls; the day's marked skill is in the boss's details.
+      return { name, icon, line: bossSkillEffectText('toll') };
     case 'empower':
     case 'ascend':
       return { name, icon, line: bossSkillEffectText(fired.skill, undefined, fired.stat) };
