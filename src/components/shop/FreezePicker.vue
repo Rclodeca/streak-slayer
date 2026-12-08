@@ -138,7 +138,7 @@ function confirm() {
       <template v-else-if="cost === 0">Already frozen</template>
       <template v-else-if="short">Not enough gems</template>
       <template v-else>
-        Freeze <span class="picker-price" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="15" />{{ cost }}</span>
+        Freeze <span class="picker-price" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="13" />{{ cost }}</span>
       </template>
     </button>
   </Modal>

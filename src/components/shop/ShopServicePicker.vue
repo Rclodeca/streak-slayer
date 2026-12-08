@@ -123,7 +123,7 @@ function confirm() {
       <template v-if="!picked">{{ service === 'enchant' ? 'Pick an item' : 'Pick a habit' }}</template>
       <template v-else-if="state.status === 'short'">Not enough gold</template>
       <template v-else>
-        {{ NAMES[service] }} <span class="picker-price"><StatIcon name="gold" :size="15" />{{ state.price.toLocaleString('en-US') }}</span>
+        {{ NAMES[service] }} <span class="picker-price"><StatIcon name="gold" :size="13" />{{ state.price.toLocaleString('en-US') }}</span>
       </template>
     </button>
   </Modal>

@@ -2937,13 +2937,13 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--text);
   }
 
-  // What the buy costs, in a dark plate on the key.
+  // What the buy costs: bare on the key, as on every other buy key (.shop-buy .price).
   .ok.purchase .picker-price {
     @include name-serif(700);
-    @include pixel-corners(2px);
-    padding: 3px 9px;
-    font-size: 16px;
-    background: rgb(0 0 0 / 0.28);
+    font-size: 15px;
+    font-size-adjust: none;
+    line-height: 1;
+    letter-spacing: 0;
   }
 
   // Rerolled!: the old type and the new one, which is ringed.
