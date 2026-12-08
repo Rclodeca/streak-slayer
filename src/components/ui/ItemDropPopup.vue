@@ -145,7 +145,7 @@ watch(
           <span class="room-socket">
             <span class="room-art"><img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" /></span>
           </span>
-          <ItemLines :item="current" :factor="doubleFactor(current.id)" tag="New" short />
+          <ItemLines :item="current" :factor="doubleFactor(current.id)" tag="New" />
         </div>
         <p id="room-label" class="room-label">Scrap one to make room</p>
         <div class="room-well" :class="{ scrolled, 'at-end': atEnd }">

@@ -86,7 +86,8 @@ describe('ItemDropPopup', () => {
     mountWithDrops(1);
     expect(document.querySelector('.room-card')!.textContent).toContain(dropped().name);
     expect(document.querySelector('.room-card .item-tag')!.textContent).toBe('New');
-    expect(document.querySelector('.room-card .gear-text.short')).not.toBeNull();
+    expect(document.querySelector('.room-card .gear-text.short')).toBeNull();
+    expect(document.querySelector('.room-card .gear-bonus-label')).not.toBeNull();
     expect(document.querySelector('.room-label')!.textContent).toBe('Scrap one to make room');
     expect(document.querySelector('.dropped-by')).toBeNull();
   });
