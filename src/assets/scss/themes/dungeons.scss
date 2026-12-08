@@ -611,9 +611,210 @@
     }
   }
 
-  // ---------- The stage: the castle, lit inside a run ----------
+  // ---------- The in-dungeon sheet and the Leave confirm ----------
+
+  .dungeon-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .sheet-count {
+      margin: -6px 0 0;
+      color: var(--dg-label);
+      font: 700 11px var(--sans);
+      letter-spacing: 0.14em;
+    }
+
+    .dungeon-leave {
+      margin-top: 6px;
+    }
+  }
+
+  .dungeon-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(4, 4, 10, 0.72);
+  }
+
+  .dungeon-dialog {
+    position: fixed;
+    z-index: 1201;
+    left: 50%;
+    top: 50%;
+    width: min(342px, calc(100vw - 48px));
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 16px 16px;
+    background: #1a1a2e;
+    clip-path: var(--px2);
+    box-shadow:
+      inset 2px 2px 0 #3a3a62,
+      inset -2px -2px 0 #0c0c16;
+    animation: dungeon-fade 0.15s;
+
+    h3 {
+      margin: 0;
+      color: var(--dg-text-h);
+      font: 700 18px var(--serif);
+      text-align: center;
+    }
+
+    p {
+      margin: 0;
+      color: var(--dg-dim);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  }
+
+  // ---------- The title-card fade ----------
+
+  .title-card-fade {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    pointer-events: none;
+
+    .bg {
+      position: absolute;
+      inset: 0;
+      background: #030305;
+      animation: title-card-bg var(--dur) ease forwards;
+    }
+
+    .in {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 40%;
+      transform: translateY(-50%);
+      text-align: center;
+      opacity: 0;
+      animation: title-card-in var(--dur) ease forwards;
+    }
+
+    .big {
+      margin: 8px 0;
+      color: #f4f4fa;
+      font: 700 28px/1.1 var(--heading);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    .rule::before,
+    .rule::after {
+      width: 0;
+      animation: title-card-rule var(--dur) ease forwards;
+    }
+
+    small {
+      display: block;
+      margin-top: 10px;
+      color: #9a9ab8;
+      font: 700 12px var(--sans);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+  }
+
+  @keyframes title-card-bg {
+    0% {
+      opacity: 0;
+    }
+
+    15%,
+    82% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes title-card-in {
+    0%,
+    22% {
+      opacity: 0;
+      letter-spacing: 0.02em;
+    }
+
+    45%,
+    70% {
+      opacity: 1;
+      letter-spacing: 0.12em;
+    }
+
+    82%,
+    100% {
+      opacity: 0;
+      letter-spacing: 0.14em;
+    }
+  }
+
+  @keyframes title-card-rule {
+    0%,
+    25% {
+      width: 0;
+    }
+
+    50%,
+    100% {
+      width: 90px;
+    }
+  }
+
+  // ---------- The stage: the castle lit, the marker, the brass frame ----------
 
   .stage-castle.lit {
-    color: var(--dg-brass, #d2bb85);
+    color: #d2bb85;
+  }
+
+  .fight-stage.in-dungeon {
+    box-shadow:
+      inset 0 0 0 3px #c7a560,
+      inset 0 0 0 5px #07080c;
+  }
+
+  .dungeon-mark {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: calc(env(safe-area-inset-top) + 10px);
+    transform: translateX(-50%);
+    padding: 4px 12px 5px;
+    color: #f4f4fa;
+    text-align: center;
+    font: 700 11px var(--heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: rgba(7, 8, 12, 0.88);
+    clip-path: var(--px2);
+    box-shadow: inset 0 0 0 2px #c7a560;
+    pointer-events: none;
+
+    b {
+      display: block;
+      color: #d2bb85;
+      font: 700 15px var(--serif);
+      letter-spacing: 0.06em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .title-card-fade :is(.bg, .in, .rule::before, .rule::after) {
+      animation-duration: 1ms;
+    }
   }
 }

@@ -13,6 +13,11 @@ describe('bossSprite', () => {
     expect(bossSprite({ personality: 'balanced', index: 9, art: 5 })).toBe('bosses/drifter/6');
   });
 
+  it('a dungeon boss wears its catalog sprite', () => {
+    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 2 } })).toBe('bosses/hooded');
+    expect(bossSprite({ personality: 'balanced', index: 25, art: 0, dungeon: { id: 'crypt', slot: 5 } })).toBe('bosses/wraith/4');
+  });
+
   it('gives the Practice Dummy its own image, built at both sizes', () => {
     expect(bossSprite(makePracticeDummy())).toBe('bosses/dummy/1');
     expect(existsSync(`${sprites}/bosses/dummy/1.png`)).toBe(true);

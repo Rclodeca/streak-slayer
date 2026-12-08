@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { bossName, bossNumber, bossSkillMarks, effectiveStat, expToNextLevel } from '../../game-engine';
+import { bossName, bossNumber, bossSkillMarks, dungeonDef, effectiveStat, expToNextLevel } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { setHitPlayer, useHitFeed } from '../../composables/useHitFeed';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -49,6 +49,9 @@ const pennant = unveil.pennantFor(unveilSlots);
 // The slain boss stays up while a kill plays out, as on the stage.
 const { phase, displayedBoss, heldLevel } = useCelebration();
 const boss = computed(() => displayedBoss.value ?? bossStore.boss);
+// Inside a dungeon: its marker ("Crypt 2/6") on the stage, and its tint over the arena.
+const dungeonRun = computed(() => characterStore.character.dungeonRun);
+const dungeon = computed(() => (dungeonRun.value ? dungeonDef(dungeonRun.value.id) : null));
 const scene = computed(() => STAGE_SCENES[boss.value.personality]);
 const dayStage = computed(() => scene.value.day && backdrop.stage === 'painted');
 const plinth = computed(() => {
@@ -197,17 +200,19 @@ onBeforeUnmount(() => {
     class="fight-stage"
     :class="{
       focus: focused,
+      'in-dungeon': !!dungeon,
       'day-stage': dayStage && !focused,
     }"
     :style="plinth"
   >
-    <div class="stage-bg" aria-hidden="true"><StageScene v-if="!focused" :personality="boss.personality" /></div>
+    <div class="stage-bg" aria-hidden="true" :style="dungeon ? { filter: dungeon.tint } : undefined"><StageScene v-if="!focused" :personality="boss.personality" /></div>
     <div ref="inner" class="stage-inner" :style="[blockEdges, tapSplit]">
       <BossPanel />
       <CharacterPanel />
       <div ref="fxLayer" class="fx-layer" aria-hidden="true" />
     </div>
     <div class="stage-menu"><slot /></div>
+    <span v-if="dungeon && dungeonRun" class="dungeon-mark">{{ dungeon.short }}<b>{{ dungeonRun.slot + 1 }}/{{ dungeon.bosses.length }}</b></span>
     <LookPennant v-if="pennant?.name" :key="pennant.key" class="stage-pennant" :name="pennant.name" />
 
     <Teleport to="body">

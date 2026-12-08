@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { nextTick } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bossGold, createRng, generateBoss } from '../../game-engine';
+import { useCombatActions } from '../../composables/useCombatActions';
+import { useTitleCard } from '../../composables/useTitleCard';
+import { useAccountStore } from '../../store/accountStore';
+import { useBossStore } from '../../store/bossStore';
+import { useCharacterStore } from '../../store/characterStore';
+import DungeonSheet from './DungeonSheet.vue';
+
+enableAutoUnmount(afterEach);
+
+const text = (sel: string) => document.body.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim();
+const click = async (sel: string) => {
+  (document.body.querySelector(sel) as HTMLElement).click();
+  await nextTick();
+};
+
+describe('DungeonSheet', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    setActivePinia(createPinia());
+    vi.useFakeTimers();
+    const characterStore = useCharacterStore();
+    characterStore.setCharacter({ ...characterStore.character, heroPending: false, level: 22 });
+    useBossStore().setBoss(generateBoss(23, createRng(5)));
+    useAccountStore().addGems(250 - useAccountStore().account.gems);
+    useCombatActions().enterDungeon('crypt');
+    // Two bosses down this run, both first kills.
+    const run = characterStore.character.dungeonRun!;
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: { ...run, slot: 2 } });
+    useAccountStore().setAccount({ ...useAccountStore().account, dungeons: { crypt: { bought: true, beaten: [0, 1] } } });
+  });
+
+  afterEach(() => {
+    useTitleCard().clear();
+    vi.useRealTimers();
+  });
+
+  it('the sheet shows the ledger, live rewards counting gold, and Leave the dungeon', async () => {
+    mount(DungeonSheet, { props: { modelValue: true } });
+    await nextTick();
+    expect(document.body.querySelectorAll('.dungeon-sheet .lr.slain')).toHaveLength(2);
+    expect(document.body.querySelector('.dungeon-sheet .lr.now .ln')?.textContent).toBe('The Weeping Abbot');
+    const earned = 2 * bossGold(23) + 2 * bossGold(24);
+    const total = earned + [2, 3, 4, 5].reduce((sum, i) => sum + 2 * bossGold(23 + i), 0);
+    expect(text('.dungeon-sheet .clear-rewards .ar:last-child .t')).toBe(`${earned.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} Gold`);
+    expect(text('.dungeon-sheet .dungeon-leave')).toBe('Leave the dungeon');
+  });
+
+  it('Leave asks first with the exact copy, and Leave returns to the road', async () => {
+    const wrapper = mount(DungeonSheet, { props: { modelValue: true } });
+    await nextTick();
+    await click('.dungeon-leave');
+    expect(text('.dungeon-dialog h3')).toBe('Leave the Drowned Crypt?');
+    expect(text('.dungeon-dialog p')).toBe("You can come back any time, but you'll start over.");
+    expect([...document.body.querySelectorAll('.dungeon-dialog button')].map((b) => b.textContent?.trim())).toEqual(['Stay', 'Leave']);
+    await click('.dungeon-dialog .dungeon-crimson');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
+    expect(useTitleCard().card.value?.title).toBe('The road');
+    vi.advanceTimersByTime(2800);
+    expect(useCharacterStore().character.dungeonRun).toBeUndefined();
+    expect(useBossStore().boss.dungeon).toBeUndefined();
+  });
+
+  it('Stay keeps the run', async () => {
+    mount(DungeonSheet, { props: { modelValue: true } });
+    await nextTick();
+    await click('.dungeon-leave');
+    await click('.dungeon-dialog .dungeon-stone');
+    expect(document.body.querySelector('.dungeon-dialog')).toBeNull();
+    expect(useCharacterStore().character.dungeonRun?.slot).toBe(2);
+  });
+});

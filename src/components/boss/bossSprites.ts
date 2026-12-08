@@ -1,5 +1,5 @@
-import { bossArt, bossFamily } from '../../game-engine';
-import type { Personality } from '../../game-engine';
+import { bossArt, bossFamily, dungeonDef } from '../../game-engine';
+import type { Boss, Personality } from '../../game-engine';
 
 // Boss art is native pixel art (Pixellab), several images per family (see
 // BOSS_ART_COUNT): public/sprites/bosses/<family>/<n>.png, n from 1, built by
@@ -8,8 +8,10 @@ import type { Personality } from '../../game-engine';
 // rolled has a fixed one (see bossArt). The Practice Dummy has its own.
 
 /** The sprite name (a path under public/sprites/, no extension) of a boss, or of a high-score run's boss. */
-export function bossSprite(boss: { personality: Personality; index: number; art?: number; dummy?: true }): string {
+export function bossSprite(boss: { personality: Personality; index: number; art?: number; dummy?: true; dungeon?: Boss['dungeon'] }): string {
   if (boss.dummy) return 'bosses/dummy/1';
+  // A dungeon's boss wears its own, from the dungeon's catalog.
+  if (boss.dungeon) return dungeonDef(boss.dungeon.id).bosses[boss.dungeon.slot].sprite;
   return `bosses/${bossFamily(boss.personality)}/${bossArt(boss) + 1}`;
 }
 

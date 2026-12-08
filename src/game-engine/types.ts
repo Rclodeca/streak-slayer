@@ -213,9 +213,10 @@ export interface Character {
   lastBadCheckDayKey?: string;
   // The dungeon run under way (see dungeons.ts): which dungeon, which boss
   // (0-5), the road boss's power index at entry, and the road boss itself,
-  // waiting with its HP % and used skills. A fresh character has none, so a
-  // prestige ends a run.
-  dungeonRun?: { id: DungeonId; slot: number; start: number; waiting: Boss };
+  // waiting with its HP % and used skills. `beatenBefore` is the account's
+  // beaten bosses at entry, so the run's screens show what each boss paid. A
+  // fresh character has none, so a prestige ends a run.
+  dungeonRun?: { id: DungeonId; slot: number; start: number; waiting: Boss; beatenBefore?: number[] };
   // The daily marked habits of Toll and the Drowned Bell (see toll.ts), newest
   // last. Undefined while nothing marks.
   marks?: { dayKey: string; habitId: string }[];

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { ArrowLeft, Castle, Gem, Gift } from 'lucide-vue-next';
-import { bossNumber } from '../../game-engine';
+import { bossNumber, dungeonDef } from '../../game-engine';
+import type { DungeonId } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
 import TabBar from './TabBar.vue';
 import NewHeroScreen from './NewHeroScreen.vue';
@@ -24,6 +25,9 @@ import HowToPlayModal from './HowToPlayModal.vue';
 import QuestSection from '../quests/QuestSection.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
 import DungeonsModal from '../dungeons/DungeonsModal.vue';
+import DungeonSheet from '../dungeons/DungeonSheet.vue';
+import TitleCardFade from '../dungeons/TitleCardFade.vue';
+import { useTitleCard } from '../../composables/useTitleCard';
 import TalentSection from '../talents/TalentSection.vue';
 import TalentUnlockPopup from '../talents/TalentUnlockPopup.vue';
 import ProgressSummary from './ProgressSummary.vue';
@@ -97,6 +101,17 @@ const showLog = ref(false);
 const showTrials = ref(false);
 // The castle under the gem button: the dungeons (none while the Practice Dummy stands, which no dungeon can follow).
 const showDungeons = ref(false);
+// Inside a run the castle is lit and opens the run's sheet instead.
+const showDungeonSheet = ref(false);
+const inDungeon = computed(() => !!characterStore.character.dungeonRun);
+const titleCard = useTitleCard();
+function openCastle() {
+  if (inDungeon.value) showDungeonSheet.value = true;
+  else showDungeons.value = true;
+}
+function enteredDungeon(id: DungeonId) {
+  titleCard.play(dungeonDef(id).name, `1/${dungeonDef(id).bosses.length}`);
+}
 
 // What sits above the lists on a phone: the fight stage, the home base on the Hero tab,
 // the shopkeeper's scene on the Shop tab, or nothing but the menu's corner on Talents,
@@ -182,7 +197,7 @@ watch(
             <Gem class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
             <Gem :size="22" />
           </button>
-          <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" aria-label="Dungeons" @click="showDungeons = true">
+          <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" :class="{ lit: inDungeon }" aria-label="Dungeons" @click="openCastle">
             <Castle class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
             <Castle :size="22" />
           </button>
@@ -216,7 +231,9 @@ watch(
         <ActivityLog bare />
       </Modal>
       <TrialsModal v-model="showTrials" />
-      <DungeonsModal v-model="showDungeons" />
+      <DungeonsModal v-model="showDungeons" @entered="enteredDungeon" />
+      <DungeonSheet v-model="showDungeonSheet" />
+      <TitleCardFade />
     </template>
   </div>
 </template>

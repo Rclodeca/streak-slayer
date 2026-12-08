@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { dungeonDef } from '../../game-engine';
 import type { Personality } from '../../game-engine';
 import { useSkinUnveil } from '../../composables/useSkinUnveil';
 import { useSkins } from '../../composables/useSkins';
+import { useCharacterStore } from '../../store/characterStore';
 import { useDebugBackdropStore } from '../../store/debugBackdropStore';
 import { useThemeStore } from '../../store/themeStore';
 import { createPainter, FRAME_W } from './stage/painter';
@@ -24,7 +26,13 @@ const themeStore = useThemeStore();
 // swap it for another arena or the painted scene.
 const debugBackdrop = useDebugBackdropStore();
 const skins = useSkins();
-const arena = computed(() => (debugBackdrop.stage === 'painted' ? null : skins.arenaArt.value));
+// Inside a dungeon, its own arena (FightStage tints it).
+const characterStore = useCharacterStore();
+const arena = computed(() => {
+  const run = characterStore.character.dungeonRun;
+  if (run) return dungeonDef(run.id).arena;
+  return debugBackdrop.stage === 'painted' ? null : skins.arenaArt.value;
+});
 // An arena put on (useSkinUnveil, watched by FightStage): the old one wipes away from the left.
 const { active } = useSkinUnveil();
 const arenaUnveil = computed(() => (arena.value ? (active.value.arena ?? null) : null));

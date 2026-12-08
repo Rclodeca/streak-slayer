@@ -195,4 +195,18 @@ describe('FightStage', () => {
     expect(bar.props('current')).toBe(Math.min(boss.maxHealth, boss.health + 40));
     expect(bar.props('heroCurrent')).toBe(Math.min(bar.props('heroMax'), hero.currentHealth + 25));
   });
+
+  it('the stage marker reads Crypt and slot+1/6', async () => {
+    const characterStore = useCharacterStore();
+    const bossStore = useBossStore();
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 1, start: 23, waiting: bossStore.boss } });
+    const wrapper = mountStage();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.dungeon-mark').text()).toMatch(/^Crypt/);
+    expect(wrapper.find('.dungeon-mark b').text()).toBe('2/6');
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: undefined });
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.dungeon-mark').exists()).toBe(false);
+  });
+
 });

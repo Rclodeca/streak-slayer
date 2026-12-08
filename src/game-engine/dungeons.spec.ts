@@ -115,7 +115,7 @@ describe('the run lifecycle', () => {
     const inside = enter(s);
     expect(inside.account.gems).toBe(50);
     expect(inside.account.dungeons?.crypt?.bought).toBe(true);
-    expect(inside.character.dungeonRun).toEqual({ id: 'crypt', slot: 0, start: 23, waiting: s.boss });
+    expect(inside.character.dungeonRun).toEqual({ id: 'crypt', slot: 0, start: 23, waiting: s.boss, beatenBefore: [] });
     expect(inside.boss.dungeon).toEqual({ id: 'crypt', slot: 0 });
     expect(inside.boss.index).toBe(23);
     expect(bossNumber(inside.boss)).toBe(25);

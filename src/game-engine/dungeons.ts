@@ -158,7 +158,8 @@ export function enterDungeon(character: Character, boss: Boss, account: Account,
     paid = withProgress(spent, id, { ...progressOf(spent, id), bought: true });
   }
   const first = makeDungeonBoss(dungeonDef(id), 0, boss.index, bossNumber(boss), rng, anchorFor(character, boss.index), boss.difficultyModifier);
-  return { character: { ...character, dungeonRun: { id, slot: 0, start: boss.index, waiting: boss } }, boss: first, account: paid };
+  const beatenBefore = [...(progressOf(paid, id).beaten ?? [])];
+  return { character: { ...character, dungeonRun: { id, slot: 0, start: boss.index, waiting: boss, beatenBefore } }, boss: first, account: paid };
 }
 
 /** The run's waiting road boss, back at the counter the dungeon kills moved it to, keeping its HP %. */
