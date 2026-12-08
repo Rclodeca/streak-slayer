@@ -32,6 +32,18 @@ const equippedItems = computed(() =>
   characterStore.character.equippedItemIds.map((id) => ITEM_CATALOG.find((item) => item.id === id)).filter((item): item is ItemDef => item !== undefined),
 );
 
+// The worn items as the list shows them: the order fixed when the popup opens (the
+// first pick moved up under the new item), then whatever is worn now. The snapshot is
+// only a sort key, so a scrap never leaves a stale row and a new one lands at the foot.
+const openOrder = ref<string[]>([]);
+const listedItems = computed(() => {
+  const rank = (item: ItemDef) => {
+    const at = openOrder.value.indexOf(item.id);
+    return at === -1 ? openOrder.value.length : at;
+  };
+  return [...equippedItems.value].sort((a, b) => rank(a) - rank(b));
+});
+
 const doubleFactor = (itemId: string) => itemDoubleFactor(characterStore.character, itemId);
 
 // `current` can already be sitting in `equippedItemIds` if it auto-equipped
@@ -74,7 +86,7 @@ function unlock() {
   dismiss();
 }
 
-// The pick (docs/mockups/make-room-fixes.html): a worn item's id, NEW (a boss drop's
+// The pick (docs/mockups/make-room-card-in-list.html): a worn item's id, NEW (a boss drop's
 // "Keep my gear") or SLOT (Unlock a slot). One key does what the pick says.
 const NEW = 'new';
 const SLOT = 'slot';
@@ -113,15 +125,14 @@ watch(
   async (item) => {
     if (!item) return;
     pick.value = firstPick();
+    // A worn first pick moves up to sit under the new item, so both show on open.
+    const slotOrder = equippedItems.value.map((worn) => worn.id);
+    openOrder.value = slotOrder.includes(pick.value) ? [pick.value, ...slotOrder.filter((id) => id !== pick.value)] : slotOrder;
     await nextTick();
-    // The list opens at its top, or as far down as puts the first pick in view.
+    // The list always opens at its top.
     const list = listEl.value;
     if (list) list.scrollTop = 0;
-    requestAnimationFrame(() => {
-      const row = list?.querySelector<HTMLElement>('[aria-checked="true"]');
-      if (list && row && row.offsetTop + row.offsetHeight > list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight + 6;
-      drawFade();
-    });
+    requestAnimationFrame(drawFade);
   },
   { immediate: true },
 );
@@ -137,11 +148,12 @@ watch(
     @update:model-value="dismiss"
   >
     <template v-if="current">
-      <!-- Make room (docs/mockups/make-room-fixes.html): the new item on its side card,
-           then every worn item in one well with a radio; the key at the foot scraps the pick. -->
+      <!-- Make room (docs/mockups/make-room-card-in-list.html): a boss drop is the list's
+           first row; a purchase (not owned, so it cannot be scrapped) is a card above it.
+           Every worn item has a radio in one well; the key at the foot scraps the pick. -->
       <div v-if="replacing" class="make-room">
-        <div class="room-card" :class="[`rarity-${current.rarity}`, { priced: offer }]">
-          <span v-if="offer" class="room-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="15" />{{ amount(offer.price) }}</span>
+        <div v-if="offer" class="room-card" :class="[`rarity-${current.rarity}`, 'priced']">
+          <span class="room-cost" :aria-label="`Costs ${amount(offer.price)} ${offer.currency}`"><StatIcon :name="offer.currency" :size="15" />{{ amount(offer.price) }}</span>
           <span class="room-socket">
             <span class="room-art"><img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" /></span>
           </span>
@@ -156,6 +168,7 @@ watch(
               :class="[`rarity-${current.rarity}`, { sel: pick === NEW }]"
               role="radio"
               :aria-checked="pick === NEW"
+              :aria-label="`Keep my gear, scrap ${current.name}`"
               tabindex="0"
               @click="pick = NEW"
               @keydown.enter.space.prevent="pick = NEW"
@@ -163,14 +176,14 @@ watch(
               <span class="room-slot">
                 <span class="room-art"><img :src="`${baseUrl}sprites/${current.icon}.png`" alt="" /></span>
               </span>
-              <span class="gear-text">
-                <span class="gear-name">{{ current.name }}<span class="item-tag">New</span></span>
-                <span class="room-keep">Keep my gear</span>
+              <span class="room-new-body">
+                <ItemLines :item="current" :factor="doubleFactor(current.id)" tag="New" />
+                <span class="room-keep" :class="{ on: pick === NEW }">{{ pick === NEW ? `Will be scrapped +${gain(current)}` : 'Keep your gear instead' }}</span>
               </span>
               <span class="room-radio" aria-hidden="true" />
             </li>
             <li
-              v-for="item in equippedItems"
+              v-for="item in listedItems"
               :key="item.id"
               class="room-row"
               :class="[`rarity-${item.rarity}`, { sel: pick === item.id, enchanted: doubleFactor(item.id) > 1 }]"
@@ -486,12 +499,30 @@ watch(
   gap: 2px;
 }
 
-/* The new item's row: its name over "Keep my gear". */
-.room-new .gear-text {
-  flex: 1;
+/* The new item's row: the big card's size (96px art in a 108px socket), its lines over
+   what picking it does. */
+.room-new {
+  grid-template-columns: 108px 1fr auto;
+  column-gap: 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.room-new .room-slot {
+  width: 108px;
+  height: 108px;
+}
+
+.room-new .room-slot .room-art img {
+  width: 96px;
+  height: 96px;
+}
+
+.room-new-body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .room-radio {

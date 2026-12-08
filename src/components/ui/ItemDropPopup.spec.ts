@@ -82,22 +82,31 @@ describe('ItemDropPopup', () => {
     expect(list.scrollTop).toBe(0);
   });
 
-  it('shows the new item on its side card with a New tag, then Scrap one to make room', () => {
+  it('shows a boss drop as the list\'s first row, in full, with a New tag, then Scrap one to make room', () => {
     mountWithDrops(1);
-    expect(document.querySelector('.room-card')!.textContent).toContain(dropped().name);
-    expect(document.querySelector('.room-card .item-tag')!.textContent).toBe('New');
-    expect(document.querySelector('.room-card .gear-text.short')).toBeNull();
-    expect(document.querySelector('.room-card .gear-bonus-label')).not.toBeNull();
+    expect(document.querySelector('.room-card')).toBeNull();
+    expect(newRow()!.textContent).toContain(dropped().name);
+    expect(newRow()!.querySelector('.item-tag')!.textContent).toBe('New');
+    expect(newRow()!.querySelector('.gear-text.short')).toBeNull();
+    expect(newRow()!.querySelector('.gear-bonus-label')).not.toBeNull();
     expect(document.querySelector('.room-label')!.textContent).toBe('Scrap one to make room');
     expect(document.querySelector('.dropped-by')).toBeNull();
   });
 
-  it('lists the new item first as Keep my gear, then every worn item in slot order, each a radio', () => {
+  it('the new row says what its radio does, and follows the pick', async () => {
+    mountWithDrops(1);
+    expect(newRow()!.querySelector('.room-keep')!.textContent).toBe('Keep your gear instead');
+    expect(newRow()!.getAttribute('aria-label')).toBe(`Keep my gear, scrap ${dropped().name}`);
+    newRow()!.click();
+    await flushPromises();
+    expect(newRow()!.querySelector('.room-keep')!.textContent).toBe(`Will be scrapped +${amount(sellPrice(dropped().rarity))}`);
+  });
+
+  it('lists the new item first, then the pick moved up with the rest in slot order, each a radio', () => {
     mountWithDrops(1);
     expect(rows()[0]).toBe(newRow());
-    expect(newRow()!.textContent).toContain(dropped().name);
-    expect(newRow()!.textContent).toContain('Keep my gear');
-    expect(wornRows().map((row) => row.querySelector('.gear-name')!.textContent)).toEqual(worn().map((item) => item.name));
+    const least = leastWorn();
+    expect(wornRows().map((row) => row.querySelector('.gear-name')!.textContent)).toEqual([least, ...worn().filter((item) => item !== least)].map((item) => item.name));
     worn().forEach((item) => {
       expect(rowOf(item.id).querySelector('.gear-text.short')).not.toBeNull();
       expect(rowOf(item.id).classList.contains(`rarity-${item.rarity}`)).toBe(true);
@@ -112,6 +121,25 @@ describe('ItemDropPopup', () => {
     expect(picked()).toBe(rowOf(least.id));
     expect(keyText()).toBe(`Scrap ${least.name} +${amount(sellPrice(least.rarity))}`);
     expect(key().classList.contains('primary-button')).toBe(true);
+  });
+
+  it('moves the pick up under the new item once, and tapping another row does not reshuffle', async () => {
+    mountWith(['warlords-greatsword', 'runed-warblade', 'executioners-axe', 'rusty-blade'], 'vampiric-fang');
+    expect(wornRows().map((row) => row.querySelector('.gear-name')!.textContent)).toEqual(
+      ['rusty-blade', 'warlords-greatsword', 'runed-warblade', 'executioners-axe'].map((id) => itemOf(id).name),
+    );
+    rowOf('executioners-axe').click();
+    await flushPromises();
+    expect(wornRows().map((row) => row.querySelector('.gear-name')!.textContent)).toEqual(
+      ['rusty-blade', 'warlords-greatsword', 'runed-warblade', 'executioners-axe'].map((id) => itemOf(id).name),
+    );
+  });
+
+  it('keeps slot order when the new item is the first pick', () => {
+    mountWith(['warlords-greatsword', 'runed-warblade', 'executioners-axe', 'berserkers-fury'], 'rusty-blade');
+    expect(wornRows().map((row) => row.querySelector('.gear-name')!.textContent)).toEqual(
+      ['warlords-greatsword', 'runed-warblade', 'executioners-axe', 'berserkers-fury'].map((id) => itemOf(id).name),
+    );
   });
 
   it('never opens on an enchanted item', () => {
@@ -152,7 +180,7 @@ describe('ItemDropPopup', () => {
     expect(useCharacterStore().character.equippedItemIds).not.toContain(sold.id);
   });
 
-  it('picking Keep my gear turns the key to scrap the new item', async () => {
+  it('picking the new item turns the key to scrap the new item', async () => {
     mountWithDrops(1);
     newRow()!.click();
     await flushPromises();
