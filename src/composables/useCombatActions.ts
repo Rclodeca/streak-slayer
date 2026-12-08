@@ -129,8 +129,15 @@ export interface RewardResult {
 const rng = createRng();
 // After a killing hit lands, the death screen waits this long for the hero's bar to empty.
 const FALL_BEAT_MS = 500;
-// The dungeon whose last boss just fell, while its clear screen is up (see returnFromClear).
-const pendingClear = ref<DungeonId | null>(null);
+// The dungeon whose last boss just fell, while its clear screen is up (see
+// returnFromClear): with where the run started and what was beaten before it,
+// so the screen can show what each boss paid once the run itself is gone.
+export interface ClearedRun {
+  id: DungeonId;
+  start: number;
+  beatenBefore: number[];
+}
+const pendingClear = ref<ClearedRun | null>(null);
 
 export function useCombatActions() {
   const characterStore = useCharacterStore();
@@ -410,7 +417,8 @@ export function useCombatActions() {
       accountStore.setAccount(dungeonKill.account);
       // The first clear's arena skin goes on at once, like a bought one, and plays in on the stage.
       if (dungeonKill.skinId) useSkins().wear('arena', dungeonKill.skinId);
-      if (dungeonKill.cleared) pendingClear.value = slain.dungeon!.id;
+      const run = beforeDefeat.dungeonRun!;
+      if (dungeonKill.cleared) pendingClear.value = { id: run.id, start: run.start, beatenBefore: run.beatenBefore ?? [] };
     }
     handOutLevelRewards();
 

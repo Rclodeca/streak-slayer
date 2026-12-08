@@ -27,6 +27,8 @@ import TrialsModal from '../quests/TrialsModal.vue';
 import DungeonsModal from '../dungeons/DungeonsModal.vue';
 import DungeonSheet from '../dungeons/DungeonSheet.vue';
 import TitleCardFade from '../dungeons/TitleCardFade.vue';
+import DungeonClear from '../dungeons/DungeonClear.vue';
+import DungeonFall from '../dungeons/DungeonFall.vue';
 import { useTitleCard } from '../../composables/useTitleCard';
 import TalentSection from '../talents/TalentSection.vue';
 import TalentUnlockPopup from '../talents/TalentUnlockPopup.vue';
@@ -158,7 +160,10 @@ watch(
         <AppMenu @high-scores="showHighScores = true" @how-to-play="showHowToPlay = true" />
       </div>
     </div>
-    <DeathScreen />
+    <!-- A fall inside a dungeon gets the dungeon's own screen in the death screen's place. -->
+    <DungeonFall v-if="inDungeon" />
+    <DeathScreen v-else />
+    <DungeonClear />
     <HoodedScene />
     <ItemDropPopup />
     <DailyPursePopup />

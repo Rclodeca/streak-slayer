@@ -1634,7 +1634,7 @@ describe('useCombatActions', () => {
       const { characterStore, bossStore, accountStore, habit, run } = atSlot(5);
       const { checkOffHabit, pendingClear } = useCombatActions();
       const result = checkOffHabit(habit.id);
-      expect(pendingClear.value).toBe('crypt');
+      expect(pendingClear.value).toEqual({ id: 'crypt', start: run.start, beatenBefore: [] });
       expect(characterStore.character.dungeonRun).toBeUndefined();
       expect(bossStore.boss.dungeon).toBeUndefined();
       expect(bossStore.boss.index).toBe(run.start + 6);
@@ -1690,7 +1690,7 @@ describe('useCombatActions', () => {
 
     it('returnFromClear clears pendingClear', () => {
       const { pendingClear, returnFromClear } = useCombatActions();
-      pendingClear.value = 'crypt';
+      pendingClear.value = { id: 'crypt', start: 23, beatenBefore: [] };
       returnFromClear();
       expect(pendingClear.value).toBeNull();
     });
