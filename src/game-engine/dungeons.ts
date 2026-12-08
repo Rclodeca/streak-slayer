@@ -4,11 +4,21 @@
 // its signature turned in the hero's favour. See
 // docs/superpowers/specs/2026-12-07-dungeons-design.md.
 
-import { generateBoss, withBossNumber } from './boss';
+import { spendGems } from './account';
+import type { Account } from './account';
+import { bossAttackAnchorHealth, bossNumber, generateBoss, rescaleBoss, withBossNumber } from './boss';
+import { spendPassedBreakpoints } from './bossSkills';
+import { applyDeathSetback, resolveBossDefeatIfDead } from './combat';
+import { bossGold, DUNGEON_GEMS } from './constants/economy';
+import { ITEM_CATALOG } from './constants/itemCatalog';
 import { TUNING } from './constants/tuning';
+import { characterGold } from './gold';
+import { hasItemEffect, recordRelicEarned } from './items';
+import type { ItemDef } from './items';
 import { pickRandom } from './rng';
 import type { Rng } from './rng';
-import type { Boss, BossSkillId, BossSkillSlot, DungeonId } from './types';
+import { clearMarksIfUnsourced } from './toll';
+import type { Boss, BossSkillId, BossSkillSlot, Character, DungeonId } from './types';
 
 const D = TUNING.DUNGEONS;
 
@@ -57,6 +67,9 @@ export const DUNGEONS: readonly DungeonDef[] = [
   },
 ];
 
+/** Every dungeon's relic: never in the weekly stock (see availableRelics, which reads ItemDef.dungeon). */
+export const DUNGEON_RELIC_IDS: readonly string[] = DUNGEONS.map((d) => d.relicId);
+
 export function dungeonDef(id: DungeonId): DungeonDef {
   const def = DUNGEONS.find((d) => d.id === id);
   if (!def) throw new Error(`Unknown dungeon: ${id}`);
@@ -97,4 +110,142 @@ export function makeDungeonBoss(def: DungeonDef, slot: number, power: number, sh
     dungeon: { id: def.id, slot },
   };
   return withBossNumber(boss, shown);
+}
+
+type Progress = NonNullable<NonNullable<Account['dungeons']>[DungeonId]>;
+
+function progressOf(account: Account, id: DungeonId): Progress {
+  return account.dungeons?.[id] ?? {};
+}
+
+function withProgress(account: Account, id: DungeonId, progress: Progress): Account {
+  return { ...account, dungeons: { ...account.dungeons, [id]: progress } };
+}
+
+/** Whether the account has bought this dungeon (once, for good). */
+export function dungeonBought(account: Account, id: DungeonId): boolean {
+  return progressOf(account, id).bought === true;
+}
+
+/** The base health a boss at `power` sizes its attack against, for this hero (see bossAttackAnchorHealth). */
+function anchorFor(character: Character, power: number): number {
+  return bossAttackAnchorHealth(power, character.starterStats.health, character.level);
+}
+
+/**
+ * The gold a dungeon boss pays in place of a road kill's: 2x bossGold the
+ * first time its slot is beaten on the account, 1x after (so leaving or dying
+ * partway can't farm it). A road boss pays plain bossGold.
+ */
+export function dungeonGold(account: Account, boss: Boss): number {
+  const base = bossGold(boss.index);
+  if (!boss.dungeon) return base;
+  const beaten = progressOf(account, boss.dungeon.id).beaten ?? [];
+  return beaten.includes(boss.dungeon.slot) ? base : base * D.FIRST_GOLD_FACTOR;
+}
+
+/**
+ * Goes into a dungeon: buys it first when it isn't bought (DUNGEON_GEMS), then
+ * parks the road boss (its HP % and used skills kept) and brings boss I at the
+ * road's counter. Null when a run is already on or the gems are short.
+ */
+export function enterDungeon(character: Character, boss: Boss, account: Account, id: DungeonId, rng: Rng): { character: Character; boss: Boss; account: Account } | null {
+  if (character.dungeonRun) return null;
+  let paid = account;
+  if (!dungeonBought(account, id)) {
+    const spent = spendGems(account, DUNGEON_GEMS);
+    if (!spent) return null;
+    paid = withProgress(spent, id, { ...progressOf(spent, id), bought: true });
+  }
+  const first = makeDungeonBoss(dungeonDef(id), 0, boss.index, bossNumber(boss), rng, anchorFor(character, boss.index), boss.difficultyModifier);
+  return { character: { ...character, dungeonRun: { id, slot: 0, start: boss.index, waiting: boss } }, boss: first, account: paid };
+}
+
+/** The run's waiting road boss, back at the counter the dungeon kills moved it to, keeping its HP %. */
+function returnedBoss(character: Character, run: NonNullable<Character['dungeonRun']>): Boss {
+  const power = run.start + run.slot;
+  return rescaleBoss(run.waiting, power, bossNumber(run.waiting) + run.slot, anchorFor(character, power));
+}
+
+/** The hero out of the dungeon, with marks dropped once nothing marks any more. */
+function outOfRun(character: Character, boss: Boss): Character {
+  const out = { ...character };
+  delete out.dungeonRun;
+  return clearMarksIfUnsourced(out, boss);
+}
+
+/**
+ * A dungeon kill: a normal kill (EXP, drops, heals; see resolveBossDefeatIfDead)
+ * paying dungeonGold in place of bossGold. The slot is recorded as beaten; boss
+ * V's first kill adds an epic the hero doesn't hold; boss VI clears the
+ * dungeon, adds its relic unless held, and on the first clear its arena skin.
+ * The next boss is the next dungeon boss, or after VI the waiting road boss.
+ * `bonusItems` join ownedItemIds like drops; the skin joins ownedSkinIds.
+ */
+export function resolveDungeonKill(
+  character: Character,
+  boss: Boss,
+  account: Account,
+  rng: Rng,
+  dayKey: string,
+): ReturnType<typeof resolveBossDefeatIfDead> & { account: Account; cleared: boolean; bonusItems: ItemDef[]; skinId?: string } {
+  const result = resolveBossDefeatIfDead(character, boss, rng, dayKey);
+  const run = character.dungeonRun;
+  if (!result.defeated || !run || !boss.dungeon) return { ...result, account, cleared: false, bonusItems: [] };
+
+  const def = dungeonDef(run.id);
+  const slot = boss.dungeon.slot;
+  const progress = progressOf(account, run.id);
+  const beaten = progress.beaten ?? [];
+  const goldReward = dungeonGold(account, boss);
+  let hero: Character = { ...result.character, gold: characterGold(result.character) - bossGold(boss.index) + goldReward };
+
+  const bonusItems: ItemDef[] = [];
+  if (slot === def.epicSlot && !beaten.includes(slot)) {
+    const epics = ITEM_CATALOG.filter((item) => item.rarity === 'epic' && !hero.ownedItemIds.includes(item.id));
+    if (epics.length > 0) bonusItems.push(pickRandom(epics, rng));
+  }
+  const cleared = slot === D.BOSSES - 1;
+  const relic = ITEM_CATALOG.find((item) => item.id === def.relicId);
+  if (cleared && relic && !hero.ownedItemIds.includes(relic.id)) bonusItems.push(relic);
+  hero = { ...hero, ownedItemIds: [...hero.ownedItemIds, ...bonusItems.map((item) => item.id)] };
+  if (bonusItems.includes(relic!)) hero = recordRelicEarned(hero, def.relicId);
+
+  let paid = withProgress(account, run.id, { ...progress, beaten: beaten.includes(slot) ? beaten : [...beaten, slot], ...(cleared && { cleared: true as const }) });
+  const skinId = cleared && !progress.cleared && !(paid.ownedSkinIds ?? []).includes(def.skinId) ? def.skinId : undefined;
+  if (skinId) paid = { ...paid, ownedSkinIds: [...(paid.ownedSkinIds ?? []), skinId] };
+
+  let next: Boss;
+  if (cleared) {
+    next = returnedBoss(hero, { ...run, slot: D.BOSSES });
+    hero = outOfRun(hero, next);
+  } else {
+    const generated = makeDungeonBoss(def, slot + 1, boss.index + 1, bossNumber(boss) + 1, rng, anchorFor(hero, boss.index + 1), boss.difficultyModifier);
+    // Echoing Scythe's carry, as on the road (see resolveBossDefeatIfDead).
+    const carried = hasItemEffect(hero, 'echoing-blade') ? Math.min(boss.overkill ?? 0, generated.health - 1) : 0;
+    next = carried > 0 ? spendPassedBreakpoints({ ...generated, health: generated.health - carried }) : generated;
+    hero = clearMarksIfUnsourced({ ...hero, dungeonRun: { ...run, slot: slot + 1 } }, next);
+  }
+  return { ...result, character: hero, boss: next, goldReward, account: paid, cleared, bonusItems, ...(skinId && { skinId }) };
+}
+
+/** Leaves the dungeon partway: the waiting road boss comes back at the counter, and the dungeon starts over at boss I next time. */
+export function leaveDungeon(character: Character): { character: Character; boss: Boss } {
+  const run = character.dungeonRun;
+  if (!run) throw new Error('Not in a dungeon');
+  const boss = returnedBoss(character, run);
+  return { character: outOfRun(character, boss), boss };
+}
+
+/**
+ * Rise again in a dungeon: the normal setback (applyDeathSetback: a level,
+ * a tenth of the gold, an item), then the run ends and the waiting road boss
+ * comes back as it was, at the counter. No new boss and no power setback.
+ */
+export function resolveDungeonDeath(character: Character, rng: Rng): { character: Character; boss: Boss; lostItem?: ItemDef } {
+  const run = character.dungeonRun;
+  if (!run) throw new Error('Not in a dungeon');
+  const { character: risen, lostItem } = applyDeathSetback(character, rng);
+  const boss = returnedBoss(risen, run);
+  return { character: outOfRun(risen, boss), boss, ...(lostItem && { lostItem }) };
 }

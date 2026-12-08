@@ -162,6 +162,7 @@ export {
   reviveState,
   resolveBossDefeatIfDead,
   resolvePlayerDeathIfDead,
+  applyDeathSetback,
   weeklyBonusMultiplier,
 } from './combat';
 
@@ -216,9 +217,9 @@ export {
 export type { SkinDef, SkinKind, SkinSlot } from './skins';
 export { DEFAULT_SCENE_ART, MYTHIC_SKIN_IDS, SKIN_CATALOG, buySkin, heroArt, sceneArt, skinOffered, skinSlot, skinState, skinsFor, wearSkin, wornSkin } from './skins';
 export { prestigeAccount, prestigeRun } from './prestigeRun';
-export { DUNGEONS, dungeonDef, dungeonSkills, makeDungeonBoss } from './dungeons';
+export { DUNGEON_RELIC_IDS, DUNGEONS, dungeonBought, dungeonDef, dungeonGold, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 export type { DungeonDef } from './dungeons';
-export { DUNGEON_RELIC_IDS, clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, markSource, tollActive } from './toll';
+export { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, markSource, tollActive } from './toll';
 export { buyFreeze, freezeCost, pruneFrozenDays } from './freeze';
 export { UNLOCK_LEVELS } from './constants/unlocks';
 export type { UnlockId } from './constants/unlocks';

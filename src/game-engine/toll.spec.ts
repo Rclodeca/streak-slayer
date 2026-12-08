@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generateBoss } from './boss';
 import { createCharacter } from './character';
-import { DUNGEON_RELIC_IDS, clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool } from './toll';
+import { DUNGEON_RELIC_IDS } from './dungeons';
+import { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool } from './toll';
 import { availableRelics } from './items';
 import { createRng } from './rng';
 import { dailyPeriodKey, periodKeyFor } from './time';

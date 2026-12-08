@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { bossAttackAnchorHealth, bossNumber, generateBoss } from './boss';
+import { createAccount } from './account';
+import type { Account } from './account';
+import { bossAttackAnchorHealth, bossNumber, generateBoss, withBossNumber } from './boss';
 import { rollBossSkills } from './bossSkills';
-import { dungeonDef, dungeonSkills, makeDungeonBoss } from './dungeons';
+import { createCharacter } from './character';
+import { bossGold } from './constants/economy';
+import { ITEM_CATALOG } from './constants/itemCatalog';
+import { dungeonDef, dungeonGold, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 import { createRng } from './rng';
+import type { Boss, Character } from './types';
 
 const crypt = dungeonDef('crypt');
 const a = bossAttackAnchorHealth(23, 100, 22);
@@ -66,5 +72,154 @@ describe('dungeon bosses', () => {
     expect(bossNumber(d)).toBe(30);
     expect(d.dungeon).toEqual({ id: 'crypt', slot: 2 });
     expect(d.skills?.[0]).toEqual({ at: 0.75, skill: 'toll' });
+  });
+});
+
+const DAY = '2026-12-07';
+const epicIds = ITEM_CATALOG.filter((i) => i.rarity === 'epic').map((i) => i.id);
+
+interface State { character: Character; boss: Boss; account: Account }
+
+/** A level-22 hero on road boss 23 (shown as 25), 60% HP left, with 1,000 gold. */
+function start(gems = 250): State {
+  const character: Character = { ...createCharacter(createRng(2)), level: 22, gold: 1000 };
+  const road = withBossNumber({ ...generateBoss(23, createRng(5), 1, a), art: 0 }, 25);
+  return { character, boss: { ...road, health: road.maxHealth * 0.6 }, account: { ...createAccount(), gems } };
+}
+
+function enter(s: State): State {
+  const r = enterDungeon(s.character, s.boss, s.account, 'crypt', createRng(9));
+  if (!r) throw new Error('could not enter');
+  return r;
+}
+
+/** Kills the stage boss through resolveDungeonKill. */
+function kill(s: State, seed = 11) {
+  return resolveDungeonKill(s.character, { ...s.boss, health: 0 }, s.account, createRng(seed), DAY);
+}
+
+/** Enters and kills through slot `upTo` (inclusive), returning the state after the last kill. */
+function killThrough(s: State, upTo: number) {
+  let state = enter(s);
+  let last!: ReturnType<typeof kill>;
+  for (let slot = 0; slot <= upTo; slot++) {
+    last = kill(state, 11 + slot);
+    state = { character: last.character, boss: last.boss, account: last.account };
+  }
+  return { state, last };
+}
+
+describe('the run lifecycle', () => {
+  it('entering buys once and parks the road boss', () => {
+    const s = start(250);
+    const inside = enter(s);
+    expect(inside.account.gems).toBe(50);
+    expect(inside.account.dungeons?.crypt?.bought).toBe(true);
+    expect(inside.character.dungeonRun).toEqual({ id: 'crypt', slot: 0, start: 23, waiting: s.boss });
+    expect(inside.boss.dungeon).toEqual({ id: 'crypt', slot: 0 });
+    expect(inside.boss.index).toBe(23);
+    expect(bossNumber(inside.boss)).toBe(25);
+
+    const left = leaveDungeon(inside.character);
+    const again = enter({ character: left.character, boss: left.boss, account: inside.account });
+    expect(again.account.gems).toBe(50);
+    expect(enterDungeon(inside.character, inside.boss, inside.account, 'crypt', createRng(1))).toBeNull();
+    expect(enterDungeon(s.character, s.boss, { ...s.account, gems: 150 }, 'crypt', createRng(1))).toBeNull();
+  });
+
+  it('first-time gold is paid once per slot across runs', () => {
+    let s = enter(start());
+    const first = kill(s);
+    expect(first.goldReward).toBe(2 * bossGold(23));
+    expect(first.character.gold).toBe(s.character.gold! + first.goldReward);
+    s = { character: first.character, boss: first.boss, account: first.account };
+    const second = kill(s);
+    expect(second.goldReward).toBe(2 * bossGold(24));
+    expect(second.account.dungeons?.crypt?.beaten).toEqual([0, 1]);
+
+    const left = leaveDungeon(second.character);
+    const back = enter({ character: left.character, boss: left.boss, account: second.account });
+    const replay = kill(back);
+    expect(replay.goldReward).toBe(bossGold(back.boss.index));
+    expect(dungeonGold(replay.account, back.boss)).toBe(bossGold(back.boss.index));
+  });
+
+  it('boss V drops an epic only the first time', () => {
+    const { state, last } = killThrough(start(), 4);
+    expect(last.bonusItems).toHaveLength(1);
+    expect(last.bonusItems[0].rarity).toBe('epic');
+    expect(state.character.ownedItemIds).toContain(last.bonusItems[0].id);
+
+    const left = leaveDungeon(state.character);
+    const again = killThrough({ character: left.character, boss: left.boss, account: state.account }, 4);
+    expect(again.last.bonusItems).toEqual([]);
+  });
+
+  it('the epic is never one the hero holds', () => {
+    const s = start();
+    const held = epicIds.slice(0, 8);
+    const { last } = killThrough({ ...s, character: { ...s.character, ownedItemIds: held, equippedItemIds: held } }, 4);
+    expect(held).not.toContain(last.bonusItems[0].id);
+  });
+
+  it('the last kill clears, pays the skin once and the relic only if not held', () => {
+    const s = start();
+    const { state, last } = killThrough(s, 5);
+    expect(last.cleared).toBe(true);
+    expect(last.skinId).toBe('arena-drowned-crypt');
+    expect(state.account.ownedSkinIds).toContain('arena-drowned-crypt');
+    expect(last.bonusItems.map((i) => i.id)).toContain('drowned-bell');
+    expect(state.account.dungeons?.crypt?.cleared).toBe(true);
+    expect(state.character.dungeonRun).toBeUndefined();
+    expect(state.character.ownedItemIds).toContain('drowned-bell');
+    expect(state.character.earnedRelicIds).toContain('drowned-bell');
+    expect(state.boss.dungeon).toBeUndefined();
+    expect(state.boss.index).toBe(23 + 6);
+    expect(bossNumber(state.boss)).toBe(25 + 6);
+    expect(state.boss.health / state.boss.maxHealth).toBeCloseTo(0.6);
+
+    const held = killThrough(state, 5);
+    expect(held.last.bonusItems.map((i) => i.id)).not.toContain('drowned-bell');
+    expect(held.last.skinId).toBeUndefined();
+
+    const lost = { ...held.state, character: { ...held.state.character, ownedItemIds: held.state.character.ownedItemIds.filter((id) => id !== 'drowned-bell'), equippedItemIds: [] } };
+    expect(killThrough(lost, 5).last.bonusItems.map((i) => i.id)).toContain('drowned-bell');
+  });
+
+  it('a kill before the last moves to the next dungeon boss', () => {
+    const s = enter(start());
+    const r = kill(s);
+    expect(r.cleared).toBe(false);
+    expect(r.boss.dungeon).toEqual({ id: 'crypt', slot: 1 });
+    expect(r.boss.index).toBe(24);
+    expect(bossNumber(r.boss)).toBe(26);
+    expect(r.character.dungeonRun?.slot).toBe(1);
+  });
+
+  it('leaving returns the waiting boss at the counter', () => {
+    const { state } = killThrough(start(), 1);
+    const left = leaveDungeon(state.character);
+    expect(left.character.dungeonRun).toBeUndefined();
+    expect(left.boss.dungeon).toBeUndefined();
+    expect(left.boss.index).toBe(25);
+    expect(bossNumber(left.boss)).toBe(27);
+    expect(left.boss.health / left.boss.maxHealth).toBeCloseTo(0.6);
+  });
+
+  it('a dungeon death takes the setback and returns the waiting boss as it was', () => {
+    const { state } = killThrough(start(), 1);
+    const worn = 'soul-lantern';
+    const fallen: Character = { ...state.character, ownedItemIds: [...state.character.ownedItemIds, worn], equippedItemIds: [worn], currentHealth: 0, fallItemId: worn };
+    const r = resolveDungeonDeath(fallen, createRng(3));
+    expect(r.character.level).toBe(fallen.level - 1);
+    expect(r.character.gold).toBe(fallen.gold! - Math.floor(fallen.gold! / 10));
+    expect(r.character.equippedItemIds).not.toContain(worn);
+    expect(r.lostItem?.id).toBe(worn);
+    expect(r.character.dungeonRun).toBeUndefined();
+    expect(r.boss.dungeon).toBeUndefined();
+    expect(r.boss.index).toBe(25);
+    expect(bossNumber(r.boss)).toBe(27);
+    expect(r.boss.health / r.boss.maxHealth).toBeCloseTo(0.6);
+    expect(r.character.currentHealth).toBeGreaterThan(0);
   });
 });

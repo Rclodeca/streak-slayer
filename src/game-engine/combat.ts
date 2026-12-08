@@ -630,6 +630,35 @@ export function resolveBossDefeatIfDead(
 }
 
 /**
+ * The hero's half of a death (DEATH_SETBACK, see deathToll): one level back
+ * (never below 1, EXP to 0), a tenth of the carried gold, and one equipped
+ * item (the one markFallItem marked, else a random one: the only rng() draw),
+ * then risen at full health. A lost relic leaves earnedRelicIds. Shared by
+ * the road death and a dungeon's (see resolveDungeonDeath).
+ */
+export function applyDeathSetback(character: Character, rng: Rng): { character: Character; lostItem?: ItemDef } {
+  const toll = deathToll(character);
+  // The item marked at the fall (markFallItem), or one picked now if none was.
+  const marked = character.fallItemId && character.equippedItemIds.includes(character.fallItemId) ? character.fallItemId : undefined;
+  const lostId = toll.items > 0 ? (marked ?? pickRandom(character.equippedItemIds, rng)) : undefined;
+  const lostItem = lostId ? ITEM_CATALOG.find((item) => item.id === lostId) : undefined;
+  const without = (ids: string[] | undefined) => (lostId && ids?.includes(lostId) ? ids.filter((id) => id !== lostId) : ids);
+  const setback: Character = {
+    ...character,
+    level: character.level - toll.levels,
+    exp: 0,
+    gold: characterGold(character) - toll.gold,
+    ownedItemIds: without(character.ownedItemIds)!,
+    equippedItemIds: without(character.equippedItemIds)!,
+    doubledItemIds: without(character.doubledItemIds),
+    earnedRelicIds: without(character.earnedRelicIds),
+    deaths: (character.deaths ?? 0) + 1,
+    fallItemId: undefined,
+  };
+  return { character: { ...setback, currentHealth: effectiveStat(setback, 'health') }, ...(lostItem && { lostItem }) };
+}
+
+/**
  * No-op unless the character's health has reached 0. When it has, the hero
  * takes the death setback (DEATH_SETBACK, see deathToll): one level back
  * (never below 1, EXP to 0), a tenth of the carried gold, and one equipped
@@ -650,25 +679,7 @@ export function resolvePlayerDeathIfDead(
   // positive health remainder would make `restart()` dismiss the death
   // screen without actually taking the setback.
   if (Math.round(character.currentHealth) > 0) return { character, boss, died: false };
-  const toll = deathToll(character);
-  // The item marked at the fall (markFallItem), or one picked now if none was.
-  const marked = character.fallItemId && character.equippedItemIds.includes(character.fallItemId) ? character.fallItemId : undefined;
-  const lostId = toll.items > 0 ? (marked ?? pickRandom(character.equippedItemIds, rng)) : undefined;
-  const lostItem = lostId ? ITEM_CATALOG.find((item) => item.id === lostId) : undefined;
-  const without = (ids: string[] | undefined) => (lostId && ids?.includes(lostId) ? ids.filter((id) => id !== lostId) : ids);
-  const setback: Character = {
-    ...character,
-    level: character.level - toll.levels,
-    exp: 0,
-    gold: characterGold(character) - toll.gold,
-    ownedItemIds: without(character.ownedItemIds)!,
-    equippedItemIds: without(character.equippedItemIds)!,
-    doubledItemIds: without(character.doubledItemIds),
-    earnedRelicIds: without(character.earnedRelicIds),
-    deaths: (character.deaths ?? 0) + 1,
-    fallItemId: undefined,
-  };
-  const risen = { ...setback, currentHealth: effectiveStat(setback, 'health') };
+  const { character: risen, lostItem } = applyDeathSetback(character, rng);
   const power = Math.max(1, boss.index - DEATH_SETBACK.bossPower);
   const next = generateBoss(power, rng, boss.difficultyModifier, bossAttackAnchorHealth(power, risen.starterStats.health, risen.level), boss);
   return { character: risen, boss: withBossNumber(next, bossNumber(boss)), died: true, ...(lostItem && { lostItem }) };

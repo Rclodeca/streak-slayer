@@ -4,7 +4,6 @@
 // hits the hero 2x, unless the bell is worn. Marks are kept by day, so a miss
 // resolved after the day turned reads the mark of the day it belongs to.
 
-import { DUNGEONS } from './dungeons';
 import { isDueOn } from './habits';
 import { hasItemEffect } from './items';
 import { pickRandom } from './rng';
@@ -14,9 +13,6 @@ import type { Boss, Character, Habit } from './types';
 
 /** How many days of marks are kept: enough for any recap of missed days. */
 const MARKS_KEPT = 8;
-
-/** Every dungeon's relic: never in the weekly stock (see availableRelics). */
-export const DUNGEON_RELIC_IDS: readonly string[] = DUNGEONS.map((d) => d.relicId);
 
 /** Whether this boss's Toll has fired: it marks until the boss dies. */
 export function tollActive(boss: Boss): boolean {

@@ -7,6 +7,7 @@
 import type { Account } from './account';
 import { SKIN_PRICES } from './constants/economy';
 import type { HeroClass } from './character';
+import type { DungeonId } from './types';
 
 export type SkinKind = 'hero' | 'home' | 'arena';
 /** Where a skin is worn: one slot per hero class, the home base, the arena. */
@@ -24,6 +25,8 @@ export interface SkinDef {
   mythic?: boolean;
   /** A home base or arena sold at the premium price. */
   premium?: boolean;
+  /** Given by this dungeon's first clear, never sold: hidden until owned, like a Mythic skin. */
+  dungeon?: DungeonId;
 }
 
 const hero = (id: string, name: string, heroClass: HeroClass): SkinDef => ({
@@ -56,6 +59,8 @@ export const SKIN_CATALOG: readonly SkinDef[] = [
   mythic('mythic-mage', 'Mythic Archmage', 'cleric', 'player/skins/mage-dusk'), // placeholder until the Pixellab run
   mythic('mythic-ranger', 'Mythic Pathfinder', 'ranger', 'player/skins/ranger-ash'), // placeholder until the Pixellab run
   scene('arena-mossy-hall', 'arena', 'Mossy Hall', 'stage/arena3'),
+  // The Drowned Crypt's first-clear arena. Placeholder art until its Pixellab run (dungeons spec §10).
+  { id: 'arena-drowned-crypt', kind: 'arena', name: 'Drowned Crypt', gems: 0, art: 'stage/arena3', dungeon: 'crypt' },
   ...['autumn-meadow', 'dwarven-forge', 'haunted-swamp', 'moonlit-graveyard', 'mushroom-cavern', 'shipwreck-beach', 'snowy-pass', 'stone-quarry'].map((name) => arena(name)),
   ...['caldera', 'drowned-reef', 'eclipse-battlefield', 'frozen-lake', 'observatory', 'sky-ruin', 'void-throne'].map((name) => arena(name, true)),
   ...['airship-deck', 'bonfire-shrine', 'dwarven-hall', 'forge', 'library', 'mountain-lodge', 'pine-campsite', 'tavern', 'training-yard'].map((name) => home(name)),
@@ -84,15 +89,15 @@ export function wornSkin(account: Account, slot: SkinSlot): SkinDef | null {
   return SKIN_CATALOG.find((skin) => skin.id === id && skinSlot(skin) === slot) ?? null;
 }
 
-/** A skin's button: worn now, owned, buyable, too dear, or sealed (a Mythic skin not yet earned). */
+/** A skin's button: worn now, owned, buyable, too dear, or sealed (a Mythic or dungeon skin not yet earned). */
 export function skinState(account: Account, skin: SkinDef): 'worn' | 'owned' | 'buy' | 'short' | 'sealed' {
   if (wornSkin(account, skinSlot(skin))?.id === skin.id) return 'worn';
   if (account.ownedSkinIds?.includes(skin.id)) return 'owned';
-  if (skin.mythic) return 'sealed';
+  if (skin.mythic || skin.dungeon) return 'sealed';
   return account.gems >= skin.gems ? 'buy' : 'short';
 }
 
-/** Whether the Wardrobe and the Looks shop show `skin`: every skin but a sealed Mythic one. */
+/** Whether the Wardrobe and the Looks shop show `skin`: every skin but a sealed Mythic or dungeon one. */
 export function skinOffered(account: Account, skin: SkinDef): boolean {
   return skinState(account, skin) !== 'sealed';
 }
