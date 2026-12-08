@@ -2,6 +2,7 @@
 
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
+import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useRetiredHero } from '../../composables/useRetiredHero';
 import { PRESTIGE_GEMS, createCharacter, createRng } from '../../game-engine';
@@ -78,6 +79,46 @@ describe('PrestigePopup', () => {
     expect(useAccountStore().account.prestige).toBe(1);
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]]);
     useRetiredHero().clearRetired();
+  });
+
+  describe('inside a dungeon', () => {
+    function inCrypt() {
+      hero(31, 0);
+      const characterStore = useCharacterStore();
+      characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 2, start: 30, waiting: useBossStore().boss } });
+    }
+
+    it('Prestige asks first: "Leave the Drowned Crypt?", with Stay and Prestige, and takes nothing yet', async () => {
+      inCrypt();
+      const wrapper = open();
+      q('.prestige-popup .prestige-confirm')!.click();
+      await nextTick();
+      expect(q('.prestige-leave h3')!.textContent).toBe('Leave the Drowned Crypt?');
+      expect(q('.prestige-leave p')!.textContent!.replace(/\s+/g, ' ')).toBe("Prestiging now ends your run. You'll start over at boss I.");
+      expect([...document.body.querySelectorAll('.prestige-leave button')].map((b) => b.textContent!.trim())).toEqual(['Stay', 'Prestige']);
+      expect(useAccountStore().account.prestige).toBe(0);
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('Stay goes back to the popup; Prestige then takes the rank and ends the run', async () => {
+      inCrypt();
+      const wrapper = open();
+      q('.prestige-popup .prestige-confirm')!.click();
+      await nextTick();
+      q('.prestige-leave .dungeon-stone')!.click();
+      await nextTick();
+      expect(q('.prestige-leave')).toBeNull();
+      expect(useAccountStore().account.prestige).toBe(0);
+      q('.prestige-popup .prestige-confirm')!.click();
+      await nextTick();
+      q('.prestige-leave .prestige-confirm')!.click();
+      await nextTick();
+      expect(useAccountStore().account.prestige).toBe(1);
+      expect(useCharacterStore().character.dungeonRun).toBeUndefined();
+      expect(q('.prestige-leave')).toBeNull();
+      expect(wrapper.emitted('update:modelValue')).toEqual([[false]]);
+      useRetiredHero().clearRetired();
+    });
   });
 
   it('at V shows the Mythic skin in the socket', () => {

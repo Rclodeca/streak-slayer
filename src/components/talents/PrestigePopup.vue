@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Crown } from 'lucide-vue-next';
+import { Castle, Crown } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { bossNumber, canAffordPrestige, heroClassFor, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, prestigeGold, prestigeMark, prestigeRank, SKIN_CATALOG } from '../../game-engine';
+import { bossNumber, canAffordPrestige, dungeonDef, heroClassFor, nextPrestigeRank, PRESTIGE_BONUS_PER_RANK, PRESTIGE_GEMS, prestigeGold, prestigeMark, prestigeRank, SKIN_CATALOG } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { useSkins } from '../../composables/useSkins';
 import { useAccountStore } from '../../store/accountStore';
@@ -18,7 +18,8 @@ import { PRESTIGE_SPECIAL_LOOK } from './prestigeDisplay';
 // they were; the new rank's plate landing in its rays; the rank's gains and
 // special; the gold it takes; and the choice, greyed with the gold short.
 // Prestige runs useCombatActions().prestige, which ends on the new-hero screen.
-// A second tap does nothing.
+// A second tap does nothing. Inside a dungeon, Prestige asks first in the Leave
+// confirm's dialog (docs/mockups/prestige-in-dungeon.html, A): prestiging ends the run.
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
@@ -40,20 +41,31 @@ const name = computed(() => characterStore.character.name ?? '');
 const mythicArt = computed(() => (next.value?.special === 'mythic-skin' ? SKIN_CATALOG.find((skin) => skin.mythic && skin.heroClass === heroClass.value)?.art : undefined));
 const EMBERS = Array.from({ length: 8 }, (_, i) => ({ left: `${6 + ((i * 37) % 88)}%`, animationDuration: `${3 + (i % 4)}s`, animationDelay: `${(i * 0.6) % 3}s` }));
 
+const dungeonName = computed(() => {
+  const run = characterStore.character.dungeonRun;
+  return run ? dungeonDef(run.id).name.replace(/^The /, 'the ') : null;
+});
 const taken = ref(false);
+const asking = ref(false);
 watch(
   () => props.modelValue,
   (open) => {
     if (open) taken.value = false;
+    asking.value = false;
   },
 );
 
 function close() {
+  asking.value = false;
   emit('update:modelValue', false);
 }
 
 function confirm() {
   if (taken.value || !affordable.value) return;
+  if (dungeonName.value && !asking.value) {
+    asking.value = true;
+    return;
+  }
   taken.value = true;
   prestige();
   close();
@@ -105,6 +117,20 @@ function confirm() {
       </div>
     </div>
   </Modal>
+  <Teleport to="body">
+    <template v-if="modelValue && asking && mark && dungeonName">
+      <div class="dungeon-veil" @click="asking = false" />
+      <div class="dungeon-dialog prestige-leave" :class="mark.rarity" role="alertdialog" :aria-label="`Leave ${dungeonName}?`">
+        <span class="leave-medal"><Castle :size="22" aria-hidden="true" /></span>
+        <h3>Leave {{ dungeonName }}?</h3>
+        <p>Prestiging now ends your run. You'll start over at boss&nbsp;I.</p>
+        <div class="two">
+          <button type="button" class="dungeon-stone" @click="asking = false">Stay</button>
+          <button type="button" class="prestige-confirm" :disabled="taken" @click="confirm"><Crown :size="16" aria-hidden="true" />Prestige</button>
+        </div>
+      </div>
+    </template>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -275,6 +301,13 @@ function confirm() {
   min-height: 52px;
   border: 0;
   cursor: pointer;
+}
+
+.prestige-leave .prestige-confirm {
+  min-height: 48px;
+  gap: 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
 }
 
 .prestige-confirm {

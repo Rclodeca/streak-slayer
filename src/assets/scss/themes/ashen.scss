@@ -5892,7 +5892,9 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // ---------- Prestige popup (docs/mockups/prestige-popup.html, A · The statue) ----------
   // The retiring hero in grey stone on a pedestal, at night, the new rank landing
   // below in its tier colour.
-  .prestige-popup {
+  // The rank's colours, on the popup and on the in-dungeon confirm over it (PrestigePopup.vue).
+  .prestige-popup,
+  .prestige-leave {
     &.rare {
       --c: #5f95e6;
       --d: #1f3c70;
