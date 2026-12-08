@@ -76,6 +76,11 @@ export function dungeonDef(id: DungeonId): DungeonDef {
   return def;
 }
 
+/** A dungeon boss's own name from its dungeon's catalog; undefined for a road boss. */
+export function dungeonBossName(boss: Pick<Boss, 'dungeon'>): string | undefined {
+  return boss.dungeon && dungeonDef(boss.dungeon.id).bosses[boss.dungeon.slot].name;
+}
+
 /**
  * A dungeon boss's skills, fixed by the dungeon whatever the boss number: its
  * signature at 75%, then one set skill at 25% for bosses I–III, or two

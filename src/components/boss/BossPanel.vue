@@ -13,6 +13,7 @@ import {
   effectiveResistAfterPen,
   itemBonusPercent,
   bossName,
+  dungeonBossName,
   frenzyDaysLeft,
   ITEM_CATALOG,
   markFor,
@@ -73,7 +74,7 @@ const mark = computed(() => {
 // The name's last word carries the tap cue's chevron, so a name that only
 // just fits its line never leaves the chevron alone on the next.
 const sprite = computed(() => bossSprite(boss.value));
-const shownName = computed(() => bossName(boss.value));
+const shownName = computed(() => dungeonBossName(boss.value) ?? bossName(boss.value));
 const nameHead = computed(() => shownName.value.slice(0, shownName.value.lastIndexOf(' ') + 1));
 const nameTail = computed(() => shownName.value.slice(shownName.value.lastIndexOf(' ') + 1));
 const { pressed, pressHandlers } = usePress();

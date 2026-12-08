@@ -1639,6 +1639,7 @@ describe('useCombatActions', () => {
       expect(bossStore.boss.dungeon).toBeUndefined();
       expect(bossStore.boss.index).toBe(run.start + 6);
       expect(result.itemsDropped.map((item) => item.id)).toContain('drowned-bell');
+      expect(result.droppedBy).toBe('Drowned King');
       expect(accountStore.account.ownedSkinIds).toContain('arena-drowned-crypt');
       expect(accountStore.account.wornSkins?.arena).toBe('arena-drowned-crypt');
       pendingClear.value = null;

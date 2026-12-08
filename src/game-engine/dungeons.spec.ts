@@ -6,7 +6,7 @@ import { rollBossSkills } from './bossSkills';
 import { createCharacter } from './character';
 import { bossGold } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
-import { dungeonDef, dungeonGold, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+import { dungeonBossName, dungeonDef, dungeonGold, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 import { createRng } from './rng';
 import type { Boss, Character } from './types';
 
@@ -72,6 +72,11 @@ describe('dungeon bosses', () => {
     expect(bossNumber(d)).toBe(30);
     expect(d.dungeon).toEqual({ id: 'crypt', slot: 2 });
     expect(d.skills?.[0]).toEqual({ at: 0.75, skill: 'toll' });
+  });
+
+  it('a dungeon boss goes by its catalog name, a road boss by its kind', () => {
+    expect(dungeonBossName(makeDungeonBoss(crypt, 2, 25, 30, createRng(4), a))).toBe('The Weeping Abbot');
+    expect(dungeonBossName(generateBoss(25, createRng(4)))).toBeUndefined();
   });
 });
 

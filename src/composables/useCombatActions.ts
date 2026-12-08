@@ -46,7 +46,7 @@ import {
   dailyPeriodKey,
   deathToll,
   clearMarksIfUnsourced,
-  dungeonDef,
+  dungeonBossName,
   ensureMark,
   enterDungeon as enterDungeonRun,
   leaveDungeon as leaveDungeonRun,
@@ -429,7 +429,8 @@ export function useCombatActions() {
     reportTrial({ type: 'state-changed', habits: habitStore.habits });
     refreshMark();
 
-    const droppedBy = slain.dungeon ? dungeonDef(slain.dungeon.id).bosses[slain.dungeon.slot].name : PERSONALITY_NAME[slain.personality];
+    // "Spoils of the …": a dungeon boss's name without its own "The".
+    const droppedBy = dungeonBossName(slain)?.replace(/^The /, '') ?? PERSONALITY_NAME[slain.personality];
     return { itemsDropped, droppedBy };
   }
 

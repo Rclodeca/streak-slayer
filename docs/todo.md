@@ -24,6 +24,8 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
   - Finalize the Crypt relic: name, art and stats (the bell theme may not stay; the Toll-mark effect does)
   - Name the Toll skill (placeholder)
   - The Crypt's arena art and its arena skin
+  - Built 2026-12-07 (37c4fbf..). Still open: a way in on wider screens and the Focus strip (the castle only shows in the phone's corner strip), and the Focus strip shows no "Crypt n/6" marker
+  - The won arena skin uses the same placeholder art as Mossy Hall (stage/arena3) until the Crypt arena is made
 - Hero unlock decision (deferred 2026-11-19): is Ranger free, unlocked by play, or paid; which couple of heroes are sold; what unique gameplay each has
 - Unlockable heroes: build, after the decision
 - Original art pass: mostly done, needs a review

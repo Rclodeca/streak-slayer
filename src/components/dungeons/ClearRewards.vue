@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Coins, Shirt, Sword } from 'lucide-vue-next';
-import { describeItemBonus, ITEM_CATALOG } from '../../game-engine';
+import { describeItemBonusParts, ITEM_CATALOG } from '../../game-engine';
 import type { DungeonDef } from '../../game-engine';
 import ItemSparks from '../ui/ItemSparks.vue';
 import { baseSpriteUrl } from '../ui/spriteUrl';
@@ -15,6 +15,8 @@ const props = defineProps<{ def: DungeonDef; mode: 'preview' | 'live' | 'won'; e
 
 const relic = computed(() => ITEM_CATALOG.find((item) => item.id === props.def.relicId)!);
 const fmt = (n: number) => n.toLocaleString('en-US');
+// The relic's stats alone (its effect has its own line), as the mock: "+25% health · +20% healing".
+const stats = computed(() => describeItemBonusParts(relic.value).map((part) => `${part.text} ${part.label.toLowerCase()}`).join(' · '));
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
       <div>
         <span class="rar">Relic</span>
         <div class="rn">{{ relic.name }}</div>
-        <div class="rs">{{ describeItemBonus(relic) }}</div>
+        <div class="rs">{{ stats }}</div>
         <div class="rf">{{ relic.effectText }}</div>
       </div>
     </div>
