@@ -34,7 +34,7 @@ describe('Coin of Fate', () => {
     const result = resolveBreakpoints(600, hitBoss('rend'), character, DAY, () => 0.3);
     expect(result.fired).toEqual({ skill: 'rend', outcome: 'failed' });
     expect(result.character).toBe(character);
-    expect(result.boss.skills).toEqual([{ at: 0.5, skill: 'rend', spent: true, fired: true }]);
+    expect(result.boss.skills).toEqual([{ at: 0.5, skill: 'rend', spent: true, fired: true, failed: true }]);
   });
 
   it('lets the skill land on a roll of 50% or more', () => {

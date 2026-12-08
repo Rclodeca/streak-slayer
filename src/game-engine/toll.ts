@@ -14,9 +14,9 @@ import type { Boss, Character, Habit } from './types';
 /** How many days of marks are kept: enough for any recap of missed days. */
 const MARKS_KEPT = 8;
 
-/** Whether this boss's Toll has fired: it marks until the boss dies. */
+/** Whether this boss's Toll has fired (and not failed to Coin of Fate): it marks until the boss dies. */
 export function tollActive(boss: Boss): boolean {
-  return (boss.skills ?? []).some((slot) => slot.skill === 'toll' && slot.fired);
+  return (boss.skills ?? []).some((slot) => slot.skill === 'toll' && slot.fired && !slot.failed);
 }
 
 /** Whether anything marks a habit today: a fired Toll or the worn bell. */

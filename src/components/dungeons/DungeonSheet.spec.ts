@@ -62,7 +62,7 @@ describe('DungeonSheet', () => {
     await click('.dungeon-dialog .dungeon-crimson');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
     expect(useTitleCard().card.value?.title).toBe('The road');
-    vi.advanceTimersByTime(2800);
+    // Out at once, under the fade: a tap while it plays can't land inside the run.
     expect(useCharacterStore().character.dungeonRun).toBeUndefined();
     expect(useBossStore().boss.dungeon).toBeUndefined();
   });

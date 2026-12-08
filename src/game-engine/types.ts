@@ -459,6 +459,8 @@ export interface BossSkillSlot {
   skill: BossSkillId;
   spent?: true;
   fired?: true;
+  // Set with `fired` when Coin of Fate made the skill fail: it did nothing.
+  failed?: true;
 }
 
 export interface Habit {

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generateBoss } from './boss';
 import { createCharacter } from './character';
 import { DUNGEON_RELIC_IDS } from './dungeons';
-import { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool } from './toll';
+import { resolveBreakpoints } from './bossSkills';
+import { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, tollActive } from './toll';
 import { availableRelics } from './items';
 import { createRng } from './rng';
 import { dailyPeriodKey, periodKeyFor } from './time';
@@ -89,4 +90,15 @@ describe('the Toll mark', () => {
     expect(DUNGEON_RELIC_IDS).toContain('drowned-bell');
     expect(availableRelics(hero()).map((i) => i.id)).not.toContain('drowned-bell');
   });
+
+  it("a Toll that Coin of Fate makes fail doesn't mark", () => {
+    const boss = { ...road(), skills: [{ at: 0.75 as const, skill: 'toll' as const }] };
+    const coin = hero({ ownedItemIds: ['scales-of-fate'], equippedItemIds: ['scales-of-fate'] });
+    const hit = { ...boss, health: boss.maxHealth * 0.7 };
+    const result = resolveBreakpoints(boss.maxHealth, hit, coin, today, () => 0); // 0 < the fail chance: it fails
+    expect(result.fired?.outcome).toBe('failed');
+    expect(tollActive(result.boss)).toBe(false);
+    expect(markFactors({ ...coin, marks: [{ dayKey: today, habitId: 'a' }] }, result.boss, 'a', today)).toEqual({ dealt: 1, taken: 1 });
+  });
+
 });

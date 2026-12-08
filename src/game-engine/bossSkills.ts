@@ -295,7 +295,9 @@ export function resolveBreakpoints(
   if (killed) return { boss: spent, character };
 
   if (hasItemEffect(character, 'scales-of-fate') && rng() < TUNING.ITEM_EFFECTS.SCALES_OF_FATE_FAIL_CHANCE) {
-    return { boss: spent, character, fired: { skill: first.skill, outcome: 'failed' } };
+    // Marked failed, so a Toll that fails never marks (see tollActive).
+    const failed = { ...spent, skills: skills.map((slot): BossSkillSlot => (slot.at === first.at ? { ...slot, failed: true } : slot)) };
+    return { boss: failed, character, fired: { skill: first.skill, outcome: 'failed' } };
   }
   return applySkill(first.skill, spent, character, currentDayKey, rng);
 }

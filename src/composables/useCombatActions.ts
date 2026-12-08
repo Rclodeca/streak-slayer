@@ -411,10 +411,13 @@ export function useCombatActions() {
     // boss in the same render the store swaps to the next one.
     celebrateBossKill(slain, defeatResult.boss, landsInMs);
     logLevelUpIfAny(beforeDefeat, defeatResult.character);
+    // The dungeon's account first: the character write below sets off account
+    // tracking (found items, level gems), which must land on this account, not
+    // be overwritten by it.
+    if (dungeonKill) accountStore.setAccount(dungeonKill.account);
     characterStore.setCharacter(defeatResult.character);
     bossStore.setBoss(defeatResult.boss);
     if (dungeonKill) {
-      accountStore.setAccount(dungeonKill.account);
       // The first clear's arena skin goes on at once, like a bought one, and plays in on the stage.
       if (dungeonKill.skinId) useSkins().wear('arena', dungeonKill.skinId);
       const run = beforeDefeat.dungeonRun!;

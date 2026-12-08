@@ -20,6 +20,8 @@ import { useQuestStore } from '../store/questStore';
 import { useBossSkillCard } from './useBossSkillCard';
 import { useCelebration } from './useCelebration';
 import { useCombatActions } from './useCombatActions';
+import { setupAccountTracking } from '../store/plugins/accountTracking';
+import { getActivePinia } from 'pinia';
 import { useDeathScreen } from './useDeathScreen';
 import { useRetiredHero } from './useRetiredHero';
 import { useHoodedFigure } from './useHoodedFigure';
@@ -1628,6 +1630,15 @@ describe('useCombatActions', () => {
       expect(bossStore.boss.index).toBe(run.start + 5);
       const logged = useActivityLogStore().entries.find((e) => e.kind === 'boss-defeated');
       expect(logged && 'gold' in logged && logged.gold).toBe(2 * bossGold(index));
+    });
+
+    it("a dungeon kill keeps what account tracking records on the kill (found items, level gems)", () => {
+      const { accountStore, habit } = atSlot(4);
+      setupAccountTracking(getActivePinia()!);
+      const result = useCombatActions().checkOffHabit(habit.id);
+      const epic = result.itemsDropped.find((item) => item.rarity === 'epic')!;
+      expect(accountStore.account.foundItemIds).toContain(epic.id);
+      expect(accountStore.account.dungeons?.crypt?.beaten).toContain(4);
     });
 
     it('the clearing kill sets pendingClear and returns the road boss', () => {

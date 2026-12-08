@@ -33,9 +33,11 @@ function close() {
   emit('update:modelValue', false);
 }
 
+// Out at once, under the fade (as entering is): a tap while it plays can't land inside the run.
 function leave() {
   close();
-  titleCard.play('The road', undefined, () => leaveDungeon());
+  leaveDungeon();
+  titleCard.play('The road');
 }
 </script>
 
