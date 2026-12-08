@@ -9,6 +9,7 @@ import {
   bossExpReward,
   bossBaseHealth,
   damageReductionPct,
+  rescaleBoss,
   expectedLevelForBossIndex,
   generateBoss,
   withBossNumber,
@@ -21,7 +22,7 @@ import {
 import { statAtLevel } from './leveling';
 import { createRng, type Rng } from './rng';
 import { TUNING } from './constants/tuning';
-import type { HybridPersonality, Personality } from './types';
+import type { Boss, HybridPersonality, Personality } from './types';
 
 type EmphasizedStat = 'health' | 'physicalAttack' | 'magicAttack' | 'armor' | 'magicResist';
 
@@ -817,5 +818,26 @@ describe('the shown boss number', () => {
     expect('shownIndex' in withBossNumber(boss, 5)).toBe(false);
     expect('shownIndex' in withBossNumber({ ...boss, shownIndex: 9 }, 5)).toBe(false);
     expect(withBossNumber(boss, 8).shownIndex).toBe(8);
+  });
+});
+
+describe('rescaleBoss', () => {
+  it('rescaleBoss keeps HP %, skills and timers', () => {
+    const a = bossAttackAnchorHealth(20, 100, 20);
+    const fresh = generateBoss(20, createRng(3), 1, a);
+    const b: Boss = {
+      ...fresh,
+      health: fresh.maxHealth * 0.4,
+      skills: [{ at: 0.75, skill: 'toll', spent: true, fired: true }, { at: 0.25, skill: 'doom' }],
+      doomDueDayKey: '2026-12-09',
+    };
+    const r = rescaleBoss(b, 26, 26, bossAttackAnchorHealth(26, 100, 24));
+    expect(r.index).toBe(26);
+    expect(r.health / r.maxHealth).toBeCloseTo(0.4);
+    expect(r.maxHealth).toBeGreaterThan(b.maxHealth);
+    expect(r.physicalAttack).toBeGreaterThan(b.physicalAttack);
+    expect(r.skills).toEqual(b.skills);
+    expect(r.doomDueDayKey).toBe('2026-12-09');
+    expect(r.personality).toBe(b.personality);
   });
 });

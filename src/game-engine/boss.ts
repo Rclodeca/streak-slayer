@@ -505,6 +505,36 @@ export function generateBoss(
 }
 
 /**
+ * A boss moved to power `power` and shown as `shown`, keeping its HP %: max
+ * health follows the health curve, both attacks the miss-damage curve
+ * (floored as generateBoss floors them, against `anchorHealth`), armor and
+ * magic resist the resist curve. Every other field — personality, art,
+ * skills and their timers — is kept. For a dungeon's waiting road boss, which
+ * comes back at the counter the dungeon kills moved it to.
+ */
+export function rescaleBoss(boss: Boss, power: number, shown: number, anchorHealth: number): Boss {
+  const dm = boss.difficultyModifier ?? 1;
+  const healthFactor = bossBaseHealth(power, dm) / bossBaseHealth(boss.index, dm);
+  const attackFactor = missDamagePctForIndex(power) / missDamagePctForIndex(boss.index);
+  const resistFactor = resistStatForReduction(resistPctForIndex(power)) / resistStatForReduction(resistPctForIndex(boss.index));
+  const minAttack = (TUNING.MISS_DAMAGE_MIN_PCT_OF_MAX_HP * anchorHealth) / TUNING.MISS_DAMAGE_FACTOR;
+  const maxHealth = boss.maxHealth * healthFactor;
+  return withBossNumber(
+    {
+      ...boss,
+      index: power,
+      maxHealth,
+      health: maxHealth * (boss.health / boss.maxHealth),
+      physicalAttack: Math.max(minAttack, boss.physicalAttack * attackFactor),
+      magicAttack: Math.max(minAttack, boss.magicAttack * attackFactor),
+      armor: boss.armor * resistFactor,
+      magicResist: boss.magicResist * resistFactor,
+    },
+    shown,
+  );
+}
+
+/**
  * Damage-reduction fraction from a resist stat, using diminishing returns
  * (`resist / (resist + K)`). This is the critical correctness detail in the
  * whole engine: as boss stats grow exponentially forever, a naive
