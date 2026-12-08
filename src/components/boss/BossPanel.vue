@@ -211,11 +211,6 @@ const skillTiles = computed<StatTile[]>(() => [
           </div>
         </div>
       </section>
-
-      <p class="stat-note">
-        Attack is what a missed medium daily deals. Easy ~0.67x, hard ~1.33x; a crit doubles it.
-        Armor and magic resist show the reduction your attacks face, after the pen on your gear.
-      </p>
     </Modal>
   </div>
 </template>
@@ -579,12 +574,6 @@ const skillTiles = computed<StatTile[]>(() => [
 
 .skill-tile .tile-value {
   color: var(--damage-color);
-}
-
-.stat-note {
-  margin: 0.6rem 0 0;
-  font-size: 0.75rem;
-  color: var(--text);
 }
 
 /* Art pixels the gear icons' size, with their dark rim and a glow, in the
