@@ -125,3 +125,17 @@ describe('prestigeAccount', () => {
     expect(prestigeAccount(top)).toBe(top);
   });
 });
+
+describe('prestige mid-dungeon', () => {
+  it('prestige drops the run and keeps account progress', () => {
+    const waiting = generateBoss(30, createRng(3));
+    const boss = { ...generateBoss(32, createRng(4)), dungeon: { id: 'crypt' as const, slot: 2 } };
+    const mid = veteran({ dungeonRun: { id: 'crypt', slot: 2, start: 30, waiting }, marks: [{ dayKey: '2026-12-07', habitId: 'a' }] });
+    const run = prestigeRun(mid, boss, habits, 0, createRng(2))!;
+    expect(run.character.dungeonRun).toBeUndefined();
+    expect(run.character.marks).toBeUndefined();
+    expect(run.boss.dungeon).toBeUndefined();
+    const dungeons = { crypt: { bought: true as const, beaten: [0, 1, 2], cleared: true as const } };
+    expect(prestigeAccount({ ...createAccount(), dungeons }).dungeons).toEqual(dungeons);
+  });
+});

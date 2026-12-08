@@ -317,3 +317,39 @@ describe('the account in a save', () => {
     expect(useAccountStore().account.foundItemIds).toEqual(['steel-sword', 'padded-vest', 'lucky-coin']);
   });
 });
+
+describe('a dungeon run in a save', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setActivePinia(createPinia());
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a dungeon run survives a save round-trip', () => {
+    const rng = createRng(1);
+    const waiting = generateBoss(23, rng);
+    const run = { id: 'crypt' as const, slot: 2, start: 23, waiting: { ...waiting, health: waiting.maxHealth * 0.6 } };
+    const marks = [{ dayKey: '2026-12-06', habitId: 'h1' }, { dayKey: '2026-12-07', habitId: 'h2' }];
+    const character = { ...createCharacter(rng), dungeonRun: run, marks };
+    const boss = { ...generateBoss(25, rng), dungeon: { id: 'crypt' as const, slot: 2 } };
+    const account = { gems: 50, highestLevel: 1, startingGemsPaid: true, expCurveApplied: true, dungeons: { crypt: { bought: true as const, beaten: [0, 1] } } };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, character, boss, habits: [], account }));
+
+    const { characterStore, bossStore } = initializeStores();
+    expect(characterStore.character.dungeonRun).toEqual(run);
+    expect(characterStore.character.marks).toEqual(marks);
+    expect(bossStore.boss.dungeon).toEqual({ id: 'crypt', slot: 2 });
+    expect(useAccountStore().account.dungeons).toEqual(account.dungeons);
+
+    characterStore.character.exp += 1;
+    vi.advanceTimersByTime(300);
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) as string);
+    expect(parsed.character.dungeonRun).toEqual(run);
+    expect(parsed.character.marks).toEqual(marks);
+    expect(parsed.account.dungeons).toEqual(account.dungeons);
+  });
+});

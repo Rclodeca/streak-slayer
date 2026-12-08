@@ -27,6 +27,7 @@
 // the right one and decide whether to stamp `lastCompletedPeriodKey` (only
 // on a live tap, never on a rollover resolution).
 
+import { ref } from 'vue';
 import {
   addExpAndResolveLevelUps,
   applyHabitEdits,
@@ -44,6 +45,8 @@ import {
   addDaysToDayKey,
   dailyPeriodKey,
   deathToll,
+  enterDungeon as enterDungeonRun,
+  leaveDungeon as leaveDungeonRun,
   DEFAULT_HERO_NAME,
   effectiveCritChance,
   effectiveStat,
@@ -81,7 +84,7 @@ import {
   unlockQuests,
   weeklyPeriodKey,
 } from '../game-engine';
-import type { Boss, Character, Difficulty, FiredBossSkill, Habit, HabitEdits, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
+import type { Boss, Character, Difficulty, DungeonId, FiredBossSkill, Habit, HabitEdits, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -119,6 +122,8 @@ export interface RewardResult {
 const rng = createRng();
 // After a killing hit lands, the death screen waits this long for the hero's bar to empty.
 const FALL_BEAT_MS = 500;
+// The dungeon whose last boss just fell, while its clear screen is up (see returnFromClear).
+const pendingClear = ref<DungeonId | null>(null);
 
 export function useCombatActions() {
   const characterStore = useCharacterStore();
@@ -835,7 +840,43 @@ export function useCombatActions() {
     activityLogStore.addEntry({ kind: 'doom-landed', amount: result.amount });
   }
 
+  /**
+   * Goes into a dungeon (see enterDungeon in dungeons.ts): buys it first when
+   * it isn't bought, parks the road boss and brings boss I. False, with
+   * nothing changed, on the new-hero screen, against the Practice Dummy,
+   * mid-run or when the gems are short.
+   */
+  function enterDungeon(id: DungeonId): boolean {
+    const character = characterStore.character;
+    if (character.heroPending || bossStore.boss.dummy) return false;
+    const result = enterDungeonRun(character, bossStore.boss, accountStore.account, id, rng);
+    if (!result) return false;
+    accountStore.setAccount(result.account);
+    characterStore.setCharacter(result.character);
+    bossStore.setBoss(result.boss);
+    clearBossSkills();
+    return true;
+  }
+
+  /** Leaves the dungeon partway: the road boss comes back at the counter. No-op outside a run. */
+  function leaveDungeon(): void {
+    if (!characterStore.character.dungeonRun) return;
+    const result = leaveDungeonRun(characterStore.character);
+    characterStore.setCharacter(result.character);
+    bossStore.setBoss(result.boss);
+    clearBossSkills();
+  }
+
+  /** The clear screen's Return: closes it (the road boss is already back on the stage). */
+  function returnFromClear(): void {
+    pendingClear.value = null;
+  }
+
   return {
+    enterDungeon,
+    leaveDungeon,
+    pendingClear,
+    returnFromClear,
     checkOffHabit,
     checkMissedHabit,
     checkAvoidedHabit,

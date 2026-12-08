@@ -53,6 +53,11 @@ export const useAccountStore = defineStore('account', {
     },
 
     /** Spends `gems`; false (and nothing spent) when the account holds too few. */
+    /** Replaces the account wholesale, e.g. after a dungeon's engine call. */
+    setAccount(account: Account) {
+      this.account = account;
+    },
+
     spendGems(gems: number): boolean {
       const spent = spendGems(this.account, gems);
       if (!spent) return false;

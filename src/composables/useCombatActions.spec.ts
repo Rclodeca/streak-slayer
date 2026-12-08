@@ -7,7 +7,7 @@
 
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDaysToDayKey, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
+import { addDaysToDayKey, generateBoss, STARTING_GEMS, availableRelics, bossNumber, createCharacter, createRng, dailyPeriodKey, dayOfWeekIndex, effectiveStat, expToNextLevel, heroClassFor, makePracticeDummy, periodKeyFor, PERSONALITY_NAME, PRESTIGE_GEMS, questSlotExp, REVIVE_GEMS, trialGold, weeklyPeriodKey } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -1558,4 +1558,58 @@ describe('useCombatActions', () => {
       expect(habitStore.habits).toHaveLength(2);
     });
   });
+
+  describe('dungeons', () => {
+    function onRoad() {
+      const characterStore = useCharacterStore();
+      const bossStore = useBossStore();
+      const accountStore = useAccountStore();
+      characterStore.setCharacter({ ...characterStore.character, heroPending: false, level: 22 });
+      bossStore.setBoss(generateBoss(23, createRng(5)));
+      accountStore.addGems(250 - accountStore.account.gems);
+      return { characterStore, bossStore, accountStore };
+    }
+
+    it('enterDungeon swaps the stage boss and spends gems', () => {
+      const { characterStore, bossStore, accountStore } = onRoad();
+      const road = bossStore.boss;
+      const { enterDungeon } = useCombatActions();
+      expect(enterDungeon('crypt')).toBe(true);
+      expect(bossStore.boss.dungeon).toEqual({ id: 'crypt', slot: 0 });
+      expect(accountStore.account.gems).toBe(50);
+      expect(characterStore.character.dungeonRun?.waiting).toEqual(road);
+      expect(enterDungeon('crypt')).toBe(false);
+    });
+
+    it('enterDungeon refuses on the new-hero screen and against the practice dummy', () => {
+      const { characterStore, bossStore, accountStore } = onRoad();
+      const { enterDungeon } = useCombatActions();
+      bossStore.setBoss(makePracticeDummy());
+      expect(enterDungeon('crypt')).toBe(false);
+      bossStore.setBoss(generateBoss(23, createRng(5)));
+      characterStore.setCharacter({ ...characterStore.character, heroPending: true });
+      expect(enterDungeon('crypt')).toBe(false);
+      expect(accountStore.account.gems).toBe(250);
+    });
+
+    it('leaveDungeon brings the road boss back', () => {
+      const { characterStore, bossStore } = onRoad();
+      const road = bossStore.boss;
+      const { enterDungeon, leaveDungeon } = useCombatActions();
+      enterDungeon('crypt');
+      leaveDungeon();
+      expect(characterStore.character.dungeonRun).toBeUndefined();
+      expect(bossStore.boss.dungeon).toBeUndefined();
+      expect(bossStore.boss.index).toBe(road.index);
+      expect(bossStore.boss.health).toBeCloseTo(road.health);
+    });
+
+    it('returnFromClear clears pendingClear', () => {
+      const { pendingClear, returnFromClear } = useCombatActions();
+      pendingClear.value = 'crypt';
+      returnFromClear();
+      expect(pendingClear.value).toBeNull();
+    });
+  });
+
 });
