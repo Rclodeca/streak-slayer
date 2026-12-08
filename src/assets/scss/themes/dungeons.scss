@@ -1,0 +1,619 @@
+// Dungeons (docs/mockups/dungeons-2.html, approved 2026-12-07): the doorway
+// list, the title-card screens (enter, clear, fall), the in-dungeon sheet, the
+// boss ledger, Clear rewards, the stage marker and the title-card fade.
+// Dungeons are dark places, so their screens keep the mock's dark colours in
+// every theme. Buttons by job: silver Enter/Return (.primary-button), midnight
+// the one purchase, stone second choices, crimson the confirm Leave.
+
+@use 'ashen' as *;
+
+#{$ashen} {
+  .dungeon-list,
+  .dungeon-scr,
+  .dungeon-sheet,
+  .dungeon-dialog {
+    --dg-text: #d3d4e4;
+    --dg-text-h: #f4f4fa;
+    --dg-dim: #a6a6c4;
+    --dg-label: #9a9ab8;
+    --dg-brass: #d2bb85;
+    --dg-brass-solid: #c7a560;
+    --dg-card: #2d2c50;
+    --dg-card-hi: #4d4c7e;
+    --dg-card-lo: #191a28;
+    --dg-coin: #f0c64e;
+    --dg-gem: #6fd6ea;
+    --dg-blood: #c4626a;
+    --dg-epic: #b57be8;
+    --dg-relic: #f58a35;
+    --dg-struck-ink: #7c7c94;
+    --arch: polygon(0 100%, 0 34%, 6% 34%, 6% 22%, 12% 22%, 12% 14%, 20% 14%, 20% 8%, 30% 8%, 30% 4%, 40% 4%, 40% 0, 60% 0, 60% 4%, 70% 4%, 70% 8%, 80% 8%, 80% 14%, 88% 14%, 88% 22%, 94% 22%, 94% 34%, 100% 34%, 100% 100%);
+    color: var(--dg-text);
+
+    img {
+      image-rendering: pixelated;
+    }
+
+    .sil {
+      filter: brightness(0) drop-shadow(0 0 1px rgba(223, 224, 240, 0.5));
+      opacity: 0.9;
+    }
+
+    .card {
+      position: relative;
+      background: var(--dg-card);
+      clip-path: var(--px2);
+      box-shadow:
+        inset 2px 2px 0 var(--dg-card-hi),
+        inset -2px -2px 0 var(--dg-card-lo);
+    }
+
+    .st {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--dg-brass);
+      font: 700 11px var(--sans);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+
+      &.dim {
+        color: #8a8aa6;
+      }
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      color: #fff4dc;
+      background: #2a2416;
+      clip-path: var(--px2);
+      font: 700 13.5px var(--serif);
+
+      .gem {
+        color: var(--dg-gem);
+      }
+    }
+
+    .fee {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--serif);
+
+      svg {
+        color: var(--dg-gem);
+      }
+    }
+  }
+
+  // ---------- The list: doorways ----------
+
+  .dungeon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dcard {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px 10px 10px;
+    cursor: pointer;
+
+    .mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nm2 {
+      color: var(--dg-text-h);
+      font: 700 17px/1.2 var(--serif);
+    }
+
+    .line {
+      color: var(--dg-dim);
+      font-size: 13.5px;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .door {
+      position: relative;
+      width: 58px;
+      height: 74px;
+      flex: none;
+      clip-path: var(--arch);
+      background: #3c3b63;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 4px 4px 0;
+        clip-path: var(--arch);
+        background: radial-gradient(70% 60% at 50% 100%, #1c1c33, #06060b);
+      }
+
+      img {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 52px;
+        height: 52px;
+        transform: translateX(-50%);
+      }
+
+      .lk {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #6c6c88;
+      }
+    }
+
+    &.cleared .door {
+      background: color-mix(in srgb, var(--dg-brass) 55%, #2d2c50);
+    }
+
+    &.locked {
+      cursor: default;
+      background: #1d1d30;
+      box-shadow:
+        inset 2px 2px 0 #2a2a42,
+        inset -2px -2px 0 #121220;
+
+      .nm2 {
+        color: var(--dg-struck-ink);
+      }
+
+      .door {
+        background: #24243a;
+      }
+    }
+
+    .mini-relic {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #f1b483;
+      font: 700 12.5px var(--serif);
+
+      img {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  }
+
+  // ---------- Full screens: enter, clear, fall ----------
+
+  .dungeon-scr {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%);
+    animation: dungeon-fade 0.25s ease-out;
+
+    > * {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 420px;
+      margin-inline: auto;
+    }
+
+    .back {
+      position: absolute;
+      left: 6px;
+      top: calc(env(safe-area-inset-top) + 6px);
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: var(--moon);
+      background: none;
+      border: 0;
+    }
+
+    .acts {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+    }
+  }
+
+  @keyframes dungeon-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .dungeon-buy {
+    @include midnight-key;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .dungeon-stone {
+    @include stone-button($label-lg);
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .dungeon-crimson {
+    @include plain-label($label-lg, 700);
+    min-height: 48px;
+    color: var(--on-crimson);
+    background: #8a2a20;
+    border: 0;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    @include pixel-corners(2px);
+    @include lip-press(#3e1410);
+    @include inset-focus;
+  }
+
+  // The title card: the name in Cinzel between two brass rules.
+  .card-t {
+    text-align: center;
+    padding: 8px 0 4px;
+
+    .big {
+      margin: 8px 0;
+      color: var(--dg-text-h);
+      font: 700 28px/1.1 var(--heading);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 #000;
+
+      &.brass {
+        color: var(--dg-brass);
+      }
+
+      &.ash {
+        color: #c9a0a4;
+      }
+    }
+
+    .dn-line {
+      margin: 8px 0 0;
+      color: var(--dg-dim);
+      font: 500 14.5px var(--serif);
+    }
+  }
+
+  .rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    &::before,
+    &::after {
+      content: '';
+      width: 70px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--dg-brass-solid, #c7a560));
+    }
+
+    &::after {
+      transform: scaleX(-1);
+    }
+
+    i {
+      width: 6px;
+      height: 6px;
+      background: var(--dg-brass, #d2bb85);
+      transform: rotate(45deg);
+    }
+  }
+
+  // ---------- The ledger ----------
+
+  .dungeon-ledger {
+    display: flex;
+    flex-direction: column;
+
+    .lr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 2px 4px;
+      border-bottom: 2px solid #1c1c30;
+
+      &.now {
+        background: color-mix(in srgb, var(--moon) 8%, transparent);
+
+        .rn {
+          color: var(--moon);
+        }
+      }
+
+      &.slain {
+        .rn {
+          display: grid;
+          place-items: center;
+          color: var(--dg-brass);
+        }
+
+        .lm img {
+          opacity: 0.6;
+        }
+
+        .ln {
+          text-decoration: line-through 2px;
+          text-decoration-color: rgba(223, 224, 240, 0.85);
+        }
+      }
+
+      &.fell {
+        background: rgba(196, 98, 106, 0.12);
+
+        .rn {
+          color: var(--dg-blood);
+        }
+      }
+    }
+
+    .rn {
+      width: 26px;
+      color: #8a8aa6;
+      font: 700 13px var(--heading);
+      text-align: center;
+    }
+
+    .lm {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: grid;
+      place-items: end center;
+      overflow: hidden;
+      background: #0a0a12;
+      clip-path: var(--px2);
+
+      img {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    .ln {
+      flex: 1;
+      min-width: 0;
+      color: var(--dg-text-h);
+      font: 700 14.5px var(--serif);
+
+      &.q {
+        color: #6c6c88;
+        letter-spacing: 0.2em;
+      }
+    }
+
+    .gp {
+      min-width: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      color: var(--dg-text-h);
+      font: 700 13.5px var(--serif);
+
+      .coin {
+        color: var(--dg-coin);
+      }
+
+      .won {
+        display: inline-flex;
+        margin-right: 2px;
+        color: var(--dg-brass);
+      }
+    }
+
+    .rw {
+      width: 36px;
+      height: 36px;
+      flex: none;
+    }
+
+    .skin-rw {
+      display: grid;
+      place-items: center;
+      color: #8d9bd1;
+      clip-path: var(--px3);
+      background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+      box-shadow:
+        inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000),
+        inset 3px 3px 0 #080811,
+        inset -3px -3px 0 color-mix(in srgb, #8d9bd1 30%, #171823);
+
+      &.owned {
+        opacity: 0.45;
+      }
+    }
+
+    // Inside a run, the gold and rewards not won yet are dimmed.
+    &.live .lr:not(.slain) :is(.gp, .rw) {
+      opacity: 0.4;
+    }
+  }
+
+  // A reward socket as the shop draws it: the well lit by the rarity.
+  :is(.dungeon-ledger, .clear-rewards) .sock {
+    --d: 4px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    clip-path: var(--px3);
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rarity) var(--tier), #0a0a14) 0, #07070e 82%);
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--rarity) calc(var(--tier) + 30%), #000),
+      inset var(--d) var(--d) 0 rgba(0, 0, 0, 0.5),
+      inset calc(-1 * var(--d)) calc(-1 * var(--d)) 0 color-mix(in srgb, var(--rarity) var(--tier), #000);
+
+    &.epic {
+      --rarity: var(--dg-epic);
+      --tier: 52%;
+    }
+
+    &.relic {
+      --rarity: var(--dg-relic);
+      --tier: 68%;
+    }
+
+    > svg {
+      transform: scaleX(-1);
+      color: color-mix(in srgb, var(--rarity) 70%, #fff);
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rarity) 80%, transparent));
+    }
+
+    img {
+      --rim: color-mix(in srgb, var(--rarity) 55%, #000);
+      filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim))
+        drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent));
+    }
+  }
+
+  // ---------- Clear rewards ----------
+
+  :is(.dungeon-scr, .dungeon-sheet) .label.grp {
+    margin: 6px 0 -2px;
+    color: #c8c8dc;
+    font: 600 12px var(--heading);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .clear-rewards {
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px;
+
+    .show {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 -12px;
+      padding: 12px;
+      background: radial-gradient(90% 120% at 0% 50%, rgba(245, 138, 53, 0.2), transparent 60%);
+    }
+
+    .big-ic {
+      width: 76px;
+      height: 76px;
+      flex: none;
+
+      img {
+        width: 48px;
+        height: 48px;
+      }
+    }
+
+    .rar {
+      color: var(--dg-relic);
+      font: 700 10.5px var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .rn {
+      color: #f1b483;
+      font: 700 17px/1.2 var(--serif);
+    }
+
+    .rs {
+      color: var(--dg-dim);
+      font-size: 12.5px;
+    }
+
+    .rf {
+      color: var(--dg-text-h);
+      font-size: 13px;
+    }
+
+    .ar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      border-top: 2px solid var(--dg-card-lo);
+
+      &.owned {
+        .t {
+          color: var(--dg-struck-ink);
+        }
+
+        .ic {
+          opacity: 0.45;
+        }
+      }
+    }
+
+    .ic {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      display: grid;
+      place-items: center;
+
+      &.skin {
+        color: #8d9bd1;
+        clip-path: var(--px3);
+        background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+        box-shadow:
+          inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000),
+          inset 4px 4px 0 #080811,
+          inset -4px -4px 0 color-mix(in srgb, #8d9bd1 30%, #171823);
+      }
+
+      &.gold {
+        color: var(--dg-coin);
+      }
+    }
+
+    .t {
+      flex: 1;
+      color: var(--dg-text-h);
+      font: 700 15px var(--serif);
+
+      .of {
+        color: #8a8aa6;
+      }
+    }
+  }
+
+  // ---------- The stage: the castle, lit inside a run ----------
+
+  .stage-castle.lit {
+    color: var(--dg-brass, #d2bb85);
+  }
+}

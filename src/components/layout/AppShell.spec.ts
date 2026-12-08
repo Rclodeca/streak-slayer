@@ -12,6 +12,9 @@ import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { useTabStore } from '../../store/tabStore';
 import Modal from '../ui/Modal.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
+import DungeonsModal from '../dungeons/DungeonsModal.vue';
+import { useBossStore } from '../../store/bossStore';
+import { generateBoss, makePracticeDummy } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
 import AppShell from './AppShell.vue';
 
@@ -237,6 +240,19 @@ describe('AppShell', () => {
         expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(false);
         await gems.trigger('click');
         expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(true);
+      });
+
+      it("the strip's castle opens the dungeons, and hides while the Practice Dummy stands", async () => {
+        useBossStore().setBoss(generateBoss(23, createRng(5)));
+        const wrapper = mountReal();
+        const castle = wrapper.find('button.stage-castle');
+        expect(castle.attributes('aria-label')).toBe('Dungeons');
+        expect(wrapper.findComponent(DungeonsModal).props('modelValue')).toBe(false);
+        await castle.trigger('click');
+        expect(wrapper.findComponent(DungeonsModal).props('modelValue')).toBe(true);
+        useBossStore().setBoss(makePracticeDummy());
+        await wrapper.vm.$nextTick();
+        expect(wrapper.find('button.stage-castle').exists()).toBe(false);
       });
 
       it("the purse's + opens the Challenges", async () => {

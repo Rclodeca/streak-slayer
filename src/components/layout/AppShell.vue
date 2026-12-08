@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { ArrowLeft, Gem, Gift } from 'lucide-vue-next';
+import { ArrowLeft, Castle, Gem, Gift } from 'lucide-vue-next';
 import { bossNumber } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
 import TabBar from './TabBar.vue';
@@ -23,6 +23,7 @@ import HighScorePage from '../highscores/HighScorePage.vue';
 import HowToPlayModal from './HowToPlayModal.vue';
 import QuestSection from '../quests/QuestSection.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
+import DungeonsModal from '../dungeons/DungeonsModal.vue';
 import TalentSection from '../talents/TalentSection.vue';
 import TalentUnlockPopup from '../talents/TalentUnlockPopup.vue';
 import ProgressSummary from './ProgressSummary.vue';
@@ -94,6 +95,8 @@ const tabStore = useTabStore();
 const showLog = ref(false);
 // Trials open as a modal over the app (a tall sheet on a phone), from the stage's button or the menu.
 const showTrials = ref(false);
+// The castle under the gem button: the dungeons (none while the Practice Dummy stands, which no dungeon can follow).
+const showDungeons = ref(false);
 
 // What sits above the lists on a phone: the fight stage, the home base on the Hero tab,
 // the shopkeeper's scene on the Shop tab, or nothing but the menu's corner on Talents,
@@ -179,6 +182,10 @@ watch(
             <Gem class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
             <Gem :size="22" />
           </button>
+          <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" aria-label="Dungeons" @click="showDungeons = true">
+            <Castle class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+            <Castle :size="22" />
+          </button>
         </component>
         <StagePurse v-if="isPhone && cornerRoom && tabStore.tab !== 'hero'" @get-gems="showTrials = true" />
         <div ref="scrollBody" class="scroll-body" :class="{ 'talents-view': isPhone && tabStore.tab === 'talents', 'hero-view': isPhone && tabStore.tab === 'hero' }">
@@ -209,6 +216,7 @@ watch(
         <ActivityLog bare />
       </Modal>
       <TrialsModal v-model="showTrials" />
+      <DungeonsModal v-model="showDungeons" />
     </template>
   </div>
 </template>
