@@ -700,6 +700,40 @@
     cursor: default;
   }
 
+  // Short of gems on the fall (as DeathScreen.vue): the price red, Get gems a small link above.
+  .dungeon-fall {
+    .dungeon-buy:disabled {
+      opacity: 0.7;
+
+      .fee,
+      .fee svg {
+        color: #ef8a7c;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .gems-link {
+      align-self: center;
+      min-height: 44px;
+      padding: 0 14px;
+      color: var(--dg-gem);
+      font: 700 14.5px var(--sans);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: none;
+      border: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+
   // ---------- The in-dungeon sheet and the Leave confirm ----------
 
   .dungeon-sheet {

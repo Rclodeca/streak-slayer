@@ -60,4 +60,16 @@ describe('DungeonFall', () => {
     expect(useCharacterStore().character.dungeonRun).toBeUndefined();
     expect(useDeathScreen().isDead.value).toBe(false);
   });
+
+  it('short of gems, the revive is out of reach and Get gems opens the Challenges over the screen', async () => {
+    useAccountStore().addGems(5 - useAccountStore().account.gems);
+    mount(DungeonFall);
+    await nextTick();
+    expect((document.body.querySelector('.dungeon-fall .dungeon-buy') as HTMLButtonElement).disabled).toBe(true);
+    expect([...document.body.querySelectorAll('.dungeon-fall .acts > *')].map((el) => el.className.split(' ')[0])).toEqual(['gems-link', 'dungeon-buy', 'dungeon-stone']);
+    (document.body.querySelector('.dungeon-fall .gems-link') as HTMLElement).click();
+    await nextTick();
+    expect(document.body.querySelector('.modal-backdrop.over')).not.toBeNull();
+    expect(useDeathScreen().isDead.value).toBe(true);
+  });
 });
