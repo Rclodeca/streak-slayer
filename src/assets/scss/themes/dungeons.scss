@@ -747,10 +747,11 @@
       font: 700 11px var(--sans);
       letter-spacing: 0.14em;
     }
+  }
 
-    .dungeon-leave {
-      margin-top: 6px;
-    }
+  // Leave, pinned at the foot of the sheet (the Modal's footer), full width.
+  .dungeon-leave {
+    width: 100%;
   }
 
   .dungeon-veil {

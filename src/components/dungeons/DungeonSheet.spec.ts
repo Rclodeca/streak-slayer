@@ -49,7 +49,15 @@ describe('DungeonSheet', () => {
     const earned = 2 * bossGold(23) + 2 * bossGold(24);
     const total = earned + [2, 3, 4, 5].reduce((sum, i) => sum + 2 * bossGold(23 + i), 0);
     expect(text('.dungeon-sheet .clear-rewards .ar:last-child .t')).toBe(`${earned.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} Gold`);
-    expect(text('.dungeon-sheet .dungeon-leave')).toBe('Leave the dungeon');
+    expect(text('.dungeon-leave')).toBe('Leave the dungeon');
+  });
+
+  it('the sheet is only as tall as what it holds, with Leave pinned at its foot', async () => {
+    mount(DungeonSheet, { props: { modelValue: true } });
+    await nextTick();
+    expect(document.body.querySelector('.modal-content')?.classList.contains('fit')).toBe(true);
+    expect(document.body.querySelector('.modal-content')?.classList.contains('tall')).toBe(false);
+    expect(text('.modal-footer .dungeon-leave')).toBe('Leave the dungeon');
   });
 
   it('Leave asks first with the exact copy, and Leave returns to the road', async () => {
