@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, ChevronRight, Focus, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
+import { BookOpen, Castle, ChevronRight, Focus, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
 import { prestigeMark, prestigeRank } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -9,6 +9,7 @@ import { useToast } from '../../composables/useToast';
 import { useTrialsBadge } from '../../composables/useTrialsBadge';
 import { useUndoCheck } from '../../composables/useUndoCheck';
 import { useAccountStore } from '../../store/accountStore';
+import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useFocusModeStore } from '../../store/focusModeStore';
 import { useHighScoreStore } from '../../store/highScoreStore';
@@ -22,18 +23,20 @@ import SettingsPage from './SettingsPage.vue';
 // from the right, over a shade that takes any tap outside it and closes it (so
 // what was under it does nothing). On top, the account row, dyed by prestige,
 // opens the Account page; then Undo, the log, the Gem shop (where gems and packs
-// will be bought; until it's built it opens the Challenges), Challenges, How to play, Focus
+// will be bought; until it's built it opens the Challenges), Challenges, the
+// Dungeons (not while the Practice Dummy stands), How to play, Focus
 // mode and Settings, which opens the save's export and import. On a phone, Log
 // opens the log in a popup; wider screens keep it in the side column, and Show
 // log turns it on or off there. The two switches (Focus mode, Show log) keep the
 // drawer open, so the change can be seen and flipped back; anything else, the
-// X, the shade or Escape closes it. Where the stage has no Trials button (Focus
-// mode on a phone, and wider screens) it asks for a Challenges row here
-// (trialsItem), and the hamburger wears the Trials badge.
+// X, the shade or Escape closes it. Challenges and Dungeons are also buttons on
+// the stage where there's room; where the stage has no Challenges button (Focus
+// mode on a phone, and wider screens) the hamburger wears their badge
+// (trialsBadge), so the count never shows twice.
 // The drawer is teleported to <body>: the button rides inside the pinned stage,
 // whose layer would cut it off.
-defineProps<{ trialsItem?: boolean }>();
-const emit = defineEmits<{ 'how-to-play': []; log: []; trials: []; 'gem-shop': [] }>();
+defineProps<{ trialsBadge?: boolean }>();
+const emit = defineEmits<{ 'how-to-play': []; log: []; trials: []; 'gem-shop': []; dungeons: [] }>();
 
 const { claimCount, newTrial } = useTrialsBadge();
 
@@ -41,6 +44,7 @@ const focusMode = useFocusModeStore();
 const logVisible = useLogVisibleStore();
 const isPhone = usePhoneLayout();
 const accountStore = useAccountStore();
+const bossStore = useBossStore();
 const characterStore = useCharacterStore();
 const highScoreStore = useHighScoreStore();
 const { heroName } = useHeroStats();
@@ -75,11 +79,12 @@ function undoCheck() {
   if (name) toast.show({ icon: 'reflect', title: name, text: 'Check undone', tone: 'var(--icon-steel)' });
 }
 
-function ask(event: 'how-to-play' | 'log' | 'trials' | 'gem-shop') {
+function ask(event: 'how-to-play' | 'log' | 'trials' | 'gem-shop' | 'dungeons') {
   close();
   if (event === 'how-to-play') emit('how-to-play');
   else if (event === 'log') emit('log');
   else if (event === 'gem-shop') emit('gem-shop');
+  else if (event === 'dungeons') emit('dungeons');
   else emit('trials');
 }
 
@@ -96,7 +101,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
     <button type="button" class="menu-button" aria-label="Menu" aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
       <Menu class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
       <Menu :size="22" />
-      <template v-if="trialsItem">
+      <template v-if="trialsBadge">
         <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
         <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
       </template>
@@ -126,11 +131,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
             <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo</button>
             <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Log</button>
             <button type="button" class="menu-item" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
-            <button v-if="trialsItem" type="button" class="menu-item" @click="ask('trials')">
+            <button type="button" class="menu-item" @click="ask('trials')">
               <span class="sock"><Gift :size="18" /></span>Challenges
               <span v-if="claimCount" class="count">{{ claimCount }}</span>
               <span v-else-if="newTrial" class="count pip" aria-label="New" />
             </button>
+            <button v-if="!bossStore.boss.dummy" type="button" class="menu-item" @click="ask('dungeons')"><span class="sock"><Castle :size="18" /></span>Dungeons</button>
             <button type="button" class="menu-item" @click="ask('how-to-play')"><span class="sock"><BookOpen :size="18" /></span>How to play</button>
             <button type="button" class="menu-item" role="switch" :aria-checked="focusMode.on" @click="focusMode.setOn(!focusMode.on)">
               <span class="sock"><Focus :size="18" /></span>Focus mode<span class="switch" :class="{ on: focusMode.on }" />

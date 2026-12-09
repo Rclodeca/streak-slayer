@@ -3,6 +3,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRng, generateBoss, makePracticeDummy } from '../../game-engine';
+import { useBossStore } from '../../store/bossStore';
 import { useDebugTrialsBadgeStore } from '../../store/debugTrialsBadgeStore';
 import { STORAGE_KEY, useFocusModeStore } from '../../store/focusModeStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
@@ -14,7 +16,7 @@ const drawer = () => document.body.querySelector('.menu-drawer');
 const items = () => [...document.body.querySelectorAll<HTMLElement>('.menu-drawer .menu-item')];
 const item = (text: string) => items().find((el) => el.textContent?.trim().startsWith(text))!;
 
-async function openMenu(props: { trialsItem?: boolean } = {}) {
+async function openMenu(props: { trialsBadge?: boolean } = {}) {
   const wrapper = mount(AppMenu, { attachTo: document.body, props });
   await wrapper.find('.menu-button').trigger('click');
   return wrapper;
@@ -58,19 +60,32 @@ describe('AppMenu', () => {
     expect(focus().getAttribute('aria-checked')).toBe('true');
   });
 
-  it('offers Challenges, and shows the badge on the button, only when the stage asks for it', async () => {
+  it('always offers Challenges, and wears their badge on the button only when the stage has no Challenges button', async () => {
     useDebugTrialsBadgeStore().set(3, null);
     const without = await openMenu();
-    expect(items().some((el) => el.textContent?.includes('Challenges'))).toBe(false);
     expect(without.find('.trials-count').exists()).toBe(false);
+    expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
     without.unmount();
 
-    const wrapper = await openMenu({ trialsItem: true });
+    const wrapper = await openMenu({ trialsBadge: true });
     expect(wrapper.find('.menu-button .trials-count').text()).toBe('3');
-    expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
     item('Challenges').click();
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('trials')).toHaveLength(1);
+    expect(drawer()).toBeNull();
+  });
+
+  it('offers the Dungeons, but not while the Practice Dummy stands', async () => {
+    useBossStore().setBoss(makePracticeDummy());
+    const dummy = await openMenu();
+    expect(items().some((el) => el.textContent?.includes('Dungeons'))).toBe(false);
+    dummy.unmount();
+
+    useBossStore().setBoss(generateBoss(23, createRng(5)));
+    const wrapper = await openMenu();
+    item('Dungeons').click();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('dungeons')).toHaveLength(1);
     expect(drawer()).toBeNull();
   });
 

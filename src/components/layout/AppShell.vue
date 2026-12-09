@@ -117,17 +117,18 @@ const topBar = computed(() => {
   if (isPhone.value && tabStore.tab === 'talents') return MenuCorner;
   return FightStage;
 });
-// The Trials and castle buttons under the menu and the purse hung from the top-left, where
-// there's room: not on the Focus strip, where the menu lists Trials instead and there's
-// no purse. The Hero tab has no purse of its own up there (its name plate carries it).
-// Talents, the Hero and Shop tabs have no stage, so always have room. Wider screens
-// have no button: the menu lists Trials there too.
+// The Trials and castle buttons under the menu and the purse hung from the top-left,
+// where there's room: not on the Focus strip, which has no purse. The Hero tab has no
+// purse of its own up there (its name plate carries it). Talents, the Hero and Shop
+// tabs have no stage, so always have room. Wider screens have no buttons.
 const cornerRoom = computed(
   () =>
     isPhone.value &&
     (tabStore.tab === 'hero' || tabStore.tab === 'talents' || tabStore.tab === 'shop' || !stageFocused.value),
 );
-const trialsInMenu = computed(() => !isPhone.value || !cornerRoom.value);
+// The menu always lists the Challenges and Dungeons too; the hamburger wears the
+// Challenges badge only where the stage's button isn't there to.
+const trialsBadgeOnMenu = computed(() => !isPhone.value || !cornerRoom.value);
 // The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
 const { refreshMark } = useCombatActions();
 watch(
@@ -179,7 +180,14 @@ watch(
     <PopupPreview v-if="isDev && devTools.on" />
     <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
       <component :is="topBar">
-        <AppMenu :trials-item="trialsInMenu" @how-to-play="showHowToPlay = true" @log="showLog = true" @trials="showTrials = true" @gem-shop="showTrials = true" />
+        <AppMenu
+          :trials-badge="trialsBadgeOnMenu"
+          @how-to-play="showHowToPlay = true"
+          @log="showLog = true"
+          @trials="showTrials = true"
+          @gem-shop="showTrials = true"
+          @dungeons="openCastle"
+        />
         <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Challenges" @click="showTrials = true">
           <Gift class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
           <Gift :size="22" />

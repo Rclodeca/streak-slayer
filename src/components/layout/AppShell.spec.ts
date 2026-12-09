@@ -13,6 +13,7 @@ import { useTabStore } from '../../store/tabStore';
 import Modal from '../ui/Modal.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
 import DungeonsModal from '../dungeons/DungeonsModal.vue';
+import DungeonSheet from '../dungeons/DungeonSheet.vue';
 import { useBossStore } from '../../store/bossStore';
 import { generateBoss, makePracticeDummy } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
@@ -49,10 +50,10 @@ describe('AppShell', () => {
     expect(layout.find('.side activity-log-stub').exists()).toBe(true);
   });
 
-  it('lists Trials in the menu on wider screens, and opens them as a modal', async () => {
+  it('badges the menu for Trials on wider screens, and opens them as a modal', async () => {
     const wrapper = shallowMount(AppShell, { global: { stubs: { FightStage: { template: '<div class="stage-slot"><slot /></div>' } } } });
     const menu = wrapper.findComponent(AppMenu);
-    expect(menu.props('trialsItem')).toBe(true);
+    expect(menu.props('trialsBadge')).toBe(true);
     expect(wrapper.find('.stage-trials').exists()).toBe(false);
     menu.vm.$emit('trials');
     await wrapper.vm.$nextTick();
@@ -138,7 +139,7 @@ describe('AppShell', () => {
       await wrapper.vm.$nextTick();
       const button = wrapper.find('.home-base-slot .stage-trials');
       expect(button.exists()).toBe(true);
-      expect(wrapper.findComponent(AppMenu).props('trialsItem')).toBe(false);
+      expect(wrapper.findComponent(AppMenu).props('trialsBadge')).toBe(false);
 
       expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(false);
       await button.trigger('click');
@@ -199,12 +200,12 @@ describe('AppShell', () => {
       expect(wrapper.find('menu-corner-stub').exists()).toBe(false);
     });
 
-    it('keeps the menu and the Trials button on Talents (Trials not listed in the menu)', async () => {
+    it('keeps the menu and the Trials button on Talents (the badge on the button, not the menu)', async () => {
       const wrapper = shallowMount(AppShell, { global: { renderStubDefaultSlot: true } });
       useTabStore().select('talents');
       await wrapper.vm.$nextTick();
       expect(wrapper.find('.stage-trials').exists()).toBe(true);
-      expect(wrapper.findComponent(AppMenu).props('trialsItem')).toBe(false);
+      expect(wrapper.findComponent(AppMenu).props('trialsBadge')).toBe(false);
     });
 
     describe('the purse and the gem button', () => {
@@ -240,6 +241,21 @@ describe('AppShell', () => {
         wrapper.findComponent(AppMenu).vm.$emit('gem-shop');
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(true);
+      });
+
+      it("the menu's Dungeons open the dungeons, or the run's sheet inside a run", async () => {
+        useBossStore().setBoss(generateBoss(23, createRng(5)));
+        const wrapper = mountReal();
+        wrapper.findComponent(AppMenu).vm.$emit('dungeons');
+        await wrapper.vm.$nextTick();
+        expect(wrapper.findComponent(DungeonsModal).props('modelValue')).toBe(true);
+
+        const characterStore = useCharacterStore();
+        characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 1, start: 23, waiting: useBossStore().boss } });
+        await wrapper.vm.$nextTick();
+        wrapper.findComponent(AppMenu).vm.$emit('dungeons');
+        await wrapper.vm.$nextTick();
+        expect(wrapper.findComponent(DungeonSheet).props('modelValue')).toBe(true);
       });
 
       it("the strip's castle opens the dungeons, and hides while the Practice Dummy stands", async () => {
