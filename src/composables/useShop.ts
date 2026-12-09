@@ -51,6 +51,7 @@ const TONIC_DONE: Record<TonicId, (healed: number) => string> = {
   draught: (healed) => `+${Math.round(healed).toLocaleString('en-US')} HP`,
   crit: () => `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit · ${TUNING.CRIT_BOOST_DAYS} days`,
   heal: () => `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing · ${TUNING.HEAL_BOOST_DAYS} days`,
+  antidote: () => 'Cured',
   exp: () => `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP · ${TUNING.EXP_BOOST_DAYS} days`,
   'double-exp': () => `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP · ${TUNING.DOUBLE_EXP_DAYS} days`,
 };
@@ -58,6 +59,7 @@ const TONIC_TONES: Record<TonicId, string> = {
   draught: 'var(--dmg-healing)',
   crit: 'var(--icon-crit)',
   heal: 'var(--dmg-healing)',
+  antidote: 'var(--icon-violet)',
   exp: 'var(--icon-exp)',
   'double-exp': 'var(--icon-exp)',
 };

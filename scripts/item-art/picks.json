@@ -29,6 +29,7 @@
   "draught": { "tile": "T6", "name": "Health Potion", "icon": "potions/health" },
   "crit": { "tile": "Q37", "name": "Crit Potion", "icon": "potions/crit" },
   "heal": { "tile": "Q17", "name": "Mending Potion", "icon": "potions/mending" },
+  "antidote": { "tile": "Q54", "name": "Antidote", "icon": "potions/antidote" },
   "exp": { "tile": "V12", "name": "Small EXP Potion", "icon": "potions/exp" },
   "double-exp": { "tile": "V9", "name": "Large EXP Potion", "icon": "potions/exp-large" }
  },

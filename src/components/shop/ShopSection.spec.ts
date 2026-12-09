@@ -87,11 +87,11 @@ describe('ShopSection', () => {
       };
       const potion = (wrapper: ReturnType<typeof mount>, name: string) => wrapper.findAll('.shop-ware-row.tonic').find((row) => row.text().includes(name))!;
 
-      it('lists the five potions, then the streak freeze and the two Gold Pouches for gems, in one list', async () => {
+      it('lists the six potions, then the streak freeze and the two Gold Pouches for gems, in one list', async () => {
         hero(100000);
         const wrapper = await open();
         const rows = wrapper.findAll('.shop-ware-row');
-        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'Small EXP Potion', 'Large EXP Potion', 'Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
+        expect(rows.map((row) => row.find('.shop-name').text())).toEqual(['Health Potion', 'Crit Potion', 'Mending Potion', 'Antidote', 'Small EXP Potion', 'Large EXP Potion', 'Streak Freeze', 'Small Gold Pouch', 'Large Gold Pouch']);
         expect(rows.slice(-3).every((row) => row.find('.price').attributes('aria-label')?.endsWith('gems'))).toBe(true);
       });
 

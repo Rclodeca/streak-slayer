@@ -175,3 +175,43 @@ describe('tonicEffect', () => {
     expect(tonicEffect(makeCharacter(), 'crit')).toBe(TONIC_DEFS.find((d) => d.id === 'crit')!.effect);
   });
 });
+
+describe('the Antidote', () => {
+  const hero = (gold = 1000) => makeCharacter({ gold });
+  const curses = [
+    { type: 'wounds' as const, appliedDayKey: DAY, durationDays: 2, effectRate: 0.5 },
+    { type: 'blind' as const, appliedDayKey: DAY, durationDays: 2 },
+    { type: 'sever' as const, appliedDayKey: DAY, durationDays: 2 },
+    { type: 'sunder' as const, appliedDayKey: DAY, durationDays: 2 },
+  ];
+  const crit = { type: 'critBoost' as const, appliedDayKey: DAY, durationDays: 3, bonus: 0.1 };
+
+  it('reads clean with nothing harmful on', () => {
+    expect(tonicState(hero(), 'antidote', DAY, 0, 15).status).toBe('clean');
+    expect(buyTonic(hero(), 'antidote', DAY, 0, 15)).toBeNull();
+  });
+
+  it('reads clean when the only Wounds has run out', () => {
+    const c = { ...hero(), statusEffects: [{ ...curses[0], appliedDayKey: addDaysToDayKey(DAY, -3) }] };
+    expect(tonicState(c, 'antidote', DAY, 0, 15).status).toBe('clean');
+  });
+
+  it('poison alone makes it buyable', () => {
+    expect(tonicState({ ...hero(), poison: { sinceDayKey: DAY } }, 'antidote', DAY, 0, 15)).toMatchObject({ status: 'buy', price: 190 });
+  });
+
+  it('clears every curse and the poison, keeps the boosts, and is out for the window', () => {
+    const c = { ...hero(), statusEffects: [...curses, crit], poison: { sinceDayKey: DAY } };
+    const cured = buyTonic(c, 'antidote', DAY, 0, 15)!.character;
+    expect(cured.statusEffects).toEqual([crit]);
+    expect(cured.poison).toBeUndefined();
+    expect(cured.gold).toBe(1000 - tonicPrice('antidote', 15));
+    expect(tonicPrice('antidote', 15)).toBe(190);
+    expect(tonicState({ ...cured, poison: { sinceDayKey: DAY } }, 'antidote', DAY, 0, 15).status).toBe('out');
+  });
+
+  it('a fallen hero buys none', () => {
+    const c = { ...hero(), currentHealth: 0, poison: { sinceDayKey: DAY } };
+    expect(buyTonic(c, 'antidote', DAY, 0, 15)).toBeNull();
+  });
+});

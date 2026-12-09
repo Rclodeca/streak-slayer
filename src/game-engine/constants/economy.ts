@@ -117,7 +117,7 @@ export function ladderPrice(ladder: readonly number[], bought: number): number {
 export type GoldTonicId = Exclude<TonicId, keyof typeof GEM_POTION_PRICES>;
 
 /** Each gold potion's price in kills of gold at the boss up now (2026-12-09), so it keeps pace with income. */
-export const TONIC_KILLS: Record<GoldTonicId, number> = { draught: 0.5, heal: 0.5, crit: 0.5 };
+export const TONIC_KILLS: Record<GoldTonicId, number> = { draught: 0.5, heal: 0.5, crit: 0.5, antidote: 1 };
 
 /** No gold potion costs less than this, so the first bosses keep the old 60. */
 export const TONIC_FLOOR = 60;

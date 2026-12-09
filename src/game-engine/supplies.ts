@@ -4,14 +4,17 @@
 // carries over), a prestige's fresh hero starts with every potion back. Pure;
 // composables/useShop.ts runs it against the stores.
 
+import { activeBlind, activeSever, activeSunder } from './bossSkills';
+import { activeWoundsEffect } from './combat';
 import { GEM_POTION_PRICES, POTION_STOCK_DAYS, tonicPrice } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { formatCompact } from './format';
 import { characterGold } from './gold';
 import { activeCritBoost, activeExpBoost, activeHealBoost, applyCritBoostEffect, applyExpBoost, applyHealBoostEffect, effectiveStat } from './leveling';
 import { standing } from './shop';
+import { heroPoisoned } from './signatures/venom';
 import { daysBetweenDayKeys, windowStartKey } from './time';
-import type { Character, TonicId } from './types';
+import type { Character, StatusEffect, TonicId } from './types';
 
 const pct = (bonus: number) => Math.round(bonus * 100);
 
@@ -20,6 +23,7 @@ export const TONIC_DEFS: readonly { id: TonicId; name: string; effect: string; a
   { id: 'draught', name: 'Health Potion', effect: `Heal ${TUNING.DRAUGHT_HEAL_PCT}% of max HP.`, art: 'potions/health' },
   { id: 'crit', name: 'Crit Potion', effect: `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit chance for ${TUNING.CRIT_BOOST_DAYS} days.`, art: 'potions/crit' },
   { id: 'heal', name: 'Mending Potion', effect: `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing for ${TUNING.HEAL_BOOST_DAYS} days.`, art: 'potions/mending' },
+  { id: 'antidote', name: 'Antidote', effect: 'Clears Wounds, Blind, Sever, Sunder and poison.', art: 'potions/antidote' },
   { id: 'exp', name: 'Small EXP Potion', effect: `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP for ${TUNING.EXP_BOOST_DAYS} days.`, art: 'potions/exp' },
   { id: 'double-exp', name: 'Large EXP Potion', effect: `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP for ${TUNING.DOUBLE_EXP_DAYS} days.`, art: 'potions/exp-large' },
 ];
@@ -52,6 +56,24 @@ const BOOSTS = {
 
 const isGemPotion = (id: TonicId): id is keyof typeof GEM_POTION_PRICES => id in GEM_POTION_PRICES;
 
+/** The boss curses the Antidote clears from `statusEffects`; the potions' boosts there stay. */
+const CURSES: readonly StatusEffect['type'][] = ['wounds', 'blind', 'sever', 'sunder'];
+
+/** Whether anything harmful is on the hero on `dayKey`: a curse still running (they lapse lazily) or Venom's poison. */
+export function heroAfflicted(character: Character, dayKey: string): boolean {
+  return (
+    heroPoisoned(character) ||
+    [activeWoundsEffect, activeBlind, activeSever, activeSunder].some((active) => active(character, dayKey) !== undefined)
+  );
+}
+
+/** The Antidote's cure: every curse and the poison gone, the boosts kept. */
+export function cureAfflictions(character: Character): Character {
+  const cured = { ...character, statusEffects: (character.statusEffects ?? []).filter((e) => !CURSES.includes(e.type)) };
+  delete cured.poison;
+  return cured;
+}
+
 /** The first day of `dayKey`'s potion window. */
 export function potionWindowKey(dayKey: string): string {
   return windowStartKey(dayKey, POTION_STOCK_DAYS);
@@ -65,9 +87,10 @@ function potionsSold(character: Character, dayKey: string): TonicId[] {
 /**
  * What a potion's row shows on `dayKey`: buyable, too dear, bought out of this
  * window (`out`, until the window turns), its boost still running
- * (`active`), or the hero at full health (`full`, Health Potion only).
- * `daysLeft` counts the running boost. The EXP potions are priced in the
- * account's `gems`, the rest in the hero's gold at boss `bossIndex`.
+ * (`active`), the hero at full health (`full`, Health Potion only), or
+ * nothing harmful on the hero (`clean`, Antidote only). `daysLeft` counts the
+ * running boost. The EXP potions are priced in the account's `gems`, the rest
+ * in the hero's gold at boss `bossIndex`.
  */
 export function tonicState(
   character: Character,
@@ -75,7 +98,7 @@ export function tonicState(
   dayKey: string,
   gems: number,
   bossIndex: number,
-): { price: number; currency: 'gold' | 'gems'; status: 'buy' | 'short' | 'out' | 'active' | 'full'; daysLeft: number } {
+): { price: number; currency: 'gold' | 'gems'; status: 'buy' | 'short' | 'out' | 'active' | 'full' | 'clean'; daysLeft: number } {
   const inGems = isGemPotion(id);
   const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice(id, bossIndex);
   const currency = inGems ? 'gems' : 'gold';
@@ -85,6 +108,7 @@ export function tonicState(
     if (character.currentHealth >= effectiveStat(character, 'health')) return { price, currency, status: 'full', daysLeft: 0 };
     return { price, currency, status: afford, daysLeft: 0 };
   }
+  if (id === 'antidote') return { price, currency, status: heroAfflicted(character, dayKey) ? afford : 'clean', daysLeft: 0 };
   const boost = BOOSTS[id](character, dayKey);
   if (boost) return { price, currency, status: 'active', daysLeft: boost.durationDays - daysBetweenDayKeys(boost.appliedDayKey, dayKey) };
   return { price, currency, status: afford, daysLeft: 0 };
@@ -112,6 +136,7 @@ export function buyTonic(
     const currentHealth = Math.min(paid.currentHealth + max * (TUNING.DRAUGHT_HEAL_PCT / 100), max);
     return { character: { ...paid, currentHealth }, healed: currentHealth - paid.currentHealth, gemsSpent };
   }
+  if (id === 'antidote') return { character: cureAfflictions(paid), gemsSpent };
   if (id === 'crit') return { character: applyCritBoostEffect(paid, dayKey), gemsSpent };
   if (id === 'heal') return { character: applyHealBoostEffect(paid, dayKey), gemsSpent };
   if (id === 'double-exp') return { character: applyExpBoost(paid, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS), gemsSpent };

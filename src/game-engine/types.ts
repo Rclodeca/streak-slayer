@@ -274,7 +274,7 @@ export interface WeeklyStock {
 }
 
 /** A potion on the Supplies side (see supplies.ts). */
-export type TonicId = 'draught' | 'crit' | 'heal' | 'exp' | 'double-exp';
+export type TonicId = 'draught' | 'crit' | 'heal' | 'antidote' | 'exp' | 'double-exp';
 
 /** A habit or quest added for a trial; it counts at the next day rollover if it still exists. */
 export interface PendingAddition {
