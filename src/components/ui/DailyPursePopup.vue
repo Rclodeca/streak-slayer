@@ -60,7 +60,7 @@ const offset = useCenteredArt(strip, ART_W);
 
       <p class="purse-line">{{ loginGems ? 'A gem glints among the coins.' : 'The merchant leaves a purse at your door.' }}</p>
 
-      <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" /><StatIcon v-if="loginGems" name="gems" :size="18" />Claim</button>
+      <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" />Claim</button>
     </div>
   </Modal>
 </template>
