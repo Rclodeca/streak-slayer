@@ -26,12 +26,10 @@ import SettingsPage from './SettingsPage.vue';
 // opens the log in a popup; wider screens keep it in the side column, and Show
 // log turns it on or off there. The two switches (Focus mode, Show log) keep the
 // drawer open, so the change can be seen and flipped back; anything else, the
-// X, the shade or Escape closes it. Where the stage has no Trials button (Focus
-// mode on a phone, and wider screens) it asks for a Challenges row here
-// (trialsItem), and the hamburger wears the Trials badge.
+// X, the shade or Escape closes it. The Challenges live here alone, and the
+// hamburger wears their badge.
 // The drawer is teleported to <body>: the button rides inside the pinned stage,
 // whose layer would cut it off.
-defineProps<{ trialsItem?: boolean }>();
 const emit = defineEmits<{ 'how-to-play': []; log: []; trials: [] }>();
 
 const { claimCount, newTrial } = useTrialsBadge();
@@ -94,10 +92,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
     <button type="button" class="menu-button" aria-label="Menu" aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
       <Menu class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
       <Menu :size="22" />
-      <template v-if="trialsItem">
-        <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
-        <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
-      </template>
+      <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
+      <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
     </button>
     <Teleport to="body">
       <Transition name="menu-shade">
@@ -123,7 +119,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
           <div class="items">
             <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo</button>
             <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Log</button>
-            <button v-if="trialsItem" type="button" class="menu-item" @click="ask('trials')">
+            <button type="button" class="menu-item" @click="ask('trials')">
               <span class="sock"><Gift :size="18" /></span>Challenges
               <span v-if="claimCount" class="count">{{ claimCount }}</span>
               <span v-else-if="newTrial" class="count pip" aria-label="New" />

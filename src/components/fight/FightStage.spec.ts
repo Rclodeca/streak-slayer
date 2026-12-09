@@ -209,4 +209,25 @@ describe('FightStage', () => {
     expect(wrapper.find('.dungeon-mark').exists()).toBe(false);
   });
 
+  it('shows no dungeon on the focus strip: no marker, frame or tint', async () => {
+    const characterStore = useCharacterStore();
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 1, start: 23, waiting: useBossStore().boss } });
+    useFocusModeStore().setOn(true);
+    const wrapper = mountStage();
+    await nextTick();
+    expect(wrapper.find('.dungeon-mark').exists()).toBe(false);
+    expect(wrapper.find('.fight-stage').classes()).not.toContain('in-dungeon');
+    expect(wrapper.find('.stage-bg').attributes('style')).toBeUndefined();
+  });
+
+  it("drops the hero's prestige numeral on the focus strip", async () => {
+    useAccountStore().account.prestige = 2;
+    const wrapper = mountStage();
+    await nextTick();
+    expect(wrapper.find('.name-prestige').exists()).toBe(true);
+    useFocusModeStore().setOn(true);
+    await nextTick();
+    expect(wrapper.find('.name-prestige').exists()).toBe(false);
+  });
+
 });

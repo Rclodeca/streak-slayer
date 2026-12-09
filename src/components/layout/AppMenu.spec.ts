@@ -14,8 +14,8 @@ const drawer = () => document.body.querySelector('.menu-drawer');
 const items = () => [...document.body.querySelectorAll<HTMLElement>('.menu-drawer .menu-item')];
 const item = (text: string) => items().find((el) => el.textContent?.trim().startsWith(text))!;
 
-async function openMenu(props: { trialsItem?: boolean } = {}) {
-  const wrapper = mount(AppMenu, { attachTo: document.body, props });
+async function openMenu() {
+  const wrapper = mount(AppMenu, { attachTo: document.body });
   await wrapper.find('.menu-button').trigger('click');
   return wrapper;
 }
@@ -58,14 +58,9 @@ describe('AppMenu', () => {
     expect(focus().getAttribute('aria-checked')).toBe('true');
   });
 
-  it('offers Challenges, and shows the badge on the button, only when the stage asks for it', async () => {
+  it('always offers Challenges, and wears their badge on the button', async () => {
     useDebugTrialsBadgeStore().set(3, null);
-    const without = await openMenu();
-    expect(items().some((el) => el.textContent?.includes('Challenges'))).toBe(false);
-    expect(without.find('.trials-count').exists()).toBe(false);
-    without.unmount();
-
-    const wrapper = await openMenu({ trialsItem: true });
+    const wrapper = await openMenu();
     expect(wrapper.find('.menu-button .trials-count').text()).toBe('3');
     expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
     item('Challenges').click();

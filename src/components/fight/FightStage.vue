@@ -50,7 +50,8 @@ const pennant = unveil.pennantFor(unveilSlots);
 const { phase, displayedBoss, heldLevel } = useCelebration();
 const boss = computed(() => displayedBoss.value ?? bossStore.boss);
 // Inside a dungeon: its marker ("Crypt 2/6") on the stage, and its tint over the arena.
-const dungeonRun = computed(() => characterStore.character.dungeonRun);
+// The Focus strip shows none of it.
+const dungeonRun = computed(() => (focused.value ? undefined : characterStore.character.dungeonRun));
 const dungeon = computed(() => (dungeonRun.value ? dungeonDef(dungeonRun.value.id) : null));
 const scene = computed(() => STAGE_SCENES[boss.value.personality]);
 const dayStage = computed(() => scene.value.day && backdrop.stage === 'painted');

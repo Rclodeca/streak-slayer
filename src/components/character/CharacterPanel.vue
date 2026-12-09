@@ -8,6 +8,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { usePress } from '../../composables/usePress';
 import { usePrestige } from '../../composables/usePrestige';
 import { useSkinUnveil } from '../../composables/useSkinUnveil';
+import { useStageFocused } from '../../composables/useStageFocused';
 import { useTabStore } from '../../store/tabStore';
 import ExpBar from '../ui/ExpBar.vue';
 import HealthBar from '../ui/HealthBar.vue';
@@ -62,6 +63,8 @@ const { shownHp } = useHitFeed();
 const shownHealth = computed(() => shownHp('hero', character.value.currentHealth, maxHealth.value));
 const { pressed, pressHandlers } = usePress();
 const { mark } = usePrestige();
+// The Focus strip keeps only the name and the level.
+const focused = useStageFocused();
 </script>
 
 <template>
@@ -77,7 +80,7 @@ const { mark } = usePrestige();
     <div class="hero-block">
       <h2 class="name-line">
         <span class="hero-name">{{ heroName }}</span>
-        <PrestigeNumeral v-if="mark" class="name-prestige" :mark="mark" small />
+        <PrestigeNumeral v-if="mark && !focused" class="name-prestige" :mark="mark" small />
         <span class="level-number">{{ displayLevel }}</span>
       </h2>
       <!-- The HP bar carries its own numbers, and the EXP runs along its foot. -->
