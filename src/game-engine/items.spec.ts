@@ -50,11 +50,11 @@ function hasPositive(item: ItemDef, stat: BoostableStat): boolean {
 }
 
 describe('ITEM_CATALOG', () => {
-  it('has 102 items with unique ids: 16 common, 20 uncommon, 31 rare, 17 epic, 18 relics', () => {
-    expect(ITEM_CATALOG).toHaveLength(102);
-    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(102);
+  it('has 103 items with unique ids: 16 common, 20 uncommon, 31 rare, 17 epic, 19 relics', () => {
+    expect(ITEM_CATALOG).toHaveLength(103);
+    expect(new Set(ITEM_CATALOG.map((i) => i.id)).size).toBe(103);
     const count = (rarity: string) => ITEM_CATALOG.filter((i) => i.rarity === rarity).length;
-    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 17, 18]);
+    expect(['common', 'uncommon', 'rare', 'epic', 'relic'].map(count)).toEqual([16, 20, 31, 17, 19]);
   });
 
   it('has no level gates left on any item', () => {

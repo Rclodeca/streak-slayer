@@ -213,6 +213,8 @@ export interface Character {
   lastBadCheckDayKey?: string;
   // The last ended day the signatures settled (see settleDay), so a day ticks once.
   settledDayKey?: string;
+  // Venom's poison (see signatures/venom.ts): the day of the hit that began it. Undefined while not poisoned.
+  poison?: { sinceDayKey: string };
   // The dungeon run under way (see dungeons.ts): which dungeon, which boss
   // (0-5), the road boss's power index at entry, and the road boss itself,
   // waiting with its HP % and used skills. `beatenBefore` is the account's
@@ -440,7 +442,7 @@ export interface Boss {
 // Rend is the 20% HP hit, Ravage the 40% one. Empower doubles one boss stat for
 // good, Ascend all four; both only roll in a boss's last slot.
 // Toll is a dungeon's signature skill (the Drowned Crypt): it never rolls on the road.
-export type BossSkillId = 'wounds' | 'bloodlust' | 'reflect' | 'frenzy' | 'blind' | 'sever' | 'mend' | 'rend' | 'doom' | 'sunder' | 'undying' | 'ravage' | 'empower' | 'ascend' | 'toll';
+export type BossSkillId = 'wounds' | 'bloodlust' | 'reflect' | 'frenzy' | 'blind' | 'sever' | 'mend' | 'rend' | 'doom' | 'sunder' | 'undying' | 'ravage' | 'empower' | 'ascend' | 'toll' | 'venom';
 
 /** A dungeon in the catalog (see dungeons.ts). */
 export type DungeonId = 'crypt';

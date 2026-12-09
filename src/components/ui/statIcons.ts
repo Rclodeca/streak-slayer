@@ -105,6 +105,7 @@ export const STAT_ICONS = {
   empower: { icon: ArrowBigUpDash, color: 'var(--dmg-physical)' },
   ascend: { icon: ChevronsUp, color: 'var(--dmg-physical)' },
   toll: { icon: BellRing, color: 'var(--icon-violet)' },
+  venom: { icon: Droplet, color: 'var(--icon-venom)' },
   skillFailed: { icon: BellOff, color: 'var(--icon-gold)' },
 } as const;
 

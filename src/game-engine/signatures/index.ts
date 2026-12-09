@@ -6,13 +6,14 @@
 import type { Rng } from '../rng';
 import type { Boss, Character, Habit } from '../types';
 import { toll } from './toll';
+import { venom } from './venom';
 import { signatureFired } from './types';
 import type { SettleInput, SettleResult, Signature, SignatureId, SignatureTile } from './types';
 
 export type { SettleEvent, SettleInput, SettleResult, Signature, SignatureId, SignatureTile } from './types';
 export { signatureFired };
 
-export const SIGNATURES: readonly Signature[] = [toll];
+export const SIGNATURES: readonly Signature[] = [toll, venom];
 
 export function signatureById(id: SignatureId): Signature {
   const found = SIGNATURES.find((s) => s.id === id);

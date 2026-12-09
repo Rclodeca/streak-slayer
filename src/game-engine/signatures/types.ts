@@ -9,7 +9,7 @@ import type { ItemEffectId } from '../items';
 import type { Rng } from '../rng';
 import type { Boss, Character, Habit } from '../types';
 
-export type SignatureId = 'toll';
+export type SignatureId = 'toll' | 'venom';
 
 /** One card on the boss's or the hero's details (a status row with a value and a note). */
 export interface SignatureTile {

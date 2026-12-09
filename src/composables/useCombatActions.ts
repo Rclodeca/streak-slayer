@@ -45,6 +45,7 @@ import {
   addDaysToDayKey,
   dailyPeriodKey,
   deathToll,
+  afterHeroHit,
   dealtFactor,
   dungeonBossName,
   refreshSignatures,
@@ -465,6 +466,7 @@ export function useCombatActions() {
     bossBefore: Boss,
     name: string,
     logEntry: (hit: { amount: number; attackType: 'physical' | 'magic'; crit?: true; lifesteal?: number }) => Parameters<typeof activityLogStore.addEntry>[0],
+    hitDayKey: string = dailyPeriodKey(debugClockStore.now()),
   ): boolean {
     characterStore.setCharacter(result.character);
     bossStore.setBoss(result.boss);
@@ -503,6 +505,9 @@ export function useCombatActions() {
       fall(landsInMs);
       return true;
     }
+    // A hit the hero stood up to: a signature may take hold of them (Venom's poison), dated to the day the hit belongs to.
+    const afterHit = afterHeroHit(result.character, result.boss, hitDayKey, dealt);
+    if (afterHit !== result.character) characterStore.setCharacter(afterHit);
     return false;
   }
 
@@ -533,7 +538,7 @@ export function useCombatActions() {
       : result.updatedHabit;
 
     habitStore.updateHabit(updatedHabit);
-    return landBossStrike(result, healthBefore, bossBefore, habit.name, (hit) => ({ kind: 'hit', habitName: habit.name, ...hit }));
+    return landBossStrike(result, healthBefore, bossBefore, habit.name, (hit) => ({ kind: 'hit', habitName: habit.name, ...hit }), hitCountDayKey ?? currentDayKey);
   }
 
   /**

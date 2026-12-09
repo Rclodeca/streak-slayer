@@ -390,7 +390,7 @@ describe('the permanent shop', () => {
 
   it('lists every item, relics first down to commons, with every common found', () => {
     const entries = catalogEntries(createAccount());
-    expect(entries).toHaveLength(102);
+    expect(entries).toHaveLength(103);
     const ranks = entries.map((entry) => RANKED.indexOf(entry.item.rarity));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
     expect(entries.filter((entry) => entry.found).map((entry) => entry.item.id).sort()).toEqual([...of('common')].sort());

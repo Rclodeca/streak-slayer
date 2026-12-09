@@ -358,7 +358,7 @@ export const TUNING = {
   ARMOR_MAGIC_PEN_CAP_PCT: 90,
   // Late-game boss skills, fired at HP breakpoints (see bossSkills.ts).
   BOSS_SKILLS: {
-    UNLOCK_INDEX: { wounds: 15, bloodlust: 15, blind: 15, sever: 15, mend: 15, reflect: 15, frenzy: 15, rend: 20, doom: 20, sunder: 20, undying: 20, ravage: 25, empower: 20, ascend: 25, toll: Number.POSITIVE_INFINITY /* dungeon only: never rolls on the road */ } as Record<BossSkillId, number>,
+    UNLOCK_INDEX: { wounds: 15, bloodlust: 15, blind: 15, sever: 15, mend: 15, reflect: 15, frenzy: 15, rend: 20, doom: 20, sunder: 20, undying: 20, ravage: 25, empower: 20, ascend: 25, toll: Number.POSITIVE_INFINITY, venom: Number.POSITIVE_INFINITY /* dungeon only: never rolls on the road */ } as Record<BossSkillId, number>,
     // [first boss index of the band, weights for 0/1/2/3 skills]; fixed bands, no blending.
     COUNT_BANDS: [[15, [65, 35, 0, 0]], [20, [45, 35, 20, 0]], [25, [30, 40, 30, 0]], [30, [25, 30, 35, 10]]] as [number, number[]][],
     SLOTS: { 1: [0.5], 2: [0.75, 0.25], 3: [0.75, 0.5, 0.25] } as Record<number, Breakpoint[]>,
@@ -375,6 +375,7 @@ export const TUNING = {
     RAVAGE_PCT: 40,
     DOOM_PCT: 50,
     DOOM_DELAY_DAYS: 3,
+    VENOM_PCT: 10, // the share of max HP a poisoned hero loses at each day's end (a dungeon's signature, see signatures/venom.ts)
     SUNDER_FACTOR: 0.5,
     UNDYING_FLOOR_PCT: 10,
   },
@@ -453,6 +454,7 @@ export const TUNING = {
     WELLSPRING_DAMAGE_FRACTION: 1, // of the overhealing, as true damage
     SCALES_OF_FATE_FAIL_CHANCE: 0.5,
     OMEN_HOURGLASS_FACTOR: 0.5,
+    FANG_PCT: 20, // the share of its max HP a poisoned boss loses at each day's end (Widow's Fang)
     TEMPERANCE_MULTIPLIER: 1.5,
     PRISM_FIRST_HIT_MULTIPLIER: 1.5,
     MOONWELL_MULTIPLIER: 2,

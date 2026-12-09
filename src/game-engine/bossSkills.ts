@@ -161,6 +161,8 @@ export function bossSkillEffectText(skill: BossSkillId, doomShare: number = S.DO
       return `Can't fall below ${S.UNDYING_FLOOR_PCT}%`;
     case 'toll':
       return "One skill a day hits twice, but miss it and you'll get hit twice";
+    case 'venom':
+      return 'Hits poison you. A perfect day cures it.';
     default:
       return undefined;
   }
@@ -259,7 +261,9 @@ function applySkill(skill: BossSkillId, boss: Boss, character: Character, curren
     case 'ascend':
       return landed({ boss: doubleStats(boss, S.DOUBLED_STATS) });
     case 'toll':
-      // Its mark is picked in toll.ts, which reads the fired slot.
+      // Its mark is picked in signatures/toll.ts, which reads the fired slot.
+    case 'venom':
+      // Poisons on a hit (signatures/venom.ts), which reads the fired slot.
       return landed();
   }
 }

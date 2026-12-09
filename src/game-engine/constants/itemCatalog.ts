@@ -129,6 +129,8 @@ export const ITEM_CATALOG: ItemDef[] = [
   { id: 'null-mirror', name: 'Null Mirror', icon: 'items/null-mirror', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'magicResist', flat: 400 }, { stat: 'health', percent: 35 }], effect: 'null-mirror', effectText: 'Immune to Reflect and Blind.' },
   // The Drowned Crypt's relic (Toll in the hero's favour). Name, art and stats are placeholders (dungeons spec §10).
   { id: 'drowned-bell', name: 'Drowned Bell', icon: 'items/soul-lantern', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'health', percent: 25 }, { stat: 'healing', percent: 20 }], effect: 'drowned-bell', effectText: 'One skill a day is marked: it hits twice as hard.', dungeon: true },
+  // The Venom Hollow's relic (Venom in the hero's favour). Name, icon and stats are placeholders (Venom Hollow spec §6).
+  { id: 'widows-fang', name: "Widow's Fang", icon: 'items/vampiric-fang', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'trueDamage', percent: 25 }, { stat: 'health', percent: 20 }], effect: 'widows-fang', effectText: 'A perfect day poisons the boss: 20% of its HP each day until it dies.', dungeon: true },
   // Exception: physical + magic hybrid.
   { id: 'echoing-blade', name: 'Echoing Scythe', icon: 'items/echoing-blade', type: 'equipment', rarity: 'relic', bonuses: [{ stat: 'physicalDamage', percent: 36 }, { stat: 'magicDamage', percent: 36 }], effect: 'echoing-blade', effectText: 'Overkill damage carries into the next boss.' },
   // Exception: all damage types, paid for in health.
