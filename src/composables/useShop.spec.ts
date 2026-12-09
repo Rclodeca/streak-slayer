@@ -158,6 +158,15 @@ describe('useShop', () => {
     useToast().dismiss();
   });
 
+  it('the Antidote names what it cured in its toast', () => {
+    const { characterStore, shop } = stocked();
+    const day = shop.todayKey.value;
+    characterStore.setCharacter({ ...characterStore.character, poison: { sinceDayKey: day }, statusEffects: [{ type: 'blind', appliedDayKey: day, durationDays: 2 }] });
+    expect(shop.buyTonic('antidote')).toBe(true);
+    expect(useToast().current.value).toMatchObject({ art: 'potions/antidote', title: 'Antidote', text: 'Cured poison and Blind' });
+    useToast().dismiss();
+  });
+
   it("a gem potion spends the account's gems and logs a Vault buy", () => {
     const { characterStore, shop } = stocked();
     const accountStore = useAccountStore();

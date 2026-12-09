@@ -56,20 +56,27 @@ const BOOSTS = {
 
 const isGemPotion = (id: TonicId): id is keyof typeof GEM_POTION_PRICES => id in GEM_POTION_PRICES;
 
-/** The boss curses the Antidote clears from `statusEffects`; the potions' boosts there stay. */
-const CURSES: readonly StatusEffect['type'][] = ['wounds', 'blind', 'sever', 'sunder'];
+/** The boss curses the Antidote clears from `statusEffects`, each with its name and running check; the potions' boosts there stay. */
+const CURSES: readonly { type: StatusEffect['type']; name: string; active: (character: Character, dayKey: string) => unknown }[] = [
+  { type: 'wounds', name: 'Wounds', active: activeWoundsEffect },
+  { type: 'blind', name: 'Blind', active: activeBlind },
+  { type: 'sever', name: 'Sever', active: activeSever },
+  { type: 'sunder', name: 'Sunder', active: activeSunder },
+];
 
-/** Whether anything harmful is on the hero on `dayKey`: a curse still running (they lapse lazily) or Venom's poison. */
+/** What harmful is on the hero on `dayKey`, by name: Venom's poison first, then each curse still running (they lapse lazily). */
+export function heroAfflictions(character: Character, dayKey: string): string[] {
+  return [...(heroPoisoned(character) ? ['poison'] : []), ...CURSES.filter((c) => c.active(character, dayKey) !== undefined).map((c) => c.name)];
+}
+
+/** Whether anything harmful is on the hero on `dayKey`. */
 export function heroAfflicted(character: Character, dayKey: string): boolean {
-  return (
-    heroPoisoned(character) ||
-    [activeWoundsEffect, activeBlind, activeSever, activeSunder].some((active) => active(character, dayKey) !== undefined)
-  );
+  return heroAfflictions(character, dayKey).length > 0;
 }
 
 /** The Antidote's cure: every curse and the poison gone, the boosts kept. */
 export function cureAfflictions(character: Character): Character {
-  const cured = { ...character, statusEffects: (character.statusEffects ?? []).filter((e) => !CURSES.includes(e.type)) };
+  const cured = { ...character, statusEffects: (character.statusEffects ?? []).filter((e) => !CURSES.some((c) => c.type === e.type)) };
   delete cured.poison;
   return cured;
 }
@@ -117,7 +124,8 @@ export function tonicState(
 /**
  * Buys and uses a potion at once, taking it out of the window's stock. Null
  * unless its row reads `buy`, or for a fallen hero. `healed` is what the
- * Health Potion restored; the caller spends `gemsSpent` (an EXP potion's).
+ * Health Potion restored, `cured` what the Antidote cleared (heroAfflictions);
+ * the caller spends `gemsSpent` (an EXP potion's).
  */
 export function buyTonic(
   character: Character,
@@ -125,7 +133,7 @@ export function buyTonic(
   dayKey: string,
   gems: number,
   bossIndex: number,
-): { character: Character; healed?: number; gemsSpent: number } | null {
+): { character: Character; healed?: number; cured?: string[]; gemsSpent: number } | null {
   const { price, currency, status } = tonicState(character, id, dayKey, gems, bossIndex);
   if (status !== 'buy' || !standing(character)) return null;
   const potions = { key: potionWindowKey(dayKey), sold: [...potionsSold(character, dayKey), id] };
@@ -136,7 +144,7 @@ export function buyTonic(
     const currentHealth = Math.min(paid.currentHealth + max * (TUNING.DRAUGHT_HEAL_PCT / 100), max);
     return { character: { ...paid, currentHealth }, healed: currentHealth - paid.currentHealth, gemsSpent };
   }
-  if (id === 'antidote') return { character: cureAfflictions(paid), gemsSpent };
+  if (id === 'antidote') return { character: cureAfflictions(paid), cured: heroAfflictions(paid, dayKey), gemsSpent };
   if (id === 'crit') return { character: applyCritBoostEffect(paid, dayKey), gemsSpent };
   if (id === 'heal') return { character: applyHealBoostEffect(paid, dayKey), gemsSpent };
   if (id === 'double-exp') return { character: applyExpBoost(paid, dayKey, TUNING.DOUBLE_EXP_BONUS, TUNING.DOUBLE_EXP_DAYS), gemsSpent };

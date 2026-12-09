@@ -46,12 +46,14 @@ import { TUNING } from '../game-engine/constants/tuning';
 const rng = createRng();
 
 const pct = (bonus: number) => Math.round(bonus * 100);
-/** What each potion just did, for its toast: the HP healed, or the boost and its days. */
-const TONIC_DONE: Record<TonicId, (healed: number) => string> = {
-  draught: (healed) => `+${Math.round(healed).toLocaleString('en-US')} HP`,
+/** "a", "a and b", "a, b and c". */
+const andList = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+/** What each potion just did, for its toast: the HP healed, what the Antidote cured, or the boost and its days. */
+const TONIC_DONE: Record<TonicId, (done: { healed?: number; cured?: string[] }) => string> = {
+  draught: ({ healed = 0 }) => `+${Math.round(healed).toLocaleString('en-US')} HP`,
   crit: () => `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit · ${TUNING.CRIT_BOOST_DAYS} days`,
   heal: () => `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing · ${TUNING.HEAL_BOOST_DAYS} days`,
-  antidote: () => 'Cured',
+  antidote: ({ cured = [] }) => `Cured ${andList(cured)}`,
   exp: () => `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP · ${TUNING.EXP_BOOST_DAYS} days`,
   'double-exp': () => `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP · ${TUNING.DOUBLE_EXP_DAYS} days`,
 };
@@ -208,7 +210,7 @@ export function useShop() {
     const name = def?.name ?? id;
     activityLogStore.addEntry(result.gemsSpent > 0 ? { kind: 'vault-bought', name, gems: result.gemsSpent } : { kind: 'shop-bought', name, gold: price });
     if (result.healed) activityLogStore.addEntry({ kind: 'event-heal', amount: result.healed });
-    if (def) toast.show({ art: def.art, title: name, text: TONIC_DONE[id](result.healed ?? 0), tone: TONIC_TONES[id] });
+    if (def) toast.show({ art: def.art, title: name, text: TONIC_DONE[id](result), tone: TONIC_TONES[id] });
     return true;
   }
 

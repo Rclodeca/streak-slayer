@@ -210,6 +210,13 @@ describe('the Antidote', () => {
     expect(tonicState({ ...cured, poison: { sinceDayKey: DAY } }, 'antidote', DAY, 0, 15).status).toBe('out');
   });
 
+  it('names what it cured, poison first, and not a curse that had run out', () => {
+    const all = { ...hero(), statusEffects: [...curses, crit], poison: { sinceDayKey: DAY } };
+    expect(buyTonic(all, 'antidote', DAY, 0, 15)!.cured).toEqual(['poison', 'Wounds', 'Blind', 'Sever', 'Sunder']);
+    const stale = { ...hero(), statusEffects: [{ ...curses[0], appliedDayKey: addDaysToDayKey(DAY, -3) }], poison: { sinceDayKey: DAY } };
+    expect(buyTonic(stale, 'antidote', DAY, 0, 15)!.cured).toEqual(['poison']);
+  });
+
   it('a fallen hero buys none', () => {
     const c = { ...hero(), currentHealth: 0, poison: { sinceDayKey: DAY } };
     expect(buyTonic(c, 'antidote', DAY, 0, 15)).toBeNull();
