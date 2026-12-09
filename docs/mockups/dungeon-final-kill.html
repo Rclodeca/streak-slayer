@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreakSlayer — Dungeon final kill</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" />
+<style>
+/* A dungeon's last boss falls: four ways to play it before the "Dungeon
+   cleared" screen. Each ends on a black fade into that screen (shown small
+   here). Pixel-cut, Midnight, the Drowned Crypt's tinted arena. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 900px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 560px; font-size: 14.5px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(390px, 1fr)); gap: 34px 24px; justify-items: center; }
+.opt { width: 390px; max-width: 100%; }
+.opt h2 { font: 700 13px 'Cinzel', serif; letter-spacing: .2em; color: #d2bb85; margin: 0 0 4px; }
+.opt p { margin: 0 0 10px; font-size: 14px; min-height: 57px; }
+.ctl { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.ctl button, .all { min-height: 44px; padding: 0 16px; background: #1a1a2e; color: #dfe0f0; border: 0; cursor: pointer; font: 700 13px 'Alegreya Sans'; letter-spacing: .04em;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; }
+.all { display: block; margin: 0 auto 26px; }
+
+.stage { --brass: #d2bb85; --text-h: #f4f4fa; position: relative; width: 390px; max-width: 100%; height: 232px; overflow: hidden; background: #07080c; outline: 1px solid #000; border-radius: 4px; }
+.stage img { image-rendering: pixelated; }
+.room { position: absolute; left: -21px; bottom: 0; width: 432px; max-width: none; filter: hue-rotate(175deg) saturate(.5) brightness(.6); }
+.hero { position: absolute; left: 40px; bottom: 30px; width: 128px; height: 128px; }
+.boss { position: absolute; right: 40px; bottom: 26px; width: 150px; height: 162px; transform: scaleX(-1); transform-origin: 50% 100%; }
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.black { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 20; pointer-events: none; }
+
+/* the "Dungeon cleared" screen it hands over to */
+.clear { position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #11121b; }
+.clear.on { display: flex; animation: up .6s ease both; }
+.rule { width: 180px; height: 2px; background: linear-gradient(90deg, transparent, var(--brass), transparent); }
+.clear b { font: 700 24px/1.1 'Cinzel', serif; color: var(--brass); letter-spacing: .08em; text-align: center; }
+.clear small { font: 600 14px 'Alegreya', serif; color: #d3d4e4; }
+@keyframes up { from { opacity: 0; } }
+
+/* A: shatter */
+.chunk { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+/* B: toll */
+.ring { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 3px solid var(--brass); border-radius: 50%; opacity: 0; }
+.rays { position: absolute; width: 520px; height: 520px; margin: -260px 0 0 -260px; opacity: 0; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,240,200,.55) 0 4deg, transparent 4deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 65%); mask: radial-gradient(circle, #000 10%, transparent 65%); }
+.white { position: absolute; inset: 0; background: #fff6e0; opacity: 0; z-index: 19; }
+/* C: soul */
+.bar { position: absolute; left: 0; right: 0; height: 40px; background: #000; z-index: 15; transform: scaleY(0); }
+.bar.t { top: 0; transform-origin: top; } .bar.b { bottom: 0; transform-origin: bottom; }
+.word { position: absolute; left: 0; right: 0; top: 50%; z-index: 16; text-align: center; transform: translateY(-50%); opacity: 0;
+  font: 700 30px 'Cinzel', serif; letter-spacing: .3em; color: var(--text-h); text-shadow: 0 0 16px var(--brass), 0 2px 0 #000; }
+.word small { display: block; font: 600 13px 'Alegreya', serif; letter-spacing: .1em; color: #d3d4e4; text-shadow: 0 1px 6px #000; margin-top: 4px; }
+.wisp { position: absolute; width: 22px; height: 30px; margin: -15px 0 0 -11px; border-radius: 50% 50% 45% 45%; opacity: 0;
+  background: radial-gradient(circle at 50% 60%, #fff, #bfe8ff 40%, rgba(120,200,255,0) 70%); filter: blur(1px); }
+/* D: relic */
+.ember { position: absolute; width: 3px; height: 3px; background: #f58a35; box-shadow: 0 0 4px #f58a35; }
+.relic { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: 0; z-index: 12; filter: drop-shadow(0 0 8px #f58a35); }
+.glow { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; opacity: 0; z-index: 11;
+  background: radial-gradient(circle, rgba(245,138,53,.7), rgba(245,138,53,0) 65%); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>FINAL BOSS KILL</h1>
+  <p class="lede">The Drowned King falls. Each plays about 3 seconds, then fades to black into the Dungeon cleared screen. Tap the stage or Replay.</p>
+  <button class="all" type="button" onclick="document.querySelectorAll('.opt').forEach(play)">Play all</button>
+  <div class="grid">
+    <div class="opt" data-k="A">
+      <h2>A · Shatter</h2>
+      <p>Time stops on the last hit, the boss flashes white, the screen shakes and he breaks into pixel chunks that burst and fall.</p>
+      <div class="stage"></div>
+      <div class="ctl"><button type="button">Replay</button></div>
+    </div>
+    <div class="opt" data-k="B">
+      <h2>B · Last toll</h2>
+      <p>The world goes grey and slow. Three brass rings toll out of him, light cracks through, then a white burst.</p>
+      <div class="stage"></div>
+      <div class="ctl"><button type="button">Replay</button></div>
+    </div>
+    <div class="opt" data-k="C">
+      <h2>C · Vanquished</h2>
+      <p>Black bars close in like a film. He goes dark, his soul rises out of him and he crumbles. VANQUISHED between the bars.</p>
+      <div class="stage"></div>
+      <div class="ctl"><button type="button">Replay</button></div>
+    </div>
+    <div class="opt" data-k="D">
+      <h2>D · Relic drop</h2>
+      <p>He burns away from the feet up into embers. The embers gather into the dungeon's relic, which drops to the floor and glints.</p>
+      <div class="stage"></div>
+      <div class="ctl"><button type="button">Replay</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const S = '../../public/sprites/';
+const BOSS = S + 'bosses/crypt/6.png';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function build(stage) {
+  stage.innerHTML = `<img class="room" src="${S}stage/arena3.png" alt="" />
+    <img class="hero" src="${S}player/warrior.png" alt="" />
+    <img class="boss" src="${BOSS}" alt="" />
+    <div class="fx"></div><div class="black"></div>
+    <div class="clear"><div class="rule"></div><b>Dungeon<br />cleared</b><div class="rule"></div><small>The Drowned Crypt</small></div>`;
+}
+function center(stage, el) {
+  const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height, l: r.left - s.left, t: r.top - s.top };
+}
+function add(fx, cls, x, y) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  fx.appendChild(el);
+  return el;
+}
+const shake = (stage, px = 6, ms = 380) => stage.animate(
+  [0, 1, 2, 3, 4, 5].map((i) => ({ transform: i === 5 ? 'none' : `translate(${rnd(-px, px)}px, ${rnd(-px, px)}px)` })),
+  { duration: ms });
+// The last hit: the hero lunges (as a strike does on the stage).
+const strike = (stage) => stage.querySelector('.hero').animate(
+  [{ transform: 'none' }, { transform: 'translateX(70px)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' }).finished;
+
+async function toClear(stage, hold = 300) {
+  await wait(hold);
+  await stage.querySelector('.black').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, fill: 'forwards' }).finished;
+  await wait(250);
+  stage.querySelector('.clear').classList.add('on');
+}
+
+const RUNS = {
+  async A(stage, fx, boss) {
+    await strike(stage);
+    // hit-stop: frozen and white
+    boss.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(0) invert(1)' }], { duration: 90, fill: 'forwards' });
+    await wait(320);
+    shake(stage, 7, 420);
+    const b = center(stage, boss);
+    const N = 8, cw = b.w / N, ch = b.h / N;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const el = add(fx, 'chunk', b.l + c * cw, b.t + r * ch);
+      el.style.width = cw + 1 + 'px'; el.style.height = ch + 1 + 'px';
+      el.style.backgroundImage = `url(${BOSS})`;
+      el.style.backgroundSize = `${b.w}px ${b.h}px`;
+      // the sprite is mirrored on the stage, so read it from the other side
+      el.style.backgroundPosition = `${-(N - 1 - c) * cw}px ${-r * ch}px`;
+      el.style.transform = 'scaleX(-1)';
+      const dx = (c - N / 2 + .5) * rnd(14, 30), up = rnd(40, 120) * (1 - r / N) + 10;
+      el.animate([
+        { transform: 'scaleX(-1)', filter: 'brightness(4)', opacity: 1 },
+        { transform: `translate(${dx * .6}px, ${-up}px) scaleX(-1) rotate(${rnd(-90, 90)}deg)`, filter: 'brightness(1.4)', offset: .35 },
+        { transform: `translate(${dx}px, ${rnd(60, 110)}px) scaleX(-1) rotate(${rnd(-280, 280)}deg)`, filter: 'brightness(.8)', opacity: 0 },
+      ], { duration: rnd(1100, 1500), easing: 'cubic-bezier(.2,.7,.5,1)', fill: 'forwards' });
+    }
+    boss.style.opacity = 0;
+    await toClear(stage, 1300);
+  },
+
+  async B(stage, fx, boss) {
+    await strike(stage);
+    const room = stage.querySelector('.room'), hero = stage.querySelector('.hero');
+    const grey = { duration: 500, fill: 'forwards' };
+    room.animate([{ filter: 'hue-rotate(175deg) saturate(.5) brightness(.6)' }, { filter: 'grayscale(1) brightness(.35)' }], grey);
+    hero.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.5)' }], grey);
+    boss.animate([{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 10px #d2bb85)' }], grey);
+    const b = center(stage, boss);
+    const rays = add(fx, 'rays', b.x, b.y);
+    rays.animate([{ opacity: 0, transform: 'scale(.3) rotate(0)' }, { opacity: 1, transform: 'scale(1) rotate(25deg)' }], { duration: 1700, delay: 500, fill: 'forwards' });
+    for (let i = 0; i < 3; i++) {
+      await wait(i ? 520 : 400);
+      shake(stage, 3 + i * 2, 260);
+      boss.animate([{ transform: 'scaleX(-1)' }, { transform: 'scaleX(-1) scale(1.04)' }, { transform: 'scaleX(-1)' }], { duration: 220 });
+      add(fx, 'ring', b.x, b.y).animate([{ opacity: 1, transform: 'scale(.5)', borderWidth: '4px' }, { opacity: 0, transform: 'scale(9)', borderWidth: '1px' }], { duration: 1100, easing: 'ease-out', fill: 'forwards' });
+    }
+    await wait(450);
+    const white = add(stage, 'white', 0, 0);
+    white.style.left = white.style.top = '';
+    await white.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' }).finished;
+    boss.style.opacity = 0;
+    stage.querySelector('.black').style.opacity = 1;
+    await white.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).finished;
+    await wait(200);
+    stage.querySelector('.clear').classList.add('on');
+  },
+
+  async C(stage, fx, boss) {
+    await strike(stage);
+    stage.querySelectorAll('.bar').forEach((x) => x.remove());
+    const bars = ['t', 'b'].map((k) => { const el = document.createElement('div'); el.className = 'bar ' + k; stage.appendChild(el); return el; });
+    bars.forEach((el) => el.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 500, easing: 'ease-out', fill: 'forwards' }));
+    boss.animate([{ filter: 'none' }, { filter: 'brightness(.15) contrast(1.4)' }], { duration: 500, fill: 'forwards' });
+    await wait(500);
+    const b = center(stage, boss);
+    const wisp = add(fx, 'wisp', b.x, b.y - 10);
+    wisp.animate([
+      { opacity: 0, transform: 'translate(0,0) scale(.6)' },
+      { opacity: 1, transform: 'translate(-6px,-30px) scale(1)', offset: .25 },
+      { opacity: 1, transform: 'translate(8px,-80px) scale(1.1)', offset: .6 },
+      { opacity: 0, transform: 'translate(-4px,-150px) scale(.7)' },
+    ], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
+    await wait(400);
+    // crumbles to ash
+    boss.animate([
+      { transform: 'scaleX(-1)', filter: 'brightness(.15)', opacity: 1 },
+      { transform: 'scaleX(-1) translateY(30px) scaleY(.5)', filter: 'brightness(.05) blur(2px)', opacity: 0 },
+    ], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+    for (let i = 0; i < 26; i++) {
+      const el = add(fx, 'ember', b.l + rnd(10, b.w - 10), b.t + rnd(b.h * .3, b.h));
+      el.style.background = '#4a4a55'; el.style.boxShadow = 'none';
+      el.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(${rnd(-30, 30)}px, ${rnd(10, 50)}px)` }], { duration: rnd(700, 1200), delay: rnd(0, 400), fill: 'forwards' });
+    }
+    const word = document.createElement('div');
+    word.className = 'word';
+    word.innerHTML = 'VANQUISHED<small>The Drowned King</small>';
+    stage.appendChild(word);
+    word.animate([{ opacity: 0, letterSpacing: '.6em' }, { opacity: 1, letterSpacing: '.3em' }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'forwards' });
+    await toClear(stage, 1700);
+  },
+
+  async D(stage, fx, boss) {
+    await strike(stage);
+    shake(stage, 4, 300);
+    boss.animate([{ filter: 'none' }, { filter: 'brightness(1.3) sepia(1) saturate(3) hue-rotate(-20deg)' }], { duration: 300, fill: 'forwards' });
+    const b = center(stage, boss);
+    // burns away from the feet up, in hard pixel steps
+    boss.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 1200, easing: 'steps(14)', fill: 'forwards' });
+    const tx = b.x, ty = b.t + 20;
+    const ems = [];
+    for (let i = 0; i < 40; i++) {
+      const y0 = b.t + b.h * (1 - i / 40);
+      const el = add(fx, 'ember', b.l + rnd(15, b.w - 15), y0);
+      ems.push(el.animate([
+        { opacity: 0, transform: 'none' },
+        { opacity: 1, transform: `translate(${rnd(-20, 20)}px, ${rnd(-30, -10)}px)`, offset: .3 },
+        { opacity: 1, transform: `translate(${tx - parseFloat(el.style.left)}px, ${ty - y0}px) scale(.5)` },
+      ], { duration: 1100, delay: i * 30, easing: 'ease-in', fill: 'forwards' }).finished);
+    }
+    await Promise.all(ems);
+    fx.querySelectorAll('.ember').forEach((e) => e.remove());
+    const glow = add(fx, 'glow', tx, ty);
+    glow.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, fill: 'forwards' });
+    const relic = document.createElement('img');
+    relic.className = 'relic'; relic.src = S + 'items/soul-lantern.png'; relic.alt = '';
+    relic.style.left = tx + 'px'; relic.style.top = ty + 'px';
+    fx.appendChild(relic);
+    await relic.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.2)' }], { duration: 300, fill: 'forwards' }).finished;
+    // drops to the floor, a bounce, a glint
+    const floor = b.t + b.h - 36 - ty;
+    glow.animate([{ transform: 'scale(1)' }, { transform: `translateY(${floor}px) scale(.8)` }], { duration: 650, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
+    await relic.animate([
+      { transform: 'scale(1.2)' },
+      { transform: `translateY(${floor}px) scale(1)`, offset: .6 },
+      { transform: `translateY(${floor - 14}px) scale(1)`, offset: .8 },
+      { transform: `translateY(${floor}px) scale(1)` },
+    ], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
+    shake(stage, 2, 160);
+    relic.animate([{ filter: 'drop-shadow(0 0 8px #f58a35) brightness(1)' }, { filter: 'drop-shadow(0 0 18px #f58a35) brightness(2.2)' }, { filter: 'drop-shadow(0 0 8px #f58a35) brightness(1)' }], { duration: 450 });
+    await toClear(stage, 900);
+  },
+};
+
+let gen = new WeakMap();
+async function play(opt) {
+  const stage = opt.querySelector('.stage');
+  const id = (gen.get(opt) || 0) + 1;
+  gen.set(opt, id);
+  build(stage);
+  await wait(500);
+  if (gen.get(opt) !== id) return;
+  RUNS[opt.dataset.k](stage, stage.querySelector('.fx'), stage.querySelector('.boss'));
+}
+document.querySelectorAll('.opt').forEach((opt) => {
+  build(opt.querySelector('.stage'));
+  opt.querySelector('.ctl button').onclick = () => play(opt);
+  opt.querySelector('.stage').onclick = () => play(opt);
+});
+</script>
+</body>
+</html>

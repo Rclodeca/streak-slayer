@@ -104,8 +104,9 @@ function openCastle() {
   if (inDungeon.value) showDungeonSheet.value = true;
   else showDungeons.value = true;
 }
+// From another tab, the Skills tab comes up under the black, so the first thing seen is the dungeon's boss.
 function enteredDungeon(id: DungeonId) {
-  titleCard.play(dungeonDef(id).name, `1/${dungeonDef(id).bosses.length}`);
+  titleCard.play(dungeonDef(id).name, `1/${dungeonDef(id).bosses.length}`, () => tabStore.select('skills'));
 }
 
 // What sits above the lists on a phone: the fight stage, the home base on the Hero tab,
