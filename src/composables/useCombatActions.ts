@@ -149,6 +149,11 @@ export interface ClearedRun {
 }
 const pendingClear = ref<ClearedRun | null>(null);
 
+// The quests as the day turned, before the rollover cleared the finished ones: the
+// trials look back at the ended day with them (see settleDay). Module scope, since the
+// rollover notes them and a popup's OK settles from another caller.
+let turnQuests: { todayKey: string; quests: Quest[] } | undefined;
+
 export function useCombatActions() {
   const characterStore = useCharacterStore();
   const accountStore = useAccountStore();
@@ -901,10 +906,6 @@ export function useCombatActions() {
     activityLogStore.addEntry({ kind: 'doom-landed', amount: result.amount });
   }
 
-  // The quests as the day turned, before the rollover cleared the finished ones:
-  // the trials look back at the ended day with them (see settleDay).
-  let turnQuests: { todayKey: string; quests: Quest[] } | undefined;
-
   /** Remembers the quest list as `todayKey` begins, for settleDay's trial report. Called by the rollover before it clears the done ones. */
   function noteDayTurn(todayKey: string, quests: Quest[]): void {
     turnQuests = { todayKey, quests: [...quests] };
@@ -927,8 +928,14 @@ export function useCombatActions() {
 
     const hero = characterStore.character;
     const settled = hero.settledDayKey;
-    // Not for a fallen hero, one still being chosen, or the Practice Dummy's tutorial.
-    if (hero.currentHealth > 0 && !hero.heroPending && !bossStore.boss.dummy && (settled === undefined || settled < endedDayKey)) {
+    // Not for one still being chosen or the Practice Dummy's tutorial. A fallen hero settles nothing,
+    // but the day is marked settled all the same: revived later, it must not tick for a day it missed.
+    if (!hero.heroPending && !bossStore.boss.dummy && (settled === undefined || settled < endedDayKey)) {
+      if (Math.round(hero.currentHealth) <= 0) {
+        characterStore.setCharacter({ ...hero, settledDayKey: endedDayKey });
+        refreshMark();
+        return;
+      }
       const boss = bossStore.boss;
       const perfect = isPerfectDay(habitStore.habits, hero, endedDate);
       const out = settleSignatures({ character: hero, boss, habits: habitStore.habits, endedDayKey, perfect, rng });

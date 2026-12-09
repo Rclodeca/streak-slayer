@@ -79,14 +79,28 @@ describe('settleDay', () => {
     expect(characterStore.character.settledDayKey).toBe(yesterday());
   });
 
-  it('a fallen hero settles nothing', () => {
+  it('a fallen hero settles nothing, and the day stays settled once revived', () => {
     const characterStore = ready();
     characterStore.character = { ...characterStore.character, currentHealth: 0 };
 
     useCombatActions().settleDay(today());
-
     expect(settled).toEqual([]);
-    expect(characterStore.character.settledDayKey).toBeUndefined();
+    expect(characterStore.character.settledDayKey).toBe(yesterday());
+
+    characterStore.character = { ...characterStore.character, currentHealth: 100 };
+    useCombatActions().settleDay(today());
+    expect(settled).toEqual([]);
+  });
+
+  it('the trial report sees the quests as the day turned, whichever caller settles it', () => {
+    const characterStore = ready();
+    characterStore.character = { ...characterStore.character, trials: [{ id: 'first-steps', takenDayKey: '2000-01-01', count: 0, pending: [{ id: 'q1', dayKey: yesterday(), mark: 'quest' }] }] };
+    // The rollover notes the quests; a popup's OK settles from a different caller, after the done quest has gone.
+    useCombatActions().noteDayTurn(today(), [{ id: 'q1', description: 'Clean', difficulty: 'easy', dueDateKey: today() }]);
+
+    useCombatActions().settleDay(today());
+
+    expect(characterStore.character.trials![0].marks).toEqual(['quest']);
   });
 
   it('a skill fired by a settle shows its popup and logs', () => {
