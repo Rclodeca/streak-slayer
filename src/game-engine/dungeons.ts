@@ -19,7 +19,7 @@ import { pickRandom } from './rng';
 import type { Rng } from './rng';
 import { clearSignatures } from './signatures';
 import type { SignatureId } from './signatures';
-import type { Boss, BossSkillId, BossSkillSlot, Character, DungeonId } from './types';
+import type { Boss, BossSkillId, BossSkillSlot, Breakpoint, Character, DungeonId } from './types';
 
 const D = TUNING.DUNGEONS;
 
@@ -35,6 +35,8 @@ export interface DungeonDef {
   // In order, I to VI; `sprite` is a path under public/sprites/, no extension.
   bosses: readonly { name: string; sprite: string }[];
   signature: SignatureId;
+  // Per boss, I to VI: the set skills' breakpoints after the signature's 75%, each drawn from `set` without repeats.
+  layout: readonly (readonly Breakpoint[])[];
   set: readonly BossSkillId[];
   relicId: string;
   // The boss whose first kill drops a guaranteed epic (0-based: boss V).
@@ -62,6 +64,7 @@ export const DUNGEONS: readonly DungeonDef[] = [
     ],
     signature: 'toll',
     set: ['doom', 'wounds', 'sever'],
+    layout: [[0.25], [0.25], [0.25], [0.5, 0.25], [0.5, 0.25], [0.5, 0.25]],
     relicId: 'drowned-bell',
     epicSlot: 4,
     skinId: 'arena-drowned-crypt',
@@ -84,13 +87,13 @@ export function dungeonBossName(boss: Pick<Boss, 'dungeon'>): string | undefined
 
 /**
  * A dungeon boss's skills, fixed by the dungeon whatever the boss number: its
- * signature at 75%, then one set skill at 25% for bosses I–III, or two
- * different ones at 50% and 25% for IV–VI. Never the road's rolls.
+ * signature at 75%, then the set skills its layout gives that boss (the Crypt:
+ * one at 25% for bosses I–III, two different ones at 50% and 25% for IV–VI).
+ * Never the road's rolls.
  */
 export function dungeonSkills(def: DungeonDef, slot: number, rng: Rng): BossSkillSlot[] {
   const skills: BossSkillSlot[] = [{ at: D.SIGNATURE_AT, skill: def.signature }];
-  const ats = slot < 3 ? ([0.25] as const) : ([0.5, 0.25] as const);
-  for (const at of ats) {
+  for (const at of def.layout[slot]) {
     const left = def.set.filter((skill) => !skills.some((s) => s.skill === skill));
     skills.push({ at, skill: pickRandom(left, rng) });
   }

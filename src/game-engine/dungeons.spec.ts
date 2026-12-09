@@ -66,6 +66,16 @@ describe('dungeon bosses', () => {
     }
   });
 
+  it("a dungeon's skills follow its layout", () => {
+    const flat = { ...crypt, layout: Array.from({ length: 6 }, () => [0.25] as const) };
+    for (let slot = 0; slot < 6; slot++) {
+      const skills = dungeonSkills(flat, slot, createRng(slot + 1));
+      expect(skills.map((s) => s.at)).toEqual([0.75, 0.25]);
+      expect(skills[0].skill).toBe('toll');
+      expect(flat.set).toContain(skills[1].skill);
+    }
+  });
+
   it('a dungeon boss is shown at its own number', () => {
     const d = makeDungeonBoss(crypt, 2, 25, 30, createRng(4), a);
     expect(d.index).toBe(25);
