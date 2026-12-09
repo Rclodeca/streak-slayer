@@ -47,7 +47,7 @@ const roomUrl = computed(() => `${import.meta.env.BASE_URL}sprites/${props.roomA
 
 .row {
   width: 70px;
-  height: 78px;
+  height: 70px;
 }
 
 .row .room {
