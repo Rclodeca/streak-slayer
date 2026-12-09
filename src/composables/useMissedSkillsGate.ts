@@ -26,8 +26,10 @@
 // trusting the rollover's detected outcome blindly.
 
 import { computed, ref } from 'vue';
+import { recordBadCheck, weekKeyOfDayKey } from '../game-engine';
 import type { Difficulty, Habit, Period } from '../game-engine';
 import { useCombatActions } from './useCombatActions';
+import { useCharacterStore } from '../store/characterStore';
 import { useHabitStore } from '../store/habitStore';
 import { useItemDropQueue } from './useItemDropQueue';
 import { useQuestMissGate } from './useQuestMissGate';
@@ -48,6 +50,7 @@ const overridden = ref<Set<string>>(new Set());
 
 export function useMissedSkillsGate() {
   const habitStore = useHabitStore();
+  const characterStore = useCharacterStore();
   const { checkMissedHabit, checkAvoidedHabit, landDoom, refreshMark } = useCombatActions();
   const { enqueueDrops } = useItemDropQueue();
   const { hasPending: questMissesPending } = useQuestMissGate();
@@ -138,7 +141,20 @@ export function useMissedSkillsGate() {
       }
       const habit = habitStore.habits.find((h) => h.id === item.habitId);
       if (habit) {
-        habitStore.updateHabit({ ...habit, lastCheckedPeriodKey: item.periodKeyToStamp });
+        // A good habit's miss flipped to "I did this" counts as done for the
+        // ended period, and a bad habit flipped to given-in as that day's bad
+        // check, so the day's perfect-day verdict (perfectDay.ts) agrees.
+        const doneForPeriod = !habit.isBad && effectiveOutcome === 'reward' && item.outcome === 'penalty';
+        habitStore.updateHabit({
+          ...habit,
+          lastCheckedPeriodKey: item.periodKeyToStamp,
+          ...(doneForPeriod && {
+            lastCompletedPeriodKey: habit.period === 'daily' ? item.dayKey : weekKeyOfDayKey(item.dayKey),
+          }),
+        });
+        if (habit.isBad && effectiveOutcome === 'penalty') {
+          characterStore.setCharacter(recordBadCheck(characterStore.character, item.dayKey));
+        }
       }
     }
     pending.value = [];

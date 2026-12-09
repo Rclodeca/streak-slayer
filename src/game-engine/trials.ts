@@ -7,7 +7,7 @@
 import { TRIAL_SETS } from './constants/trials';
 import type { TrialMark, TrialRung, TrialSetDef, TrialSetId } from './constants/trials';
 import { TUNING } from './constants/tuning';
-import { isDueOn } from './habits';
+import { isPerfectDay } from './perfectDay';
 import { ITEM_CATALOG } from './items';
 import type { ItemRarity } from './items';
 import { dailyPeriodKey } from './time';
@@ -201,14 +201,12 @@ const firstSteps: Handler = (entry, event, { todayKey }) => {
   return next;
 };
 
-/** Perfect days: once per ended day, every due daily skill checked and no bad habit. */
+/** Perfect days: once per ended day, by the shared rule in perfectDay.ts. */
 const perfectDays: Handler = (entry, event, { character }) => {
   if (event.type !== 'day-end') return entry;
   const day = dailyPeriodKey(event.endedDate);
   if (day < entry.takenDayKey || (entry.lastDayKey !== undefined && entry.lastDayKey >= day)) return entry;
-  const due = goodDailies(event.habits).filter((h) => isDueOn(h, event.endedDate) && !(h.createdDayKey !== undefined && h.createdDayKey >= day));
-  const perfect = due.length > 0 && due.every((h) => h.lastCompletedPeriodKey === day) && character.lastBadCheckDayKey !== day;
-  return { ...add(entry, perfect ? 1 : 0), lastDayKey: day };
+  return { ...add(entry, isPerfectDay(event.habits, character, event.endedDate) ? 1 : 0), lastDayKey: day };
 };
 
 const HANDLERS: Record<TrialSetId, Handler> = {

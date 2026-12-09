@@ -249,6 +249,12 @@ describe('applyTrialEvent: Perfect days', () => {
     expect(only(dayEnd(withEntry('perfect-days'), [])).count).toBe(0);
   });
 
+  it('Perfect days counts a bad-habits-only day with nothing given in', () => {
+    const bad = makeHabit({ id: 'bad', isBad: true });
+    expect(only(dayEnd(withEntry('perfect-days'), [bad])).count).toBe(1);
+    expect(only(dayEnd(recordBadCheck(withEntry('perfect-days'), D), [bad])).count).toBe(0);
+  });
+
   it('ignores a habit made that day, a resting set-day habit and a frozen one', () => {
     const rest = makeHabit({ id: 'rest', days: [(dayOfWeekIndex(ENDED) + 1) % 7] });
     const habits = [doneThen({ id: 'a' }), makeHabit({ id: 'new', createdDayKey: D }), rest, makeHabit({ id: 'frozen', frozenDayKeys: [D] })];

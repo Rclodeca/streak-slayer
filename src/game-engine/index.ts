@@ -193,6 +193,7 @@ export {
   waitingRung,
 } from './trials';
 export { TRIAL_GEMS_TOTAL, TRIAL_GOLD_KILLS_TOTAL } from './constants/trials';
+export { isPerfectDay } from './perfectDay';
 
 export { characterGold } from './gold';
 

@@ -149,6 +149,48 @@ describe('useMissedSkillsGate', () => {
     expect(useMissedSkillsGate().rewards.value).toEqual([]);
   });
 
+  it('a miss flipped to done stamps the ended period as completed', () => {
+    const habitStore = useHabitStore();
+    useCharacterStore();
+    const bossStore = useBossStore();
+    const habit = habitStore.addHabit('Meditate', 'daily', 'medium', false, createRng());
+    bossStore.setBoss({ ...bossStore.boss, health: 1_000_000 });
+
+    const { queueMiss, toggleOverride, acknowledge } = useMissedSkillsGate();
+    queueMiss(habit, '2024-01-02', '2024-01-01');
+    toggleOverride(habit.id);
+    acknowledge();
+
+    expect(habitStore.habits.find((h) => h.id === habit.id)?.lastCompletedPeriodKey).toBe('2024-01-01');
+  });
+
+  it('an unflipped miss leaves the period uncompleted', () => {
+    const habitStore = useHabitStore();
+    useCharacterStore();
+    useBossStore();
+    const habit = habitStore.addHabit('Meditate', 'daily', 'medium', false, createRng());
+
+    const { queueMiss, acknowledge } = useMissedSkillsGate();
+    queueMiss(habit, '2024-01-02', '2024-01-01');
+    acknowledge();
+
+    expect(habitStore.habits.find((h) => h.id === habit.id)?.lastCompletedPeriodKey).not.toBe('2024-01-01');
+  });
+
+  it("a bad habit flipped to given in records that day's bad check", () => {
+    const habitStore = useHabitStore();
+    const characterStore = useCharacterStore();
+    useBossStore();
+    const habit = habitStore.addHabit('Skip dessert', 'daily', 'medium', true, createRng());
+
+    const { queueReward, toggleOverride, acknowledge } = useMissedSkillsGate();
+    queueReward(habit, '2024-01-02', '2024-01-01');
+    toggleOverride(habit.id);
+    acknowledge();
+
+    expect(characterStore.character.lastBadCheckDayKey).toBe('2024-01-01');
+  });
+
   it('isOverridden reflects toggleOverride, and acknowledge clears overrides for the next round', () => {
     const habitStore = useHabitStore();
     useCharacterStore();
