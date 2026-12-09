@@ -116,11 +116,14 @@ function loadRunStart(): string | null {
   return storage.getItem(RUN_START_KEY);
 }
 
-/** Boss index first, then level, then days lived — mirrors how far-progress is ranked everywhere else in this app (see the "Best: Boss #N" readout). */
+/**
+ * Boss index first, then level, then days lived — mirrors how far-progress is ranked everywhere else in this app (see the "Best: Boss #N" readout).
+ * Prestige runs are the account's past heroes (the menu's Account page), so they are all kept, outside the top 10.
+ */
 function rankRuns(runs: HighScoreRun[]): HighScoreRun[] {
-  return [...runs]
-    .sort((a, b) => b.bossIndex - a.bossIndex || b.level - a.level || b.daysLived - a.daysLived)
-    .slice(0, MAX_RUNS);
+  const ranked = [...runs].sort((a, b) => b.bossIndex - a.bossIndex || b.level - a.level || b.daysLived - a.daysLived);
+  const best = ranked.filter((run) => !run.prestige).slice(0, MAX_RUNS);
+  return ranked.filter((run) => run.prestige || best.includes(run));
 }
 
 export const useHighScoreStore = defineStore('highScore', {

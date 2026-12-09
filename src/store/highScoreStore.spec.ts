@@ -67,6 +67,15 @@ describe('highScoreStore', () => {
     bossArt: 2,
   };
 
+  it('never drops a prestige run off the board, however many deaths beat it', () => {
+    const store = useHighScoreStore();
+    for (let i = 0; i < 12; i++) store.recordRunEnd({ ...SAMPLE_RUN, bossIndex: 90 + i, endedDayKey: '2026-01-05' });
+    store.recordRunEnd({ ...SAMPLE_RUN, bossIndex: 20, endedDayKey: '2026-01-06', prestige: 1 });
+    store.recordRunEnd({ ...SAMPLE_RUN, bossIndex: 95, endedDayKey: '2026-01-07' });
+    expect(store.topRuns.filter((r) => r.prestige === 1)).toHaveLength(1);
+    expect(store.topRuns.filter((r) => !r.prestige)).toHaveLength(10);
+  });
+
   it('ensureRunStarted only sets the start day once', () => {
     const store = useHighScoreStore();
     store.ensureRunStarted('2026-01-01');
