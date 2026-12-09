@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { ChevronsDown } from 'lucide-vue-next';
-import { ITEM_CATALOG, PERSONALITY_NAME, REVIVE_GEMS, bossNumber, deathToll, formatCompact, heroClassFor, itemDoubleFactor, reviveState } from '../../game-engine';
+import { ITEM_CATALOG, PERSONALITY_NAME, REVIVE_GEMS, bossNumber, deathToll, heroClassFor, itemDoubleFactor, reviveState } from '../../game-engine';
 import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 import { useCombatActions } from '../../composables/useCombatActions';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -16,7 +15,7 @@ import { bossSprite } from '../boss/bossSprites';
 import StagePurse from '../layout/StagePurse.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
 import { spriteSrcset, spriteUrl } from './spriteUrl';
-import ItemLines from './ItemLines.vue';
+import DeathLossCard from './DeathLossCard.vue';
 import StatIcon from './StatIcon.vue';
 
 // A death opens straight on the choice, over the whole screen
@@ -90,21 +89,7 @@ onBeforeUnmount(unlock);
         <h2 class="fell">You fell</h2>
         <p class="by">{{ PERSONALITY_NAME[boss.personality] }} · Boss {{ bossNumber(boss) }}</p>
 
-        <section v-if="fallItem || toll.levels || toll.gold || toll.items" class="path rise-path">
-          <p class="cost-label">You'll lose</p>
-          <div v-if="fallItem" class="drop" :style="{ '--rarity': `var(--rarity-${fallItem.rarity})` }">
-            <span class="drop-frame"><img :src="`${baseUrl}sprites/${fallItem.icon}.png`" alt="" /></span>
-            <span class="drop-text">
-              <ItemLines :item="fallItem" :factor="fallFactor" short />
-              <span class="drop-tag">Dropped</span>
-            </span>
-          </div>
-          <ul v-if="toll.levels || toll.gold || (toll.items && !fallItem)" class="losses">
-            <li v-if="toll.levels" class="loss"><ChevronsDown :size="16" />−{{ toll.levels }} level{{ toll.levels === 1 ? '' : 's' }}</li>
-            <li v-if="toll.gold" class="loss"><StatIcon name="gold" :size="15" />−{{ formatCompact(toll.gold) }} gold</li>
-            <li v-if="toll.items && !fallItem" class="loss">−1 item</li>
-          </ul>
-        </section>
+        <DeathLossCard class="path rise-path" :item="fallItem" :factor="fallFactor" :toll="toll" />
 
         <div class="acts">
           <button v-if="revival === 'short'" type="button" class="gems-link" @click="showGems = true">Get gems</button>
@@ -228,14 +213,6 @@ onBeforeUnmount(unlock);
   clip-path: var(--px3);
 }
 
-.cost-label {
-  margin: 0 0 -2px;
-  color: #9a9ab8;
-  font: 700 11px var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 /* The keys at the screen's foot: the midnight revive key (short of gems: dimmed, with a
    Get gems link above it), and Continue under it as a plain stone key. */
 .acts {
@@ -325,102 +302,6 @@ onBeforeUnmount(unlock);
   border: 0;
   border-bottom: 3px solid #161622;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
-  clip-path: var(--px2);
-}
-
-/* The item the fall drops, with its stats (ItemLines, icon and number only): the rarity
-   above the name, the bonuses in a row, the effect in its rarity's colour. */
-.drop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.drop-frame {
-  display: grid;
-  flex: none;
-  width: 72px;
-  height: 72px;
-  place-items: center;
-  background: color-mix(in srgb, var(--rarity) 14%, #12131c);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rarity) 75%, #000);
-  clip-path: var(--px2);
-}
-
-.drop-frame img {
-  width: 64px;
-  height: 64px;
-  image-rendering: pixelated;
-}
-
-.drop-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.drop-text :deep(.gear-text) {
-  gap: 3px;
-}
-
-.drop-text :deep(.gear-tags) {
-  order: -1;
-}
-
-.drop-text :deep(.gear-name) {
-  color: var(--text-h);
-  font: 700 17px/1.15 var(--serif);
-  overflow-wrap: anywhere;
-}
-
-.drop-text :deep(.gear-rarity) {
-  color: var(--rarity);
-  font: 600 12.5px var(--sans);
-  letter-spacing: 0;
-  text-transform: capitalize;
-}
-
-.drop-text :deep(.gear-bonuses) {
-  gap: 3px 14px;
-  margin-top: 2px;
-}
-
-.drop-text :deep(.gear-bonus) {
-  gap: 5px;
-  font: 700 14.5px var(--sans);
-}
-
-.drop-text :deep(.gear-effect) {
-  font: italic 500 13.5px/1.25 var(--sans);
-}
-
-.drop-tag {
-  margin-top: 3px;
-  color: #ef8a7c;
-  font: 700 12px var(--sans);
-}
-
-.losses {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.loss {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 10px;
-  color: #ef8a7c;
-  font: 700 16px var(--sans);
-  font-variant-numeric: tabular-nums;
-  background: #12131c;
-  box-shadow:
-    inset 0 3px 0 rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px #2c2c47;
   clip-path: var(--px2);
 }
 </style>

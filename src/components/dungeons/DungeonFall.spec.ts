@@ -47,7 +47,10 @@ describe('DungeonFall', () => {
     expect(text('.dungeon-fall .dn-line')).toBe('Sunken Warden keeps the Drowned Crypt.');
     expect(document.body.querySelector('.dungeon-fall .lr.fell .ln')?.textContent).toBe('Sunken Warden');
     expect(text('.dungeon-fall .cost .cost-label')).toBe("You'll lose");
-    expect(text('.dungeon-fall .cost .drop-name')).toBe('Rusty Hatchet');
+    expect(text('.dungeon-fall .cost .gear-name')).toBe('Rusty Hatchet');
+    expect(text('.dungeon-fall .cost .gear-rarity')).toBe('common');
+    expect(document.body.querySelectorAll('.dungeon-fall .cost .gear-bonus .stat-icon').length).toBeGreaterThan(0);
+    expect(text('.dungeon-fall .cost .drop-tag')).toBe('Dropped');
     expect([...document.body.querySelectorAll('.dungeon-fall .losses li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['−1 level', '−40 gold']);
   });
 
