@@ -15,7 +15,7 @@ import type { HeroClass } from '../../src/game-engine/character';
 import { completeHabit, missHabit, resolveBossDefeatIfDead, resolvePlayerDeathIfDead, reviveForGems } from '../../src/game-engine/combat';
 import { ITEM_CATALOG } from '../../src/game-engine/constants/itemCatalog';
 import { UNLOCK_LEVELS } from '../../src/game-engine/constants/unlocks';
-import { DEATH_SETBACK, LOGIN_BONUS, PRESTIGE_GEMS, bossGold, purseSet } from '../../src/game-engine/constants/economy';
+import { DEATH_SETBACK, LOGIN_BONUS, PRESTIGE_GEMS, bossGold, purseSet, tonicPrice } from '../../src/game-engine/constants/economy';
 import { characterGold } from '../../src/game-engine/gold';
 import { createHabit, healingAllowed, healingRequired } from '../../src/game-engine/habits';
 import { applyDailyRegen } from '../../src/game-engine/itemEffects';
@@ -242,7 +242,8 @@ export function runOnce(opts: RunOptions): RunResult {
     if (isDead()) fell = true;
     else if (!opts.noRpg) {
       const drink = maybeDrinkPotion(character, day, potionWindow);
-      if (eco && drink.window !== potionWindow && characterGold(character) < PRICES.supplies.health) {
+      const potionPrice = Math.max(PRICES.supplies.health, tonicPrice('draught', boss.index));
+      if (eco && drink.window !== potionWindow && characterGold(character) < potionPrice) {
         // Wanted one but the gold's short: no potion, and the window stays open for later.
         if (missedWindow !== drink.window) log(eco.ledger, day + 1, eco.climb, 'count', 'lose', 'potions-missed', 1);
         missedWindow = drink.window;
@@ -251,8 +252,8 @@ export function runOnce(opts: RunOptions): RunResult {
       if (drink.window !== potionWindow) {
         result.potions++;
         if (eco) {
-          drink.character = { ...drink.character, gold: characterGold(drink.character) - PRICES.supplies.health };
-          log(eco.ledger, day + 1, eco.climb, 'gold', 'spend', 'supplies', PRICES.supplies.health);
+          drink.character = { ...drink.character, gold: characterGold(drink.character) - potionPrice };
+          log(eco.ledger, day + 1, eco.climb, 'gold', 'spend', 'supplies', potionPrice);
           log(eco.ledger, day + 1, eco.climb, 'count', 'spend', 'potions', 1);
         }
       }

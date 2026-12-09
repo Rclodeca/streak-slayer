@@ -154,7 +154,7 @@ describe('useShop', () => {
     expect(characterStore.character.statusEffects?.some((e) => e.type === 'critBoost')).toBe(true);
     expect(shop.tonic('crit').status).toBe('out');
     expect(useActivityLogStore().entries[0]).toMatchObject({ kind: 'shop-bought', name: 'Crit Potion' });
-    expect(useToast().current.value).toMatchObject({ art: 'potions/crit', title: 'Crit Potion', text: '+20% crit · 3 days' });
+    expect(useToast().current.value).toMatchObject({ art: 'potions/crit', title: 'Crit Potion', text: '+10% crit · 3 days' });
     useToast().dismiss();
   });
 

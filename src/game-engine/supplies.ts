@@ -67,16 +67,17 @@ function potionsSold(character: Character, dayKey: string): TonicId[] {
  * window (`out`, until the window turns), its boost still running
  * (`active`), or the hero at full health (`full`, Health Potion only).
  * `daysLeft` counts the running boost. The EXP potions are priced in the
- * account's `gems`, the rest in the hero's gold.
+ * account's `gems`, the rest in the hero's gold at boss `bossIndex`.
  */
 export function tonicState(
   character: Character,
   id: TonicId,
   dayKey: string,
   gems: number,
+  bossIndex: number,
 ): { price: number; currency: 'gold' | 'gems'; status: 'buy' | 'short' | 'out' | 'active' | 'full'; daysLeft: number } {
   const inGems = isGemPotion(id);
-  const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice();
+  const price = inGems ? GEM_POTION_PRICES[id] : tonicPrice(id, bossIndex);
   const currency = inGems ? 'gems' : 'gold';
   const afford = (inGems ? gems : characterGold(character)) >= price ? 'buy' : 'short';
   if (potionsSold(character, dayKey).includes(id)) return { price, currency, status: 'out', daysLeft: 0 };
@@ -99,8 +100,9 @@ export function buyTonic(
   id: TonicId,
   dayKey: string,
   gems: number,
+  bossIndex: number,
 ): { character: Character; healed?: number; gemsSpent: number } | null {
-  const { price, currency, status } = tonicState(character, id, dayKey, gems);
+  const { price, currency, status } = tonicState(character, id, dayKey, gems, bossIndex);
   if (status !== 'buy' || !standing(character)) return null;
   const potions = { key: potionWindowKey(dayKey), sold: [...potionsSold(character, dayKey), id] };
   const gemsSpent = currency === 'gems' ? price : 0;

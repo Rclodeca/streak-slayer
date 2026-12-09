@@ -36,6 +36,7 @@ import {
 import type { ItemDef, ItemRarity, TonicId, WeeklyStock } from '../game-engine';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
+import { useBossStore } from '../store/bossStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useDebugClockStore } from '../store/debugClockStore';
 import { useItemDropQueue } from './useItemDropQueue';
@@ -75,6 +76,7 @@ export function useShop() {
   const accountStore = useAccountStore();
   const debugClockStore = useDebugClockStore();
   const activityLogStore = useActivityLogStore();
+  const bossStore = useBossStore();
   const { offerItem, enqueueDrops } = useItemDropQueue();
   const toast = useToast();
 
@@ -189,15 +191,15 @@ export function useShop() {
     return true;
   }
 
-  /** A tonic's row: price, currency, status and days left today. */
+  /** A tonic's row: price (gold ones at the boss up now), currency, status and days left today. */
   function tonic(id: TonicId) {
-    return tonicState(characterStore.character, id, today(), accountStore.account.gems);
+    return tonicState(characterStore.character, id, today(), accountStore.account.gems, bossStore.boss.index);
   }
 
   /** Buys a tonic and uses it at once, paying gold or (an EXP potion) the account's gems. False (nothing spent) unless its row reads `buy`. */
   function buyTonic(id: TonicId): boolean {
     const { price } = tonic(id);
-    const result = buyTonicRule(characterStore.character, id, today(), accountStore.account.gems);
+    const result = buyTonicRule(characterStore.character, id, today(), accountStore.account.gems, bossStore.boss.index);
     if (!result || (result.gemsSpent > 0 && !accountStore.spendGems(result.gemsSpent))) return false;
     characterStore.setCharacter(result.character);
     const def = TONIC_DEFS.find((entry) => entry.id === id);

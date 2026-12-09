@@ -207,7 +207,8 @@ export const TUNING = {
   LEVEL_UP_HEAL_PCT: 6.25,
   // The Crit Potion adds CRIT_BOOST_BONUS to crit chance (crit chance
   // tops out at 100%) for CRIT_BOOST_DAYS days, counting the day it's picked.
-  CRIT_BOOST_BONUS: 0.2,
+  // +20% until 2026-12-09, which was about +20% damage for 3 days.
+  CRIT_BOOST_BONUS: 0.1,
   CRIT_BOOST_DAYS: 3,
   // The Mending Potion multiplies healing by (1 + HEAL_BOOST_BONUS) for
   // HEAL_BOOST_DAYS days, counting the day it's picked. Stacks multiplicatively

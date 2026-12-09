@@ -5,6 +5,7 @@
 // still as in docs/superpowers/specs/2026-11-17-gem-economy-design.md.
 
 import type { ItemRarity } from '../items';
+import type { TonicId } from '../types';
 import { TALENT_DEFS, talentNodeHeight } from './talentTree';
 import type { TalentId } from './talentTree';
 import { TRIAL_GEMS_TOTAL } from './trials';
@@ -112,8 +113,16 @@ export function ladderPrice(ladder: readonly number[], bought: number): number {
   return ladder[Math.max(0, Math.min(bought, ladder.length - 1))];
 }
 
-/** A Health, Crit or Mending Potion. */
-export const TONIC_GOLD = 60;
+/** A gold potion: every potion but the EXP ones (GEM_POTION_PRICES). */
+export type GoldTonicId = Exclude<TonicId, keyof typeof GEM_POTION_PRICES>;
+
+/** Each gold potion's price in kills of gold at the boss up now (2026-12-09), so it keeps pace with income. */
+export const TONIC_KILLS: Record<GoldTonicId, number> = { draught: 0.5, heal: 0.5, crit: 0.5 };
+
+/** No gold potion costs less than this, so the first bosses keep the old 60. */
+export const TONIC_FLOOR = 60;
+/** The old flat potion price's name, still read by the untracked scripts/sim-fang copy of the sim. */
+export const TONIC_GOLD = TONIC_FLOOR;
 
 /** A talent rank's gold by its node's height (1 = the foot; the last band for anything higher), and a top node's (★). */
 export const TALENT_GOLD = { byHeight: [25, 50, 100, 175, 275, 400], top: 1500 } as const;
@@ -139,9 +148,9 @@ export function trialGold(goldKills: number, bossIndex: number): number {
   return goldKills > 0 ? roundPrice(goldKills * bossGold(bossIndex)) : 0;
 }
 
-/** A Health, Crit or Mending Potion's gold price. Cheap, to be bought again and again. */
-export function tonicPrice(): number {
-  return TONIC_GOLD;
+/** A gold potion's price at boss `bossIndex`: its TONIC_KILLS share of a kill's gold, never under TONIC_FLOOR. */
+export function tonicPrice(id: GoldTonicId, bossIndex: number): number {
+  return Math.max(TONIC_FLOOR, roundPrice(TONIC_KILLS[id] * bossGold(bossIndex)));
 }
 
 /** The price of a reroll, Overdrive or enchant with `bought` of it bought this run (see UPGRADE_PRICES). */

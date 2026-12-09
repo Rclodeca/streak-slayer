@@ -26,7 +26,7 @@ import {
   SELL_SHARE,
   SLOT_PRICES,
   TALENT_GOLD,
-  TONIC_GOLD,
+  TONIC_FLOOR,
   UPGRADE_PRICES,
   WEEKLY_STOCK,
   ladderPrice as engineLadderPrice,
@@ -78,7 +78,8 @@ export const PRICES = {
   talentGold: { byHeight: [...TALENT_GOLD.byHeight] as number[], top: TALENT_GOLD.top as number },
   /** A balanced or light player's talents get this share of the climb's gold (eager has no cap); balanced is the shopping list's share too. */
   talentShare: { balanced: 0.4, light: 0.1 },
-  supplies: { health: TONIC_GOLD as number },
+  /** The Health Potion's floor: a run pays the engine's tonicPrice at the boss up now, never under this. */
+  supplies: { health: TONIC_FLOOR as number },
   /**
    * Gold to prestige, by rank taken (the 1st prestige takes the 1st step; the
    * last repeats). Paid from the climb's gold, the rest wiped as before. The

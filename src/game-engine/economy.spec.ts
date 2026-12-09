@@ -88,8 +88,11 @@ describe('the gem price sheet', () => {
 describe('economy gold sheet', () => {
   it('bossGold rises with the boss', () => expect(bossGold(10)).toBeGreaterThan(bossGold(1)));
 
-  it('a potion is 60 gold', () => {
-    expect(tonicPrice()).toBe(60);
+  it('a gold potion is its share of a kill at the boss up now, never under 60', () => {
+    expect(tonicPrice('draught', 1)).toBe(60);
+    expect(tonicPrice('draught', 15)).toBe(95);
+    expect(tonicPrice('crit', 15)).toBe(95);
+    expect(tonicPrice('heal', 50)).toBe(270);
   });
 
   it('roundPrice rounds to 5', () => {
