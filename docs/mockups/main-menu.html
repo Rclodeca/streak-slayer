@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Main menu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The cog drop-down becomes a hamburger menu. Three layouts for the menu and where the
+   account lives, plus the Account page (B) and the Settings page (all three).
+   Pixel-cut on Midnight, real Lucide icons, the menu's real items (High Scores left out:
+   it is being removed; Theme left out: only Dark is offered). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1240px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; font-size: 15px; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; display: block; }
+.row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; margin-bottom: 44px; }
+figure { margin: 0; max-width: 375px; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+.pick { color: #d2bb85; font-weight: 800; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --code-bg: #202030; --sunk-hi: #0f1018; --sunk-lo: #2c2c47;
+  --moon: #dfe0f0; --brass: #d2bb85; --brass-d: #6d5a33; --dim: #8384a0; --spent: #686877;
+  --phys: #e86154; --health: #c33a2e; --exp: #d8b46a; --gem: #6fd6ea; --coin: #f0c64e; --fire: #f08a3c;
+  --c: #5f95e6; --d: #1f3c70;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 375px; max-width: 100%; height: 760px; overflow: hidden;
+  background: var(--bg); color: var(--text); border-radius: 28px; outline: 1px solid #000; box-shadow: 0 0 0 6px #1a1a24;
+}
+
+/* The app behind: the pinned stage + a few skill cards, dimmed */
+.behind { position: absolute; inset: 0; }
+.stage { height: 232px; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center bottom / 432px auto no-repeat; image-rendering: pixelated; position: relative; }
+.stage .burger { position: absolute; top: 44px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--moon); background: rgba(10,10,20,.7); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo); }
+.stage .burger svg { width: 22px; height: 22px; }
+.stage .hero { position: absolute; left: 70px; bottom: 26px; width: 64px; image-rendering: pixelated; }
+.fake-card { height: 58px; margin: 8px 12px 0; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.shade { position: absolute; inset: 0; background: rgba(4,4,10,.66); }
+
+/* Drawer (A, B) */
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 304px; background: var(--frame); box-shadow: inset 3px 0 0 var(--panel-hi), -6px 0 0 rgba(0,0,0,.35); padding: 44px 12px 24px 15px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.drawer-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.title { font: 700 13px 'Cinzel', serif; letter-spacing: .26em; color: var(--brass); text-transform: uppercase; }
+.close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: var(--moon); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.close svg { width: 20px; height: 20px; }
+
+/* Menu rows: raised cards, 52px */
+.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px 0 8px; border: 0; color: var(--text-h); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); font: 700 16px 'Alegreya Sans'; text-align: left; }
+.item .sock { width: 36px; height: 36px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.item .sock svg { width: 18px; height: 18px; }
+.item .end { margin-left: auto; color: var(--dim); }
+.item .end svg { width: 18px; height: 18px; }
+.item.off { color: var(--spent); background: #24233d; box-shadow: inset 2px 2px 0 #34345a, inset -2px -3px 0 var(--card-lo); }
+.item.off .sock { color: var(--spent); }
+.count { min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; color: #1a1408; background: var(--coin); clip-path: var(--px2); font: 800 13px 'Alegreya Sans'; margin-left: auto; }
+.switch { margin-left: auto; width: 44px; height: 24px; position: relative; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #08080e, inset -2px -2px 0 #2c2c47; }
+.switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; background: var(--spent); clip-path: var(--px2); }
+.switch.on { background: #233a64; }
+.switch.on::after { left: 24px; background: var(--moon); }
+.gap { height: 6px; }
+.tight { padding-top: 36px; gap: 4px; }
+.tight .drawer-top { margin: 0 0 2px; }
+.tight .item { min-height: 46px; }
+.tight [data-items] > div { gap: 4px !important; }
+.foot-row { margin-top: auto; }
+.version { text-align: center; font-size: 12px; color: var(--spent); margin-top: 8px; }
+
+/* Account pieces */
+.acct { position: relative; padding: 12px; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -3px 0 #12121e; }
+.acct-head { display: flex; gap: 12px; align-items: center; }
+.portrait { width: 60px; height: 60px; flex: none; display: grid; place-items: center; background: #0a0c12 radial-gradient(circle at 50% 70%, rgba(95,149,230,.25), transparent 70%); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); }
+.portrait img { width: 52px; image-rendering: pixelated; }
+.who { min-width: 0; }
+.name { font: 700 19px/1.1 'Alegreya', serif; color: var(--text-h); }
+.sub { font-size: 13px; color: var(--dim); }
+.ptag { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font: 700 12px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.pnum { display: inline-grid; place-items: center; min-width: 24px; height: 20px; padding: 0 4px; color: #fff; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); font: 900 11px 'Cinzel', serif; letter-spacing: .04em; text-shadow: 0 0 6px var(--c); }
+
+.lvl { display: flex; align-items: baseline; gap: 8px; }
+.lvl b { font: 900 34px/1 'Cinzel', serif; color: var(--exp); text-shadow: 0 2px 0 #3a2a10; }
+.lvl span { font: 700 11px 'Alegreya Sans'; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+
+.stats { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+.stat { padding: 7px 8px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.stat .k { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.stat .v { display: flex; align-items: center; gap: 5px; font: 800 20px/1.1 'Alegreya Sans'; color: var(--text-h); }
+.stat .v svg { width: 17px; height: 17px; }
+.stat .s { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.group { margin: 12px 0 5px; font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--brass); }
+.skills { display: flex; flex-direction: column; gap: 4px; }
+.sk { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: center; padding: 6px 9px 6px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.rk { width: 34px; height: 30px; display: grid; place-items: center; font: 900 13px 'Cinzel', serif; color: #fff4dc; background: linear-gradient(#5c4a26, #3a2e16); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #2a200e; text-shadow: 0 1px 0 #000; }
+.rk.iron { color: var(--moon); background: linear-gradient(#4a4b62, #2d2e40); box-shadow: inset 2px 2px 0 #8a8ba6, inset -2px -2px 0 #1a1b28; }
+.sk .nm { font: 700 14.5px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pips { display: flex; gap: 2px; margin-top: 2px; }
+.pips i { width: 5px; height: 5px; background: var(--brass); }
+.pips i:nth-child(4n) { margin-right: 3px; }
+.sk .st { display: flex; align-items: center; gap: 3px; font: 800 14px 'Alegreya Sans'; color: var(--text-h); }
+.sk .st svg { width: 14px; height: 14px; color: var(--fire); }
+
+/* B: compact account row */
+.acct-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px 9px 9px; border: 0; text-align: left; color: inherit; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -4px 0 #12121e; }
+.acct-row .portrait { width: 52px; height: 52px; }
+.acct-row .portrait img { width: 44px; }
+.acct-row .mini { display: flex; align-items: center; gap: 8px; margin-top: 3px; font: 800 13px 'Alegreya Sans'; color: var(--exp); }
+.acct-row .end { margin-left: auto; color: var(--dim); }
+.acct-row .end svg { width: 20px; height: 20px; }
+
+/* Full pages (Account, Settings) */
+.fullpage { position: absolute; inset: 0; background: var(--bg); padding: 44px 14px 24px; display: flex; flex-direction: column; gap: 8px; }
+.pagebar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 6px; }
+.pagebar .title { text-align: center; }
+.back { width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: var(--moon); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.back svg { width: 22px; height: 22px; }
+
+.hall { position: relative; height: 170px; margin: 0 -14px; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center 80% / 432px auto no-repeat; image-rendering: pixelated; border-bottom: 3px solid #0e0e19; }
+.hall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10,10,20,.55), rgba(10,10,20,.15) 60%, rgba(17,18,27,.9)); }
+.hall img { position: absolute; left: 50%; bottom: 22px; margin-left: -40px; width: 80px; image-rendering: pixelated; z-index: 2; }
+.medal { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; margin: -40px auto 0; }
+.medal .ring { width: 86px; height: 86px; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3a2e16, #0a0c12 75%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #d8b46a, inset -3px -3px 0 #6d5a33; }
+.medal .ring b { font: 900 32px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 0 12px rgba(216,180,106,.6), 0 2px 0 #3a2a10; }
+.medal .lab { margin-top: 6px; font: 700 11px 'Alegreya Sans'; letter-spacing: .2em; text-transform: uppercase; color: var(--exp); }
+.center { text-align: center; }
+.big-name { font: 700 22px/1.1 'Alegreya', serif; color: var(--text-h); margin-top: 4px; }
+.stats3 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.stats3 .stat { text-align: center; }
+.stats3 .stat .v { justify-content: center; }
+
+/* Settings */
+.setting { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 8px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); color: var(--text-h); border: 0; width: 100%; text-align: left; }
+.setting .sock { width: 40px; height: 40px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.setting .sock svg { width: 20px; height: 20px; }
+.setting .t { font: 700 16px 'Alegreya Sans'; }
+.setting .d { font-size: 13px; color: var(--dim); }
+
+/* C: pause-menu sheet */
+.sheet { position: absolute; inset: 0; background: var(--bg); padding: 44px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+.banner { position: relative; padding: 12px 12px 10px; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -3px 0 #12121e; }
+.banner-top { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
+.banner .ring { width: 74px; height: 74px; display: grid; place-items: center; align-content: center; background: radial-gradient(circle at 50% 40%, #3a2e16, #0a0c12 75%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #d8b46a, inset -3px -3px 0 #6d5a33; }
+.banner .ring b { font: 900 26px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 2px 0 #3a2a10; }
+.banner .ring small { font: 700 9.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--exp); margin-top: 3px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+.chip { padding: 5px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.chip .top { display: flex; align-items: center; gap: 4px; }
+.chip .rk { width: 26px; height: 22px; font-size: 11px; }
+.chip .n { font: 700 12.5px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+.chip .st { display: flex; align-items: center; gap: 2px; font: 800 13px 'Alegreya Sans'; color: var(--text-h); margin-left: auto; }
+.chip .st svg { width: 12px; height: 12px; color: var(--fire); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 92px; border: 0; color: var(--text-h); background: var(--card); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--card-hi), inset -3px -4px 0 var(--card-lo); font: 700 15px 'Alegreya Sans'; }
+.tile .sock { width: 40px; height: 40px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.tile .sock svg { width: 20px; height: 20px; }
+.tile.off { color: var(--spent); background: #24233d; box-shadow: inset 3px 3px 0 #34345a, inset -3px -4px 0 var(--card-lo); }
+.tile.off .sock { color: var(--spent); }
+.tile .count { position: absolute; top: 8px; right: 8px; }
+.tile .switch { position: absolute; top: 8px; right: 8px; width: 36px; height: 20px; }
+.tile .switch::after { width: 12px; height: 12px; }
+.tile .switch.on::after { left: 20px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Main menu</h1>
+  <p class="lede">The cog drop-down becomes a hamburger. Undo, Log, Challenges, How to play and Focus mode stay; Export and Import move into Settings (the cog); Dev: rank progress is gone. Three places for the new account: on top of the menu, its own page, or a full-screen menu. Menu rows are 52px, every button at least 44px.</p>
+
+  <div class="row">
+    <figure>
+      <h2>A · Account on top <span class="pick">· my pick</span></h2>
+      <p class="note">A drawer slides in from the right. The account card sits at the top of it, everything on show at once. One tap to see it, but the menu is long.</p>
+      <div class="phone"><div class="behind" data-behind></div><div class="shade"></div>
+        <div class="drawer tight">
+          <div class="drawer-top"><span class="title">Menu</span><button class="close" data-i="x"></button></div>
+          <div class="acct">
+            <div class="acct-head">
+              <span class="portrait"><img src="../../public/sprites/player/warrior.png" alt="" /></span>
+              <div class="who">
+                <div class="lvl"><b>187</b><span>Account level</span></div>
+                <div class="ptag"><span class="pnum">II</span>Veteran</div>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="k">Longest streak</div><div class="v"><span style="color:var(--fire)" data-i="flame"></span>64</div><div class="s">Morning run</div></div>
+            </div>
+            <div class="group">Top skills</div>
+            <div class="skills" data-skills></div>
+          </div>
+          <div class="gap"></div>
+          <div data-items></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <h2>B · Account page</h2>
+      <p class="note">The drawer opens with one account row (level and prestige). Tap it for the full page. Short menu, one more tap for the stats.</p>
+      <div class="phone"><div class="behind" data-behind></div><div class="shade"></div>
+        <div class="drawer">
+          <div class="drawer-top"><span class="title">Menu</span><button class="close" data-i="x"></button></div>
+          <button class="acct-row">
+            <span class="portrait"><img src="../../public/sprites/player/warrior.png" alt="" /></span>
+            <div class="who">
+              <div class="name">Ashka</div>
+              <div class="mini"><span style="white-space:nowrap">Lv 187</span> <span class="ptag" style="margin:0"><span class="pnum">II</span>Veteran</span></div>
+            </div>
+            <span class="end" data-i="chevron-right"></span>
+          </button>
+          <div class="gap"></div>
+          <div data-items></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <h2>B · The Account page</h2>
+      <p class="note">Opened from the row. The hero stands in the arena, the account level on a gold medal under them.</p>
+      <div class="phone">
+        <div class="fullpage">
+          <div class="pagebar"><button class="back" data-i="chevron-left"></button><span class="title">Account</span><span></span></div>
+          <div class="hall"><img src="../../public/sprites/player/warrior.png" alt="" /></div>
+          <div class="medal"><span class="ring"><b>187</b></span><span class="lab">Account level</span></div>
+          <div class="center big-name">Ashka</div>
+          <div class="stats3">
+            <div class="stat"><div class="k">Prestige</div><div class="v" style="color:var(--c)"><span class="pnum">II</span></div><div class="s">Veteran</div></div>
+            <div class="stat"><div class="k">Longest</div><div class="v"><span style="color:var(--fire)" data-i="flame"></span>64</div><div class="s">Morning run</div></div>
+          </div>
+          <div class="group">Top skills</div>
+          <div class="skills" data-skills></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="row">
+    <figure>
+      <h2>C · Full-screen menu</h2>
+      <p class="note">A game pause menu: the whole screen, the account banner on top (top skills as three chips), big tiles below. Most game-like, least like a phone app.</p>
+      <div class="phone">
+        <div class="sheet">
+          <div class="drawer-top" style="margin:0"><span class="title">Menu</span><button class="close" data-i="x"></button></div>
+          <div class="banner">
+            <div class="banner-top">
+              <span class="ring"><b>187</b><small>Acct Lv</small></span>
+              <div>
+                <div class="name">Ashka</div>
+                <div class="ptag"><span class="pnum">II</span>Veteran</div>
+                <div class="sub" style="display:flex;align-items:center;gap:4px;margin-top:4px"><span style="color:var(--fire)" data-i="flame" class="sm"></span><b style="color:var(--text-h)">64</b> longest streak, Morning run</div>
+              </div>
+            </div>
+            <div class="chips" data-chips></div>
+          </div>
+          <div class="tiles">
+            <button class="tile off"><span class="sock" data-i="undo-2"></span>Undo</button>
+            <button class="tile"><span class="sock" data-i="scroll-text"></span>Log</button>
+            <button class="tile"><span class="sock" data-i="gift"></span>Challenges<span class="count">2</span></button>
+            <button class="tile"><span class="sock" data-i="book-open"></span>How to play</button>
+            <button class="tile"><span class="sock" data-i="focus"></span>Focus mode<span class="switch"></span></button>
+            <button class="tile"><span class="sock" data-i="settings"></span>Settings</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <h2>Settings · all three</h2>
+      <p class="note">The cog opens a page in the menu's place. Export and Import for now, each with one line; room for sound, theme and the rest later.</p>
+      <div class="phone">
+        <div class="fullpage">
+          <div class="pagebar"><button class="back" data-i="chevron-left"></button><span class="title">Settings</span><span></span></div>
+          <div class="group" style="margin-top:0">Save</div>
+          <button class="setting"><span class="sock" data-i="upload"></span><div><div class="t">Export</div><div class="d">Save your run to a file</div></div></button>
+          <button class="setting"><span class="sock" data-i="download"></span><div><div class="t">Import</div><div class="d">Load a run from a file</div></div></button>
+        </div>
+      </div>
+    </figure>
+  </div>
+</div>
+
+<script>
+const P = {"menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","scroll-text":"<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","focus":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+const SKILLS = [
+  { n: 'Morning run', r: 'VI', pips: 6, st: 41, metal: '' },
+  { n: 'Read 20 pages', r: 'IV', pips: 4, st: 27, metal: '' },
+  { n: 'Stretch', r: 'II', pips: 2, st: 12, metal: 'iron' },
+];
+const skillRow = (s) => `<div class="sk"><span class="rk ${s.metal}">${s.r}</span><div style="min-width:0"><div class="nm">${s.n}</div><div class="pips">${'<i></i>'.repeat(s.pips)}</div></div><span class="st">${icon('flame')}${s.st}</span></div>`;
+const chip = (s) => `<div class="chip"><div class="top"><span class="rk ${s.metal}">${s.r}</span><span class="st">${icon('flame')}${s.st}</span></div><div class="n">${s.n}</div></div>`;
+
+const ITEMS = `
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <button class="item off"><span class="sock">${icon('undo-2')}</span>Undo</button>
+    <button class="item"><span class="sock">${icon('scroll-text')}</span>Log</button>
+    <button class="item"><span class="sock">${icon('gift')}</span>Challenges<span class="count">2</span></button>
+    <button class="item"><span class="sock">${icon('book-open')}</span>How to play</button>
+    <button class="item"><span class="sock">${icon('focus')}</span>Focus mode<span class="switch"></span></button>
+    <button class="item"><span class="sock">${icon('settings')}</span>Settings<span class="end">${icon('chevron-right')}</span></button>
+  </div>`;
+
+const BEHIND = `<div class="stage"><img class="hero" src="../../public/sprites/player/warrior.png" alt="" /><span class="burger">${icon('menu')}</span></div>` + '<div class="fake-card"></div>'.repeat(8);
+
+document.querySelectorAll('[data-skills]').forEach((el) => (el.innerHTML = SKILLS.map(skillRow).join('')));
+document.querySelectorAll('[data-chips]').forEach((el) => (el.innerHTML = SKILLS.map(chip).join('')));
+document.querySelectorAll('[data-items]').forEach((el) => (el.innerHTML = ITEMS));
+document.querySelectorAll('[data-behind]').forEach((el) => (el.innerHTML = BEHIND));
+document.querySelectorAll('[data-i]').forEach((el) => (el.innerHTML = icon(el.dataset.i)));
+document.querySelectorAll('.sub [data-i] svg').forEach((s) => { s.style.width = '14px'; s.style.height = '14px'; });
+</script>
+</body>
+</html>

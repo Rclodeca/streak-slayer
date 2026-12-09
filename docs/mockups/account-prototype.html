@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Account prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* The cog drop-down becomes a hamburger menu. Three layouts for the menu and where the
+   account lives, plus the Account page (B) and the Settings page (all three).
+   Pixel-cut on Midnight, real Lucide icons, the menu's real items (High Scores left out:
+   it is being removed; Theme left out: only Dark is offered). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1240px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; font-size: 15px; }
+button { font: inherit; cursor: pointer; }
+svg { flex: none; display: block; }
+.row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; margin-bottom: 44px; }
+figure { margin: 0; max-width: 375px; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+.pick { color: #d2bb85; font-weight: 800; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --frame: #232337; --panel-hi: #373857; --panel-lo: #171823;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --code-bg: #202030; --sunk-hi: #0f1018; --sunk-lo: #2c2c47;
+  --moon: #dfe0f0; --brass: #d2bb85; --brass-d: #6d5a33; --dim: #8384a0; --spent: #686877;
+  --phys: #e86154; --health: #c33a2e; --exp: #d8b46a; --gem: #6fd6ea; --coin: #f0c64e; --fire: #f08a3c;
+  --c: #5f95e6; --d: #1f3c70;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  position: relative; width: 375px; max-width: 100%; height: 760px; overflow: hidden;
+  background: var(--bg); color: var(--text); border-radius: 28px; outline: 1px solid #000; box-shadow: 0 0 0 6px #1a1a24;
+}
+
+/* The app behind: the pinned stage + a few skill cards, dimmed */
+.behind { position: absolute; inset: 0; }
+.stage { height: 232px; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center bottom / 432px auto no-repeat; image-rendering: pixelated; position: relative; }
+.stage .burger { position: absolute; top: 44px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--moon); background: rgba(10,10,20,.7); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo); }
+.stage .burger svg { width: 22px; height: 22px; }
+.stage .hero { position: absolute; left: 70px; bottom: 26px; width: 64px; image-rendering: pixelated; }
+.fake-card { height: 58px; margin: 8px 12px 0; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.shade { position: absolute; inset: 0; background: rgba(4,4,10,.66); }
+
+/* Drawer (A, B) */
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 304px; background: var(--frame); box-shadow: inset 3px 0 0 var(--panel-hi), -6px 0 0 rgba(0,0,0,.35); padding: 44px 12px 24px 15px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.drawer-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.title { font: 700 13px 'Cinzel', serif; letter-spacing: .26em; color: var(--brass); text-transform: uppercase; }
+.close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: var(--moon); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.close svg { width: 20px; height: 20px; }
+
+/* Menu rows: raised cards, 52px */
+.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px 0 8px; border: 0; color: var(--text-h); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); font: 700 16px 'Alegreya Sans'; text-align: left; }
+.item .sock { width: 36px; height: 36px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.item .sock svg { width: 18px; height: 18px; }
+.item .end { margin-left: auto; color: var(--dim); }
+.item .end svg { width: 18px; height: 18px; }
+.item.off { color: var(--spent); background: #24233d; box-shadow: inset 2px 2px 0 #34345a, inset -2px -3px 0 var(--card-lo); }
+.item.off .sock { color: var(--spent); }
+.count { min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; color: #1a1408; background: var(--coin); clip-path: var(--px2); font: 800 13px 'Alegreya Sans'; margin-left: auto; }
+.switch { margin-left: auto; width: 44px; height: 24px; position: relative; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #08080e, inset -2px -2px 0 #2c2c47; }
+.switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; background: var(--spent); clip-path: var(--px2); }
+.switch.on { background: #233a64; }
+.switch.on::after { left: 24px; background: var(--moon); }
+.gap { height: 6px; }
+.tight { padding-top: 36px; gap: 4px; }
+.tight .drawer-top { margin: 0 0 2px; }
+.tight .item { min-height: 46px; }
+.tight [data-items] > div { gap: 4px !important; }
+.foot-row { margin-top: auto; }
+.version { text-align: center; font-size: 12px; color: var(--spent); margin-top: 8px; }
+
+/* Account pieces */
+.acct { position: relative; padding: 12px; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -3px 0 #12121e; }
+.acct-head { display: flex; gap: 12px; align-items: center; }
+.portrait { width: 60px; height: 60px; flex: none; display: grid; place-items: center; background: #0a0c12 radial-gradient(circle at 50% 70%, rgba(95,149,230,.25), transparent 70%); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); }
+.portrait img { width: 52px; image-rendering: pixelated; }
+.who { min-width: 0; }
+.name { font: 700 19px/1.1 'Alegreya', serif; color: var(--text-h); }
+.sub { font-size: 13px; color: var(--dim); }
+.ptag { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font: 700 12px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.pnum { display: inline-grid; place-items: center; min-width: 24px; height: 20px; padding: 0 4px; color: #fff; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); font: 900 11px 'Cinzel', serif; letter-spacing: .04em; text-shadow: 0 0 6px var(--c); }
+
+.lvl { display: flex; align-items: baseline; gap: 8px; }
+.lvl b { font: 900 34px/1 'Cinzel', serif; color: var(--exp); text-shadow: 0 2px 0 #3a2a10; }
+.lvl span { font: 700 11px 'Alegreya Sans'; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+
+.stats { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+.stat { padding: 7px 8px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.stat .k { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.stat .v { display: flex; align-items: center; gap: 5px; font: 800 20px/1.1 'Alegreya Sans'; color: var(--text-h); }
+.stat .v svg { width: 17px; height: 17px; }
+.stat .s { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.group { margin: 12px 0 5px; font: 600 11px 'Cinzel', serif; letter-spacing: .24em; text-transform: uppercase; color: var(--brass); }
+.skills { display: flex; flex-direction: column; gap: 4px; }
+.sk { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: center; padding: 6px 9px 6px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.rk { width: 34px; height: 30px; display: grid; place-items: center; font: 900 13px 'Cinzel', serif; color: #fff4dc; background: linear-gradient(#5c4a26, #3a2e16); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #2a200e; text-shadow: 0 1px 0 #000; }
+.rk.iron { color: var(--moon); background: linear-gradient(#4a4b62, #2d2e40); box-shadow: inset 2px 2px 0 #8a8ba6, inset -2px -2px 0 #1a1b28; }
+.sk .nm { font: 700 14.5px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pips { display: flex; gap: 2px; margin-top: 2px; }
+.pips i { width: 5px; height: 5px; background: var(--brass); }
+.pips i:nth-child(4n) { margin-right: 3px; }
+.sk .st { display: flex; align-items: center; gap: 3px; font: 800 14px 'Alegreya Sans'; color: var(--text-h); }
+.sk .st svg { width: 14px; height: 14px; color: var(--fire); }
+
+/* B: compact account row */
+.acct-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px 9px 9px; border: 0; text-align: left; color: inherit; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -4px 0 #12121e; }
+.acct-row .portrait { width: 52px; height: 52px; }
+.acct-row .portrait img { width: 44px; }
+.acct-row .mini { display: flex; align-items: center; gap: 8px; margin-top: 3px; font: 800 13px 'Alegreya Sans'; color: var(--exp); }
+.acct-row .end { margin-left: auto; color: var(--dim); }
+.acct-row .end svg { width: 20px; height: 20px; }
+
+/* Full pages (Account, Settings) */
+.fullpage { position: absolute; inset: 0; background: var(--bg); padding: 44px 14px 24px; display: flex; flex-direction: column; gap: 8px; }
+.pagebar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 6px; }
+.pagebar .title { text-align: center; }
+.back { width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: var(--moon); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.back svg { width: 22px; height: 22px; }
+
+.hall { position: relative; height: 170px; margin: 0 -14px; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center 80% / 432px auto no-repeat; image-rendering: pixelated; border-bottom: 3px solid #0e0e19; }
+.hall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10,10,20,.55), rgba(10,10,20,.15) 60%, rgba(17,18,27,.9)); }
+.hall img { position: absolute; left: 50%; bottom: 22px; margin-left: -40px; width: 80px; image-rendering: pixelated; z-index: 2; }
+.medal { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; margin: -40px auto 0; }
+.medal .ring { width: 86px; height: 86px; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3a2e16, #0a0c12 75%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #d8b46a, inset -3px -3px 0 #6d5a33; }
+.medal .ring b { font: 900 32px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 0 12px rgba(216,180,106,.6), 0 2px 0 #3a2a10; }
+.medal .lab { margin-top: 6px; font: 700 11px 'Alegreya Sans'; letter-spacing: .2em; text-transform: uppercase; color: var(--exp); }
+.center { text-align: center; }
+.big-name { font: 700 22px/1.1 'Alegreya', serif; color: var(--text-h); margin-top: 4px; }
+.stats3 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.stats3 .stat { text-align: center; }
+.stats3 .stat .v { justify-content: center; }
+
+/* Settings */
+.setting { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 8px; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); color: var(--text-h); border: 0; width: 100%; text-align: left; }
+.setting .sock { width: 40px; height: 40px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.setting .sock svg { width: 20px; height: 20px; }
+.setting .t { font: 700 16px 'Alegreya Sans'; }
+.setting .d { font-size: 13px; color: var(--dim); }
+
+/* C: pause-menu sheet */
+.sheet { position: absolute; inset: 0; background: var(--bg); padding: 44px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+.banner { position: relative; padding: 12px 12px 10px; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -3px 0 #12121e; }
+.banner-top { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
+.banner .ring { width: 74px; height: 74px; display: grid; place-items: center; align-content: center; background: radial-gradient(circle at 50% 40%, #3a2e16, #0a0c12 75%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #d8b46a, inset -3px -3px 0 #6d5a33; }
+.banner .ring b { font: 900 26px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 2px 0 #3a2a10; }
+.banner .ring small { font: 700 9.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--exp); margin-top: 3px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+.chip { padding: 5px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.chip .top { display: flex; align-items: center; gap: 4px; }
+.chip .rk { width: 26px; height: 22px; font-size: 11px; }
+.chip .n { font: 700 12.5px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+.chip .st { display: flex; align-items: center; gap: 2px; font: 800 13px 'Alegreya Sans'; color: var(--text-h); margin-left: auto; }
+.chip .st svg { width: 12px; height: 12px; color: var(--fire); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 92px; border: 0; color: var(--text-h); background: var(--card); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--card-hi), inset -3px -4px 0 var(--card-lo); font: 700 15px 'Alegreya Sans'; }
+.tile .sock { width: 40px; height: 40px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.tile .sock svg { width: 20px; height: 20px; }
+.tile.off { color: var(--spent); background: #24233d; box-shadow: inset 3px 3px 0 #34345a, inset -3px -4px 0 var(--card-lo); }
+.tile.off .sock { color: var(--spent); }
+.tile .count { position: absolute; top: 8px; right: 8px; }
+.tile .switch { position: absolute; top: 8px; right: 8px; width: 36px; height: 20px; }
+.tile .switch::after { width: 12px; height: 12px; }
+.tile .switch.on::after { left: 20px; }
+/* ---- B refined ---- */
+.page { max-width: 1640px; }
+.minirow { width: 304px; margin: 0 auto 12px; padding: 10px 12px 10px 15px; background: var(--frame); box-shadow: inset 3px 0 0 var(--panel-hi); border-radius: 10px;
+  --text-h: #f4f4fa; --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --code-bg: #202030; --sunk-hi: #0f1018; --sunk-lo: #2c2c47; --moon: #dfe0f0; --brass: #d2bb85; --dim: #8384a0; --exp: #d8b46a; --fire: #f08a3c; --c: #5f95e6; --d: #1f3c70; --frame: #232337; --panel-hi: #373857;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px)); }
+.minirow-cap { text-align: center; font: 700 11px 'Alegreya Sans'; letter-spacing: .18em; text-transform: uppercase; color: #6f6d88; margin: 0 0 6px; }
+.fullpage { gap: 0; overflow: hidden; }
+.scroll { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+
+/* shared bits */
+.lvl-medal { width: 64px; height: 64px; flex: none; display: grid; place-items: center; align-content: center; background: radial-gradient(circle at 50% 40%, #3a2e16, #0a0c12 75%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #d8b46a, inset -3px -3px 0 #6d5a33; }
+.lvl-medal b { font: 900 22px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 2px 0 #3a2a10; }
+.lvl-medal small { font: 700 9px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--exp); margin-top: 2px; }
+.acct-row .lvl-medal { width: 52px; height: 52px; }
+.acct-row .lvl-medal b { font-size: 18px; }
+.prest { display: inline-flex; align-items: center; gap: 7px; font: 700 12px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+.pplate { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 5px; color: #fff; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 40%, #0a0c12), #0a0c12 75%); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); font: 900 13px 'Cinzel', serif; text-shadow: 0 0 8px var(--c); }
+.flame-plate { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; clip-path: var(--px2); background: linear-gradient(100deg, #3a2618, var(--code-bg) 70%); box-shadow: inset 2px 2px 0 #7a4a24, inset -2px -2px 0 #1a120c; }
+.flame-plate .sock { width: 52px; height: 52px; display: grid; place-items: center; color: var(--fire); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #7a4a24, inset -2px -2px 0 #2a1a0c; }
+.flame-plate .sock svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px rgba(240,138,60,.6)); }
+.flame-plate .k { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #c89a72; }
+.flame-plate .v { font: 800 24px/1.05 'Alegreya Sans'; color: var(--text-h); }
+.flame-plate .v small { font: 600 14px 'Alegreya Sans'; color: #c89a72; }
+.flame-plate .s { font: 700 14px 'Alegreya', serif; color: var(--text-h); }
+.sk { grid-template-columns: 22px 34px 1fr auto; }
+.place { font: 900 13px 'Cinzel', serif; color: var(--dim); text-align: center; }
+.place.p1 { color: #f0c64e; } .place.p2 { color: #c9cbe0; } .place.p3 { color: #c98a5a; }
+.k2 { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+
+/* 1 · Arena */
+.hall { height: 150px; }
+.hall .glow { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 40% 60% at 50% 85%, rgba(95,149,230,.35), transparent 70%); }
+.id-line { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 4px; }
+
+/* 2 · Banner (section-banner cloth, dyed by prestige) */
+.pennant-wrap { position: relative; display: flex; justify-content: center; margin: 4px 0 2px; }
+.pole { position: absolute; top: 0; left: 50%; width: 180px; margin-left: -90px; height: 8px; background: linear-gradient(#8a7444, #4a3c1e); clip-path: var(--px2); z-index: 2; }
+.pennant { position: relative; width: 150px; padding: 18px 0 42px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: linear-gradient(color-mix(in srgb, var(--c) 34%, #1c1c30), color-mix(in srgb, var(--c) 18%, #141424));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%);
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--c) 45%, #1c1c30), inset -4px 0 0 color-mix(in srgb, var(--c) 10%, #0c0c16); }
+.pennant .lvl-medal { width: 84px; height: 84px; }
+.pennant .lvl-medal b { font-size: 30px; }
+.pennant .nm { font: 700 20px/1 'Alegreya', serif; color: #fff; }
+.pennant .prest { color: #cfe0ff; }
+.duo { display: grid; grid-template-columns: 1fr; gap: 6px; }
+
+/* 3 · Podium */
+.pod-head { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 10px; background: linear-gradient(160deg, #2b2b4c, #1c1c30); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -3px 0 #12121e; }
+.podium { position: relative; height: 236px; margin: 0 -14px; background: #0e0e19 url('../../public/sprites/stage/arena6b.png') center 100% / 432px auto no-repeat; image-rendering: pixelated; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 6px; padding: 0 14px; }
+.podium::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10,10,20,.7), rgba(10,10,20,.35)); }
+.step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 4px 6px; clip-path: var(--px2); background: linear-gradient(#55566f, #33344a); box-shadow: inset 0 3px 0 #77788f, inset 0 -3px 0 #1d1e2c; }
+.step.s1 { height: 146px; } .step.s2 { height: 124px; } .step.s3 { height: 108px; }
+.step .rk { width: 40px; height: 34px; font-size: 15px; }
+.step .n { font: 700 13px/1.1 'Alegreya', serif; color: #fff; text-align: center; text-shadow: 0 1px 0 #000; }
+.step .st { display: flex; align-items: center; gap: 2px; font: 800 13px 'Alegreya Sans'; color: #fff; }
+.step .st svg { width: 13px; height: 13px; color: var(--fire); }
+.step .num { margin-top: auto; font: 900 18px 'Cinzel', serif; color: #1d1e2c; text-shadow: 0 1px 0 #77788f; }
+.step.s1 .num { color: #6d5a33; }
+.crown-top { position: absolute; z-index: 2; top: 30px; left: 50%; margin-left: -12px; color: #f0c64e; filter: drop-shadow(0 0 6px rgba(240,198,78,.6)); }
+.crown-top svg { width: 24px; height: 24px; }
+
+/* 4 · Record book */
+.ledger { display: flex; flex-direction: column; gap: 0; background: var(--code-bg); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--sunk-hi), inset -3px -3px 0 var(--sunk-lo); padding: 4px 12px; }
+.lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 2px solid #2a2a44; }
+.lrow:last-child { border-bottom: 0; }
+.lrow .lk { font: 700 15px 'Alegreya Sans'; color: var(--text); }
+.lrow .lv { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 800 18px 'Alegreya Sans'; color: var(--text-h); }
+.lrow .lv svg { width: 16px; height: 16px; }
+.lrow .lv small { font: 600 13px 'Alegreya Sans'; color: var(--dim); }
+.big-lvl { text-align: center; margin: 4px 0 6px; }
+.big-lvl b { display: block; font: 900 64px/1 'Cinzel', serif; color: var(--exp); text-shadow: 0 3px 0 #3a2a10, 0 0 24px rgba(216,180,106,.25); }
+.big-lvl span { font: 700 11px 'Alegreya Sans'; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+
+/* ---- round 2 ---- */
+.page { max-width: 900px; }
+/* 1 · Home base: the Hero tab's armory at 2 CSS px per art px, hero 128px on the floor */
+.home { position: relative; height: 232px; margin: 0 -14px; overflow: hidden; background: #07080c; border-bottom: 3px solid #05060a; }
+.home .room { position: absolute; top: 0; left: 50%; margin-left: -216px; width: 432px; height: 232px; image-rendering: pixelated; }
+.home .hero { position: absolute; left: 50%; margin-left: -64px; bottom: 30px; width: 128px; image-rendering: pixelated; }
+.home .fade { position: absolute; inset: 0; background: linear-gradient(rgba(17,18,27,0) 60%, rgba(17,18,27,.85)); }
+.medal-row { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; margin-top: -40px; }
+
+/* Rank plate that says Rank */
+.rk { width: 42px; height: 34px; display: grid; place-items: center; align-content: center; gap: 1px; }
+.rk small { font: 800 7.5px/1 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: #e8d3a0; text-shadow: none; }
+.rk.iron small { color: #b9bbd2; }
+.rk b { font: 900 13px/1 'Cinzel', serif; }
+.sk { grid-template-columns: 42px 1fr auto; }
+.sk .st { flex-direction: column; align-items: flex-end; gap: 0; }
+.sk .st span { display: flex; align-items: center; gap: 3px; }
+.sk .st small { font: 600 11px 'Alegreya Sans'; color: var(--dim); }
+
+/* 2 · Banner with the hero in the box */
+.pennant { width: 190px; padding: 18px 0 44px; gap: 5px; }
+.pole { width: 220px; margin-left: -110px; }
+.hero-box { position: relative; width: 92px; height: 92px; overflow: hidden; background: #0a0c12 radial-gradient(circle at 50% 75%, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%); clip-path: var(--px3); box-shadow: inset 3px 3px 0 var(--c), inset -3px -3px 0 var(--d); }
+.hero-box img { position: absolute; width: 128px; left: -20px; top: -22px; image-rendering: pixelated; }
+.hero-box::after { content: ''; position: absolute; inset: 0; box-shadow: inset 3px 3px 0 var(--c), inset -3px -3px 0 var(--d); }
+.acct-lvl { display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
+.acct-lvl b { font: 900 30px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 2px 0 #3a2a10, 0 0 12px rgba(216,180,106,.4); }
+.acct-lvl span { font: 700 10px 'Alegreya Sans'; letter-spacing: .2em; text-transform: uppercase; color: #e8d3a0; }
+
+/* Menu rows */
+.row-home { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 76px; padding: 0 10px 0 0; border: 0; text-align: left; overflow: hidden; background: #07080c; clip-path: var(--px3); box-shadow: inset 3px 3px 0 #45456e, inset -3px -4px 0 #12121e; }
+.row-home .room { position: absolute; left: -60px; top: -120px; width: 432px; image-rendering: pixelated; }
+.row-home .shade2 { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,20,.1) 0 80px, rgba(20,20,36,.92) 130px); }
+.row-home .hero { position: relative; z-index: 1; width: 96px; margin: 0 -8px -14px -10px; align-self: flex-end; image-rendering: pixelated; }
+.row-home .who, .row-home .end { position: relative; z-index: 1; }
+.acct-row .hero-box { width: 52px; height: 52px; flex: none; }
+.acct-row .hero-box img { width: 96px; left: -22px; top: -16px; }
+.lvl-inline { font: 800 13px 'Alegreya Sans'; color: var(--exp); white-space: nowrap; }
+
+
+/* ---- round 3: whole hero, "Account level" spelled out ---- */
+.pennant { width: 200px; }
+.hero-box { width: 134px; height: 134px; }
+.hero-box img { left: 3px; top: 3px; width: 128px; }
+.acct-row .hero-box { width: 70px; height: 70px; }
+.acct-row .hero-box img { left: 3px; top: 3px; width: 64px; }
+.acct-row { min-height: 82px; }
+.row-home { height: 82px; }
+.row-home .room { left: -110px; top: -136px; }
+.row-home .shade2 { background: linear-gradient(90deg, rgba(10,10,20,.05) 0 70px, rgba(20,20,36,.92) 110px); }
+.row-home .hero { width: 64px; margin: 0 0 6px 6px; }
+.line1 { display: flex; align-items: center; gap: 8px; }
+.lvl-inline { display: block; margin-top: 4px; }
+.medal-row { margin-top: -22px; }
+.page { max-width: 1340px; }
+.pole.x, .pennant-wrap.wide .pole { width: 100%; left: 0; margin-left: 0; }
+.pennant-wrap.wide { justify-content: flex-start; padding-left: 8px; }
+.pennant-wrap.wide .pole { top: -6px; bottom: -6px; left: 0; width: 8px; height: auto; background: linear-gradient(90deg, #8a7444, #4a3c1e); }
+.pennant.wide { width: 100%; flex-direction: row; align-items: center; gap: 14px; padding: 12px 40px 12px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 50%, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, #1c1c30), color-mix(in srgb, var(--c) 18%, #141424));
+  box-shadow: inset 0 4px 0 color-mix(in srgb, var(--c) 45%, #1c1c30), inset 0 -4px 0 color-mix(in srgb, var(--c) 10%, #0c0c16); }
+.pennant.wide .hero-box { height: 150px; }
+.wide-text { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.wide-text .nm { font-size: 24px; }
+.wide-text .acct-lvl { align-items: flex-start; margin-top: 2px; }
+.wide-text .acct-lvl b { font-size: 34px; }
+
+/* Banner box: the armory behind the hero, placed as on the Hero tab (hero centred, feet 15 art px above the room's foot) */
+.hero-box .room { position: absolute; width: 432px; left: -149px; top: -71px; image-rendering: pixelated; }
+.hero-box img.h { z-index: 1; }
+.hero-box::after { z-index: 2; }
+.pennant .hero-box { height: 150px; }
+.acct-row .hero-box { height: 78px; }
+.acct-row .hero-box .room { width: 216px; left: -73px; top: -34px; }
+
+.acct-lvl.lv-line { flex-direction: row; align-items: baseline; gap: 7px; margin-top: 4px; }
+.acct-lvl.lv-line span { font-size: 12px; letter-spacing: .14em; }
+.acct-lvl.lv-line b { font-size: 26px; }
+
+/* ---- past heroes ---- */
+.page { max-width: 1640px; }
+.phone.tall { height: 990px; }
+.phone.tall .fullpage { overflow: visible; }
+.phone { --c: #b57be8; --d: #4a2a70; }
+.scrollnote { text-align: center; font-size: 12px; color: #5f5d78; margin: 8px 0 0; }
+.stone { filter: grayscale(1) brightness(1.05) contrast(1.1); }
+.r1, .r2 { --c: #5f95e6; --d: #1f3c70; }
+.r3, .r4 { --c: #b57be8; --d: #4a2a70; }
+.r5 { --c: #f58a35; --d: #6a3410; }
+.meta { font-size: 12.5px; color: var(--dim); white-space: nowrap; }
+.meta b { color: var(--text-h); font-weight: 800; }
+
+/* A · statues on a ledge */
+.ledge { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; height: 108px; padding: 0 4px; background: linear-gradient(#141420, #0e0e18); clip-path: var(--px3); box-shadow: inset 3px 3px 0 #23233a, inset -3px -3px 0 #08080e; }
+.spot { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; padding-bottom: 8px; }
+.spot img { width: 64px; image-rendering: pixelated; margin-bottom: -8px; filter: grayscale(1) brightness(1.05) contrast(1.15) drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.spot .ped { width: 52px; height: 14px; clip-path: var(--px2); background: linear-gradient(#55566f, #33344a); box-shadow: inset 0 3px 0 #77788f, inset 0 -3px 0 #1d1e2c; }
+.spot .pplate { position: absolute; top: 8px; height: 22px; min-width: 28px; font-size: 11px; }
+.spot.empty .ped { opacity: .3; }
+.spot.empty .lock { position: absolute; top: 8px; font: 900 11px 'Cinzel', serif; color: #3a3a52; }
+.spot.sel::before { content: ''; position: absolute; left: 4px; right: 4px; bottom: 2px; top: 34px; background: radial-gradient(ellipse 60% 50% at 50% 80%, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%); }
+.detail { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 12px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.detail .nm { font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+
+/* B · banner hall: past heroes hang beside the current one */
+.hall-wrap { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 4px; padding-top: 4px; }
+.hall-wrap .pole { width: 100%; left: 0; margin-left: 0; }
+.mini-pen { position: relative; width: 34px; flex: none; padding: 14px 0 22px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: linear-gradient(color-mix(in srgb, var(--c) 30%, #1c1c30), color-mix(in srgb, var(--c) 14%, #141424));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--c) 45%, #1c1c30); }
+.mini-pen .box { width: 30px; height: 36px; position: relative; overflow: hidden; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); }
+.mini-pen .box img { position: absolute; width: 32px; left: -1px; top: 2px; image-rendering: pixelated; }
+.mini-pen .pplate { height: 18px; min-width: 22px; font-size: 9px; padding: 0 2px; }
+.mini-pen.empty { background: #15151f; box-shadow: none; opacity: .45; }
+.hall-wrap .pennant { width: 140px; flex: none; }
+.hall-wrap .pennant .hero-box { width: 110px; height: 124px; }
+.hall-wrap .pennant .hero-box img.h { width: 104px; left: 3px; top: 3px; }
+.hall-wrap .pennant .hero-box .room { width: 351px; left: -121px; top: -58px; }
+
+/* C · list */
+.past { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 6px 10px 6px 6px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.past .hero-box { width: 56px; height: 60px; }
+.past .hero-box img.h { width: 64px; left: -4px; top: -2px; }
+.past .hero-box .room { width: 216px; left: -80px; top: -39px; }
+.past .nm { font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.past .cls { font-size: 12.5px; color: var(--dim); }
+
+/* D · swipe */
+.swipe { position: relative; display: flex; justify-content: center; }
+.swipe .peek { position: absolute; top: 14px; width: 120px; height: 260px; opacity: .55; }
+.swipe .peek.l { left: -88px; } .swipe .peek.r { right: -88px; }
+.swipe .peek .pennant { width: 120px; height: 100%; }
+.dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; }
+.dots span { min-width: 30px; height: 22px; display: grid; place-items: center; padding: 0 5px; font: 900 10px 'Cinzel', serif; color: var(--dim); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #2c2c47, inset -2px -2px 0 #0a0a12; }
+.dots span.on { color: #fff; box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); }
+.retired-tag { font: 700 10px 'Alegreya Sans'; letter-spacing: .2em; text-transform: uppercase; color: #c9c3b0; padding: 1px 7px; border: 2px solid #6d6a5f; background: rgba(10,10,16,.6); }
+
+/* ---- clickable prototype ---- */
+.page { max-width: 760px; }
+.wrapper { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.controls { width: 260px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #8f8ca8; }
+.controls h3 { margin: 0; font: 600 12px 'Cinzel', serif; letter-spacing: .24em; color: #ece8de; text-transform: uppercase; }
+.seg { display: flex; gap: 4px; }
+.seg button { flex: 1; min-height: 40px; border: 0; color: #b8b6c4; background: #24233d; font: 800 14px 'Alegreya Sans'; clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
+.seg button.on { color: #fff; background: #4d4c7e; }
+.phone { --c: #8384a0; --d: #2c2c47; }
+.phone.p1, .phone.p2 { --c: #5f95e6; --d: #1f3c70; }
+.phone.p3, .phone.p4 { --c: #b57be8; --d: #4a2a70; }
+.phone.p5 { --c: #f58a35; --d: #6a3410; }
+.r0 { --c: #8384a0; --d: #2c2c47; }
+.screen { position: absolute; inset: 0; transition: transform .28s ease; }
+.screen.off-right { transform: translateX(100%); }
+.drawer { transition: transform .28s ease; }
+.drawer.closed { transform: translateX(105%); }
+.shade { transition: opacity .28s; }
+.shade.closed { opacity: 0; pointer-events: none; }
+.fullpage { overflow-y: auto; scrollbar-width: none; }
+.fullpage::-webkit-scrollbar { display: none; }
+.scroll { overflow: visible; flex: none; }
+.spot { cursor: pointer; border: 0; background: none; padding: 0 0 8px; font: inherit; }
+.spot img { filter: drop-shadow(0 0 3px rgba(0,0,0,.9)); }
+.spot.sel .ped { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--c) 70%, #fff), inset 0 -3px 0 #1d1e2c; }
+.spot.empty { cursor: default; }
+.ledge .spot.sel::before { z-index: 0; }
+.ledge .spot > * { position: relative; z-index: 1; }
+.ledge .spot .pplate { position: absolute; }
+.menu-row-wrap .acct-row { cursor: pointer; }
+.toast2 { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 8px 14px; color: var(--text-h); background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; }
+.toast2.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Account · clickable</h1>
+  <p class="lede">Tap the hamburger, then the account row. On the Account page, tap a statue to see that hero. Settings opens too; the other menu rows just say what they would do.</p>
+  <div class="wrapper">
+    <div class="phone" id="phone"></div>
+    <div class="controls">
+      <h3>Prestige</h3>
+      <div class="seg" id="seg"></div>
+      <p style="margin:0">The prestige you're at now. Each statue's plate is the prestige that hero played at, 0 to IV, so the hero now is never on the ledge.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const P = {"menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","scroll-text":"<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","focus":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const SP = (c) => `../../public/sprites/player/${c}.png`;
+const ROOM = '../../public/sprites/home/armory.png';
+const NUM = ['0', 'I', 'II', 'III', 'IV', 'V'];
+const TITLE = (r) => (r <= 2 ? 'Veteran' : r <= 4 ? 'Ascendant' : 'Mythic');
+const CURRENT = { cls: 'warrior', lv: 61 };
+const PAST = [
+  { r: 0, cls: 'ranger', Cls: 'Ranger', lv: 31, boss: 24, days: 58 },
+  { r: 1, cls: 'cleric', Cls: 'Cleric', lv: 42, boss: 33, days: 71 },
+  { r: 2, cls: 'warrior', Cls: 'Warrior', lv: 53, boss: 45, days: 96 },
+  { r: 3, cls: 'ranger', Cls: 'Ranger', lv: 60, boss: 52, days: 110 },
+  { r: 4, cls: 'cleric', Cls: 'Cleric', lv: 72, boss: 63, days: 140 },
+];
+const HABITS = [
+  { n: 'Morning run', r: 'VI', pips: 6, st: 41, metal: '' },
+  { n: 'Read 20 pages', r: 'IV', pips: 4, st: 27, metal: '' },
+  { n: 'Stretch', r: 'II', pips: 2, st: 12, metal: 'iron' },
+];
+// #menu or #account in the address opens straight to that screen.
+const hash = location.hash.slice(1);
+const state = { prestige: 3, sel: 2, drawer: hash === 'menu' || hash === 'account', page: hash === 'account' ? 'account' : null, focus: false };
+const past = () => PAST.slice(0, state.prestige);
+const acctLevel = () => past().reduce((sum, p) => sum + p.lv, 0) + CURRENT.lv;
+const plate = (r) => `<span class="pplate r${r}">${NUM[r]}</span>`;
+const prest = () => (state.prestige ? `<span class="prest">${plate(state.prestige)}${TITLE(state.prestige)}</span>` : '');
+const heroBox = (cls) => `<span class="hero-box"><img class="room" src="${ROOM}" alt="" /><img class="h" src="${SP(cls)}" alt="" /></span>`;
+const habitRow = (s) => `<div class="sk"><span class="rk ${s.metal}"><small>Rank</small><b>${s.r}</b></span><div style="min-width:0"><div class="nm">${s.n}</div><div class="pips">${'<i></i>'.repeat(s.pips)}</div></div><span class="st"><span>${icon('flame')}${s.st}</span><small>streak</small></span></div>`;
+const meta = (p) => `<span class="meta">Level <b>${p.lv}</b> · Boss <b>${p.boss}</b> · <b>${p.days}</b> days</span>`;
+
+const phone = document.getElementById('phone');
+phone.innerHTML = `
+  <div class="behind"><div class="stage"><img class="hero" src="${SP('warrior')}" alt="" /><button class="burger" data-act="open" aria-label="Menu" style="border:0">${icon('menu')}</button></div>${'<div class="fake-card"></div>'.repeat(8)}</div>
+  <div class="shade closed" data-act="close"></div>
+  <div class="drawer closed" id="drawer"></div>
+  <div class="screen off-right" id="account"><div class="fullpage"></div></div>
+  <div class="screen off-right" id="settings"><div class="fullpage">
+    <div class="pagebar"><button class="back" data-act="back">${icon('chevron-left')}</button><span class="title">Settings</span><span></span></div>
+    <div class="group" style="margin-top:0">Save</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="setting" data-say="Save exported"><span class="sock">${icon('upload')}</span><div><div class="t">Export</div><div class="d">Save your run to a file</div></div></button>
+      <button class="setting" data-say="Pick a save file…"><span class="sock">${icon('download')}</span><div><div class="t">Import</div><div class="d">Load a run from a file</div></div></button>
+    </div>
+  </div></div>
+  <div class="toast2" id="toast"></div>`;
+
+function renderDrawer() {
+  document.getElementById('drawer').innerHTML = `
+    <div class="drawer-top"><span class="title">Menu</span><button class="close" data-act="close">${icon('x')}</button></div>
+    <div class="menu-row-wrap"><button class="acct-row" data-act="account" style="width:100%;background:linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, #1c1c30), #1c1c30 80%);box-shadow:inset 3px 3px 0 color-mix(in srgb, var(--c) 45%, #1c1c30), inset -3px -4px 0 #12121e">
+      ${heroBox(CURRENT.cls)}<div class="who"><div class="line1"><span class="name">Ashka</span>${state.prestige ? `<span class="ptag" style="margin:0;color:var(--c)"><span class="pnum">${NUM[state.prestige]}</span>${TITLE(state.prestige)}</span>` : ''}</div><span class="lvl-inline">Account Lv. ${acctLevel()}</span></div><span class="end">${icon('chevron-right')}</span></button></div>
+    <div class="gap"></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="item off"><span class="sock">${icon('undo-2')}</span>Undo</button>
+      <button class="item" data-say="Opens the log"><span class="sock">${icon('scroll-text')}</span>Log</button>
+      <button class="item" data-say="Opens Challenges"><span class="sock">${icon('gift')}</span>Challenges<span class="count">2</span></button>
+      <button class="item" data-say="Opens How to play"><span class="sock">${icon('book-open')}</span>How to play</button>
+      <button class="item" data-act="focus"><span class="sock">${icon('focus')}</span>Focus mode<span class="switch ${state.focus ? 'on' : ''}"></span></button>
+      <button class="item" data-act="settings"><span class="sock">${icon('settings')}</span>Settings<span class="end">${icon('chevron-right')}</span></button>
+    </div>`;
+}
+
+function renderAccount() {
+  const list = past();
+  const spots = [0, 1, 2, 3, 4].map((i) => {
+    const p = list[i];
+    if (!p) return `<div class="spot empty"><span class="lock">${NUM[i]}</span><span class="ped"></span></div>`;
+    return `<button class="spot r${p.r} ${i === state.sel ? 'sel' : ''}" data-sel="${i}" aria-label="${p.Cls}, played at prestige ${NUM[i]}">${plate(p.r)}<img src="${SP(p.cls)}" alt="" /><span class="ped"></span></button>`;
+  }).join('');
+  const s = list[state.sel];
+  const detail = s
+    ? `<div class="detail"><span class="nm">Ashka · ${s.Cls}</span><span class="prest r${s.r}">${plate(s.r)}${s.r ? TITLE(s.r) : ''}</span>${meta(s)}</div>`
+    : '';
+  const pastBlock = `<div class="group" style="margin:4px 0 0">Past heroes</div><div class="ledge">${spots}</div>${detail}`;
+  document.querySelector('#account .fullpage').innerHTML = `
+    <div class="pagebar"><button class="back" data-act="back">${icon('chevron-left')}</button><span class="title">Account</span><span></span></div>
+    <div class="scroll">
+      <div class="pennant-wrap"><span class="pole"></span><div class="pennant">${heroBox(CURRENT.cls)}<span class="nm">Ashka</span>${prest()}<span class="acct-lvl"><b>${acctLevel()}</b><span>Account level</span></span></div></div>
+      <div class="group" style="margin:4px 0 0">Top habits</div><div class="skills">${HABITS.map(habitRow).join('')}</div>
+      ${pastBlock}
+    </div>`;
+}
+
+function renderSeg() {
+  document.getElementById('seg').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => `<button class="${n === state.prestige ? 'on' : ''}" data-p="${n}">${NUM[n]}</button>`).join('');
+}
+
+function render() {
+  phone.className = `phone p${state.prestige}`;
+  document.getElementById('drawer').classList.toggle('closed', !state.drawer);
+  phone.querySelector('.shade').classList.toggle('closed', !state.drawer);
+  document.getElementById('account').classList.toggle('off-right', state.page !== 'account');
+  document.getElementById('settings').classList.toggle('off-right', state.page !== 'settings');
+  renderDrawer();
+  renderAccount();
+  renderSeg();
+}
+
+let toastTimer;
+function say(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act],[data-sel],[data-p],[data-say]');
+  if (!el) return;
+  if (el.dataset.p !== undefined) {
+    state.prestige = +el.dataset.p;
+    state.sel = Math.max(0, state.prestige - 1);
+  } else if (el.dataset.sel !== undefined) state.sel = +el.dataset.sel;
+  else if (el.dataset.say) return say(el.dataset.say);
+  else {
+    const act = el.dataset.act;
+    if (act === 'open') state.drawer = true;
+    if (act === 'close') { state.drawer = false; state.page = null; }
+    if (act === 'account' || act === 'settings') state.page = act;
+    if (act === 'back') state.page = null;
+    if (act === 'focus') state.focus = !state.focus;
+  }
+  render();
+});
+render();
+</script>
+</body>
+</html>
