@@ -53,3 +53,17 @@ export function prestigeTier(rank: number): PrestigeTier {
   const rarity = prestigeMark(rank)?.rarity;
   return rarity === 'rare' || rarity === 'epic' || rarity === 'relic' ? rarity : 'none';
 }
+
+// Each tier's colour and its dark, as the rarity plates wear them on the night stage.
+const TIER_COLOURS: Record<PrestigeTier, [string, string]> = {
+  none: ['#8384a0', '#2c2c47'],
+  rare: ['#5f95e6', '#1f3c70'],
+  epic: ['#b57be8', '#4a2a70'],
+  relic: ['#f58a35', '#6a3410'],
+};
+
+/** The --c and --d custom properties a prestige rank's banner, plate or rim is dyed with. */
+export function tierStyle(rank: number): Record<'--c' | '--d', string> {
+  const [c, d] = TIER_COLOURS[prestigeTier(rank)];
+  return { '--c': c, '--d': d };
+}
