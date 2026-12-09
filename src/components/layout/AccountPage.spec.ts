@@ -75,7 +75,7 @@ describe('AccountPage', () => {
 
     it('goes back', async () => {
       const wrapper = mount(AccountPage);
-      await wrapper.find('button.back').trigger('click');
+      await wrapper.find('button.page-back').trigger('click');
       expect(wrapper.emitted('back')).toHaveLength(1);
     });
   });

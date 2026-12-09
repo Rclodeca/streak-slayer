@@ -46,7 +46,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 <template>
   <div class="account-page" :class="`tier-${prestigeTier(rank)}`" :style="tierStyle(rank)">
     <div class="pagebar">
-      <button type="button" class="back" aria-label="Back" @click="emit('back')"><ChevronLeft :size="22" /></button>
+      <button type="button" class="page-back" aria-label="Back" @click="emit('back')"><ChevronLeft :size="22" /></button>
       <h2 class="title">Account</h2>
       <span />
     </div>
@@ -133,7 +133,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
   color: #d2bb85;
 }
 
-.back {
+.page-back {
   width: 44px;
   height: 44px;
   min-height: 44px;

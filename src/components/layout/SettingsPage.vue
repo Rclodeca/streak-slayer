@@ -62,7 +62,7 @@ function replaceRun() {
 <template>
   <div class="settings-page">
     <div class="pagebar">
-      <button type="button" class="back" aria-label="Back" @click="emit('back')"><ChevronLeft :size="22" /></button>
+      <button type="button" class="page-back" aria-label="Back" @click="emit('back')"><ChevronLeft :size="22" /></button>
       <h2 class="title">Settings</h2>
       <span />
     </div>
@@ -116,7 +116,7 @@ function replaceRun() {
   color: #d2bb85;
 }
 
-.back {
+.page-back {
   width: 44px;
   height: 44px;
   min-height: 44px;

@@ -113,7 +113,7 @@ describe('AppMenu', () => {
     (drawer()!.querySelector('.acct-row') as HTMLElement).click();
     await wrapper.vm.$nextTick();
     expect(document.body.querySelector('.menu-page .account-page')).not.toBeNull();
-    (document.body.querySelector('.menu-page button.back') as HTMLElement).click();
+    (document.body.querySelector('.menu-page button.page-back') as HTMLElement).click();
     await wrapper.vm.$nextTick();
     expect(document.body.querySelector('.menu-page')).toBeNull();
     expect(drawer()).not.toBeNull();
