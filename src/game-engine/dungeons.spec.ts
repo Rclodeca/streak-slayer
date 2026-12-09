@@ -6,9 +6,10 @@ import { rollBossSkills } from './bossSkills';
 import { createCharacter } from './character';
 import { bossGold } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
-import { addDungeonKeys, dungeonBossName, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+import { DUNGEON_RELIC_IDS, addDungeonKeys, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+import { availableRelics } from './items';
 import { createRng } from './rng';
-import type { Boss, Character } from './types';
+import type { Boss, Character, DungeonId } from './types';
 
 const crypt = dungeonDef('crypt');
 const a = bossAttackAnchorHealth(23, 100, 22);
@@ -28,6 +29,43 @@ describe('the Drowned Crypt catalog', () => {
     for (let seed = 1; seed <= 200; seed++) {
       expect(rollBossSkills(40, createRng(seed)).map((s) => s.skill)).not.toContain('toll');
     }
+  });
+});
+
+describe('the Venom Hollow catalog', () => {
+  const hollow = dungeonDef('hollow');
+
+  it('is the spider sprites in order, Venom, the Fang and its skin', () => {
+    expect(hollow.bosses.map((b) => b.sprite)).toEqual([1, 2, 3, 4, 5, 6].map((n) => `bosses/spider/${n}`));
+    expect(hollow.bosses.map((b) => b.name)).toEqual(['Thornback', 'Hollow Lurker', 'Ash Stalker', 'Banded Hunter', 'Fangmother', 'The Red Widow']);
+    expect(hollow).toMatchObject({ name: 'The Venom Hollow', short: 'Hollow', signature: 'venom', relicId: 'widows-fang', skinId: 'arena-venom-hollow', set: ['blind', 'sunder', 'wounds'] });
+  });
+
+  it('every Hollow boss has Venom at 75% and one of Blind, Sunder, Wounds at 25%', () => {
+    for (let slot = 0; slot < 6; slot++) {
+      for (let seed = 1; seed <= 50; seed++) {
+        const skills = dungeonSkills(hollow, slot, createRng(seed));
+        expect(skills).toHaveLength(2);
+        expect(skills[0]).toEqual({ at: 0.75, skill: 'venom' });
+        expect(skills[1].at).toBe(0.25);
+        expect(['blind', 'sunder', 'wounds']).toContain(skills[1].skill);
+      }
+    }
+  });
+
+  it('venom never rolls on a road boss', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      expect(rollBossSkills(40, createRng(seed)).map((s) => s.skill)).not.toContain('venom');
+    }
+  });
+
+  it('the Fang is a dungeon relic, never in the weekly stock', () => {
+    expect(DUNGEON_RELIC_IDS).toContain('widows-fang');
+    expect(availableRelics(createCharacter(createRng(2))).map((i) => i.id)).not.toContain('widows-fang');
+  });
+
+  it('an old account with no hollow record reads as not bought', () => {
+    expect(dungeonBought({ ...createAccount(), dungeons: { crypt: { bought: true } } }, 'hollow')).toBe(false);
   });
 });
 
@@ -102,8 +140,8 @@ function start(gems = 250): State {
   return { character, boss: { ...road, health: road.maxHealth * 0.6 }, account: { ...createAccount(), gems } };
 }
 
-function enter(s: State): State {
-  const r = enterDungeon(s.character, s.boss, s.account, 'crypt', createRng(9));
+function enter(s: State, id: DungeonId = 'crypt'): State {
+  const r = enterDungeon(s.character, s.boss, s.account, id, createRng(9));
   if (!r) throw new Error('could not enter');
   return r;
 }
@@ -114,8 +152,8 @@ function kill(s: State, seed = 11) {
 }
 
 /** Enters and kills through slot `upTo` (inclusive), returning the state after the last kill. */
-function killThrough(s: State, upTo: number) {
-  let state = enter(s);
+function killThrough(s: State, upTo: number, id: DungeonId = 'crypt') {
+  let state = enter(s, id);
   let last!: ReturnType<typeof kill>;
   for (let slot = 0; slot <= upTo; slot++) {
     last = kill(state, 11 + slot);
@@ -232,6 +270,17 @@ describe('the run lifecycle', () => {
       expect(last.itemsDropped).toEqual([]);
       expect(last.character.ownedItemIds).toEqual([...state.character.ownedItemIds, 'drowned-bell']);
     }
+  });
+
+  it('clearing the Hollow drops the Fang and its skin', () => {
+    const { state, last } = killThrough(start(), 5, 'hollow');
+    expect(last.cleared).toBe(true);
+    expect(last.skinId).toBe('arena-venom-hollow');
+    expect(state.account.ownedSkinIds).toContain('arena-venom-hollow');
+    expect(last.bonusItems.map((i) => i.id)).toContain('widows-fang');
+    expect(state.account.dungeons?.hollow?.cleared).toBe(true);
+    expect(state.character.poison).toBeUndefined();
+    expect(state.boss.fangPoison).toBeUndefined();
   });
 
   it('a kill before the last moves to the next dungeon boss', () => {

@@ -83,7 +83,8 @@ describe('DungeonsModal', () => {
 
   it('a bought dungeon shows Enter', async () => {
     await open({ bought: true });
-    expect(document.body.querySelector('.dcard .tag')).toBeNull();
+    // The Crypt's card (first): the Hollow below it is still unbought and shows its price.
+    expect(document.body.querySelector('.dcard:first-child .tag')).toBeNull();
     await pickCrypt();
     expect(text('.dungeon-enter .acts button')).toBe('Enter');
     expect(document.body.querySelector('.dungeon-enter .dungeon-keys')).toBeNull();

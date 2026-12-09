@@ -447,7 +447,7 @@ export interface Boss {
 export type BossSkillId = 'wounds' | 'bloodlust' | 'reflect' | 'frenzy' | 'blind' | 'sever' | 'mend' | 'rend' | 'doom' | 'sunder' | 'undying' | 'ravage' | 'empower' | 'ascend' | 'toll' | 'venom';
 
 /** A dungeon in the catalog (see dungeons.ts). */
-export type DungeonId = 'crypt';
+export type DungeonId = 'crypt' | 'hollow';
 
 /** The boss stats Empower and Ascend double. */
 export type BossStat = 'physicalAttack' | 'magicAttack' | 'armor' | 'magicResist';

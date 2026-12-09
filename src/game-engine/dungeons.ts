@@ -44,8 +44,8 @@ export interface DungeonDef {
   skinId: string;
 }
 
-// Placeholders until the spec's §10 lands: the Toll name, the relic and the
-// arena (a tinted stage/arena3). The bosses use crypt/1-6, no repeats, in boss order.
+// Placeholders until the art and names land (dungeons spec §10, Venom Hollow spec §6): the relics and
+// the arenas (a tinted stage/arena3). The bosses use their family's 1-6 sprites, no repeats, in boss order.
 export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'crypt',
@@ -68,6 +68,28 @@ export const DUNGEONS: readonly DungeonDef[] = [
     relicId: 'drowned-bell',
     epicSlot: 4,
     skinId: 'arena-drowned-crypt',
+  },
+  {
+    id: 'hollow',
+    name: 'The Venom Hollow',
+    short: 'Hollow',
+    line: 'Something waits in the silk.',
+    arena: 'stage/arena3',
+    tint: 'hue-rotate(70deg) saturate(.6) brightness(.55)',
+    bosses: [
+      { name: 'Thornback', sprite: 'bosses/spider/1' },
+      { name: 'Hollow Lurker', sprite: 'bosses/spider/2' },
+      { name: 'Ash Stalker', sprite: 'bosses/spider/3' },
+      { name: 'Banded Hunter', sprite: 'bosses/spider/4' },
+      { name: 'Fangmother', sprite: 'bosses/spider/5' },
+      { name: 'The Red Widow', sprite: 'bosses/spider/6' },
+    ],
+    signature: 'venom',
+    set: ['blind', 'sunder', 'wounds'],
+    layout: [[0.25], [0.25], [0.25], [0.25], [0.25], [0.25]],
+    relicId: 'widows-fang',
+    epicSlot: 4,
+    skinId: 'arena-venom-hollow',
   },
 ];
 
