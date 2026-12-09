@@ -40,6 +40,21 @@ export function afterHeroHit(character: Character, boss: Boss, hitDayKey: string
   return SIGNATURES.reduce((c, s) => s.afterHit?.(c, boss, hitDayKey, damage) ?? c, character);
 }
 
+/** The signatures that changed a blow's factor on the boss (for the log's notes). */
+export function dealtNotes(character: Character, boss: Boss, habitId: string, dayKey: string): SignatureId[] {
+  return SIGNATURES.filter((s) => (s.dealt?.(character, boss, habitId, dayKey) ?? 1) !== 1).map((s) => s.id);
+}
+
+/** The signatures that changed a hit's factor on the hero. */
+export function takenNotes(character: Character, boss: Boss, habitId: string, dayKey: string): SignatureId[] {
+  return SIGNATURES.filter((s) => (s.taken?.(character, boss, habitId, dayKey) ?? 1) !== 1).map((s) => s.id);
+}
+
+/** The signatures a hit just took hold of the hero with (Venom's poison). */
+export function heroHitNotes(character: Character, boss: Boss, hitDayKey: string, damage: number): SignatureId[] {
+  return SIGNATURES.filter((s) => s.afterHit && s.afterHit(character, boss, hitDayKey, damage) !== character).map((s) => s.id);
+}
+
 /** Every signature's refresh, then a clear of whatever nothing sources any more. */
 export function refreshSignatures(character: Character, boss: Boss, habits: Habit[], now: Date, rng: Rng): Character {
   const refreshed = SIGNATURES.reduce((c, s) => s.refresh?.(c, boss, habits, now, rng) ?? c, character);

@@ -127,4 +127,18 @@ describe('settleDay', () => {
     expect(characterStore.character.currentHealth).toBe(before - 5);
     expect(useActivityLogStore().entries).toContainEqual(expect.objectContaining({ kind: 'poison-tick', who: 'hero', amount: 5 }));
   });
+
+  it('a clock that went back (the debug skip resets on reload) does not strand the day: the settle and poison dates ahead of today are pulled back', () => {
+    const characterStore = ready();
+    useBossStore().setBoss({ ...generateBoss(30, createRng(1)), skills: [{ at: 0.75, skill: 'venom', spent: true, fired: true }] });
+    const ahead = addDaysToDayKey(today(), 5);
+    characterStore.character = { ...characterStore.character, settledDayKey: ahead, poison: { sinceDayKey: addDaysToDayKey(today(), 1) } };
+    stub.settle = (input) => (settled.push(`${input.endedDayKey}:${input.character.poison?.sinceDayKey}`), { character: input.character, boss: input.boss, events: [] });
+
+    useCombatActions().settleDay(today());
+
+    expect(settled).toEqual([`${yesterday()}:${today()}`]);
+    expect(characterStore.character.settledDayKey).toBe(yesterday());
+    expect(characterStore.character.poison).toEqual({ sinceDayKey: today() });
+  });
 });

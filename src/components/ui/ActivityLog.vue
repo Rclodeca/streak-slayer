@@ -29,6 +29,18 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
   reflect: { name: 'Reflect', icon: 'reflect' },
   blind: { name: 'Blind', icon: 'blind' },
 };
+
+// What a running skill did to a blow or hit, as the chip under its entry: the skill's icon and a short plain label.
+const NOTE_LABEL: Partial<Record<BossSkillId, string>> = {
+  blind: 'Blind: no crit',
+  sever: 'Sever: no lifesteal',
+  wounds: 'Wounds: healing cut',
+  sunder: 'Sunder: resist halved',
+  undying: 'Undying: held',
+  toll: 'Toll ×2',
+  venom: 'Poisoned',
+};
+const noteIcon = (skill: BossSkillId): StatIconName => (isSignatureSkill(skill) ? signatureById(skill).icon : (skill as StatIconName));
 </script>
 
 <template>
@@ -40,17 +52,21 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
           <StatIcon :name="entry.isTrueDamage ? 'true' : 'physical'" class="log-icon" /> Used "{{ entry.habitName }}" — dealt
           <span :class="entry.isTrueDamage ? 'log-true-damage' : 'log-damage'">{{ formatCompact(entry.amount) }}</span>
           damage
-          <span v-if="entry.crit || entry.lifesteal || entry.critHeal || entry.reflected || entry.milestoneExp" class="log-chips">
+          <span v-if="entry.crit || entry.lifesteal || entry.critHeal || entry.reflected || entry.milestoneExp || entry.notes?.length" class="log-chips">
             <span v-if="entry.crit" class="log-chip crit"><StatIcon name="crit" :size="11" />Crit</span>
             <span v-if="entry.lifesteal" class="log-chip"><StatIcon name="lifesteal" :size="11" /><span class="log-heal">+{{ formatCompact(entry.lifesteal) }}</span>&nbsp;HP</span>
             <span v-if="entry.critHeal" class="log-chip"><StatIcon name="crit" :size="11" /><span class="log-heal">+{{ formatCompact(entry.critHeal) }}</span>&nbsp;HP</span>
             <span v-if="entry.reflected" class="log-chip"><StatIcon name="reflect" :size="11" /><span class="log-damage">−{{ formatCompact(entry.reflected) }}</span>&nbsp;HP</span>
             <span v-if="entry.milestoneExp" class="log-chip"><span class="log-exp">+{{ formatCompact(entry.milestoneExp) }}</span>&nbsp;EXP</span>
+            <span v-for="note in entry.notes" :key="note" class="log-chip note"><StatIcon :name="noteIcon(note)" :size="11" />{{ NOTE_LABEL[note] }}</span>
           </span>
         </template>
         <template v-else-if="entry.kind === 'heal'">
           <StatIcon name="healing" class="log-icon" /> Healed <span class="log-heal">+{{ formatCompact(entry.amount) }}</span> HP using "{{ entry.habitName }}"
-          <span v-if="entry.crit" class="log-chips"><span class="log-chip crit"><StatIcon name="crit" :size="11" />Crit</span></span>
+          <span v-if="entry.crit || entry.notes?.length" class="log-chips">
+            <span v-if="entry.crit" class="log-chip crit"><StatIcon name="crit" :size="11" />Crit</span>
+            <span v-for="note in entry.notes" :key="note" class="log-chip note"><StatIcon :name="noteIcon(note)" :size="11" />{{ NOTE_LABEL[note] }}</span>
+          </span>
           <template v-if="entry.milestoneExp">
             · <span class="log-exp">+{{ formatCompact(entry.milestoneExp) }}</span> EXP
           </template>
@@ -58,9 +74,10 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
         <template v-else-if="entry.kind === 'hit'">
           <StatIcon :name="entry.attackType === 'physical' ? 'physical' : 'magic'" class="log-icon" /> Missed "{{ entry.habitName }}" — took
           <span class="log-damage">{{ formatCompact(entry.amount) }}</span> damage
-          <span v-if="entry.crit || entry.lifesteal" class="log-chips">
+          <span v-if="entry.crit || entry.lifesteal || entry.notes?.length" class="log-chips">
             <span v-if="entry.crit" class="log-chip crit"><StatIcon name="crit" :size="11" />Crit</span>
             <span v-if="entry.lifesteal" class="log-chip"><StatIcon name="lifesteal" :size="11" />Boss&nbsp;<span class="log-heal">+{{ formatCompact(entry.lifesteal) }}</span>&nbsp;HP</span>
+            <span v-for="note in entry.notes" :key="note" class="log-chip note"><StatIcon :name="noteIcon(note)" :size="11" />{{ NOTE_LABEL[note] }}</span>
           </span>
         </template>
         <template v-else-if="entry.kind === 'dodged'">
@@ -225,7 +242,9 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
           <StatIcon name="doom" class="log-icon" /> Doom — took <span class="log-damage">{{ formatCompact(entry.amount) }}</span> damage
         </template>
         <template v-else-if="entry.kind === 'poison-tick'">
-          <StatIcon name="venom" class="log-icon" /> {{ entry.who === 'boss' ? 'Poison: boss' : 'Poison' }} <span class="log-damage">−{{ formatCompact(entry.amount) }}</span> HP
+          <StatIcon name="venom" class="log-icon" />
+          <template v-if="entry.who === 'boss'">Poison — the boss took <span class="log-true-damage">{{ formatCompact(entry.amount) }}</span> damage</template>
+          <template v-else>Poison — took <span class="log-damage">{{ formatCompact(entry.amount) }}</span> damage</template>
         </template>
         <template v-else-if="entry.kind === 'quest-completed'">
           <StatIcon name="quest" class="log-icon" /> Completed quest "{{ entry.description }}" —
@@ -242,9 +261,10 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
         <template v-else-if="entry.kind === 'quest-failed'">
           <StatIcon :name="entry.attackType === 'physical' ? 'physical' : 'magic'" class="log-icon" /> Missed quest "{{ entry.description }}" — took
           <span class="log-damage">{{ formatCompact(entry.amount) }}</span> damage
-          <span v-if="entry.crit || entry.lifesteal" class="log-chips">
+          <span v-if="entry.crit || entry.lifesteal || entry.notes?.length" class="log-chips">
             <span v-if="entry.crit" class="log-chip crit"><StatIcon name="crit" :size="11" />Crit</span>
             <span v-if="entry.lifesteal" class="log-chip"><StatIcon name="lifesteal" :size="11" />Boss&nbsp;<span class="log-heal">+{{ formatCompact(entry.lifesteal) }}</span>&nbsp;HP</span>
+            <span v-for="note in entry.notes" :key="note" class="log-chip note"><StatIcon :name="noteIcon(note)" :size="11" />{{ NOTE_LABEL[note] }}</span>
           </span>
         </template>
       </li>

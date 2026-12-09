@@ -78,8 +78,8 @@ Popup and modal line: **"Hits poison you. A perfect day cures it."**
 - From the moment Venom fires, every **hit** poisons the hero. A hit is a boss attack: a missed good habit, a given-in bad habit, or a missed quest deadline (builder's call: `missQuest` is the same `bossStrike`), including the ones a recap resolves. Boss skills that take HP (Doom, Rend, Ravage) are not hits. A hit fully cancelled to 0 damage doesn't poison.
 - **Poisoned:** the hero loses **10% of max HP** at each day's end. It never takes the hero below 1 HP. It doesn't stack: more hits while poisoned change nothing.
 - **Clears on:** a perfect day, the boss dying, or leaving or falling out of the dungeon.
-- **First tick (builder's call):** the poison stores the day it began. It first ticks at the end of the day after that one, so a 10am give-in and a missed-habit hit landed at rollover both get a full day before the first tick.
-- **Order at the day's end:** the ended day's misses land first (they can poison). Then, if that day was perfect, the poison clears and doesn't tick. Otherwise it ticks if it began before the ended day.
+- **First tick (changed 2026-12-09, the user's call):** the poison stores the day the hit landed and ticks at the end of that same day. A hit that lands in the morning's recap (a missed habit from yesterday) counts as landing today, so it still gets a night before its first tick; a recap hit never gets cured by the ended day's perfect score.
+- **Order at the day's end:** the ended day's misses land first (they can poison). Then, if that day was perfect, the poison clears and doesn't tick. Otherwise it ticks if it began on or before the ended day.
 - Coin of Fate's 50% fail applies to Venom the same way it does to Toll: a failed Venom never poisons (builder's call).
 - The new boss after a kill starts clean; Venom poisons again only after that boss's own Venom fires.
 

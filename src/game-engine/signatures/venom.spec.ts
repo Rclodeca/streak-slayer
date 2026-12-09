@@ -39,12 +39,12 @@ describe('Venom: poisoning', () => {
 });
 
 describe('Venom: the daily tick', () => {
-  it('ticks 10% of max HP at the end of the day after the hit', () => {
+  it('ticks 10% of max HP at the end of the day it began, and every day after', () => {
     const poisoned = hero({ poison: { sinceDayKey: '2026-12-01' } });
     const max = effectiveStat(poisoned, 'health');
     const same = settle({ ...poisoned, currentHealth: max }, venomBoss(), '2026-12-01');
-    expect(same.character.currentHealth).toBe(max);
-    expect(same.events).toEqual([]);
+    expect(same.character.currentHealth).toBeCloseTo(max - 0.1 * max);
+    expect(same.events).toHaveLength(1);
 
     const next = settle({ ...poisoned, currentHealth: max }, venomBoss(), '2026-12-02');
     expect(next.character.currentHealth).toBeCloseTo(max - 0.1 * max);
@@ -69,6 +69,14 @@ describe('Venom: the daily tick', () => {
     expect(out.character.poison).toBeUndefined();
     expect(out.character.currentHealth).toBe(poisoned.currentHealth);
     expect(out.events).toEqual([]);
+  });
+
+  it("poison that began after the ended day (a recap's hit) waits, and a perfect ended day does not cure it", () => {
+    const poisoned = hero({ poison: { sinceDayKey: '2026-12-02' } });
+    const waits = settle(poisoned, venomBoss(), '2026-12-01');
+    expect(waits.character).toBe(poisoned);
+    expect(waits.events).toEqual([]);
+    expect(settle(poisoned, venomBoss(), '2026-12-01', true).character.poison).toEqual({ sinceDayKey: '2026-12-02' });
   });
 
   it('settling a hero with no poison changes nothing', () => {

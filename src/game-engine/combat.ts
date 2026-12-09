@@ -1,5 +1,5 @@
 import { applyResist, bossAttackAnchorHealth, bossExpReward, bossNumber, generateBoss, withBossNumber } from './boss';
-import { activeSever, activeSunder, bloodlustActive, frenzyActive, reflectActive, resolveBreakpoints, spendPassedBreakpoints } from './bossSkills';
+import { activeBlind, activeSever, activeSunder, bloodlustActive, frenzyActive, reflectActive, resolveBreakpoints, spendPassedBreakpoints } from './bossSkills';
 import type { FiredBossSkill } from './bossSkills';
 import { createCharacter, heroClassFor, STARTER_ITEMS } from './character';
 import type { HeroClass } from './character';
@@ -8,7 +8,7 @@ import { bossGold, DEATH_SETBACK, REVIVE_GEMS } from './constants/economy';
 import { TUNING } from './constants/tuning';
 import { characterGold } from './gold';
 import { checksOn, crowdingFactor, dailyCheckFactor, rerollAllDamageTypes, skillBaseDamage } from './habits';
-import { activeHealBoost, addExpAndResolveLevelUps, effectiveCritChance, effectiveStat, expToNextLevel, itemStatMultiplier, statAtLevel } from './leveling';
+import { activeHealBoost, addExpAndResolveLevelUps, critChanceBeforeBlind, effectiveCritChance, effectiveStat, expToNextLevel, itemStatMultiplier, statAtLevel } from './leveling';
 import { bumpCritStreak, bumpSpellweave, critMultiplierFor, effectDamageMultiplier, effectUsedToday, hasItemEffect, isForcedCrit, stampEffectDay, stampPrism, starfallReady } from './itemEffects';
 import { ITEM_CATALOG, itemBonusPercent, itemFlatBonus, rollItemDrops, rollScavengerDrop } from './items';
 import type { ItemDef } from './items';
@@ -16,7 +16,7 @@ import { pickRandom, type Rng } from './rng';
 import { bossKillHealPct, dodgeChancePct, healsCanCrit, HEAL_CRIT_MULTIPLIER, lastStandFactor, milestoneExpMultiplier, weeklyMightMultiplier } from './talents';
 import { completeHabitStreak, rankBonus, rankMultiplier, resetHabitStreak, streakBonus } from './streaks';
 import { daysBetweenDayKeys } from './time';
-import type { Boss, Character, DamageType, Difficulty, Habit, Period, Quest, WoundsStatusEffect } from './types';
+import type { Boss, BossSkillId, Character, DamageType, Difficulty, Habit, Period, Quest, WoundsStatusEffect } from './types';
 
 const REVIVE_HEALTH_FRACTION = 0.5;
 
@@ -182,6 +182,9 @@ export type CombatResult = {
   reflectedDamage?: number;
   // A boss skill this hit made fire (see resolveBreakpoints in bossSkills.ts).
   bossSkill?: FiredBossSkill;
+  // Running boss skills whose effect changed this blow (Blind held a crit down, Sever stopped lifesteal,
+  // Wounds cut a heal, Undying held the boss up); the log shows each as a note.
+  skillNotes?: BossSkillId[];
 };
 
 /**
@@ -230,7 +233,8 @@ export function completeHabit(
     return { ...result, boss: { ...result.boss, health: 0, playerHasHit: true }, damageDealt: Math.max(result.damageDealt ?? 0, boss.health) };
   }
   const skill = resolveBreakpoints(boss.health, result.boss, result.character, currentDayKey, rng);
-  return { ...result, boss: skill.boss, character: skill.character, ...(skill.fired && { bossSkill: skill.fired }) };
+  const skillNotes: BossSkillId[] = [...(result.skillNotes ?? []), ...(skill.undyingHeld ? (['undying'] as const) : [])];
+  return { ...result, boss: skill.boss, character: skill.character, ...(skill.fired && { bossSkill: skill.fired }), ...(skillNotes.length > 0 && { skillNotes }) };
 }
 
 /** completeHabit's hit itself, before any boss skill fires. */
@@ -278,7 +282,11 @@ function resolveCompletion(
         ? TUNING.ITEM_EFFECTS.TITANS_MENDING_MULTIPLIER
         : 1;
     // Blessed: a heal skill rolls a crit at the hero's crit chance (Blind stops it). Rolled only with the talent, so rng use is unchanged without it.
-    const healCrit = healsCanCrit(character) && rng() < effectiveCritChance(character, currentDayKey);
+    const healRoll = healsCanCrit(character) ? rng() : undefined;
+    const healCrit = healRoll !== undefined && healRoll < effectiveCritChance(character, currentDayKey);
+    const healNotes: BossSkillId[] = [];
+    if (healRoll !== undefined && !healCrit && activeBlind(character, currentDayKey) && healRoll < critChanceBeforeBlind(character, currentDayKey)) healNotes.push('blind');
+    if (activeWoundsEffect(character, currentDayKey)) healNotes.push('wounds');
     const woundedAmount = amount * healingMultiplier(character, currentDayKey) * mending * (healCrit ? HEAL_CRIT_MULTIPLIER : 1);
     const healed = Math.min(character.currentHealth + woundedAmount, maxHealth);
     // Censer of Wrath: the heal (before the max-health cap, so it works at
@@ -297,12 +305,14 @@ function resolveCompletion(
       milestoneExp,
       damageDealt: bossDamage > 0 ? bossDamage : undefined,
       ...(healCrit && { healCrit: true as const }),
+      ...(healNotes.length > 0 && { skillNotes: healNotes }),
     };
   }
 
   // Rolled unconditionally (before any forced crit) so rng() consumption stays
   // independent of which effects are equipped.
-  const rolledCrit = rng() < effectiveCritChance(character, currentDayKey);
+  const critRoll = rng();
+  const rolledCrit = critRoll < effectiveCritChance(character, currentDayKey);
   const starfall = starfallReady(character, habit, currentDayKey);
   const wasCrit = rolledCrit || isForcedCrit(character, habit, boss, currentDayKey);
   const critAmount = wasCrit ? amount * critMultiplierFor(character, habit) : amount;
@@ -324,7 +334,8 @@ function resolveCompletion(
   };
 
   // Sever (a boss skill) stops item lifesteal; Bloodcrystal's crit heal isn't lifesteal and still lands.
-  const lifestealPct = activeSever(character, currentDayKey) ? 0 : itemBonusPercent(character, 'lifesteal');
+  const severed = !!activeSever(character, currentDayKey);
+  const lifestealPct = severed ? 0 : itemBonusPercent(character, 'lifesteal');
   const maxHealth = effectiveStat(character, 'health');
   const bloodthornHeal = wasCrit && hasItemEffect(character, 'bloodthorn') ? maxHealth * (TUNING.ITEM_EFFECTS.BLOODTHORN_CRIT_HEAL_PCT / 100) : 0;
   // Both heals are cut by Wounds and raised by a Healing boost.
@@ -337,6 +348,11 @@ function resolveCompletion(
   const reflected =
     hasItemEffect(character, 'null-mirror') || !reflectActive(boss, currentDayKey) ? 0 : dealt * (TUNING.BOSS_SKILLS.REFLECT_PCT / 100);
   const netHealthChange = healed - reflected;
+  // Running skills that changed this blow: a crit Blind held down, lifesteal Sever stopped, a heal Wounds cut.
+  const skillNotes: BossSkillId[] = [];
+  if (!rolledCrit && activeBlind(character, currentDayKey) && critRoll < critChanceBeforeBlind(character, currentDayKey)) skillNotes.push('blind');
+  if (severed && dealt > 0 && itemBonusPercent(character, 'lifesteal') > 0) skillNotes.push('sever');
+  if (healed > 0 && activeWoundsEffect(character, currentDayKey)) skillNotes.push('wounds');
   const newHealth = Math.min(Math.max(character.currentHealth + netHealthChange, 0), maxHealth);
   const stampedCharacter = stampPrism(starfall ? stampEffectDay(wovenCharacter, 'starfall', currentDayKey) : wovenCharacter, habit, currentDayKey);
   // A crit raises Void Longbow's crit chance for the rest of today's hits, not this one.
@@ -353,6 +369,7 @@ function resolveCompletion(
     lifestealHealed: lifestealHealed > 0 ? lifestealHealed : undefined,
     critHealed: critHealed > 0 ? critHealed : undefined,
     reflectedDamage: reflected > 0 ? reflected : undefined,
+    ...(skillNotes.length > 0 && { skillNotes }),
   };
 }
 
@@ -406,6 +423,8 @@ type BossStrike = {
   bossLifestealHealed?: number;
   // Unbroken: the hit was dodged. The streak still resets and it counts as a miss everywhere else.
   dodged?: true;
+  // Sunder was running and the hero had resist for it to halve (shown in the log).
+  skillNotes?: BossSkillId[];
 };
 
 /**
@@ -445,8 +464,8 @@ function bossStrike(
     (wasCrit ? TUNING.CRIT_MULTIPLIER : 1) * Math.max(TUNING.MISS_DAMAGE_FLOOR, TUNING.MISS_DAMAGE_FALLOFF ** hitsToday) * markFactor;
   // Sunder (a boss skill) halves the player's armor and magic resist.
   const sunderFactor = activeSunder(character, currentDayKey) ? TUNING.BOSS_SKILLS.SUNDER_FACTOR : 1;
-  const playerResistStat =
-    (attackType === 'physical' ? itemFlatBonus(character, 'armor') : itemFlatBonus(character, 'magicResist')) * sunderFactor;
+  const fullResistStat = attackType === 'physical' ? itemFlatBonus(character, 'armor') : itemFlatBonus(character, 'magicResist');
+  const playerResistStat = fullResistStat * sunderFactor;
   // Dawnguard Helm: the first hit each day is softened.
   const dawnguard = hasItemEffect(character, 'dawnguard') && !effectUsedToday(character, 'dawnguard', currentDayKey);
   // Last Stand softens a hit that lands while the hero is already low.
@@ -480,6 +499,7 @@ function bossStrike(
     wasCrit,
     attackType,
     bossLifestealHealed: bossLifestealHealed > 0 ? bossLifestealHealed : undefined,
+    ...(sunderFactor < 1 && fullResistStat > 0 && { skillNotes: ['sunder' as const] }),
   };
 }
 

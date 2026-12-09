@@ -221,7 +221,7 @@ export { prestigeAccount, prestigeRun } from './prestigeRun';
 export { addDungeonKeys, DUNGEON_RELIC_IDS, DUNGEONS, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 export type { DungeonDef } from './dungeons';
 export { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, markSource, tollActive } from './signatures/toll';
-export { SIGNATURES, afterHeroHit, isSignatureSkill, clearSignatures, dealtFactor, refreshSignatures, settleSignatures, signatureBossTiles, signatureById, signatureFired, signatureHeroTiles, takenFactor } from './signatures';
+export { SIGNATURES, afterHeroHit, isSignatureSkill, clearSignatures, dealtFactor, dealtNotes, heroHitNotes, refreshSignatures, settleSignatures, signatureBossTiles, signatureById, signatureFired, signatureHeroTiles, takenFactor, takenNotes } from './signatures';
 export type { SettleEvent, SettleInput, SettleResult, Signature, SignatureId, SignatureTile } from './signatures';
 export { buyFreeze, freezeCost, pruneFrozenDays } from './freeze';
 export { UNLOCK_LEVELS } from './constants/unlocks';

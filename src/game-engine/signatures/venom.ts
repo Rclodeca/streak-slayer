@@ -23,13 +23,14 @@ function withoutPoison(character: Character): Character {
   return cured;
 }
 
-/** The day's end for the hero: a perfect day cures the poison, else it ticks once the day after the hit. */
+/**
+ * The day's end for the hero: poison that began after the ended day (a hit landing in the morning's recap) is
+ * left alone; else a perfect day cures it, else it ticks, the night it began included.
+ */
 function settleHero({ character, boss, endedDayKey, perfect }: SettleInput): SettleResult {
   const poison = character.poison;
-  if (!poison) return { character, boss, events: [] };
+  if (!poison || poison.sinceDayKey > endedDayKey) return { character, boss, events: [] };
   if (perfect) return { character: withoutPoison(character), boss, events: [] };
-  // The first tick comes at the end of the day after the hit.
-  if (poison.sinceDayKey >= endedDayKey) return { character, boss, events: [] };
   const amount = Math.min((effectiveStat(character, 'health') * TUNING.BOSS_SKILLS.VENOM_PCT) / 100, character.currentHealth - 1);
   if (amount <= 0) return { character, boss, events: [] };
   const events: SettleEvent[] = [{ kind: 'poison-tick', who: 'hero', amount }];
@@ -58,7 +59,7 @@ export const venom: Signature = {
   name: 'Venom',
   icon: 'venom',
   line: bossSkillEffectText('venom')!,
-  // A hit that did damage poisons, once; the day it began is kept for the first tick.
+  // A hit that did damage poisons, once; `hitDayKey` is the day it landed, which the first tick waits for.
   afterHit: (character, boss, hitDayKey, damage) => {
     if (!signatureFired(boss, 'venom') || damage <= 0 || hasItemEffect(character, 'widows-fang') || heroPoisoned(character)) return character;
     return { ...character, poison: { sinceDayKey: hitDayKey } };

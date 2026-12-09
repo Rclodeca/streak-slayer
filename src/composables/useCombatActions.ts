@@ -47,9 +47,12 @@ import {
   deathToll,
   afterHeroHit,
   dealtFactor,
+  dealtNotes,
+  heroHitNotes,
   dungeonBossName,
   refreshSignatures,
   takenFactor,
+  takenNotes,
   enterDungeon as enterDungeonRun,
   leaveDungeon as leaveDungeonRun,
   resolveDungeonDeath,
@@ -95,7 +98,7 @@ import {
   unlockQuests,
   weeklyPeriodKey,
 } from '../game-engine';
-import type { Boss, Character, Difficulty, DungeonId, FiredBossSkill, Habit, HabitEdits, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
+import type { Boss, BossSkillId, Character, Difficulty, DungeonId, FiredBossSkill, Habit, HabitEdits, HeroClass, ItemDef, Period, Quest, TaskGroup, TrialEvent, TrialRung, TrialSetId } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
 import { useAccountStore } from '../store/accountStore';
 import { useActivityLogStore } from '../store/activityLogStore';
@@ -294,6 +297,7 @@ export function useCombatActions() {
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
     // The Toll mark of the day this blow belongs to (a recap's is yesterday's); an Overdrive use is never marked.
     const markFactor = options.isOverdriveUse ? 1 : dealtFactor(characterStore.character, bossBefore, habit.id, options.markDayKey ?? currentDayKey);
+    const dealtDayKey = options.markDayKey ?? currentDayKey;
     const result = options.isOverdriveUse
       ? overdriveHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, currentPeriodKey, rng)
       : completeHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, rng, { markFactor });
@@ -301,6 +305,10 @@ export function useCombatActions() {
     const updatedHabit: Habit = stampPeriodKey
       ? { ...result.updatedHabit, lastCompletedPeriodKey: stampPeriodKey, lastCheckedPeriodKey: stampPeriodKey }
       : result.updatedHabit;
+
+    // Running skills that changed this blow, for the log: the engine's (Blind, Sever, Wounds, Undying) and the signatures' (Toll's double).
+    const notes = [...(result.skillNotes ?? []), ...(options.isOverdriveUse ? [] : dealtNotes(characterStore.character, bossBefore, habit.id, dealtDayKey))];
+    const noted = notes.length > 0 ? { notes } : {};
 
     characterStore.setCharacter(result.character);
     bossStore.setBoss(result.boss);
@@ -355,6 +363,7 @@ export function useCombatActions() {
         amount: healthAfter - healthBefore,
         milestoneExp: result.milestoneExp,
         ...(result.healCrit && { crit: true }),
+        ...noted,
       });
     } else if (result.damageDealt !== undefined) {
       // Boss skill pushed first so the "skill used" entry — the headline of
@@ -370,6 +379,7 @@ export function useCombatActions() {
         ...(result.lifestealHealed && { lifesteal: result.lifestealHealed }),
         ...(result.critHealed && { critHeal: result.critHealed }),
         ...(result.reflectedDamage && { reflected: result.reflectedDamage }),
+        ...noted,
       });
     }
     if ((result.updatedHabit.rank ?? 0) > (habit.rank ?? 0)) {
@@ -466,12 +476,12 @@ export function useCombatActions() {
    * Returns whether the hero fell.
    */
   function landBossStrike(
-    result: { character: Character; boss: Boss; wasCrit: boolean; attackType: 'physical' | 'magic'; bossLifestealHealed?: number; dodged?: true },
+    result: { character: Character; boss: Boss; wasCrit: boolean; attackType: 'physical' | 'magic'; bossLifestealHealed?: number; dodged?: true; skillNotes?: BossSkillId[] },
     healthBefore: number,
     bossBefore: Boss,
     name: string,
-    logEntry: (hit: { amount: number; attackType: 'physical' | 'magic'; crit?: true; lifesteal?: number }) => Parameters<typeof activityLogStore.addEntry>[0],
-    hitDayKey: string = dailyPeriodKey(debugClockStore.now()),
+    logEntry: (hit: { amount: number; attackType: 'physical' | 'magic'; crit?: true; lifesteal?: number; notes?: readonly BossSkillId[] }) => Parameters<typeof activityLogStore.addEntry>[0],
+    takenBy: BossSkillId[] = [],
   ): boolean {
     characterStore.setCharacter(result.character);
     bossStore.setBoss(result.boss);
@@ -494,24 +504,28 @@ export function useCombatActions() {
       ...(result.bossLifestealHealed ? { lifesteal: { amount: result.bossLifestealHealed, hp: result.bossLifestealHealed } } : {}),
     });
 
+    // A hit the hero stood up to: a signature may take hold of them (Venom's poison), dated to the day it lands (a recap's too, so the morning's hit gets its night first).
+    const hitDayKey = dailyPeriodKey(debugClockStore.now());
+    const fell = Math.round(result.character.currentHealth) <= 0;
+    const afterHit = fell ? result.character : afterHeroHit(result.character, result.boss, hitDayKey, dealt);
+    const notes = [...(result.skillNotes ?? []), ...takenBy, ...(fell ? [] : heroHitNotes(result.character, result.boss, hitDayKey, dealt))];
     activityLogStore.addEntry(
       logEntry({
         amount: dealt,
         attackType: result.attackType,
         ...(result.wasCrit && { crit: true as const }),
         ...(result.bossLifestealHealed && { lifesteal: result.bossLifestealHealed }),
+        ...(notes.length > 0 && { notes }),
       }),
     );
 
     // Rounded, not the raw float: the health bar already displays
     // Math.round(currentHealth), so a tiny positive remainder (e.g. 0.3)
     // would otherwise show as "0 HP" without actually triggering death.
-    if (Math.round(result.character.currentHealth) <= 0) {
+    if (fell) {
       fall(landsInMs);
       return true;
     }
-    // A hit the hero stood up to: a signature may take hold of them (Venom's poison), dated to the day the hit belongs to.
-    const afterHit = afterHeroHit(result.character, result.boss, hitDayKey, dealt);
     if (afterHit !== result.character) characterStore.setCharacter(afterHit);
     return false;
   }
@@ -543,7 +557,8 @@ export function useCombatActions() {
       : result.updatedHabit;
 
     habitStore.updateHabit(updatedHabit);
-    return landBossStrike(result, healthBefore, bossBefore, habit.name, (hit) => ({ kind: 'hit', habitName: habit.name, ...hit }), hitCountDayKey ?? currentDayKey);
+    const takenDayKey = markDayKey ?? hitCountDayKey ?? currentDayKey;
+    return landBossStrike(result, healthBefore, bossBefore, habit.name, (hit) => ({ kind: 'hit', habitName: habit.name, ...hit }), takenNotes(characterStore.character, bossBefore, habit.id, takenDayKey));
   }
 
   /**
@@ -926,7 +941,17 @@ export function useCombatActions() {
     const quests = turnQuests?.todayKey === todayKey ? turnQuests.quests : questStore.quests;
     reportTrial({ type: 'day-end', endedDate, habits: habitStore.habits, quests }, todayKey);
 
-    const hero = characterStore.character;
+    // A clock that went back (the debug skip resets on reload; a device clock changed) leaves
+    // the settle mark, and a poison dated by the old clock, ahead of today: pull them back to
+    // today's timeline, or no day would settle until the clock caught up.
+    let hero = characterStore.character;
+    const pulledBack: Partial<Character> = {};
+    if (hero.settledDayKey !== undefined && hero.settledDayKey >= todayKey) pulledBack.settledDayKey = addDaysToDayKey(endedDayKey, -1);
+    if (hero.poison && hero.poison.sinceDayKey > todayKey) pulledBack.poison = { sinceDayKey: todayKey };
+    if (Object.keys(pulledBack).length > 0) {
+      hero = { ...hero, ...pulledBack };
+      characterStore.setCharacter(hero);
+    }
     const settled = hero.settledDayKey;
     // Not for one still being chosen or the Practice Dummy's tutorial. A fallen hero settles nothing,
     // but the day is marked settled all the same: revived later, it must not tick for a day it missed.

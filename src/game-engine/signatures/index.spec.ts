@@ -5,7 +5,7 @@ import { DUNGEONS } from '../dungeons';
 import { createRng } from '../rng';
 import { dailyPeriodKey } from '../time';
 import type { Boss, Character, Habit } from '../types';
-import { clearSignatures, dealtFactor, refreshSignatures, signatureBossTiles, signatureById, takenFactor } from './index';
+import { clearSignatures, dealtFactor, dealtNotes, refreshSignatures, signatureBossTiles, signatureById, takenFactor, takenNotes } from './index';
 
 const now = new Date('2026-12-07T20:00:00Z');
 const today = dailyPeriodKey(now);
@@ -20,6 +20,14 @@ describe('the signature registry', () => {
     expect(dealtFactor(hero(marked), tollBoss(), 'a', today)).toBe(2);
     expect(dealtFactor(hero(marked), tollBoss(), 'b', today)).toBe(1);
     expect(dealtFactor(hero(), road(), 'a', today)).toBe(1);
+  });
+
+  it('dealtNotes and takenNotes name the signature only when it changed the factor (the bell drops the downside)', () => {
+    expect(dealtNotes(hero(marked), tollBoss(), 'a', today)).toEqual(['toll']);
+    expect(dealtNotes(hero(marked), tollBoss(), 'b', today)).toEqual([]);
+    expect(takenNotes(hero(marked), tollBoss(), 'a', today)).toEqual(['toll']);
+    const belled = hero({ ...marked, ownedItemIds: ['drowned-bell'], equippedItemIds: ['drowned-bell'] });
+    expect(takenNotes(belled, tollBoss(), 'a', today)).toEqual([]);
   });
 
   it('takenFactor is 2 under Toll and 1 with the bell worn', () => {

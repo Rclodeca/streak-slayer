@@ -115,12 +115,16 @@ describe('ActivityLog — boss skills', () => {
     [{ kind: 'boss-skill', skill: 'doom', outcome: 'failed' }, 'A boss skill fails'],
     [{ kind: 'boss-skill', skill: 'venom', outcome: 'landed' }, 'Venom Hits poison you. A perfect day cures it.'],
     [{ kind: 'doom-landed', amount: 512.6 }, 'Doom — took 513 damage'],
-    [{ kind: 'poison-tick', who: 'hero', amount: 120 }, 'Poison −120 HP'],
-    [{ kind: 'poison-tick', who: 'boss', amount: 1200 }, 'Poison: boss −1.2K HP'],
+    [{ kind: 'poison-tick', who: 'hero', amount: 120 }, 'Poison — took 120 damage'],
+    [{ kind: 'poison-tick', who: 'boss', amount: 1200 }, 'Poison — the boss took 1.2K damage'],
     [{ kind: 'rank-up', habitName: 'Run', rank: 5 }, '"Run" · Rank V'],
     [{ kind: 'skill-damage', habitName: 'Run', amount: 500, crit: true, lifesteal: 80, reflected: 120, milestoneExp: 42 }, 'Used "Run" — dealt 500 damage Crit+80 HP−120 HP+42 EXP'],
     [{ kind: 'skill-damage', habitName: 'Run', amount: 500 }, 'Used "Run" — dealt 500 damage'],
     [{ kind: 'hit', habitName: 'Run', amount: 412, attackType: 'magic', crit: true, lifesteal: 95 }, 'Missed "Run" — took 412 damage CritBoss +95 HP'],
+    [{ kind: 'skill-damage', habitName: 'Run', amount: 500, notes: ['blind', 'sever', 'undying', 'toll'] }, 'Used "Run" — dealt 500 damage Blind: no critSever: no lifestealUndying: heldToll ×2'],
+    [{ kind: 'heal', habitName: 'Mend', amount: 90, notes: ['wounds'] }, 'Healed +90 HP using "Mend" Wounds: healing cut'],
+    [{ kind: 'hit', habitName: 'Run', amount: 412, attackType: 'physical', notes: ['sunder', 'venom'] }, 'Missed "Run" — took 412 damage Sunder: resist halvedPoisoned'],
+    [{ kind: 'quest-failed', description: 'Clean garage', amount: 300, attackType: 'magic', notes: ['venom'] }, 'Missed quest "Clean garage" — took 300 damage Poisoned'],
   ] as const)('renders %o as "%s"', (entry, text) => {
     expect(lineFor(entry)).toBe(text);
   });

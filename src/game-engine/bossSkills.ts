@@ -281,11 +281,13 @@ export function resolveBreakpoints(
   character: Character,
   currentDayKey: string,
   rng: Rng,
-): { boss: Boss; character: Character; fired?: FiredBossSkill } {
+): { boss: Boss; character: Character; fired?: FiredBossSkill; undyingHeld?: true } {
   const held = undyingActive(boss, currentDayKey) ? heldByUndying(boss) : boss;
+  // Undying kept the boss above its floor on this blow (for the log).
+  const holdNote = held !== boss ? { undyingHeld: true as const } : {};
   const line = (slot: BossSkillSlot) => slot.at * held.maxHealth;
   const crossed = (held.skills ?? []).filter((slot) => !slot.spent && healthBefore > line(slot) && held.health <= line(slot));
-  if (crossed.length === 0) return { boss: held, character };
+  if (crossed.length === 0) return { boss: held, character, ...holdNote };
 
   const first = crossed.reduce((top, slot) => (slot.at > top.at ? slot : top));
   const killed = Math.round(held.health) <= 0;
@@ -294,14 +296,14 @@ export function resolveBreakpoints(
     return slot === first && !killed ? { ...slot, spent: true, fired: true } : { ...slot, spent: true };
   });
   const spent = { ...held, skills };
-  if (killed) return { boss: spent, character };
+  if (killed) return { boss: spent, character, ...holdNote };
 
   if (hasItemEffect(character, 'scales-of-fate') && rng() < TUNING.ITEM_EFFECTS.SCALES_OF_FATE_FAIL_CHANCE) {
     // Marked failed, so a Toll that fails never marks (see tollActive).
     const failed = { ...spent, skills: skills.map((slot): BossSkillSlot => (slot.at === first.at ? { ...slot, failed: true } : slot)) };
-    return { boss: failed, character, fired: { skill: first.skill, outcome: 'failed' } };
+    return { boss: failed, character, fired: { skill: first.skill, outcome: 'failed' }, ...holdNote };
   }
-  return applySkill(first.skill, spent, character, currentDayKey, rng);
+  return { ...applySkill(first.skill, spent, character, currentDayKey, rng), ...holdNote };
 }
 
 /** Spends, without firing, every breakpoint at or above the boss's health — for a boss that starts below some (Echoing Scythe's carry). */
