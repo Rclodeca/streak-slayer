@@ -23,7 +23,7 @@ export const TONIC_DEFS: readonly { id: TonicId; name: string; effect: string; a
   { id: 'draught', name: 'Health Potion', effect: `Heal ${TUNING.DRAUGHT_HEAL_PCT}% of max HP.`, art: 'potions/health' },
   { id: 'crit', name: 'Crit Potion', effect: `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit chance for ${TUNING.CRIT_BOOST_DAYS} days.`, art: 'potions/crit' },
   { id: 'heal', name: 'Mending Potion', effect: `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing for ${TUNING.HEAL_BOOST_DAYS} days.`, art: 'potions/mending' },
-  { id: 'antidote', name: 'Antidote', effect: 'Clears Wounds, Blind, Sever, Sunder and poison.', art: 'potions/antidote' },
+  { id: 'antidote', name: 'Antidote', effect: 'Clears all negative status effects.', art: 'potions/antidote' },
   { id: 'exp', name: 'Small EXP Potion', effect: `+${pct(TUNING.EXP_BOOST_BONUS)}% EXP for ${TUNING.EXP_BOOST_DAYS} days.`, art: 'potions/exp' },
   { id: 'double-exp', name: 'Large EXP Potion', effect: `+${pct(TUNING.DOUBLE_EXP_BONUS)}% EXP for ${TUNING.DOUBLE_EXP_DAYS} days.`, art: 'potions/exp-large' },
 ];
