@@ -168,6 +168,31 @@ describe('BossPanel', () => {
     });
   });
 
+  describe('the Venom Hollow', () => {
+    async function labels(boss: Parameters<ReturnType<typeof useBossStore>['setBoss']>[0]) {
+      useBossStore().setBoss(boss);
+      const wrapper = mount(BossPanel);
+      await wrapper.find('button.tap-boss').trigger('click');
+      const tiles = [...document.body.querySelectorAll('.skill-tile')].map((t) => ({
+        label: t.querySelector('.tile-label')?.textContent?.trim(),
+        value: t.querySelector('.tile-value')?.textContent?.trim(),
+        note: t.querySelector('.tile-note')?.textContent?.trim(),
+      }));
+      wrapper.unmount();
+      return tiles;
+    }
+
+    it('a boss whose Venom has fired shows a Venom tile', async () => {
+      const boss = { ...generateBoss(23, createRng(4)), skills: [{ at: 0.75 as const, skill: 'venom' as const, spent: true as const, fired: true as const }] };
+      expect(await labels(boss)).toEqual([{ label: 'Venom', value: 'Active', note: bossSkillEffectText('venom') }]);
+    });
+
+    it("a boss under the Widow's Fang's poison shows a Poisoned tile", async () => {
+      const boss = { ...generateBoss(23, createRng(4)), fangPoison: { sinceDayKey: '2026-12-01' } };
+      expect(await labels(boss)).toEqual([{ label: 'Poisoned', value: '20%/day', note: 'Until it dies' }]);
+    });
+  });
+
   describe('the Toll mark', () => {
     const todayKey = () => dailyPeriodKey(new Date());
     function marked(over: { bell?: boolean; toll?: boolean }) {

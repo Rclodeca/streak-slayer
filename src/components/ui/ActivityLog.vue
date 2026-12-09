@@ -224,6 +224,9 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
         <template v-else-if="entry.kind === 'doom-landed'">
           <StatIcon name="doom" class="log-icon" /> Doom — took <span class="log-damage">{{ formatCompact(entry.amount) }}</span> damage
         </template>
+        <template v-else-if="entry.kind === 'poison-tick'">
+          <StatIcon name="venom" class="log-icon" /> {{ entry.who === 'boss' ? 'Poison: boss' : 'Poison' }} <span class="log-damage">−{{ formatCompact(entry.amount) }}</span> HP
+        </template>
         <template v-else-if="entry.kind === 'quest-completed'">
           <StatIcon name="quest" class="log-icon" /> Completed quest "{{ entry.description }}" —
           <template v-if="entry.itemName">found {{ entry.itemName }}</template>

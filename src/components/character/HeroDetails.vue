@@ -75,7 +75,7 @@ const listedItems = computed(() => (props.page ? (selected.value ? [selected.val
 
     <div v-if="activeEffects.length" class="effects">
       <span v-for="effect in activeEffects" :key="effect.text" class="effect" :class="effect.tone">
-        <StatIcon :name="effect.icon" />{{ effect.text }} · {{ effect.days }}d
+        <StatIcon :name="effect.icon" />{{ effect.text }}<template v-if="effect.days !== undefined"> · {{ effect.days }}d</template>
       </span>
     </div>
 

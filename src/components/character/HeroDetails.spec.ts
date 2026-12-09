@@ -3,7 +3,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { dailyPeriodKey, ITEM_CATALOG } from '../../game-engine';
+import { createRng, dailyPeriodKey, generateBoss, ITEM_CATALOG } from '../../game-engine';
+import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import HeroDetails from './HeroDetails.vue';
@@ -28,6 +29,13 @@ describe('HeroDetails', () => {
     expect(wrapper.find('.hero').exists()).toBe(false);
     expect(wrapper.find('.home-name').exists()).toBe(false);
     expect(wrapper.find('.hero-page-header .cloth').element.firstChild?.textContent).toBe('Equipment');
+  });
+
+  it('a poisoned hero shows a Poisoned chip while Venom runs', () => {
+    useBossStore().setBoss({ ...generateBoss(23, createRng(4)), skills: [{ at: 0.75, skill: 'venom', spent: true, fired: true }] });
+    useCharacterStore().character.poison = { sinceDayKey: '2026-12-01' };
+    const chips = mount(HeroDetails).findAll('.effects .effect').map((e) => e.text().replace(/\s+/g, ' '));
+    expect(chips).toEqual(['Poisoned · 10%/day']);
   });
 
   describe('the gear', () => {

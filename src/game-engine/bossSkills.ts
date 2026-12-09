@@ -260,10 +260,8 @@ function applySkill(skill: BossSkillId, boss: Boss, character: Character, curren
     }
     case 'ascend':
       return landed({ boss: doubleStats(boss, S.DOUBLED_STATS) });
-    case 'toll':
-      // Its mark is picked in signatures/toll.ts, which reads the fired slot.
-    case 'venom':
-      // Poisons on a hit (signatures/venom.ts), which reads the fired slot.
+    case 'toll': // its mark is picked in signatures/toll.ts, which reads the fired slot
+    case 'venom': // poisons on a hit (signatures/venom.ts), which reads the fired slot
       return landed();
   }
 }

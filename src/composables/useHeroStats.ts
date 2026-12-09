@@ -28,6 +28,7 @@ import {
   itemBonusPercent,
   itemFlatBonus,
   maxEquipSlots,
+  signatureHeroTiles,
   statAtLevel,
 } from '../game-engine';
 import { TUNING } from '../game-engine/constants/tuning';
@@ -198,7 +199,7 @@ export function useHeroStats() {
   }
 
   const activeEffects = computed(() => {
-    const effects: { icon: StatIconName; text: string; days: number; tone: 'boon' | 'bane' }[] = [];
+    const effects: { icon: StatIconName; text: string; days?: number; tone: 'boon' | 'bane' }[] = [];
     if (critBoost.value) effects.push({ icon: 'critBoost', text: `+${(critBoost.value.bonus * 100).toFixed(0)}% crit`, days: critBoostDaysLeft.value, tone: 'boon' });
     if (healBoost.value) effects.push({ icon: 'healBoost', text: `+${(healBoost.value.bonus * 100).toFixed(0)}% heal`, days: healBoostDaysLeft.value, tone: 'boon' });
     if (expBoost.value) effects.push({ icon: 'expBoost', text: `+${(expBoost.value.bonus * 100).toFixed(0)}% EXP`, days: expBoostDaysLeft.value, tone: 'boon' });
@@ -207,6 +208,8 @@ export function useHeroStats() {
     if (severEffect.value) effects.push({ icon: 'sever', text: effectText('Severed', 'sever'), days: severDaysLeft.value, tone: 'bane' });
     if (sunderEffect.value) effects.push({ icon: 'sunder', text: effectText('Sundered', 'sunder'), days: sunderDaysLeft.value, tone: 'bane' });
     if (doomDays.value !== undefined) effects.push({ icon: 'doom', text: effectText('Doom', 'doom', doomPct(character.value)), days: doomDays.value, tone: 'bane' });
+    // A dungeon signature's hold on the hero (Venom's poison), with no days left to count.
+    for (const tile of signatureHeroTiles(character.value, bossStore.boss)) effects.push({ icon: tile.icon, text: `${tile.label} · ${tile.value}`, tone: 'bane' });
     return effects;
   });
 
