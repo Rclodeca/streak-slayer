@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { generateBoss } from './boss';
-import { createCharacter } from './character';
-import { DUNGEON_RELIC_IDS } from './dungeons';
-import { resolveBreakpoints } from './bossSkills';
+import { generateBoss } from '../boss';
+import { createCharacter } from '../character';
+import { DUNGEON_RELIC_IDS } from '../dungeons';
+import { resolveBreakpoints } from '../bossSkills';
 import { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, tollActive } from './toll';
-import { availableRelics } from './items';
-import { createRng } from './rng';
-import { dailyPeriodKey, periodKeyFor } from './time';
-import type { Boss, Character, Habit } from './types';
+import { availableRelics } from '../items';
+import { createRng } from '../rng';
+import { dailyPeriodKey, periodKeyFor } from '../time';
+import type { Boss, Character, Habit } from '../types';
 
 const now = new Date('2026-12-07T20:00:00Z'); // a Monday, noon Pacific
 const today = dailyPeriodKey(now);

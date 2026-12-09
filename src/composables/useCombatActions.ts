@@ -45,12 +45,12 @@ import {
   addDaysToDayKey,
   dailyPeriodKey,
   deathToll,
-  clearMarksIfUnsourced,
+  dealtFactor,
   dungeonBossName,
-  ensureMark,
+  refreshSignatures,
+  takenFactor,
   enterDungeon as enterDungeonRun,
   leaveDungeon as leaveDungeonRun,
-  markFactors,
   resolveDungeonDeath,
   resolveDungeonKill,
   DEFAULT_HERO_NAME,
@@ -284,7 +284,7 @@ export function useCombatActions() {
     // healingMultiplier/activeWoundsEffect in game-engine/combat.ts.
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
     // The Toll mark of the day this blow belongs to (a recap's is yesterday's); an Overdrive use is never marked.
-    const markFactor = options.isOverdriveUse ? 1 : markFactors(characterStore.character, bossBefore, habit.id, options.markDayKey ?? currentDayKey).dealt;
+    const markFactor = options.isOverdriveUse ? 1 : dealtFactor(characterStore.character, bossBefore, habit.id, options.markDayKey ?? currentDayKey);
     const result = options.isOverdriveUse
       ? overdriveHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, currentPeriodKey, rng)
       : completeHabit(characterStore.character, habit, habitStore.habits, bossStore.boss, currentDayKey, rng, { markFactor });
@@ -436,13 +436,14 @@ export function useCombatActions() {
   }
 
   /**
-   * Keeps the Toll mark in step (see toll.ts): today's habit is picked once a
-   * fired Toll or the worn Drowned Bell marks, and the marks go once nothing
-   * does. Run after every blow, boss swap, gear change and day turn.
+   * Keeps every signature's state in step (see signatures/): Toll's mark is
+   * picked once a fired Toll or the worn Drowned Bell marks, and a signature's
+   * state goes once nothing sources it. Run after every blow, boss swap, gear
+   * change and day turn.
    */
   function refreshMark(now: Date = debugClockStore.now()): void {
     const boss = bossStore.boss;
-    const marked = clearMarksIfUnsourced(ensureMark(characterStore.character, boss, habitStore.habits, now, rng), boss);
+    const marked = refreshSignatures(characterStore.character, boss, habitStore.habits, now, rng);
     if (marked !== characterStore.character) characterStore.setCharacter(marked);
   }
 
@@ -521,7 +522,7 @@ export function useCombatActions() {
     const currentDayKey = dailyPeriodKey(debugClockStore.now());
     const hitCountDayKey = fromRecap ? addDaysToDayKey(currentDayKey, -1) : undefined;
     // Toll's 2x on the marked habit of the day this miss belongs to.
-    const markFactor = markFactors(characterStore.character, bossBefore, habit.id, markDayKey ?? hitCountDayKey ?? currentDayKey).taken;
+    const markFactor = takenFactor(characterStore.character, bossBefore, habit.id, markDayKey ?? hitCountDayKey ?? currentDayKey);
     const result = missHabit(characterStore.character, habit, bossBefore, currentDayKey, rng, hitCountDayKey, markFactor);
 
     const updatedHabit: Habit = stampPeriodKey

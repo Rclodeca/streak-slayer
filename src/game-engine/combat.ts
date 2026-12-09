@@ -222,7 +222,7 @@ export function completeHabit(
   boss: Boss,
   currentDayKey: string,
   rng: Rng,
-  options: { isOverdriveUse?: boolean; markFactor?: 1 | 2 } = {},
+  options: { isOverdriveUse?: boolean; markFactor?: number } = {},
 ): CombatResult {
   const result = resolveCompletion(character, habit, allHabits, boss, currentDayKey, rng, options);
   // The Practice Dummy falls to any check, whatever the roll or damage type (a heal too).
@@ -241,7 +241,7 @@ function resolveCompletion(
   boss: Boss,
   currentDayKey: string,
   rng: Rng,
-  options: { isOverdriveUse?: boolean; markFactor?: 1 | 2 },
+  options: { isOverdriveUse?: boolean; markFactor?: number },
 ): CombatResult {
   const isOverdriveUse = options.isOverdriveUse ?? false;
   const statField = DAMAGE_TYPE_STARTER_STAT[habit.damageType];
@@ -265,7 +265,7 @@ function resolveCompletion(
   const bonusMultiplier = isOverdriveUse ? 1 : levelRewardMultiplier(habit);
   const overdriveFactor = isOverdriveUse && !hasItemEffect(character, 'dynamo') ? TUNING.OVERDRIVE_DAMAGE_FACTOR : 1;
   const effectMultiplier = effectDamageMultiplier(character, habit, boss, currentDayKey);
-  // The Toll mark (see toll.ts): the day's marked habit hits, or heals, twice.
+  // The Toll mark (see signatures/toll.ts): the day's marked habit hits, or heals, twice.
   const markFactor = options.markFactor ?? 1;
   const amount = baseDamage * itemMultiplier * multiplier * weeklyMult * bonusMultiplier * overdriveFactor * effectMultiplier * markFactor;
   // Counts a magic use toward Spellweave's stacks for the rest of today (no-op otherwise).
@@ -428,7 +428,7 @@ function bossStrike(
   currentDayKey: string,
   rng: Rng,
   hitCountDayKey: string = currentDayKey,
-  markFactor: 1 | 2 = 1,
+  markFactor = 1,
 ): BossStrike {
   const attackType: 'physical' | 'magic' = rng() < (boss.physicalShare ?? 0.5) ? 'physical' : 'magic';
   const attack = attackType === 'physical' ? boss.physicalAttack : boss.magicAttack;
@@ -487,7 +487,7 @@ function bossStrike(
  * Resolves missing a habit: resets its streak and hits the character with a
  * boss attack (see `bossStrike`) — a missed weekly hits exactly as hard as
  * a missed daily of the same difficulty. `markFactor` is Toll's 2x on the
- * day's marked habit (see markFactors in toll.ts).
+ * day's marked habit (see dealtFactor and takenFactor in signatures).
  */
 export function missHabit(
   character: Character,
@@ -496,7 +496,7 @@ export function missHabit(
   currentDayKey: string,
   rng: Rng,
   hitCountDayKey?: string,
-  markFactor: 1 | 2 = 1,
+  markFactor = 1,
 ): BossStrike & { updatedHabit: Habit } {
   const strike = bossStrike(character, boss, habit.difficulty, currentDayKey, rng, hitCountDayKey, markFactor);
   return { ...strike, updatedHabit: resetHabitStreak(habit) };

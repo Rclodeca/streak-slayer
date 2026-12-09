@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { bossSkillEffectText, formatCompact, formatDayKey, prestigeMark } from '../../game-engine';
+import { bossSkillEffectText, formatCompact, formatDayKey, isSignatureSkill, prestigeMark, signatureById } from '../../game-engine';
 import type { BossSkillId } from '../../game-engine';
 import { useActivityLogStore } from '../../store/activityLogStore';
 import { rankNumeral } from '../habits/habitDisplay';
@@ -205,9 +205,9 @@ const RESISTED: Partial<Record<BossSkillId, { name: string; icon: StatIconName }
           <StatIcon name="sunder" class="log-icon" /> Sundered · 2 days
           <span class="log-effect">{{ bossSkillEffectText('sunder') }}</span>
         </template>
-        <template v-else-if="entry.kind === 'boss-skill' && entry.skill === 'toll'">
-          <StatIcon name="toll" class="log-icon" /> Toll
-          <span class="log-effect">{{ bossSkillEffectText('toll') }}</span>
+        <template v-else-if="entry.kind === 'boss-skill' && isSignatureSkill(entry.skill)">
+          <StatIcon :name="signatureById(entry.skill).icon" class="log-icon" /> {{ signatureById(entry.skill).name }}
+          <span class="log-effect">{{ signatureById(entry.skill).line }}</span>
         </template>
         <template v-else-if="entry.kind === 'boss-skill' && entry.skill === 'doom'">
           <StatIcon name="doom" class="log-icon" /> Doom · 3 days

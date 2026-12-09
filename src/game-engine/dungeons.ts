@@ -17,7 +17,8 @@ import { hasItemEffect, recordRelicEarned } from './items';
 import type { ItemDef } from './items';
 import { pickRandom } from './rng';
 import type { Rng } from './rng';
-import { clearMarksIfUnsourced } from './toll';
+import { clearSignatures } from './signatures';
+import type { SignatureId } from './signatures';
 import type { Boss, BossSkillId, BossSkillSlot, Character, DungeonId } from './types';
 
 const D = TUNING.DUNGEONS;
@@ -33,7 +34,7 @@ export interface DungeonDef {
   tint: string;
   // In order, I to VI; `sprite` is a path under public/sprites/, no extension.
   bosses: readonly { name: string; sprite: string }[];
-  signature: 'toll';
+  signature: SignatureId;
   set: readonly BossSkillId[];
   relicId: string;
   // The boss whose first kill drops a guaranteed epic (0-based: boss V).
@@ -184,11 +185,11 @@ function returnedBoss(character: Character, run: NonNullable<Character['dungeonR
   return rescaleBoss(run.waiting, power, bossNumber(run.waiting) + run.slot, anchorFor(character, power));
 }
 
-/** The hero out of the dungeon, with marks dropped once nothing marks any more. */
+/** The hero out of the dungeon, with signature state dropped once nothing sources it any more. */
 function outOfRun(character: Character, boss: Boss): Character {
   const out = { ...character };
   delete out.dungeonRun;
-  return clearMarksIfUnsourced(out, boss);
+  return clearSignatures(out, boss);
 }
 
 /**
@@ -244,7 +245,7 @@ export function resolveDungeonKill(
     // Echoing Scythe's carry, as on the road (see resolveBossDefeatIfDead).
     const carried = hasItemEffect(hero, 'echoing-blade') ? Math.min(boss.overkill ?? 0, generated.health - 1) : 0;
     next = carried > 0 ? spendPassedBreakpoints({ ...generated, health: generated.health - carried }) : generated;
-    hero = clearMarksIfUnsourced({ ...hero, dungeonRun: { ...run, slot: slot + 1 } }, next);
+    hero = clearSignatures({ ...hero, dungeonRun: { ...run, slot: slot + 1 } }, next);
   }
   return { ...result, character: hero, boss: next, itemsDropped, goldReward, account: paid, cleared, bonusItems, ...(skinId && { skinId }) };
 }

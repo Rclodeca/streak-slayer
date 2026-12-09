@@ -2,8 +2,8 @@
 import { computed } from 'vue';
 import { useBossSkillCard } from '../../composables/useBossSkillCard';
 import { useModalPriority } from '../../composables/useModalPriority';
-import { bossSkillEffectText, formatCompact } from '../../game-engine';
-import type { BossSkillId, FiredBossSkill } from '../../game-engine';
+import { bossSkillEffectText, formatCompact, isSignatureSkill, signatureById } from '../../game-engine';
+import type { BossSkillId, FiredBossSkill, SignatureId } from '../../game-engine';
 import { TUNING } from '../../game-engine/constants/tuning';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
@@ -14,7 +14,8 @@ const { bossSkillVisible } = useModalPriority();
 
 const S = TUNING.BOSS_SKILLS;
 
-const SKILL: Record<BossSkillId, { name: string; icon: StatIconName }> = {
+// A signature (Toll, ...) is named, drawn and worded by the registry, not here.
+const SKILL: Record<Exclude<BossSkillId, SignatureId>, { name: string; icon: StatIconName }> = {
   wounds: { name: 'Wounds', icon: 'wounds' },
   bloodlust: { name: 'Bloodlust', icon: 'bloodlust' },
   reflect: { name: 'Reflect', icon: 'reflect' },
@@ -29,7 +30,6 @@ const SKILL: Record<BossSkillId, { name: string; icon: StatIconName }> = {
   ravage: { name: 'Ravage', icon: 'bossHit' },
   empower: { name: 'Empower', icon: 'empower' },
   ascend: { name: 'Ascend', icon: 'ascend' },
-  toll: { name: 'Toll', icon: 'toll' },
 };
 
 interface Card {
@@ -43,8 +43,10 @@ interface Card {
 // A failed skill stays unnamed, as in the log.
 function cardFor(fired: FiredBossSkill): Card {
   if (fired.outcome === 'failed') return { name: 'Failed', icon: 'skillFailed' };
-  const { name, icon } = SKILL[fired.skill];
+  const { name, icon } = isSignatureSkill(fired.skill) ? signatureById(fired.skill) : SKILL[fired.skill];
   if (fired.outcome === 'resisted') return { name, icon, line: 'Resisted' };
+  // Runs until the boss falls; the day's details are in the boss's.
+  if (isSignatureSkill(fired.skill)) return { name, icon, line: signatureById(fired.skill).line };
   const days = `${S.DURATION_DAYS} days`;
   switch (fired.skill) {
     case 'rend':
@@ -58,9 +60,6 @@ function cardFor(fired: FiredBossSkill): Card {
       return { name, icon, line: `${bossSkillEffectText('doom', fired.pct)} · ${S.DOOM_DELAY_DAYS} days` };
     case 'undying':
       return { name, icon, line: `${bossSkillEffectText('undying')} · today` };
-    case 'toll':
-      // Runs until the boss falls; the day's marked skill is in the boss's details.
-      return { name, icon, line: bossSkillEffectText('toll') };
     case 'empower':
     case 'ascend':
       return { name, icon, line: bossSkillEffectText(fired.skill, undefined, fired.stat) };
