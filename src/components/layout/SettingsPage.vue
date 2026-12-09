@@ -1,17 +1,26 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ChevronLeft, Download, Upload } from 'lucide-vue-next';
+import { ChevronLeft, Download, Focus, PanelRight, Upload } from 'lucide-vue-next';
+import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { exportSaveFile } from '../../composables/useSaveFileTransfer';
 import { useToast } from '../../composables/useToast';
+import { useFocusModeStore } from '../../store/focusModeStore';
+import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { applySaveFile, readSaveFile } from '../../store/saveFile';
 import type { SaveFile, SaveFileSummary } from '../../store/saveFile';
 import Modal from '../ui/Modal.vue';
 
-// The menu's Settings page (docs/mockups/account-prototype.html): the save's
-// export and import. Export hands the file to the share sheet; import reads a
-// picked file and asks before replacing the run, then reloads so every store
-// rehydrates from it.
+// The menu's Settings page (docs/mockups/menu-order.html): the display switches,
+// then the save's export and import. Focus mode slims the stage; Show game log
+// (wider screens only, since a phone opens the log from the menu) puts the log in
+// the side column. Flipping one keeps the page open. Export hands the file to the
+// share sheet; import reads a picked file and asks before replacing the run, then
+// reloads so every store rehydrates from it.
 const emit = defineEmits<{ back: [] }>();
+
+const focusMode = useFocusModeStore();
+const logVisible = useLogVisibleStore();
+const isPhone = usePhoneLayout();
 
 const toast = useToast();
 
@@ -65,6 +74,19 @@ function replaceRun() {
       <button type="button" class="page-back" aria-label="Back" @click="emit('back')"><ChevronLeft :size="22" /></button>
       <h2 class="title">Settings</h2>
       <span />
+    </div>
+    <h3 class="group">Display</h3>
+    <div class="settings">
+      <button type="button" class="setting" role="switch" :aria-checked="focusMode.on" @click="focusMode.setOn(!focusMode.on)">
+        <span class="sock"><Focus :size="20" /></span>
+        <span><span class="t">Focus mode</span><span class="d">A slim stage, more room for your lists</span></span>
+        <span class="switch" :class="{ on: focusMode.on }" />
+      </button>
+      <button v-if="!isPhone" type="button" class="setting" role="switch" :aria-checked="logVisible.on" @click="logVisible.setOn(!logVisible.on)">
+        <span class="sock"><PanelRight :size="20" /></span>
+        <span><span class="t">Show game log</span><span class="d">The game log in the side column</span></span>
+        <span class="switch" :class="{ on: logVisible.on }" />
+      </button>
     </div>
     <h3 class="group">Save</h3>
     <div class="settings">
@@ -140,6 +162,10 @@ function replaceRun() {
   color: #d2bb85;
 }
 
+.settings + .group {
+  margin-top: 10px;
+}
+
 .settings {
   display: flex;
   flex-direction: column;
@@ -193,6 +219,40 @@ function replaceRun() {
 
 .file-input {
   display: none;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin-left: auto;
+  background: #0a0c12;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 #08080e,
+    inset -2px -2px 0 #2c2c47;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  background: #686877;
+  clip-path: var(--px2, none);
+  transition: left 0.15s;
+}
+
+.switch.on {
+  background: #233a64;
+}
+
+.switch.on::after {
+  left: 24px;
+  background: #dfe0f0;
 }
 
 .import-who {

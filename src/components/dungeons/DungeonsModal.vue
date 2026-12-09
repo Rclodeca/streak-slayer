@@ -4,6 +4,7 @@ import { Check, ChevronLeft, Gem, KeyRound, Lock } from 'lucide-vue-next';
 import { DUNGEON_GEMS, DUNGEONS, dungeonBought, dungeonKeys, ITEM_CATALOG } from '../../game-engine';
 import type { DungeonDef, DungeonId } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useToast } from '../../composables/useToast';
@@ -29,6 +30,8 @@ const accountStore = useAccountStore();
 const bossStore = useBossStore();
 const { enterDungeon } = useCombatActions();
 const toast = useToast();
+// A tall sheet on a phone, a centred window on wider screens (as the Challenges).
+const isPhone = usePhoneLayout();
 
 const picked = ref<DungeonDef | null>(null);
 const keys = computed(() => dungeonKeys(accountStore.account));
@@ -109,7 +112,7 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
 </script>
 
 <template>
-  <Modal :model-value="modelValue && !picked" title="Dungeons" sheet tall @update:model-value="(open) => !open && close()">
+  <Modal :model-value="modelValue && !picked" title="Dungeons" :sheet="isPhone" tall max-width="460px" @update:model-value="(open) => !open && close()">
     <template #header-actions>
       <span class="dungeon-keys" :class="{ empty: !keys }" :aria-label="`${keys} keys`"><KeyRound :size="14" aria-hidden="true" />{{ keys }}</span>
     </template>

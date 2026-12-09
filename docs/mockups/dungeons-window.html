@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dungeons window</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@500;800&display=swap" />
+<style>
+/* Dungeons on wider screens (12-09): today's bottom sheet against a centred window,
+   the way the Challenges already open there. Real screenshots from the dev server at
+   1280 x 860; the centred one is the same Modal with sheet/tall taken off, 460px wide. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.4 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1400px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 28px; max-width: 720px; font-size: 15px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+figure { margin: 0; }
+figure h2 { margin: 0 0 4px; text-align: center; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure p { margin: 0 0 10px; text-align: center; font-size: 14px; color: #8f8ca8; min-height: 2.8em; }
+.pick { color: #d2bb85; font-weight: 800; }
+img { display: block; width: 100%; height: auto; outline: 1px solid #23233a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Dungeons on wider screens</h1>
+  <p class="lede">On a phone nothing changes: Dungeons stays a tall sheet you drag down. This is only for wider screens, where dragging a sheet down isn't natural with a mouse.</p>
+  <div class="row">
+    <figure>
+      <h2>Now</h2>
+      <p>A bottom sheet across the whole screen, with a grab bar. The three cards stretch to 2,000+ px wide and half the sheet is empty.</p>
+      <img src="dungeons-window/now-sheet.png" alt="Dungeons as a full-width bottom sheet" />
+    </figure>
+    <figure>
+      <h2><span class="pick">Centred window</span></h2>
+      <p>The same list in a 460px window over the dimmed stage. The × or a click outside closes it; picking a dungeon still opens its full-screen page.</p>
+      <img src="dungeons-window/centred.png" alt="Dungeons as a centred window" />
+    </figure>
+    <figure>
+      <h2>Challenges today</h2>
+      <p>For comparison: how the Challenges already open on wider screens. Same width and frame.</p>
+      <img src="dungeons-window/challenges-now.png" alt="Challenges as a centred window" />
+    </figure>
+  </div>
+</div>
+</body>
+</html>

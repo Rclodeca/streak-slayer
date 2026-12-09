@@ -290,7 +290,7 @@ describe('AppShell', () => {
 
     it('opens the log in a popup from the menu', async () => {
       const wrapper = shallowMount(AppShell, { global: { renderStubDefaultSlot: true } });
-      const logPopup = () => wrapper.findAllComponents(Modal).find((modal) => modal.props('title') === 'Log')!;
+      const logPopup = () => wrapper.findAllComponents(Modal).find((modal) => modal.props('title') === 'Game log')!;
       expect(logPopup().props('modelValue')).toBe(false);
       wrapper.findComponent(AppMenu).vm.$emit('log');
       await wrapper.vm.$nextTick();

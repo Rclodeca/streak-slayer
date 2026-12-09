@@ -39,6 +39,7 @@ describe('DungeonSheet', () => {
   afterEach(() => {
     useTitleCard().clear();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('the sheet shows the ledger, live rewards counting gold, and Leave the dungeon', async () => {
@@ -52,7 +53,15 @@ describe('DungeonSheet', () => {
     expect(text('.dungeon-leave')).toBe('Leave the dungeon');
   });
 
-  it('the sheet is only as tall as what it holds, up to the tall height so it never scrolls, with Leave pinned at its foot', async () => {
+  it('is a centred window on wider screens', async () => {
+    mount(DungeonSheet, { props: { modelValue: true } });
+    await nextTick();
+    expect(document.body.querySelector('.modal-content')?.classList.contains('sheet')).toBe(false);
+    expect(text('.modal-footer .dungeon-leave')).toBe('Leave the dungeon');
+  });
+
+  it('on a phone the sheet is only as tall as what it holds, up to the tall height so it never scrolls, with Leave pinned at its foot', async () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
     mount(DungeonSheet, { props: { modelValue: true } });
     await nextTick();
     expect(document.body.querySelector('.modal-content')?.classList.contains('fit')).toBe(true);

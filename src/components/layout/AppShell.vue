@@ -225,7 +225,7 @@ watch(
       </div>
       <TabBar v-if="isPhone" />
     </div>
-    <Modal v-model="showLog" title="Log" sheet>
+    <Modal v-model="showLog" title="Game log" sheet>
       <ActivityLog bare />
     </Modal>
     <TrialsModal v-model="showTrials" />

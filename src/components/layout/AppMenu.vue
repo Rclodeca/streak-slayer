@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, Castle, ChevronRight, Focus, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
+import { BookOpen, Castle, ChevronRight, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
 import { prestigeMark, prestigeRank } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -11,28 +11,25 @@ import { useUndoCheck } from '../../composables/useUndoCheck';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
-import { useFocusModeStore } from '../../store/focusModeStore';
 import { useHighScoreStore } from '../../store/highScoreStore';
-import { useLogVisibleStore } from '../../store/logVisibleStore';
 import AccountPage from './AccountPage.vue';
 import { accountLevel, tierStyle } from './accountSummary';
 import HeroInRoom from './HeroInRoom.vue';
 import SettingsPage from './SettingsPage.vue';
 
-// The menu (docs/mockups/account-prototype.html): the hamburger opens a drawer
-// from the right, over a shade that takes any tap outside it and closes it (so
-// what was under it does nothing). On top, the account row, dyed by prestige,
-// opens the Account page; then Undo, the log, the Gem shop (where gems and packs
-// will be bought; until it's built it opens the Challenges), Challenges, the
-// Dungeons (not while the Practice Dummy stands), How to play, Focus
-// mode and Settings, which opens the save's export and import. On a phone, Log
-// opens the log in a popup; wider screens keep it in the side column, and Show
-// log turns it on or off there. The two switches (Focus mode, Show log) keep the
-// drawer open, so the change can be seen and flipped back; anything else, the
-// X, the shade or Escape closes it. Challenges and Dungeons are also buttons on
-// the stage where there's room; where the stage has no Challenges button (Focus
-// mode on a phone, and wider screens) the hamburger wears their badge
-// (trialsBadge), so the count never shows twice.
+// The menu (docs/mockups/account-prototype.html, rows per menu-order.html): the
+// hamburger opens a drawer from the right, over a shade that takes any tap outside
+// it and closes it (so what was under it does nothing). On top, the account row,
+// dyed by prestige, opens the Account page. Then three groups: what to do
+// (Challenges, the Dungeons unless the Practice Dummy stands, and the Gem shop,
+// where gems and packs will be bought; until it's built it opens the Challenges),
+// today (the Game log, a popup on a phone only, since wider screens keep it in the
+// side column; Undo check), and help and setup (How to play, Settings: the display
+// switches and the save's export and import). Any row, the X, the shade or Escape
+// closes it. Challenges and Dungeons are also buttons on the stage where there's
+// room; where the stage has no Challenges button (Focus mode on a phone, and wider
+// screens) the hamburger wears their badge (trialsBadge), so the count never shows
+// twice.
 // The drawer is teleported to <body>: the button rides inside the pinned stage,
 // whose layer would cut it off.
 defineProps<{ trialsBadge?: boolean }>();
@@ -40,8 +37,6 @@ const emit = defineEmits<{ 'how-to-play': []; log: []; trials: []; 'gem-shop': [
 
 const { claimCount, newTrial } = useTrialsBadge();
 
-const focusMode = useFocusModeStore();
-const logVisible = useLogVisibleStore();
 const isPhone = usePhoneLayout();
 const accountStore = useAccountStore();
 const bossStore = useBossStore();
@@ -128,22 +123,20 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
             <ChevronRight class="end" :size="20" />
           </button>
           <div class="items">
-            <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo</button>
-            <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Log</button>
-            <button type="button" class="menu-item" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
             <button type="button" class="menu-item" @click="ask('trials')">
               <span class="sock"><Gift :size="18" /></span>Challenges
               <span v-if="claimCount" class="count">{{ claimCount }}</span>
               <span v-else-if="newTrial" class="count pip" aria-label="New" />
             </button>
             <button v-if="!bossStore.boss.dummy" type="button" class="menu-item" @click="ask('dungeons')"><span class="sock"><Castle :size="18" /></span>Dungeons</button>
+            <button type="button" class="menu-item" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
+          </div>
+          <div class="items">
+            <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Game log</button>
+            <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo check</button>
+          </div>
+          <div class="items">
             <button type="button" class="menu-item" @click="ask('how-to-play')"><span class="sock"><BookOpen :size="18" /></span>How to play</button>
-            <button type="button" class="menu-item" role="switch" :aria-checked="focusMode.on" @click="focusMode.setOn(!focusMode.on)">
-              <span class="sock"><Focus :size="18" /></span>Focus mode<span class="switch" :class="{ on: focusMode.on }" />
-            </button>
-            <button v-if="!isPhone" type="button" class="menu-item" role="switch" :aria-checked="logVisible.on" @click="logVisible.setOn(!logVisible.on)">
-              <span class="sock"><ScrollText :size="18" /></span>Show log<span class="switch" :class="{ on: logVisible.on }" />
-            </button>
             <button type="button" class="menu-item" @click="page = 'settings'">
               <span class="sock"><Settings :size="18" /></span>Settings<ChevronRight class="end" :size="18" />
             </button>
@@ -368,6 +361,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
   gap: 6px;
 }
 
+/* The three groups part with a little air, no labels. */
+.items + .items {
+  margin-top: 6px;
+}
+
 .menu-item {
   display: flex;
   align-items: center;
@@ -425,39 +423,5 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
   width: 10px;
   height: 10px;
   padding: 0;
-}
-
-.switch {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 24px;
-  margin-left: auto;
-  background: #0a0c12;
-  clip-path: var(--px2, none);
-  box-shadow:
-    inset 2px 2px 0 #08080e,
-    inset -2px -2px 0 #2c2c47;
-}
-
-.switch::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 16px;
-  height: 16px;
-  background: #686877;
-  clip-path: var(--px2, none);
-  transition: left 0.15s;
-}
-
-.switch.on {
-  background: #233a64;
-}
-
-.switch.on::after {
-  left: 24px;
-  background: #dfe0f0;
 }
 </style>

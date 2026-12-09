@@ -3,7 +3,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDungeonKeys, bossGold, createRng, dungeonKeys, generateBoss } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
@@ -23,6 +23,17 @@ describe('DungeonsModal', () => {
     characterStore.setCharacter({ ...characterStore.character, heroPending: false, level: 22 });
     useBossStore().setBoss(generateBoss(23, createRng(5)));
     useAccountStore().addGems(250 - useAccountStore().account.gems);
+  });
+
+  it('is a tall sheet on a phone and a centred window on wider screens', async () => {
+    await open();
+    expect(document.body.querySelector('.modal-content')?.classList.contains('sheet')).toBe(false);
+    document.body.innerHTML = '';
+    vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
+    mount(DungeonsModal, { props: { modelValue: true } });
+    await nextTick();
+    expect(document.body.querySelector('.modal-content')?.classList.contains('tall')).toBe(true);
+    vi.unstubAllGlobals();
   });
 
   async function open(progress?: { bought?: true; beaten?: number[]; cleared?: true }) {

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { LogOut } from 'lucide-vue-next';
 import { dungeonDef } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useTitleCard } from '../../composables/useTitleCard';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -18,6 +19,8 @@ defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
 const characterStore = useCharacterStore();
+// A sheet on a phone, a centred window on wider screens.
+const isPhone = usePhoneLayout();
 const accountStore = useAccountStore();
 const { leaveDungeon } = useCombatActions();
 const titleCard = useTitleCard();
@@ -42,7 +45,7 @@ function leave() {
 </script>
 
 <template>
-  <Modal v-if="run && def" :model-value="modelValue" :title="def.name" sheet fit tall @update:model-value="(open) => !open && close()">
+  <Modal v-if="run && def" :model-value="modelValue" :title="def.name" :sheet="isPhone" fit tall max-width="460px" @update:model-value="(open) => !open && close()">
     <div class="dungeon-sheet">
       <p class="sheet-count">{{ run.slot + 1 }}/{{ def.bosses.length }}</p>
       <DungeonLedger :def="def" ctx="sheet" :current="run.slot" :start="run.start" :first-beaten="beatenBefore" :skin-owned="skinOwned" />
