@@ -3,8 +3,8 @@ import { generateBoss } from '../boss';
 import { createCharacter } from '../character';
 import { createRng } from '../rng';
 import { effectiveStat } from '../stats';
-import type { Boss, Character } from '../types';
-import { afterHeroHit, clearSignatures, refreshSignatures, settleSignatures, signatureHeroTiles } from './index';
+import type { Boss, Breakpoint, Character } from '../types';
+import { afterHeroHit, clearSignatures, refreshSignatures, settleSignatures, signatureBossTiles, signatureHeroTiles } from './index';
 import { heroPoisoned } from './venom';
 
 const road = (): Boss => generateBoss(30, createRng(1));
@@ -99,5 +99,75 @@ describe('Venom: clearing', () => {
     expect(heroPoisoned(poisoned)).toBe(true);
     expect(signatureHeroTiles(poisoned, venomBoss())).toMatchObject([{ icon: 'venom', label: 'Poisoned', value: '10%/day', note: 'A perfect day cures it.' }]);
     expect(signatureHeroTiles(hero(), venomBoss())).toEqual([]);
+  });
+});
+
+describe("Widow's Fang: poisoning the boss", () => {
+  const fanged = (over: Partial<Character> = {}) => hero({ ownedItemIds: ['widows-fang'], equippedItemIds: ['widows-fang'], ...over });
+  const full = (over: Partial<Boss> = {}): Boss => ({ ...road(), health: road().maxHealth, ...over });
+  const fang = (boss: Boss) => 0.2 * boss.maxHealth;
+
+  it('a perfect day with the Fang worn poisons the boss and ticks that same night', () => {
+    const boss = full();
+    const out = settle(fanged(), boss, '2026-12-02', true);
+    expect(out.boss.fangPoison).toEqual({ sinceDayKey: '2026-12-02' });
+    expect(out.boss.health).toBeCloseTo(boss.maxHealth - fang(boss));
+    expect(out.events).toEqual([{ kind: 'poison-tick', who: 'boss', amount: expect.closeTo(fang(boss)) }]);
+  });
+
+  it('no Fang, no poison; a missed day, no poison', () => {
+    const boss = full();
+    expect(settle(hero(), boss, '2026-12-02', true).boss).toBe(boss);
+    expect(settle(fanged(), boss, '2026-12-02', false).boss).toBe(boss);
+  });
+
+  it('once poisoned it keeps ticking with the Fang off and on imperfect days', () => {
+    const boss = full({ fangPoison: { sinceDayKey: '2026-12-01' } });
+    const out = settle(hero(), boss, '2026-12-02', false);
+    expect(out.boss.health).toBeCloseTo(boss.maxHealth - fang(boss));
+    expect(out.boss.fangPoison).toEqual({ sinceDayKey: '2026-12-01' });
+  });
+
+  it("never below 1 HP, and Undying's floor holds", () => {
+    const low = full({ fangPoison: { sinceDayKey: '2026-12-01' }, health: 10 });
+    const out = settle(hero(), low, '2026-12-02');
+    expect(out.boss.health).toBe(1);
+    expect(out.events).toEqual([{ kind: 'poison-tick', who: 'boss', amount: 9 }]);
+
+    // Undying holds the boss at its floor on the day it's active (the new day, as the tick lands on login).
+    const held = full({ fangPoison: { sinceDayKey: '2026-12-01' }, health: road().maxHealth * 0.15, undyingDayKey: '2026-12-03' });
+    expect(settle(hero(), held, '2026-12-02').boss.health).toBeGreaterThanOrEqual(held.maxHealth * 0.1);
+  });
+
+  it('a tick that crosses a line fires that skill, on the new day', () => {
+    const boss = full({ fangPoison: { sinceDayKey: '2026-12-01' }, health: road().maxHealth * 0.8, skills: [{ at: 0.75, skill: 'blind' }] });
+    const out = settle(hero(), boss, '2026-12-02');
+    expect(out.fired).toMatchObject({ skill: 'blind', outcome: 'landed' });
+    expect(out.boss.skills).toEqual([{ at: 0.75, skill: 'blind', spent: true, fired: true }]);
+    expect(out.character.statusEffects?.[0]).toMatchObject({ type: 'blind', appliedDayKey: '2026-12-03' });
+  });
+
+  it('a tick crossing two lines fires only the highest, and spends both', () => {
+    const boss = full({
+      fangPoison: { sinceDayKey: '2026-12-01' },
+      health: road().maxHealth * 0.8,
+      skills: [{ at: 0.75, skill: 'blind' }, { at: 0.65 as Breakpoint, skill: 'sunder' }],
+    });
+    const out = settle(hero(), boss, '2026-12-02');
+    expect(out.fired?.skill).toBe('blind');
+    expect(out.boss.skills).toEqual([
+      { at: 0.75, skill: 'blind', spent: true, fired: true },
+      { at: 0.65, skill: 'sunder', spent: true },
+    ]);
+  });
+
+  it('a new boss starts clean', () => {
+    expect(generateBoss(31, createRng(2)).fangPoison).toBeUndefined();
+  });
+
+  it("the boss shows a Poisoned tile while the Fang's poison runs", () => {
+    const boss = full({ fangPoison: { sinceDayKey: '2026-12-01' } });
+    expect(signatureBossTiles(hero(), boss, [], '2026-12-02')).toMatchObject([{ icon: 'venom', label: 'Poisoned', value: '20%/day', note: 'Until it dies' }]);
+    expect(signatureBossTiles(hero(), full(), [], '2026-12-02')).toEqual([]);
   });
 });

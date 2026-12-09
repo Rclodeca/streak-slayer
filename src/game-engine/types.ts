@@ -413,6 +413,8 @@ export interface Boss {
   // habit, a missed quest, a landed Rend/Ravage/Doom) — not by Reflect. A new
   // boss starts without it. The Untouched challenge reads it.
   hurtPlayer?: true;
+  // The Widow's Fang's poison (see signatures/venom.ts): the day a perfect day set it. It ticks until the boss dies or is replaced, even with the Fang off.
+  fangPoison?: { sinceDayKey: string };
   // Damage past 0 health on the killing blow (Echoing Scythe carries it over).
   overkill?: number;
   // Hidden skills waiting at HP breakpoints, rolled once at generation from
