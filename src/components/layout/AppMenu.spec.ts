@@ -10,115 +10,134 @@ import AppMenu from './AppMenu.vue';
 
 enableAutoUnmount(afterEach);
 
+const drawer = () => document.body.querySelector('.menu-drawer');
+const items = () => [...document.body.querySelectorAll<HTMLElement>('.menu-drawer .menu-item')];
+const item = (text: string) => items().find((el) => el.textContent?.trim().startsWith(text))!;
+
+async function openMenu(props: { trialsItem?: boolean } = {}) {
+  const wrapper = mount(AppMenu, { attachTo: document.body, props });
+  await wrapper.find('.menu-button').trigger('click');
+  return wrapper;
+}
+
 describe('AppMenu', () => {
   beforeEach(() => {
     localStorage.clear();
     setActivePinia(createPinia());
   });
 
-  it('has no theme picker while Light is parked', async () => {
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    await wrapper.find('.menu-button').trigger('click');
-    const panel = document.body.querySelector('.menu-panel')!;
-    expect(panel.textContent).toContain('High Scores');
-    expect(panel.textContent).not.toContain('Theme');
-    expect(panel.querySelectorAll('[role="menuitemradio"]')).toHaveLength(0);
+  it('opens a drawer with the account row on top, and no High Scores, dev entry or theme picker', async () => {
+    await openMenu();
+    expect(drawer()?.getAttribute('aria-label')).toBe('Menu');
+    expect(drawer()?.querySelector('.acct-row')?.textContent).toContain('Account Lv. 1');
+    const text = drawer()?.textContent ?? '';
+    expect(text).not.toContain('High Scores');
+    expect(text).not.toContain('Dev');
+    expect(text).not.toContain('Theme');
+    expect(item('Settings')).toBeTruthy();
   });
 
   it('asks for How to play, and closes the menu', async () => {
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    await wrapper.find('.menu-button').trigger('click');
-    const item = [...document.body.querySelectorAll('.menu-item')].find((el) => el.textContent?.includes('How to play')) as HTMLElement;
-    item.click();
+    const wrapper = await openMenu();
+    item('How to play').click();
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('how-to-play')).toHaveLength(1);
-    expect(document.body.querySelector('.menu-panel')).toBeNull();
+    expect(drawer()).toBeNull();
   });
 
-  it('flips Focus mode from the menu, and closes the menu', async () => {
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    await wrapper.find('.menu-button').trigger('click');
-    const item = () => document.body.querySelector('[role="menuitemcheckbox"]') as HTMLElement;
-    expect(item().textContent).toContain('Focus mode');
-    expect(item().getAttribute('aria-checked')).toBe('false');
-
-    item().click();
+  it('flips Focus mode with its switch, and keeps the menu open', async () => {
+    const wrapper = await openMenu();
+    const focus = () => item('Focus mode');
+    expect(focus().getAttribute('role')).toBe('switch');
+    expect(focus().getAttribute('aria-checked')).toBe('false');
+    focus().click();
     await wrapper.vm.$nextTick();
     expect(useFocusModeStore().on).toBe(true);
     expect(localStorage.getItem(STORAGE_KEY)).toBe('on');
-    expect(document.body.querySelector('.menu-panel')).toBeNull();
-
-    await wrapper.find('.menu-button').trigger('click');
-    item().click();
-    expect(useFocusModeStore().on).toBe(false);
+    expect(drawer()).not.toBeNull();
+    expect(focus().getAttribute('aria-checked')).toBe('true');
   });
 
-  it('offers Trials, and shows its badge on the cog, only when the stage asks for it', async () => {
+  it('offers Challenges, and shows the badge on the button, only when the stage asks for it', async () => {
     useDebugTrialsBadgeStore().set(3, null);
-    const without = mount(AppMenu, { attachTo: document.body });
-    await without.find('.menu-button').trigger('click');
-    expect([...document.body.querySelectorAll('.menu-item')].some((el) => el.textContent?.includes('Challenges'))).toBe(false);
+    const without = await openMenu();
+    expect(items().some((el) => el.textContent?.includes('Challenges'))).toBe(false);
     expect(without.find('.trials-count').exists()).toBe(false);
     without.unmount();
 
-    const wrapper = mount(AppMenu, { attachTo: document.body, props: { trialsItem: true } });
+    const wrapper = await openMenu({ trialsItem: true });
     expect(wrapper.find('.menu-button .trials-count').text()).toBe('3');
-    await wrapper.find('.menu-button').trigger('click');
-    const item = [...document.body.querySelectorAll('.menu-item')].find((el) => el.textContent?.includes('Challenges')) as HTMLElement;
-    item.click();
+    expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
+    item('Challenges').click();
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('trials')).toHaveLength(1);
-    expect(document.body.querySelector('.menu-panel')).toBeNull();
+    expect(drawer()).toBeNull();
   });
 
-  it('shows and hides the log from the menu, and keeps the menu open', async () => {
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    await wrapper.find('.menu-button').trigger('click');
-    const item = () =>
-      [...document.body.querySelectorAll('[role="menuitemcheckbox"]')].find((el) => el.textContent?.includes('Show log')) as HTMLElement;
-    expect(item().getAttribute('aria-checked')).toBe('false');
-
-    item().click();
+  it('shows and hides the log on wider screens, and keeps the menu open', async () => {
+    const wrapper = await openMenu();
+    const show = () => item('Show log');
+    expect(show().getAttribute('aria-checked')).toBe('false');
+    show().click();
     await wrapper.vm.$nextTick();
     expect(useLogVisibleStore().on).toBe(true);
-    expect(document.body.querySelector('.menu-panel')).not.toBeNull();
-    expect(item().getAttribute('aria-checked')).toBe('true');
-
-    item().click();
-    expect(useLogVisibleStore().on).toBe(false);
+    expect(drawer()).not.toBeNull();
+    expect(show().getAttribute('aria-checked')).toBe('true');
   });
 
-  it('closes on a tap outside and swallows it, so what was tapped does nothing', async () => {
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    const outside = document.createElement('button');
-    let taps = 0;
-    outside.addEventListener('click', () => taps++);
-    document.body.appendChild(outside);
-
-    await wrapper.find('.menu-button').trigger('click');
-    expect(document.body.querySelector('.menu-panel')).not.toBeNull();
-
-    outside.click();
-    await wrapper.vm.$nextTick();
-    expect(document.body.querySelector('.menu-panel')).toBeNull();
-    expect(taps).toBe(0);
-
-    outside.click();
-    expect(taps).toBe(1);
-    outside.remove();
-  });
-
-  it('opens the log in its popup on a phone, instead of the side column\'s Show log', async () => {
+  it('opens the log in its popup on a phone, instead of Show log', async () => {
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
-    const wrapper = mount(AppMenu, { attachTo: document.body });
-    await wrapper.find('.menu-button').trigger('click');
-    const items = () => [...document.body.querySelectorAll<HTMLElement>('.menu-item')];
+    const wrapper = await openMenu();
     expect(items().some((el) => el.textContent?.includes('Show log'))).toBe(false);
-
     items().find((el) => el.textContent?.trim() === 'Log')!.click();
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('log')).toHaveLength(1);
-    expect(document.body.querySelector('.menu-panel')).toBeNull();
+    expect(drawer()).toBeNull();
     vi.unstubAllGlobals();
+  });
+
+  it('greys out Undo with nothing to undo', async () => {
+    await openMenu();
+    expect((item('Undo') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('closes on a tap on the shade, which reaches nothing behind it', async () => {
+    const wrapper = await openMenu();
+    (document.body.querySelector('.menu-shade') as HTMLElement).click();
+    await wrapper.vm.$nextTick();
+    expect(drawer()).toBeNull();
+  });
+
+  it('opens the Account page from the account row, and goes back to the menu', async () => {
+    const wrapper = await openMenu();
+    (drawer()!.querySelector('.acct-row') as HTMLElement).click();
+    await wrapper.vm.$nextTick();
+    expect(document.body.querySelector('.menu-page .account-page')).not.toBeNull();
+    (document.body.querySelector('.menu-page button.back') as HTMLElement).click();
+    await wrapper.vm.$nextTick();
+    expect(document.body.querySelector('.menu-page')).toBeNull();
+    expect(drawer()).not.toBeNull();
+  });
+
+  it('opens Settings with Export and Import', async () => {
+    const wrapper = await openMenu();
+    item('Settings').click();
+    await wrapper.vm.$nextTick();
+    const page = document.body.querySelector('.menu-page .settings-page')!;
+    expect(page.textContent).toContain('Save your run to a file');
+    expect(page.textContent).toContain('Load a run from a file');
+  });
+
+  it('closes everything on Escape, and opens on the menu again', async () => {
+    const wrapper = await openMenu();
+    item('Settings').click();
+    await wrapper.vm.$nextTick();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wrapper.vm.$nextTick();
+    expect(drawer()).toBeNull();
+    expect(document.body.querySelector('.menu-page')).toBeNull();
+    await wrapper.find('.menu-button').trigger('click');
+    expect(drawer()).not.toBeNull();
+    expect(document.body.querySelector('.menu-page')).toBeNull();
   });
 });

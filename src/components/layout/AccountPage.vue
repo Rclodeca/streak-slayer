@@ -39,7 +39,7 @@ const heroes = computed(() => pastHeroes(highScoreStore.topRuns));
 const CLASS_NAME: Record<HeroClass, string> = { warrior: 'Warrior', cleric: 'Mage', ranger: 'Ranger' };
 const PEDESTAL_NUMERALS = ['0', 'I', 'II', 'III', 'IV'];
 // The last hero to stand is picked to start.
-const pickedIndex = ref(heroes.value.findLastIndex((hero) => hero !== null));
+const pickedIndex = ref(heroes.value.reduce((last, hero, index) => (hero ? index : last), -1));
 const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 </script>
 

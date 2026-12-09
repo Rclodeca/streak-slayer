@@ -1,248 +1,154 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, Check, Download, Focus, Gift, ScrollText, Settings, SlidersHorizontal, Trophy, Undo2, Upload } from 'lucide-vue-next';
+import { BookOpen, ChevronRight, Focus, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
+import { prestigeMark, prestigeRank } from '../../game-engine';
+import { useHeroStats } from '../../composables/useHeroStats';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
-import { exportSaveFile } from '../../composables/useSaveFileTransfer';
+import { useSkins } from '../../composables/useSkins';
 import { useToast } from '../../composables/useToast';
 import { useTrialsBadge } from '../../composables/useTrialsBadge';
 import { useUndoCheck } from '../../composables/useUndoCheck';
+import { useAccountStore } from '../../store/accountStore';
+import { useCharacterStore } from '../../store/characterStore';
 import { useFocusModeStore } from '../../store/focusModeStore';
+import { useHighScoreStore } from '../../store/highScoreStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
-import { applySaveFile, readSaveFile } from '../../store/saveFile';
-import type { SaveFile, SaveFileSummary } from '../../store/saveFile';
-import { THEME_CHOICES, useThemeStore } from '../../store/themeStore';
-import type { ThemePreference } from '../../store/themeStore';
-import Modal from '../ui/Modal.vue';
-import DevRankProgressModal from './DevRankProgressModal.vue';
+import AccountPage from './AccountPage.vue';
+import { accountLevel, tierStyle } from './accountSummary';
+import HeroInRoom from './HeroInRoom.vue';
+import SettingsPage from './SettingsPage.vue';
 
-// Top-right menu: Undo, the log, High Scores, How to play, Focus mode, save export/import,
-// and the theme picker (it hides itself if there is only one theme). On a
-// phone, Log opens the log in a popup; wider screens keep it in the side
-// column, and Show log turns it on or off there. Picking a
-// theme, or flipping Show log, keeps the menu open so the change can
-// be seen and flipped back; anything else (Focus mode too, which reshapes the
-// stage behind it), a tap outside (which does nothing else), or Escape closes it.
-// Where the stage has no Trials button (Focus mode on a phone, and wider
-// screens) it asks for a Trials item here (trialsItem), and the cog wears the
-// Trials badge.
-// The panel is teleported to <body> and placed under the button: the button
-// rides inside the pinned stage, and on a phone the panel was being cut off
-// where the stage's layer ends, so it lives above the whole page instead.
+// The menu (docs/mockups/account-prototype.html): the hamburger opens a drawer
+// from the right, over a shade that takes any tap outside it and closes it (so
+// what was under it does nothing). On top, the account row, dyed by prestige,
+// opens the Account page; then Undo, the log, Challenges, How to play, Focus
+// mode and Settings, which opens the save's export and import. On a phone, Log
+// opens the log in a popup; wider screens keep it in the side column, and Show
+// log turns it on or off there. The two switches (Focus mode, Show log) keep the
+// drawer open, so the change can be seen and flipped back; anything else, the
+// X, the shade or Escape closes it. Where the stage has no Trials button (Focus
+// mode on a phone, and wider screens) it asks for a Challenges row here
+// (trialsItem), and the hamburger wears the Trials badge.
+// The drawer is teleported to <body>: the button rides inside the pinned stage,
+// whose layer would cut it off.
 defineProps<{ trialsItem?: boolean }>();
-const emit = defineEmits<{ 'high-scores': []; 'how-to-play': []; log: []; trials: [] }>();
+const emit = defineEmits<{ 'how-to-play': []; log: []; trials: [] }>();
 
 const { claimCount, newTrial } = useTrialsBadge();
 
-const themeStore = useThemeStore();
 const focusMode = useFocusModeStore();
 const logVisible = useLogVisibleStore();
 const isPhone = usePhoneLayout();
-const open = ref(false);
-const root = ref<HTMLElement | null>(null);
-const panel = ref<HTMLElement | null>(null);
-const panelPos = ref({ top: '0px', right: '0px' });
+const accountStore = useAccountStore();
+const characterStore = useCharacterStore();
+const highScoreStore = useHighScoreStore();
+const { heroName } = useHeroStats();
+const skins = useSkins();
 
-// Under the button, flush with its right edge.
-function placePanel() {
-  const rect = root.value?.getBoundingClientRect();
-  if (!rect) return;
-  panelPos.value = { top: `${rect.bottom + 6}px`, right: `${document.documentElement.clientWidth - rect.right}px` };
-}
+const open = ref(false);
+// The page opened over the drawer, if any; the menu always opens on the drawer.
+const page = ref<null | 'account' | 'settings'>(null);
+
+const rank = computed(() => prestigeRank(accountStore.account));
+const mark = computed(() => prestigeMark(rank.value));
+const level = computed(() => accountLevel(highScoreStore.topRuns, characterStore.character.level));
 
 function toggle() {
-  if (!open.value) placePanel();
+  page.value = null;
   open.value = !open.value;
+}
+
+function close() {
+  open.value = false;
+  page.value = null;
 }
 
 // Greyed out when there's nothing to undo (see useUndoCheck for when that is).
 const { canUndo, undo } = useUndoCheck();
+const toast = useToast();
 
 // The foot card says it was taken back (docs/mockups/spend-feedback-2.html, 4).
 function undoCheck() {
-  open.value = false;
+  close();
   const name = undo();
   if (name) toast.show({ icon: 'reflect', title: name, text: 'Check undone', tone: 'var(--icon-steel)' });
 }
 
-function openLog() {
-  open.value = false;
-  emit('log');
-}
-
-function openTrials() {
-  open.value = false;
-  emit('trials');
-}
-
-function toggleFocus() {
-  open.value = false;
-  focusMode.setOn(!focusMode.on);
-}
-
-function openHighScores() {
-  open.value = false;
-  emit('high-scores');
-}
-
-function openHowToPlay() {
-  open.value = false;
-  emit('how-to-play');
-}
-
-// Temporary dev entry: sets a skill's rank progress (DevRankProgressModal).
-const devRankOpen = ref(false);
-function openDevRank() {
-  open.value = false;
-  devRankOpen.value = true;
-}
-
-function pickTheme(preference: ThemePreference) {
-  themeStore.setTheme(preference);
-}
-
-// Export/import: export hands the file to the share sheet; import reads a
-// picked file and asks before replacing the run, then reloads so every store
-// rehydrates from it.
-const toast = useToast();
-
-function showToast(title: string, bad = false) {
-  toast.show({ icon: 'save', title, tone: bad ? 'var(--damage-color)' : 'var(--brass-solid)' });
-}
-
-async function exportSave() {
-  open.value = false;
-  if (await exportSaveFile()) showToast('Save exported');
-}
-
-const fileInput = ref<HTMLInputElement | null>(null);
-const pending = ref<{ file: SaveFile; summary: SaveFileSummary } | null>(null);
-
-function pickImport() {
-  open.value = false;
-  if (!fileInput.value) return;
-  fileInput.value.value = ''; // so picking the same file again still fires change
-  fileInput.value.click();
-}
-
-async function onFilePicked() {
-  const picked = fileInput.value?.files?.[0];
-  if (!picked) return;
-  const result = readSaveFile(await picked.text());
-  if (result) pending.value = result;
-  else showToast('Not a save file', true);
-}
-
-const pendingWho = computed(() => {
-  const summary = pending.value?.summary;
-  if (!summary) return '';
-  const rest = `at Boss ${summary.bossIndex}`;
-  return summary.heroName ? `${summary.heroName}, level ${summary.level}, ${rest}` : `Level ${summary.level}, ${rest}`;
-});
-
-const pendingDate = computed(() => {
-  const exportedAt = pending.value?.summary.exportedAt;
-  return exportedAt ? new Date(exportedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
-});
-
-function replaceRun() {
-  if (!pending.value) return;
-  applySaveFile(pending.value.file);
-  window.location.reload();
-}
-
-// While the menu is open a tap anywhere else only closes it: it is swallowed
-// in the capture phase, before whatever was tapped (a fighter, a habit) sees it.
-function closeOnOutsideTap(event: Event) {
-  if (!open.value) return;
-  const target = event.target as Node;
-  if (root.value?.contains(target) || panel.value?.contains(target)) return;
-  event.stopPropagation();
-  if (event.type === 'click') {
-    event.preventDefault();
-    open.value = false;
-  }
+function ask(event: 'how-to-play' | 'log' | 'trials') {
+  close();
+  if (event === 'how-to-play') emit('how-to-play');
+  else if (event === 'log') emit('log');
+  else emit('trials');
 }
 
 function closeOnEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape') open.value = false;
+  if (event.key === 'Escape') close();
 }
 
-onMounted(() => {
-  document.addEventListener('click', closeOnOutsideTap, true);
-  document.addEventListener('pointerdown', closeOnOutsideTap, true);
-  document.addEventListener('keydown', closeOnEscape);
-  window.addEventListener('resize', placePanel);
-  window.addEventListener('scroll', placePanel, { passive: true });
-});
-onBeforeUnmount(() => {
-  document.removeEventListener('click', closeOnOutsideTap, true);
-  document.removeEventListener('pointerdown', closeOnOutsideTap, true);
-  document.removeEventListener('keydown', closeOnEscape);
-  window.removeEventListener('resize', placePanel);
-  window.removeEventListener('scroll', placePanel);
-});
+onMounted(() => document.addEventListener('keydown', closeOnEscape));
+onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
 </script>
 
 <template>
-  <div ref="root" class="app-menu">
-    <button type="button" class="menu-button" aria-label="Menu" aria-haspopup="menu" :aria-expanded="open" @click="toggle">
-      <Settings class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-      <Settings :size="22" />
+  <div class="app-menu">
+    <button type="button" class="menu-button" aria-label="Menu" aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
+      <Menu class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+      <Menu :size="22" />
       <template v-if="trialsItem">
         <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
         <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
       </template>
     </button>
     <Teleport to="body">
-      <div v-if="open" ref="panel" class="menu-panel" role="menu" :style="panelPos">
-        <button type="button" class="menu-item" role="menuitem" :disabled="!canUndo()" @click="undoCheck"><Undo2 :size="15" />Undo</button>
-        <button v-if="isPhone" type="button" class="menu-item" role="menuitem" @click="openLog"><ScrollText :size="15" />Log</button>
-        <button v-if="trialsItem" type="button" class="menu-item" role="menuitem" @click="openTrials"><Gift :size="15" />Challenges</button>
-        <button type="button" class="menu-item" role="menuitem" @click="openHighScores"><Trophy :size="15" />High Scores</button>
-        <button type="button" class="menu-item" role="menuitem" @click="openHowToPlay"><BookOpen :size="15" />How to play</button>
-        <!-- The phone stage only: the desktop banner has no slim strip to switch to. -->
-        <button type="button" class="menu-item focus-item" role="menuitemcheckbox" :aria-checked="focusMode.on" @click="toggleFocus">
-          <Focus :size="15" />Focus mode<Check :size="15" class="tick focus-tick" :class="{ on: focusMode.on }" />
-        </button>
-        <button v-if="!isPhone" type="button" class="menu-item" role="menuitemcheckbox" :aria-checked="logVisible.on" @click="logVisible.setOn(!logVisible.on)">
-          <ScrollText :size="15" />Show log<Check :size="15" class="tick focus-tick" :class="{ on: logVisible.on }" />
-        </button>
-        <div class="menu-divider" role="separator" />
-        <span class="menu-label">Save</span>
-        <button type="button" class="menu-item" role="menuitem" @click="exportSave"><Upload :size="15" />Export</button>
-        <button type="button" class="menu-item" role="menuitem" @click="pickImport"><Download :size="15" />Import</button>
-        <button type="button" class="menu-item" role="menuitem" @click="openDevRank"><SlidersHorizontal :size="15" />Dev: rank progress</button>
-        <!-- Hidden if there's only one theme to pick. -->
-        <template v-if="THEME_CHOICES.length > 1">
-          <div class="menu-divider" role="separator" />
-          <span class="menu-label">Theme</span>
-          <button
-            v-for="option in THEME_CHOICES"
-            :key="option.id"
-            type="button"
-            class="menu-item"
-            role="menuitemradio"
-            :aria-checked="themeStore.preference === option.id"
-            @click="pickTheme(option.id)"
-          >
-            <Check :size="15" class="tick" :class="{ on: themeStore.preference === option.id }" />{{ option.label }}
+      <Transition name="menu-shade">
+        <div v-if="open" class="menu-shade" @click="close" />
+      </Transition>
+      <Transition name="menu-slide">
+        <div v-if="open" class="menu-drawer" role="dialog" aria-label="Menu">
+          <div class="drawer-top">
+            <h2 class="title">Menu</h2>
+            <button type="button" class="close" aria-label="Close" @click="close"><X :size="20" /></button>
+          </div>
+          <button type="button" class="acct-row" :style="tierStyle(rank)" @click="page = 'account'">
+            <HeroInRoom size="row" :hero-art="skins.heroArt.value" :room-art="skins.homeArt.value" />
+            <span class="who">
+              <span class="line1">
+                <span class="name">{{ heroName }}</span>
+                <span v-if="mark" class="ptag"><span class="pnum">{{ mark.numeral }}</span>{{ mark.title }}</span>
+              </span>
+              <span class="lvl">Account Lv. {{ level }}</span>
+            </span>
+            <ChevronRight class="end" :size="20" />
           </button>
-        </template>
-      </div>
+          <div class="items">
+            <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo</button>
+            <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Log</button>
+            <button v-if="trialsItem" type="button" class="menu-item" @click="ask('trials')">
+              <span class="sock"><Gift :size="18" /></span>Challenges
+              <span v-if="claimCount" class="count">{{ claimCount }}</span>
+              <span v-else-if="newTrial" class="count pip" aria-label="New" />
+            </button>
+            <button type="button" class="menu-item" @click="ask('how-to-play')"><span class="sock"><BookOpen :size="18" /></span>How to play</button>
+            <button type="button" class="menu-item" role="switch" :aria-checked="focusMode.on" @click="focusMode.setOn(!focusMode.on)">
+              <span class="sock"><Focus :size="18" /></span>Focus mode<span class="switch" :class="{ on: focusMode.on }" />
+            </button>
+            <button v-if="!isPhone" type="button" class="menu-item" role="switch" :aria-checked="logVisible.on" @click="logVisible.setOn(!logVisible.on)">
+              <span class="sock"><ScrollText :size="18" /></span>Show log<span class="switch" :class="{ on: logVisible.on }" />
+            </button>
+            <button type="button" class="menu-item" @click="page = 'settings'">
+              <span class="sock"><Settings :size="18" /></span>Settings<ChevronRight class="end" :size="18" />
+            </button>
+          </div>
+        </div>
+      </Transition>
+      <Transition name="menu-slide">
+        <div v-if="open && page" class="menu-page">
+          <AccountPage v-if="page === 'account'" @back="page = null" />
+          <SettingsPage v-else @back="page = null" />
+        </div>
+      </Transition>
     </Teleport>
-    <input ref="fileInput" type="file" class="file-input" tabindex="-1" aria-hidden="true" @change="onFilePicked" />
   </div>
-
-  <DevRankProgressModal v-model="devRankOpen" />
-
-  <Modal :model-value="pending !== null" title="Replace run?" max-width="380px" @update:model-value="pending = null">
-    <p class="import-who">{{ pendingWho }}</p>
-    <p class="import-note">Exported {{ pendingDate }}. Your current run and high scores are replaced.</p>
-    <div class="import-actions">
-      <button type="button" class="cancel-button" @click="pending = null">Cancel</button>
-      <button type="button" class="ok-button" @click="replaceRun">Replace</button>
-    </div>
-  </Modal>
 </template>
 
 <style scoped>
@@ -257,104 +163,292 @@ onBeforeUnmount(() => {
   padding: 0.35em 0.55em;
 }
 
-/* Placed by AppMenu (top and right inline), over the page. */
-.menu-panel {
+/* Night in every theme, like the stage it opens over: fixed Midnight values.
+   Under the popups (Modal, 1000), so the import's Replace run? shows over it. */
+.menu-shade {
   position: fixed;
-  z-index: 50;
-  min-width: 190px;
-  padding: 0.35rem;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  inset: 0;
+  z-index: 900;
+  background: rgba(4, 4, 10, 0.66);
+}
+
+.menu-drawer,
+.menu-page {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: #d3d4e4;
+  font-family: var(--sans);
+  text-align: left;
+}
+
+.menu-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(304px, calc(100vw - 44px));
+  padding: calc(44px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 15px;
+  background: #232337;
+  box-shadow:
+    inset 3px 0 0 #373857,
+    -6px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Account and Settings slide in over the drawer: the whole screen on a phone,
+   a wider panel at the right elsewhere. */
+.menu-page {
+  z-index: 902;
+  width: min(100%, 420px);
+  padding: calc(44px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  background: #11121b;
+  box-shadow: -6px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 820px) {
+  .menu-page {
+    width: 100%;
+  }
+}
+
+.menu-drawer::-webkit-scrollbar,
+.menu-page::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-slide-enter-active,
+.menu-slide-leave-active {
+  transition: transform 0.28s ease;
+}
+
+.menu-slide-enter-from,
+.menu-slide-leave-to {
+  transform: translateX(105%);
+}
+
+.menu-shade-enter-active,
+.menu-shade-leave-active {
+  transition: opacity 0.28s;
+}
+
+.menu-shade-enter-from,
+.menu-shade-leave-to {
+  opacity: 0;
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 6px;
+}
+
+.title {
+  margin: 0;
+  font: 700 13px var(--heading);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #d2bb85;
+}
+
+.close,
+.menu-item {
+  border: 0;
+  color: #f4f4fa;
+  background: #2d2c50;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 #4d4c7e,
+    inset -2px -3px 0 #191a28;
+}
+
+.close {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #dfe0f0;
+}
+
+/* The account row: the hero in their home base on a strip of the banner's dye. */
+.acct-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 82px;
+  margin-bottom: 6px;
+  padding: 2px 10px 2px 2px;
+  border: 0;
+  text-align: left;
+  color: inherit;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, #1c1c30), #1c1c30 80%);
+  clip-path: var(--px3, none);
+  box-shadow:
+    inset 3px 3px 0 color-mix(in srgb, var(--c) 45%, #1c1c30),
+    inset -3px -4px 0 #12121e;
+}
+
+.who {
+  min-width: 0;
+}
+
+.line1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.name {
+  font: 700 19px/1.1 var(--serif);
+  color: #f4f4fa;
+}
+
+.ptag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.pnum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 4px;
+  color: #fff;
+  background: #0a0c12;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 var(--c),
+    inset -2px -2px 0 var(--d);
+  font: 700 11px var(--heading);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 6px var(--c);
+}
+
+.lvl {
+  display: block;
+  margin-top: 4px;
+  font: 700 13px var(--sans);
+  color: #d8b46a;
+  white-space: nowrap;
+}
+
+.end {
+  flex: none;
+  margin-left: auto;
+  color: #8384a0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 12px;
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  color: var(--text-h);
-  font-size: 0.85rem;
-  font-weight: 500;
+  min-height: 52px;
+  padding: 0 12px 0 8px;
+  font: 700 16px var(--sans);
   text-align: left;
 }
 
-.menu-item:hover:not(:disabled) {
-  background: var(--accent-bg);
-}
-
 .menu-item:disabled {
-  opacity: 0.4;
   cursor: default;
+  color: #686877;
+  background: #24233d;
+  box-shadow:
+    inset 2px 2px 0 #34345a,
+    inset -2px -3px 0 #191a28;
 }
 
-.menu-divider {
-  height: 1px;
-  margin: 0.35rem 0.25rem;
-  background: var(--border);
-}
-
-.menu-label {
-  display: block;
-  padding: 0.3rem 0.65rem 0.2rem;
-  color: var(--text);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.tick {
-  opacity: 0;
-}
-
-/* Pushed to the row's right end. */
-.focus-tick {
-  margin-left: auto;
-}
-
-.tick.on {
-  opacity: 1;
-  color: var(--accent-solid);
-}
-
-.file-input {
-  display: none;
-}
-
-.import-who {
-  margin: 0 0 0.4rem;
-  color: var(--text-h);
-  font-weight: 600;
-  text-align: center;
-}
-
-.import-note {
-  margin: 0;
-  color: var(--text);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.import-actions {
+.sock {
+  flex: none;
+  width: 36px;
+  height: 36px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  margin-top: 1.1rem;
+  place-items: center;
+  color: #dfe0f0;
+  background: #0a0c12;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 #3a3a62,
+    inset -2px -2px 0 #2a2a44;
 }
 
-.import-actions button {
-  min-height: 44px;
+.menu-item:disabled .sock {
+  color: #686877;
 }
 
-.import-actions .ok-button {
-  background: color-mix(in srgb, var(--damage-color) 18%, transparent);
-  border-color: color-mix(in srgb, var(--damage-color) 50%, transparent);
-  color: var(--text-h);
-  font-weight: 600;
+/* What waits to be claimed, on the coin. */
+.count {
+  min-width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  color: #1a1408;
+  background: #f0c64e;
+  clip-path: var(--px2, none);
+  font: 700 13px var(--sans);
+}
+
+.count.pip {
+  min-width: 10px;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin-left: auto;
+  background: #0a0c12;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 #08080e,
+    inset -2px -2px 0 #2c2c47;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  background: #686877;
+  clip-path: var(--px2, none);
+  transition: left 0.15s;
+}
+
+.switch.on {
+  background: #233a64;
+}
+
+.switch.on::after {
+  left: 24px;
+  background: #dfe0f0;
 }
 </style>

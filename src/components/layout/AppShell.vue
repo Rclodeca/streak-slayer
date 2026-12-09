@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { ArrowLeft, Castle, Gem, Gift } from 'lucide-vue-next';
-import { bossNumber, dungeonDef } from '../../game-engine';
+import { Castle, Gem, Gift } from 'lucide-vue-next';
+import { dungeonDef } from '../../game-engine';
 import type { DungeonId } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
 import TabBar from './TabBar.vue';
@@ -23,7 +23,6 @@ import ShopSection from '../shop/ShopSection.vue';
 import MenuCorner from './MenuCorner.vue';
 import StagePurse from './StagePurse.vue';
 import HabitList from '../habits/HabitList.vue';
-import HighScorePage from '../highscores/HighScorePage.vue';
 import HowToPlayModal from './HowToPlayModal.vue';
 import QuestSection from '../quests/QuestSection.vue';
 import TrialsModal from '../quests/TrialsModal.vue';
@@ -54,7 +53,6 @@ import LookBoughtReveal from '../shop/LookBoughtReveal.vue';
 import GainPopup from '../ui/GainPopup.vue';
 import GameToast from '../ui/GameToast.vue';
 import BossSkillPopup from '../boss/BossSkillPopup.vue';
-import { useCelebration } from '../../composables/useCelebration';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useStageFocused } from '../../composables/useStageFocused';
 import { useBossStore } from '../../store/bossStore';
@@ -75,25 +73,15 @@ const stageFocused = useStageFocused();
 const isDev = import.meta.env.DEV;
 const devTools = useDevToolsStore();
 
-// Follows the fight stage, which keeps a slain boss up until the next arrives.
-const { displayedBoss } = useCelebration();
-const bossIndex = computed(() => bossNumber(displayedBoss.value ?? bossStore.boss));
 
 // An unnamed hero (first launch) or one waiting on a pick (after a prestige)
 // gets the full-screen NewHeroScreen instead of the whole shell. The popups live
 // inside the shell, so anything queued meanwhile simply waits until it's done.
 const needsName = computed(() => characterStore.character.name === undefined || characterStore.character.heroPending === true);
 
-// No router in this app — swaps the main content for HighScorePage in place
-// rather than navigating. It's opened from AppMenu and closed with the Back
-// button. The popup overlays below stay mounted regardless (they're
-// independently gated Teleports, see useModalPriority), so a queued
-// death/item/quest popup isn't hidden by this toggle.
-// With the fight showing there's no top bar: the menu rides in the stage's
-// top-right corner (FightStage's slot, so it stays with the pinned stage) and
-// the boss's number joins its name (BossPanel). High Scores keeps the bar,
-// with its Back button.
-const showHighScores = ref(false);
+// There's no top bar: the menu rides in the stage's top-right corner
+// (FightStage's slot, so it stays with the pinned stage) and the boss's number
+// joins its name (BossPanel).
 const showHowToPlay = ref(false);
 
 // Phones show one list at a time, picked in the bottom bar (TabBar), each
@@ -156,14 +144,7 @@ watch(
 
 <template>
   <NewHeroScreen v-if="needsName" />
-  <div v-else class="app-shell" :class="{ 'fight-view': !showHighScores }">
-    <div v-if="showHighScores" class="progress-bar">
-      <span>Boss #{{ bossIndex }}</span>
-      <div class="top-actions">
-        <button type="button" class="nav-button" @click="showHighScores = false"><ArrowLeft :size="14" />Back</button>
-        <AppMenu @high-scores="showHighScores = true" @how-to-play="showHowToPlay = true" />
-      </div>
-    </div>
+  <div v-else class="app-shell fight-view">
     <!-- A fall inside a dungeon gets the dungeon's own screen in the death screen's place. -->
     <DungeonFall v-if="inDungeon" />
     <DeathScreen v-else />
@@ -185,69 +166,66 @@ watch(
     <TalentUnlockPopup />
     <HowToPlayModal v-model="showHowToPlay" />
 
-    <HighScorePage v-if="showHighScores" />
-    <template v-else>
-      <button v-if="isDev" type="button" class="dev-toggle" :aria-pressed="devTools.on" @click="devTools.toggle()">Dev</button>
-      <SkipDayButton v-if="isDev && devTools.on" />
-      <AddGoldButton v-if="isDev && devTools.on" />
-      <AddGemsButton v-if="isDev && devTools.on" />
-      <PrestigeButton v-if="isDev && devTools.on" />
-      <DropItemButton v-if="isDev && devTools.on" />
-      <SkipToLastBossButton v-if="isDev && devTools.on" />
-      <ResetDungeonsButton v-if="isDev && devTools.on" />
-      <AddKeyButton v-if="isDev && devTools.on" />
-      <PopupPreview v-if="isDev && devTools.on" />
-      <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
-        <component :is="topBar">
-          <AppMenu :trials-item="trialsInMenu" @high-scores="showHighScores = true" @how-to-play="showHowToPlay = true" @log="showLog = true" @trials="showTrials = true" />
-          <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Challenges" @click="showTrials = true">
-            <Gift class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-            <Gift :size="22" />
-            <span v-if="claimCount" class="trials-count" aria-label="Ready to claim"><span>{{ claimCount }}</span></span>
-            <span v-else-if="newTrial" class="trials-pip" role="img" aria-label="New" />
-          </button>
-          <button v-if="cornerRoom" type="button" class="stage-trials stage-gems" aria-label="Gems" @click="showTrials = true">
-            <Gem class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-            <Gem :size="22" />
-          </button>
-          <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" :class="{ lit: inDungeon }" aria-label="Dungeons" @click="openCastle">
-            <Castle class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-            <Castle :size="22" />
-          </button>
-        </component>
-        <StagePurse v-if="isPhone && cornerRoom && tabStore.tab !== 'hero'" @get-gems="showTrials = true" />
-        <div ref="scrollBody" class="scroll-body" :class="{ 'talents-view': isPhone && tabStore.tab === 'talents', 'hero-view': isPhone && tabStore.tab === 'hero' }">
-          <main class="main">
-            <div class="tab-panel" :class="{ current: tabStore.tab === 'skills' }"><HabitList /></div>
-            <div class="tab-panel" :class="{ current: tabStore.tab === 'quests' }"><QuestSection /></div>
-            <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'shop' }"><ShopSection /></div>
-            <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'talents' }"><TalentSection /></div>
-            <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'hero' }"><HeroDetails page /></div>
-          </main>
-          <aside class="side">
-            <ProgressSummary class="progress" />
-            <TalentSection v-if="!isPhone" />
-            <ShopSection v-if="!isPhone" />
-            <ActivityLog v-if="logVisible.on" />
-            <div class="log-end" aria-hidden="true">
-              <span class="log-end-rule" />
-              <span class="log-end-gem small" />
-              <span class="log-end-gem" />
-              <span class="log-end-gem small" />
-              <span class="log-end-rule flip" />
-            </div>
-          </aside>
-        </div>
-        <TabBar v-if="isPhone" />
+    <button v-if="isDev" type="button" class="dev-toggle" :aria-pressed="devTools.on" @click="devTools.toggle()">Dev</button>
+    <SkipDayButton v-if="isDev && devTools.on" />
+    <AddGoldButton v-if="isDev && devTools.on" />
+    <AddGemsButton v-if="isDev && devTools.on" />
+    <PrestigeButton v-if="isDev && devTools.on" />
+    <DropItemButton v-if="isDev && devTools.on" />
+    <SkipToLastBossButton v-if="isDev && devTools.on" />
+    <ResetDungeonsButton v-if="isDev && devTools.on" />
+    <AddKeyButton v-if="isDev && devTools.on" />
+    <PopupPreview v-if="isDev && devTools.on" />
+    <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
+      <component :is="topBar">
+        <AppMenu :trials-item="trialsInMenu" @how-to-play="showHowToPlay = true" @log="showLog = true" @trials="showTrials = true" />
+        <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Challenges" @click="showTrials = true">
+          <Gift class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+          <Gift :size="22" />
+          <span v-if="claimCount" class="trials-count" aria-label="Ready to claim"><span>{{ claimCount }}</span></span>
+          <span v-else-if="newTrial" class="trials-pip" role="img" aria-label="New" />
+        </button>
+        <button v-if="cornerRoom" type="button" class="stage-trials stage-gems" aria-label="Gems" @click="showTrials = true">
+          <Gem class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+          <Gem :size="22" />
+        </button>
+        <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" :class="{ lit: inDungeon }" aria-label="Dungeons" @click="openCastle">
+          <Castle class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+          <Castle :size="22" />
+        </button>
+      </component>
+      <StagePurse v-if="isPhone && cornerRoom && tabStore.tab !== 'hero'" @get-gems="showTrials = true" />
+      <div ref="scrollBody" class="scroll-body" :class="{ 'talents-view': isPhone && tabStore.tab === 'talents', 'hero-view': isPhone && tabStore.tab === 'hero' }">
+        <main class="main">
+          <div class="tab-panel" :class="{ current: tabStore.tab === 'skills' }"><HabitList /></div>
+          <div class="tab-panel" :class="{ current: tabStore.tab === 'quests' }"><QuestSection /></div>
+          <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'shop' }"><ShopSection /></div>
+          <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'talents' }"><TalentSection /></div>
+          <div v-if="isPhone" class="tab-panel" :class="{ current: tabStore.tab === 'hero' }"><HeroDetails page /></div>
+        </main>
+        <aside class="side">
+          <ProgressSummary class="progress" />
+          <TalentSection v-if="!isPhone" />
+          <ShopSection v-if="!isPhone" />
+          <ActivityLog v-if="logVisible.on" />
+          <div class="log-end" aria-hidden="true">
+            <span class="log-end-rule" />
+            <span class="log-end-gem small" />
+            <span class="log-end-gem" />
+            <span class="log-end-gem small" />
+            <span class="log-end-rule flip" />
+          </div>
+        </aside>
       </div>
-      <Modal v-model="showLog" title="Log" sheet>
-        <ActivityLog bare />
-      </Modal>
-      <TrialsModal v-model="showTrials" />
-      <DungeonsModal v-model="showDungeons" @entered="enteredDungeon" />
-      <DungeonSheet v-model="showDungeonSheet" />
-      <TitleCardFade />
-    </template>
+      <TabBar v-if="isPhone" />
+    </div>
+    <Modal v-model="showLog" title="Log" sheet>
+      <ActivityLog bare />
+    </Modal>
+    <TrialsModal v-model="showTrials" />
+    <DungeonsModal v-model="showDungeons" @entered="enteredDungeon" />
+    <DungeonSheet v-model="showDungeonSheet" />
+    <TitleCardFade />
   </div>
 </template>
 
@@ -298,33 +276,6 @@ watch(
   flex-direction: column;
   gap: 1.5rem;
   text-align: left;
-}
-
-.progress-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-h);
-}
-
-.top-actions {
-  display: flex;
-  margin-left: auto;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.nav-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3em 0.7em;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .layout {

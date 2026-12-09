@@ -624,31 +624,6 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     }
   }
 
-  .menu-panel {
-    @include pixel-panel;
-  }
-
-  .menu-item {
-    @include plain-label;
-  }
-
-  // Row and menu highlights only with a real pointer, so a tapped row
-  // doesn't stay lit on a phone.
-  @media (hover: hover) {
-    .menu-item:hover:not(:disabled) {
-      background: linear-gradient(90deg, tone(moon-tint, 0.12), transparent);
-      box-shadow: inset 1px 0 0 var(--accent-solid);
-    }
-  }
-
-  .menu-label {
-    @include engraved($caps-xs, 0.24em);
-  }
-
-  .menu-divider {
-    background: $line;
-  }
-
   // ---------- The fight stage: the boss's own place ----------
   // (docs/mockups/pixel-boss-stages.html.) FightStage's backdrop is the boss's
   // scene, pixel art on a canvas (StageScene); this night shows until it paints.
