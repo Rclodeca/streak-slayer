@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, watch } from 'vue';
+import { GAIN_DELAY_MS } from '../../composables/useCountUp';
 import { characterGold, expToNextLevel } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -8,8 +9,8 @@ import StatIcon from './StatIcon.vue';
 // One plate above the tab bar for what a check, a kill or a claim just paid out
 // (banners-review.html): EXP, then gold, then gems, each its icon and number.
 // Gains that land close together (a kill pays EXP and gold at once) wait 400ms
-// and show as one. A loss (spending, a death's toll, a prestige reset) adds nothing.
-const FLUSH_MS = 400;
+// (GAIN_DELAY_MS, which the purse's count waits out too) and show as one.
+// A loss (spending, a death's toll, a prestige reset) adds nothing.
 const SHOW_MS = 3000;
 
 const characterStore = useCharacterStore();
@@ -57,7 +58,7 @@ watch(snapshot, (now) => {
   pending.exp += expGained(last, now);
   last = { ...now };
   clearTimeout(flushTimer);
-  flushTimer = setTimeout(flush, FLUSH_MS);
+  flushTimer = setTimeout(flush, GAIN_DELAY_MS);
 });
 
 onScopeDispose(() => {

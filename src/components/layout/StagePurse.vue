@@ -5,13 +5,14 @@ import { characterGold, talentPointsOf, talentsOpen } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useTabStore } from '../../store/tabStore';
+import CountNum from '../ui/CountNum.vue';
 import StatIcon from '../ui/StatIcon.vue';
 
 // The phone's purse (docs/mockups/app-ui-pass.html, hanging purse): gold and gems on
 // one small plate hung from the screen's top-left edge, on every phone tab but the
 // Hero tab (its name plate carries them) and the Focus strip. The + after the gems is
 // the way to get more: it asks AppShell to open the Challenges. A gain shows in the
-// gain popup over the tab bar, not here. On the Talents tab, once it is open, the
+// gain popup over the tab bar, and the numbers here count up with it (CountNum). On the Talents tab, once it is open, the
 // runes to spend take the +'s place, past its hairline, faintly aglow while there is
 // one (docs/mockups/talent-runes-right.html, J). While a popup that sells something
 // is open (Modal's `purse`), the plate sits lit above the dimming and the + takes no taps.
@@ -33,9 +34,9 @@ const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' :
 <template>
   <div class="stage-purse" :class="{ lifted: purseLifted || inert }">
     <span class="purse-plate" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
-      <span class="purse-count"><StatIcon name="gold" :size="13" />{{ gold.toLocaleString('en-US') }}</span>
+      <span class="purse-count"><CountNum icon="gold" :size="13" :value="gold" /></span>
       <span class="purse-count">
-        <StatIcon name="gems" :size="13" />{{ gems.toLocaleString('en-US') }}
+        <CountNum icon="gems" :size="13" :value="gems" />
         <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted || inert" @click="$emit('get-gems')">+</button>
       </span>
       <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">

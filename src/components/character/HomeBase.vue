@@ -11,6 +11,7 @@ import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
 import { baseSpriteUrl } from '../ui/spriteUrl';
+import CountNum from '../ui/CountNum.vue';
 import LookPennant from '../ui/LookPennant.vue';
 import PixelBurst from '../ui/PixelBurst.vue';
 import PrestigeNumeral from '../ui/PrestigeNumeral.vue';
@@ -94,8 +95,8 @@ const offset = useCenteredArt(frame, ART_W);
           <PrestigeNumeral v-if="mark" :mark="mark" />
         </h2>
         <p class="home-purse" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
-          <span class="home-count"><StatIcon name="gold" :size="12" />{{ gold.toLocaleString('en-US') }}</span>
-          <span class="home-count"><StatIcon name="gems" :size="12" />{{ gems.toLocaleString('en-US') }}</span>
+          <span class="home-count"><CountNum icon="gold" :size="12" :value="gold" /></span>
+          <span class="home-count"><CountNum icon="gems" :size="12" :value="gems" /></span>
         </p>
       </div>
       <span class="home-stat plate level"><StatIcon name="levelUp" /><small>Level</small><b class="home-value">{{ displayLevel }}</b></span>
