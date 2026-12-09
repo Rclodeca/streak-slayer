@@ -14,8 +14,8 @@ const drawer = () => document.body.querySelector('.menu-drawer');
 const items = () => [...document.body.querySelectorAll<HTMLElement>('.menu-drawer .menu-item')];
 const item = (text: string) => items().find((el) => el.textContent?.trim().startsWith(text))!;
 
-async function openMenu() {
-  const wrapper = mount(AppMenu, { attachTo: document.body });
+async function openMenu(props: { trialsItem?: boolean } = {}) {
+  const wrapper = mount(AppMenu, { attachTo: document.body, props });
   await wrapper.find('.menu-button').trigger('click');
   return wrapper;
 }
@@ -58,9 +58,14 @@ describe('AppMenu', () => {
     expect(focus().getAttribute('aria-checked')).toBe('true');
   });
 
-  it('always offers Challenges, and wears their badge on the button', async () => {
+  it('offers Challenges, and shows the badge on the button, only when the stage asks for it', async () => {
     useDebugTrialsBadgeStore().set(3, null);
-    const wrapper = await openMenu();
+    const without = await openMenu();
+    expect(items().some((el) => el.textContent?.includes('Challenges'))).toBe(false);
+    expect(without.find('.trials-count').exists()).toBe(false);
+    without.unmount();
+
+    const wrapper = await openMenu({ trialsItem: true });
     expect(wrapper.find('.menu-button .trials-count').text()).toBe('3');
     expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
     item('Challenges').click();
@@ -89,6 +94,14 @@ describe('AppMenu', () => {
     expect(wrapper.emitted('log')).toHaveLength(1);
     expect(drawer()).toBeNull();
     vi.unstubAllGlobals();
+  });
+
+  it('always lists the Gem shop, and asks for it', async () => {
+    const wrapper = await openMenu();
+    item('Gem shop').click();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('gem-shop')).toHaveLength(1);
+    expect(drawer()).toBeNull();
   });
 
   it('greys out Undo with nothing to undo', async () => {

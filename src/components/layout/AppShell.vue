@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Castle, Gem } from 'lucide-vue-next';
+import { Castle, Gift } from 'lucide-vue-next';
 import { dungeonDef } from '../../game-engine';
 import type { DungeonId } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
@@ -61,11 +61,13 @@ import { useCombatActions } from '../../composables/useCombatActions';
 import { useDevToolsStore } from '../../store/devToolsStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { useTabStore } from '../../store/tabStore';
+import { useTrialsBadge } from '../../composables/useTrialsBadge';
 
 const bossStore = useBossStore();
 const characterStore = useCharacterStore();
 const logVisible = useLogVisibleStore();
 
+const { claimCount, newTrial } = useTrialsBadge();
 const stageFocused = useStageFocused();
 
 const isDev = import.meta.env.DEV;
@@ -89,7 +91,8 @@ const showHowToPlay = ref(false);
 const isPhone = usePhoneLayout();
 const tabStore = useTabStore();
 const showLog = ref(false);
-// Trials open as a modal over the app (a tall sheet on a phone), from the menu (or the gem button).
+// Trials open as a modal over the app (a tall sheet on a phone), from the stage's button or the menu.
+// The menu's Gem shop opens them too until it's built.
 const showTrials = ref(false);
 // The castle under the gem button: the dungeons (none while the Practice Dummy stands, which no dungeon can follow).
 const showDungeons = ref(false);
@@ -114,16 +117,17 @@ const topBar = computed(() => {
   if (isPhone.value && tabStore.tab === 'talents') return MenuCorner;
   return FightStage;
 });
-// The gem and castle buttons under the menu and the purse hung from the top-left, where
-// there's room: not on the Focus strip, which has no purse. The Hero tab has no purse of
-// its own up there (its name plate carries it). Talents, the Hero and Shop tabs have no
-// stage, so always have room. Wider screens have no buttons. The Challenges are only
-// ever in the menu.
+// The Trials and castle buttons under the menu and the purse hung from the top-left, where
+// there's room: not on the Focus strip, where the menu lists Trials instead and there's
+// no purse. The Hero tab has no purse of its own up there (its name plate carries it).
+// Talents, the Hero and Shop tabs have no stage, so always have room. Wider screens
+// have no button: the menu lists Trials there too.
 const cornerRoom = computed(
   () =>
     isPhone.value &&
     (tabStore.tab === 'hero' || tabStore.tab === 'talents' || tabStore.tab === 'shop' || !stageFocused.value),
 );
+const trialsInMenu = computed(() => !isPhone.value || !cornerRoom.value);
 // The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
 const { refreshMark } = useCombatActions();
 watch(
@@ -175,10 +179,12 @@ watch(
     <PopupPreview v-if="isDev && devTools.on" />
     <div class="layout" :class="{ 'talents-full': isPhone && tabStore.tab === 'talents' }">
       <component :is="topBar">
-        <AppMenu @how-to-play="showHowToPlay = true" @log="showLog = true" @trials="showTrials = true" />
-        <button v-if="cornerRoom" type="button" class="stage-trials stage-gems" aria-label="Gems" @click="showTrials = true">
-          <Gem class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-          <Gem :size="22" />
+        <AppMenu :trials-item="trialsInMenu" @how-to-play="showHowToPlay = true" @log="showLog = true" @trials="showTrials = true" @gem-shop="showTrials = true" />
+        <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Challenges" @click="showTrials = true">
+          <Gift class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+          <Gift :size="22" />
+          <span v-if="claimCount" class="trials-count" aria-label="Ready to claim"><span>{{ claimCount }}</span></span>
+          <span v-else-if="newTrial" class="trials-pip" role="img" aria-label="New" />
         </button>
         <button v-if="cornerRoom && !bossStore.boss.dummy" type="button" class="stage-trials stage-castle" :class="{ lit: inDungeon }" aria-label="Dungeons" @click="openCastle">
           <Castle class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
@@ -246,8 +252,8 @@ watch(
   }
 }
 
-/* Under the menu button, in the stage's corner: the gem and castle buttons. The
-   Focus strip is too short to hold them. */
+/* Under the menu button, in the stage's corner: a way to the Trials. The
+   Focus strip is too short to hold both. */
 .stage-trials {
   position: relative;
   display: grid;

@@ -2287,11 +2287,13 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     @include pixel-corners(2px);
   }
 
-  // The menu button's Challenges badge: the count and pip in crimson, ringed in the icons' dark indigo rim
+  // The stage's Trials button, or the cog when Focus mode folds Trials into the
+  // menu: the count and pip in crimson, ringed in the icons' dark indigo rim
   // so they cut out of the gold icon, in the button's top-right corner
   // (kept inside it as when it was a pixel-cut chip). The count is two spans: the
   // outer draws the ring as a shadow traced round the inner one's pixel-cut
   // corners (a shadow on the cut span itself would be clipped away).
+  .stage-trials .trials-count,
   .menu-button .trials-count {
     position: absolute;
     top: 3px;
@@ -2299,6 +2301,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     filter: drop-shadow(2px 0 0 #161622) drop-shadow(-2px 0 0 #161622) drop-shadow(0 2px 0 #161622) drop-shadow(0 -2px 0 #161622);
   }
 
+  .stage-trials .trials-count > span,
   .menu-button .trials-count > span {
     @include brass-count;
     min-width: 16px;
@@ -2309,6 +2312,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     font-size: 0.65rem;
   }
 
+  .stage-trials .trials-pip,
   .menu-button .trials-pip {
     position: absolute;
     top: 5px;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, ChevronRight, Focus, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
+import { BookOpen, ChevronRight, Focus, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
 import { prestigeMark, prestigeRank } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -21,16 +21,19 @@ import SettingsPage from './SettingsPage.vue';
 // The menu (docs/mockups/account-prototype.html): the hamburger opens a drawer
 // from the right, over a shade that takes any tap outside it and closes it (so
 // what was under it does nothing). On top, the account row, dyed by prestige,
-// opens the Account page; then Undo, the log, Challenges, How to play, Focus
+// opens the Account page; then Undo, the log, the Gem shop (where gems and packs
+// will be bought; until it's built it opens the Challenges), Challenges, How to play, Focus
 // mode and Settings, which opens the save's export and import. On a phone, Log
 // opens the log in a popup; wider screens keep it in the side column, and Show
 // log turns it on or off there. The two switches (Focus mode, Show log) keep the
 // drawer open, so the change can be seen and flipped back; anything else, the
-// X, the shade or Escape closes it. The Challenges live here alone, and the
-// hamburger wears their badge.
+// X, the shade or Escape closes it. Where the stage has no Trials button (Focus
+// mode on a phone, and wider screens) it asks for a Challenges row here
+// (trialsItem), and the hamburger wears the Trials badge.
 // The drawer is teleported to <body>: the button rides inside the pinned stage,
 // whose layer would cut it off.
-const emit = defineEmits<{ 'how-to-play': []; log: []; trials: [] }>();
+defineProps<{ trialsItem?: boolean }>();
+const emit = defineEmits<{ 'how-to-play': []; log: []; trials: []; 'gem-shop': [] }>();
 
 const { claimCount, newTrial } = useTrialsBadge();
 
@@ -72,10 +75,11 @@ function undoCheck() {
   if (name) toast.show({ icon: 'reflect', title: name, text: 'Check undone', tone: 'var(--icon-steel)' });
 }
 
-function ask(event: 'how-to-play' | 'log' | 'trials') {
+function ask(event: 'how-to-play' | 'log' | 'trials' | 'gem-shop') {
   close();
   if (event === 'how-to-play') emit('how-to-play');
   else if (event === 'log') emit('log');
+  else if (event === 'gem-shop') emit('gem-shop');
   else emit('trials');
 }
 
@@ -92,8 +96,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
     <button type="button" class="menu-button" aria-label="Menu" aria-haspopup="dialog" :aria-expanded="open" @click="toggle">
       <Menu class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
       <Menu :size="22" />
-      <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
-      <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
+      <template v-if="trialsItem">
+        <span v-if="claimCount" class="trials-count"><span>{{ claimCount }}</span></span>
+        <span v-else-if="newTrial" class="trials-pip" aria-hidden="true" />
+      </template>
     </button>
     <Teleport to="body">
       <Transition name="menu-shade">
@@ -119,7 +125,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
           <div class="items">
             <button type="button" class="menu-item" :disabled="!canUndo()" @click="undoCheck"><span class="sock"><Undo2 :size="18" /></span>Undo</button>
             <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Log</button>
-            <button type="button" class="menu-item" @click="ask('trials')">
+            <button type="button" class="menu-item" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
+            <button v-if="trialsItem" type="button" class="menu-item" @click="ask('trials')">
               <span class="sock"><Gift :size="18" /></span>Challenges
               <span v-if="claimCount" class="count">{{ claimCount }}</span>
               <span v-else-if="newTrial" class="count pip" aria-label="New" />

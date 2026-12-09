@@ -49,9 +49,10 @@ describe('AppShell', () => {
     expect(layout.find('.side activity-log-stub').exists()).toBe(true);
   });
 
-  it('opens the Challenges from the menu as a modal', async () => {
+  it('lists Trials in the menu on wider screens, and opens them as a modal', async () => {
     const wrapper = shallowMount(AppShell, { global: { stubs: { FightStage: { template: '<div class="stage-slot"><slot /></div>' } } } });
     const menu = wrapper.findComponent(AppMenu);
+    expect(menu.props('trialsItem')).toBe(true);
     expect(wrapper.find('.stage-trials').exists()).toBe(false);
     menu.vm.$emit('trials');
     await wrapper.vm.$nextTick();
@@ -127,16 +128,25 @@ describe('AppShell', () => {
       expect(wrapper.find('home-base-stub').exists()).toBe(false);
     });
 
-    it('has no Challenges button under the menu on the home base: the menu lists them', async () => {
+    it('keeps the Trials button under the menu on the home base, from level 1', async () => {
       const homeBase = { template: '<div class="home-base-slot"><slot /></div>' };
-      useTabStore().select('hero');
-      const wrapper = shallowMount(AppShell, { global: { stubs: { HomeBase: homeBase } } });
+      const mountHero = () => {
+        useTabStore().select('hero');
+        return shallowMount(AppShell, { global: { stubs: { HomeBase: homeBase } } });
+      };
+      const wrapper = mountHero();
       await wrapper.vm.$nextTick();
-      expect(wrapper.find('.home-base-slot .stage-gems').exists()).toBe(true);
-      expect(wrapper.find('.home-base-slot [aria-label="Challenges"]').exists()).toBe(false);
+      const button = wrapper.find('.home-base-slot .stage-trials');
+      expect(button.exists()).toBe(true);
+      expect(wrapper.findComponent(AppMenu).props('trialsItem')).toBe(false);
+
+      expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(false);
+      await button.trigger('click');
+      expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(true);
+      expect(useTabStore().tab).toBe('hero');
     });
 
-    it('pins the shop scene on the Shop tab, with the menu and the gem button', async () => {
+    it('pins the shop scene on the Shop tab, with the menu and the Trials button', async () => {
       const shopScene = { template: '<div class="shop-scene-slot"><slot /></div>' };
       useTabStore().select('shop');
       const wrapper = shallowMount(AppShell, { global: { stubs: { ShopScene: shopScene } } });
@@ -148,9 +158,28 @@ describe('AppShell', () => {
       expect(current).toHaveLength(1);
       expect(current[0].find('shop-section-stub').exists()).toBe(true);
 
-      await wrapper.find('.shop-scene-slot .stage-gems').trigger('click');
+      await wrapper.find('.shop-scene-slot .stage-trials').trigger('click');
       expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(true);
       expect(useTabStore().tab).toBe('shop');
+    });
+
+    it('the stage Trials button counts the claims waiting', async () => {
+      const homeBase = { template: '<div class="home-base-slot"><slot /></div>' };
+      const entry = { id: 'resisted' as const, takenDayKey: '2026-11-01', count: 0 };
+      const characterStore = useCharacterStore();
+      characterStore.setCharacter({ ...characterStore.character, level: 5, trials: [entry] });
+      useTabStore().select('hero');
+      const wrapper = shallowMount(AppShell, { global: { stubs: { HomeBase: homeBase } } });
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('.stage-trials .trials-count').exists()).toBe(false);
+
+      characterStore.setCharacter({
+        ...characterStore.character,
+        trials: [entry, { id: 'ranks', takenDayKey: '2026-11-01', count: 1 }],
+      });
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('.stage-trials .trials-count').text()).toBe('1');
+      expect(wrapper.find('.stage-trials .trials-pip').exists()).toBe(false);
     });
 
     it('fills the screen on Talents: no stage or home base, just the menu\'s corner', async () => {
@@ -170,12 +199,12 @@ describe('AppShell', () => {
       expect(wrapper.find('menu-corner-stub').exists()).toBe(false);
     });
 
-    it('keeps the menu and the gem button on Talents, with no Challenges button', async () => {
+    it('keeps the menu and the Trials button on Talents (Trials not listed in the menu)', async () => {
       const wrapper = shallowMount(AppShell, { global: { renderStubDefaultSlot: true } });
       useTabStore().select('talents');
       await wrapper.vm.$nextTick();
-      expect(wrapper.find('.stage-gems').exists()).toBe(true);
-      expect(wrapper.find('[aria-label="Challenges"]').exists()).toBe(false);
+      expect(wrapper.find('.stage-trials').exists()).toBe(true);
+      expect(wrapper.findComponent(AppMenu).props('trialsItem')).toBe(false);
     });
 
     describe('the purse and the gem button', () => {
@@ -196,20 +225,20 @@ describe('AppShell', () => {
         expect(wrapper.find('.stage-purse').exists()).toBe(false);
       });
 
-      it('has no purse and no gem button on the Focus strip', async () => {
+      it('has no purse on the Focus strip', async () => {
         useFocusModeStore().setOn(true);
         const wrapper = mountReal();
         await wrapper.vm.$nextTick();
         expect(wrapper.find('.stage-purse').exists()).toBe(false);
-        expect(wrapper.find('.stage-gems').exists()).toBe(false);
       });
 
-      it("the strip's gem button opens the Challenges", async () => {
+      it("has no gem button under the menu: the menu's Gem shop opens the Challenges for now", async () => {
         const wrapper = mountReal();
-        const gems = wrapper.find('button.stage-trials.stage-gems');
-        expect(gems.attributes('aria-label')).toBe('Gems');
+        await wrapper.vm.$nextTick();
+        expect(wrapper.find('.stage-gems').exists()).toBe(false);
         expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(false);
-        await gems.trigger('click');
+        wrapper.findComponent(AppMenu).vm.$emit('gem-shop');
+        await wrapper.vm.$nextTick();
         expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(true);
       });
 
