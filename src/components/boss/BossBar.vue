@@ -42,6 +42,9 @@ const props = defineProps<{
 // Below this share of HP the hero's bar pulses.
 const LOW_HEALTH_SHARE = 0.25;
 
+// A dungeon's finale falls here as any kill does (the strip has no room for it).
+const dying = computed(() => props.phase === 'dying' || props.phase === 'finale');
+
 const mirroredMarks = computed(() => (props.marks ?? []).map((mark) => ({ ...mark, at: 1 - mark.at })));
 
 const heroShare = computed(() => (props.heroMax > 0 ? Math.max(0, Math.min(1, props.heroCurrent / props.heroMax)) : 0));
@@ -70,16 +73,16 @@ const { popups: heroPopups, isHit: heroHit } = useDamagePopup(() => props.heroCu
         </span>
         <span v-for="popup in heroPopups" :key="popup.id" class="damage-popup" aria-hidden="true">-{{ formatCompact(popup.amount) }}</span>
       </span>
-      <span class="side boss-side" :class="{ slain: phase === 'dying' }">
+      <span class="side boss-side" :class="{ slain: dying }">
         <span class="label">
           <span v-if="bossIndex !== null" class="boss-number">#{{ bossIndex }}</span>
-          <span v-if="phase === 'dying'" class="bar-slain">Slain</span>
+          <span v-if="dying" class="bar-slain">Slain</span>
           <span v-else class="who-name">{{ name }}</span>
         </span>
         <HealthBar :current="current" :max="max" variant="boss" :marks="mirroredMarks" />
         <span v-for="popup in popups" :key="popup.id" class="damage-popup" aria-hidden="true">-{{ formatCompact(popup.amount) }}</span>
       </span>
-      <span class="portrait" :class="{ hit: isHit, dying: phase === 'dying', arriving: phase === 'arriving' }">
+      <span class="portrait" :class="{ hit: isHit, dying: dying, arriving: phase === 'arriving' }">
         <Sprite :image-name="sprite" alt="" />
       </span>
     </div>

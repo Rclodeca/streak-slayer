@@ -508,8 +508,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
 
   // Square by default, so diamonds stay sharp, apart from the few things that
   // are round by nature (the hit effects' rings, bolts, motes and pulses among
-  // them, and Make room's radios). Pixel-cut corners come from clip-path, not radii.
-  *:not(.ring, .seal, .stone, .level-ring, .fx-ring, .fx-orb, .fx-mote, .fx-pulse, .room-radio) {
+  // them, a dungeon finale's tolls, and Make room's radios). Pixel-cut corners come from clip-path, not radii.
+  *:not(.ring, .seal, .stone, .level-ring, .fx-ring, .fx-orb, .fx-mote, .fx-pulse, .finale-ring, .room-radio) {
     border-radius: 0;
   }
 

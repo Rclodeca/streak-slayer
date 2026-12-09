@@ -344,6 +344,26 @@
     }
   }
 
+  // After the last boss's finale (BossPanel): the stage goes black, then the clear screen comes up.
+  .dungeon-clear-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    background: #000;
+    animation: dungeon-fade 0.45s ease-out both;
+  }
+
+  .dungeon-scr.dungeon-clear {
+    animation: dungeon-fade 0.6s ease-out 0.7s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dungeon-clear-veil,
+    .dungeon-scr.dungeon-clear {
+      animation: none;
+    }
+  }
+
   .dungeon-buy {
     @include midnight-key;
     min-height: 48px;

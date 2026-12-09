@@ -425,7 +425,7 @@ export function useCombatActions() {
     if (defeatResult.talentHealed) activityLogStore.addEntry({ kind: 'item-heal', itemName: 'Second Wind', amount: defeatResult.talentHealed });
     // Queued before the level-up beat below so the panels swap to the slain
     // boss in the same render the store swaps to the next one.
-    celebrateBossKill(slain, defeatResult.boss, landsInMs);
+    celebrateBossKill(slain, defeatResult.boss, landsInMs, !!dungeonKill?.cleared);
     logLevelUpIfAny(beforeDefeat, defeatResult.character);
     // The dungeon's account first: the character write below sets off account
     // tracking (found items, level gems), which must land on this account, not

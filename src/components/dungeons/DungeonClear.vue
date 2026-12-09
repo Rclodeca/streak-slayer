@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { dungeonDef } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { useCelebration } from '../../composables/useCelebration';
 import { useTitleCard } from '../../composables/useTitleCard';
 import { useAccountStore } from '../../store/accountStore';
 import ClearRewards from './ClearRewards.vue';
@@ -11,8 +12,10 @@ import { goldThrough } from './dungeonGold';
 // The last boss of a dungeon fell (docs/mockups/dungeons-2.html): "Dungeon
 // cleared" on its title card, every boss struck through, what the clear paid,
 // and Return, which fades back to the road (the road boss is already on the
-// stage behind this screen).
+// stage behind this screen). It waits for the last boss's finale on the stage
+// (BossPanel), then the screen goes black and it comes up.
 const { pendingClear, returnFromClear } = useCombatActions();
+const { finaleAhead } = useCelebration();
 const accountStore = useAccountStore();
 const titleCard = useTitleCard();
 
@@ -28,7 +31,8 @@ function back() {
 
 <template>
   <Teleport to="body">
-    <div v-if="cleared && def" class="dungeon-scr dungeon-clear" role="dialog" aria-label="Dungeon cleared">
+    <div v-if="cleared && def && !finaleAhead" class="dungeon-clear-veil" aria-hidden="true" />
+    <div v-if="cleared && def && !finaleAhead" class="dungeon-scr dungeon-clear" role="dialog" aria-label="Dungeon cleared">
       <div class="card-t">
         <div class="rule"><i /></div>
         <h2 class="big brass">Dungeon <br />cleared</h2>

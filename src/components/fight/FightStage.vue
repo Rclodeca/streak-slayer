@@ -203,6 +203,7 @@ onBeforeUnmount(() => {
       focus: focused,
       'in-dungeon': !!dungeon,
       'day-stage': dayStage && !focused,
+      finale: phase === 'finale',
     }"
     :style="plinth"
   >
@@ -270,6 +271,65 @@ onBeforeUnmount(() => {
   z-index: 7;
   top: 0;
   right: 0;
+}
+
+/* A dungeon's last boss (BossPanel's finale): all but the boss goes grey, and
+   the stage shakes on its two tolls and as its relic lands. */
+.stage-bg > *,
+.stage-inner :deep(:is(.hero-figure, .hero-block, .hero-plat, .boss-block, .boss-plat)) {
+  transition: filter 0.3s ease;
+}
+
+.fight-stage.finale .stage-bg > *,
+.fight-stage.finale .stage-inner :deep(:is(.hero-figure, .hero-block, .hero-plat, .boss-block, .boss-plat)) {
+  filter: grayscale(1) brightness(0.5);
+}
+
+.fight-stage.finale .stage-inner {
+  animation: finale-shake 3.4s linear;
+}
+
+@keyframes finale-shake {
+  0%,
+  7.3%,
+  15.3%,
+  18.5%,
+  26.2%,
+  82.8%,
+  87.5%,
+  100% {
+    transform: none;
+  }
+  9.3% {
+    transform: translate(-3px, 2px);
+  }
+  11.3% {
+    transform: translate(3px, -2px);
+  }
+  13.3% {
+    transform: translate(-2px, -1px);
+  }
+  20.5% {
+    transform: translate(5px, 3px);
+  }
+  22.5% {
+    transform: translate(-5px, -2px);
+  }
+  24.5% {
+    transform: translate(3px, -3px);
+  }
+  84.4% {
+    transform: translate(-2px, 1px);
+  }
+  86% {
+    transform: translate(2px, -1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-stage.finale .stage-inner {
+    animation: none;
+  }
 }
 
 /* Over the blocks, under the tap areas. */

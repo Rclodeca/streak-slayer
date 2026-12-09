@@ -19,6 +19,8 @@ import {
   signatureBossTiles,
   undyingActive,
   bossNumber,
+  dungeonDef,
+  ITEM_CATALOG,
 } from '../../game-engine';
 import { TUNING } from '../../game-engine/constants/tuning';
 import { useCelebration } from '../../composables/useCelebration';
@@ -33,7 +35,7 @@ import HealthBar from '../ui/HealthBar.vue';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import type { StatIconName } from '../ui/statIcons';
-import { spriteSrcset } from '../ui/spriteUrl';
+import { baseSpriteUrl, spriteSrcset } from '../ui/spriteUrl';
 
 const bossStore = useBossStore();
 const characterStore = useCharacterStore();
@@ -42,6 +44,25 @@ const characterStore = useCharacterStore();
 // killing blow's hit still shows) until the next one rises in its place.
 const { phase, displayedBoss } = useCelebration();
 const boss = computed(() => displayedBoss.value ?? bossStore.boss);
+
+// A dungeon's last boss (docs/mockups/dungeon-final-kill.html, F): the world
+// greys (FightStage), two tolls ring out of it, a flash, then it burns away from
+// the feet up into embers that gather into the dungeon's relic, which drops to
+// the floor and glints. The clear screen follows (DungeonClear).
+const finaleRelic = computed(() => {
+  const id = phase.value === 'finale' ? boss.value.dungeon?.id : undefined;
+  return id ? ITEM_CATALOG.find((item) => item.id === dungeonDef(id).relicId) : undefined;
+});
+const scatter = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+// Offsets from where they gather (as a share of the figure): from the feet up,
+// as the burn climbs, each drifting up a little on its way.
+const EMBERS = Array.from({ length: 40 }, (_, i) => ({
+  '--i': i,
+  '--x0': `${(0.15 + scatter(i) * 0.7 - 0.5) * 100}%`,
+  '--y0': `${(1 - i / 40 - 0.12) * 100}%`,
+  '--dx': `${(scatter(i + 40) - 0.5) * 24}%`,
+  '--dy': `${-5 - scatter(i + 80) * 10}%`,
+}));
 
 // Held back while a blow is on its way, so the bar drops as it lands (FightStage plays the hits).
 const { shownHp } = useHitFeed();
@@ -137,13 +158,25 @@ const skillTiles = computed<StatTile[]>(() => [
        each piece sits straight on the stage. -->
   <div class="boss-panel" :class="{ pressed }">
     <div class="boss-plat" aria-hidden="true" />
-    <div class="boss-figure" :class="{ dying: phase === 'dying', arriving: phase === 'arriving' }" :style="{ '--boss-drop': `${bossArenaDrop(sprite)}px` }">
+    <div class="boss-figure" :class="{ dying: phase === 'dying', finale: phase === 'finale', arriving: phase === 'arriving' }" :style="{ '--boss-drop': `${bossArenaDrop(sprite)}px` }">
       <img class="sprite" :srcset="spriteSrcset(sprite)" alt="Boss" />
       <template v-if="phase === 'dying'">
         <span class="death-flash" aria-hidden="true" />
         <span class="death-sparks" aria-hidden="true" />
       </template>
+      <template v-if="phase === 'finale'">
+        <span class="finale-rays" aria-hidden="true" />
+        <span class="finale-ring" aria-hidden="true" />
+        <span class="finale-ring second" aria-hidden="true" />
+        <span v-for="(ember, i) in EMBERS" :key="i" class="finale-ember" :style="ember" aria-hidden="true" />
+        <span v-if="finaleRelic" class="finale-drop" aria-hidden="true">
+          <span class="finale-glow" />
+          <img class="finale-relic" :src="baseSpriteUrl(finaleRelic.icon)" alt="" />
+          <span class="finale-ring landing" />
+        </span>
+      </template>
     </div>
+    <span v-if="phase === 'finale'" class="finale-flash" aria-hidden="true" />
     <div class="boss-block">
       <h2 class="boss-name"><span v-if="!boss.dummy" class="boss-number">#{{ bossNumber(boss) }}</span> {{ nameHead }}<span class="name-tail">{{ nameTail }}</span></h2>
       <HealthBar :current="shownHealth" :max="boss.maxHealth" variant="boss" :marks="skillMarks" />
@@ -627,6 +660,277 @@ const skillTiles = computed<StatTile[]>(() => [
 
 .boss-figure.arriving :deep(.sprite) {
   animation: boss-arrive 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* ---------- A dungeon's last boss: two tolls, a burn, the relic drops (3.4s) ---------- */
+
+.boss-figure.finale :deep(.sprite) {
+  transform-origin: 50% 100%;
+  animation:
+    finale-lit 0.3s ease both,
+    finale-toll 0.9s linear 0.25s,
+    finale-fire 0.2s ease 0.78s forwards,
+    finale-burn 0.7s steps(14) 0.78s both;
+}
+
+.finale-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--boss-w) * 3);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  background: repeating-conic-gradient(rgba(255, 240, 200, 0.55) 0 4deg, transparent 4deg 22deg);
+  mask: radial-gradient(circle, #000 10%, transparent 65%);
+  animation:
+    finale-rays 0.9s ease-out 0.3s both,
+    finale-out 0.3s ease 0.78s forwards;
+}
+
+.finale-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 3px solid var(--brass);
+  border-radius: 50%;
+  opacity: 0;
+  animation: finale-ring 1.1s ease-out 0.25s forwards;
+}
+
+.finale-ring.second {
+  animation-delay: 0.63s;
+}
+
+/* Each ember's box is the figure's, so its offsets (a share of the figure) bring it in to the point where they gather. */
+.finale-ember {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: finale-gather 0.65s ease-in calc(0.78s + var(--i) * 15ms) both;
+}
+
+.finale-ember::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  background: var(--rarity-relic);
+  box-shadow: 0 0 4px var(--rarity-relic);
+}
+
+/* The figure's box too: its drop is a share of the figure, from where the embers gathered down to its feet. */
+.finale-drop {
+  position: absolute;
+  inset: 0;
+  animation: finale-drop 0.5s ease-in 2.32s forwards;
+}
+
+.finale-relic,
+.finale-glow,
+.finale-drop .finale-ring {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+}
+
+.finale-relic {
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px var(--rarity-relic));
+  animation:
+    finale-pop 0.3s ease-out 2.02s both,
+    finale-glint 0.45s ease 2.82s;
+}
+
+.finale-glow {
+  width: calc(140 * var(--u));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rarity-relic) 70%, transparent), transparent 65%);
+  animation: finale-pop 0.3s ease-out 2.02s both;
+}
+
+.finale-drop .finale-ring {
+  border-width: 2px;
+  animation: finale-land 0.8s ease-out 2.82s forwards;
+}
+
+/* The second toll's flash over the whole stage, as the burn starts. */
+.finale-flash {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #fff6e0;
+  animation: finale-flash 0.42s ease 0.78s;
+}
+
+@keyframes finale-lit {
+  to {
+    filter: brightness(1.6) drop-shadow(0 0 10px var(--brass));
+  }
+}
+
+/* A swell on each toll (at 0.25s and 0.63s). */
+@keyframes finale-toll {
+  0%,
+  25%,
+  42%,
+  67%,
+  100% {
+    transform: none;
+  }
+  12%,
+  54% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes finale-fire {
+  to {
+    filter: brightness(1.3) sepia(1) saturate(3) hue-rotate(-20deg);
+  }
+}
+
+@keyframes finale-burn {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes finale-rays {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(25deg);
+  }
+}
+
+@keyframes finale-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes finale-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(9);
+    border-width: 1px;
+  }
+}
+
+@keyframes finale-gather {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0));
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--x0) + var(--dx)), calc(var(--y0) + var(--dy)));
+  }
+  95% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes finale-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  to {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+/* Down to the boss's feet, a bounce, settled. */
+@keyframes finale-drop {
+  60% {
+    transform: translateY(66%);
+  }
+  80% {
+    transform: translateY(58%);
+  }
+  100% {
+    transform: translateY(66%);
+  }
+}
+
+@keyframes finale-glint {
+  50% {
+    filter: drop-shadow(0 0 18px var(--rarity-relic)) brightness(2.2);
+  }
+}
+
+@keyframes finale-land {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@keyframes finale-flash {
+  40% {
+    opacity: 0.7;
+  }
+}
+
+/* Still: the boss gone and its relic where it stood. */
+@media (prefers-reduced-motion: reduce) {
+  .boss-figure.finale :deep(.sprite) {
+    animation: none;
+    opacity: 0;
+  }
+
+  .finale-rays,
+  .finale-ring,
+  .finale-ember,
+  .finale-flash {
+    display: none;
+  }
+
+  .finale-drop {
+    animation: none;
+    transform: translateY(66%);
+  }
+
+  .finale-relic,
+  .finale-glow {
+    animation: none;
+    scale: 1.2;
+  }
 }
 
 .death-flash {

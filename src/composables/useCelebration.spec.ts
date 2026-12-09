@@ -57,6 +57,33 @@ describe('useCelebration', () => {
     expect(phase.value).toBe('dying');
   });
 
+  it("plays a dungeon's finale in the fall's place and says so until it has played", () => {
+    const { slain, next } = bosses();
+    const { phase, finaleAhead, celebrateBossKill } = useCelebration();
+
+    celebrateBossKill(slain, next, 0, true);
+    expect(phase.value).toBe('struck');
+    expect(finaleAhead.value).toBe(true);
+
+    vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('finale');
+    expect(finaleAhead.value).toBe(true);
+
+    vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('arriving');
+    expect(finaleAhead.value).toBe(false);
+  });
+
+  it('plays no finale for an ordinary kill', () => {
+    const { slain, next } = bosses();
+    const { phase, finaleAhead, celebrateBossKill } = useCelebration();
+
+    celebrateBossKill(slain, next);
+    expect(finaleAhead.value).toBe(false);
+    vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('dying');
+  });
+
   it('holds the old level until the level beat plays', async () => {
     const { phase, heldLevel, celebrating, celebrateLevelUp } = useCelebration();
 

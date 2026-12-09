@@ -18,7 +18,8 @@
 import { computed, ref } from 'vue';
 import type { Boss } from '../game-engine';
 
-export type CelebrationPhase = 'idle' | 'struck' | 'dying' | 'arriving' | 'leveling';
+// 'finale' is a dungeon's last boss going in 'dying''s place (BossPanel plays it).
+export type CelebrationPhase = 'idle' | 'struck' | 'dying' | 'finale' | 'arriving' | 'leveling';
 
 interface BossBeat {
   slain: Boss;
@@ -26,12 +27,14 @@ interface BossBeat {
   // When the killing blow lands on the stage (a bolt is still in flight
   // when the kill resolves), so 'struck' waits for it.
   landsAt: number;
+  // A dungeon's last boss: the finale plays, and the clear screen waits for it.
+  finale: boolean;
 }
 
 // 'struck' lets the killing blow's hit land before the fall starts.
-const PHASE_MS = { struck: 450, dying: 2150, arriving: 800, leveling: 1400 };
+const PHASE_MS = { struck: 450, dying: 2150, finale: 3400, arriving: 800, leveling: 1400 };
 // Nothing moves under reduced motion, but "Slain" still holds long enough to read.
-const REDUCED_PHASE_MS = { struck: 0, dying: 1200, arriving: 0, leveling: 600 };
+const REDUCED_PHASE_MS = { struck: 0, dying: 1200, finale: 1200, arriving: 0, leveling: 600 };
 
 const bossBeats = ref<BossBeat[]>([]);
 const playing = ref<BossBeat | null>(null);
@@ -56,7 +59,7 @@ function playNext() {
   if (beat) {
     playing.value = beat;
     const untilLanded = Math.max(0, beat.landsAt - Date.now());
-    enter('struck', () => enter('dying', () => enter('arriving', playNext)), untilLanded);
+    enter('struck', () => enter(beat.finale ? 'finale' : 'dying', () => enter('arriving', playNext)), untilLanded);
     return;
   }
   playing.value = null;
@@ -77,14 +80,19 @@ export function useCelebration() {
 
   const celebrating = computed(() => phase.value !== 'idle' || bossBeats.value.length > 0 || heldLevel.value !== null);
 
+  /** True while a dungeon's finale is queued or still to finish playing (DungeonClear waits for it). */
+  const finaleAhead = computed(
+    () => bossBeats.value.some((beat) => beat.finale) || (!!playing.value?.finale && (phase.value === 'struck' || phase.value === 'finale')),
+  );
+
   /**
    * Starts at once: the panels must swap to `slain` in the same render the
    * store swaps to the next boss, or the killing blow never shows.
    * `landsInMs` is how long until that blow lands on the stage (playHit's
-   * answer); the fall waits for it.
+   * answer); the fall waits for it. `finale` marks a dungeon's last boss.
    */
-  function celebrateBossKill(slain: Boss, next: Boss, landsInMs = 0) {
-    bossBeats.value.push({ slain, next, landsAt: Date.now() + landsInMs });
+  function celebrateBossKill(slain: Boss, next: Boss, landsInMs = 0, finale = false) {
+    bossBeats.value.push({ slain, next, landsAt: Date.now() + landsInMs, finale });
     if (phase.value === 'idle') playNext();
   }
 
@@ -107,5 +115,5 @@ export function useCelebration() {
     phase.value = 'idle';
   }
 
-  return { phase, displayedBoss, heldLevel, celebrating, celebrateBossKill, celebrateLevelUp, clear };
+  return { phase, displayedBoss, heldLevel, celebrating, finaleAhead, celebrateBossKill, celebrateLevelUp, clear };
 }
