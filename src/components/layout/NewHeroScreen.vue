@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Component } from 'vue';
-import { Anvil, ChevronLeft, ChevronRight, ChevronsUp, Dices, Flame, Gift, Sword, Swords, WandSparkles, Zap } from 'lucide-vue-next';
+import { Anvil, ChevronLeft, ChevronRight, ChevronsUp, Dices, Flame, Sword, Swords, Trophy, WandSparkles, Zap } from 'lucide-vue-next';
 import { DEFAULT_HERO_NAME, HERO_CLASSES, heroClassFor, MAX_HERO_NAME_LENGTH, prestigeMark, prestigeRank } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
 import type { HeroPick } from '../../composables/useCombatActions';
@@ -60,7 +60,7 @@ const retiredLine = computed(() => {
 const KEPT: { icon: Component; text: string }[] = [
   { icon: Flame, text: 'Habits + ranks' },
   { icon: Anvil, text: 'Talents' },
-  { icon: Gift, text: 'Challenges' },
+  { icon: Trophy, text: 'Achievements' },
 ];
 // Opens on the hero the run was rolled as: a warrior on the first run, the
 // retired hero's class after a prestige.

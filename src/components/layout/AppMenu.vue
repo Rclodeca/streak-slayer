@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BookOpen, Castle, ChevronRight, Gem, Gift, Menu, ScrollText, Settings, Undo2, X } from 'lucide-vue-next';
+import { BookOpen, Castle, ChevronRight, Gem, Menu, ScrollText, Settings, Trophy, Undo2, X } from 'lucide-vue-next';
 import { prestigeMark, prestigeRank } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
@@ -21,13 +21,13 @@ import SettingsPage from './SettingsPage.vue';
 // hamburger opens a drawer from the right, over a shade that takes any tap outside
 // it and closes it (so what was under it does nothing). On top, the account row,
 // dyed by prestige, opens the Account page. Then three groups: what to do
-// (Challenges, the Dungeons unless the Practice Dummy stands, and the Gem shop,
-// where gems and packs will be bought; until it's built it opens the Challenges),
+// (Achievements, the Dungeons unless the Practice Dummy stands, and the Gem shop,
+// where gems and packs will be bought; until it's built it opens the Achievements),
 // today (the Game log, a popup on a phone only, since wider screens keep it in the
 // side column; Undo check), and help and setup (How to play, Settings: the display
 // switches and the save's export and import). Any row, the X, the shade or Escape
-// closes it. Challenges and Dungeons are also buttons on the stage where there's
-// room; where the stage has no Challenges button (Focus mode on a phone, and wider
+// closes it. Achievements and Dungeons are also buttons on the stage where there's
+// room; where the stage has no Achievements button (Focus mode on a phone, and wider
 // screens) the hamburger wears their badge (trialsBadge), so the count never shows
 // twice.
 // The drawer is teleported to <body>: the button rides inside the pinned stage,
@@ -123,13 +123,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
             <ChevronRight class="end" :size="20" />
           </button>
           <div class="items">
-            <button type="button" class="menu-item" @click="ask('trials')">
-              <span class="sock"><Gift :size="18" /></span>Challenges
+            <button type="button" class="menu-item lit k-gold" @click="ask('trials')">
+              <span class="sock"><Trophy :size="18" /></span>Achievements
               <span v-if="claimCount" class="count">{{ claimCount }}</span>
               <span v-else-if="newTrial" class="count pip" aria-label="New" />
             </button>
-            <button v-if="!bossStore.boss.dummy" type="button" class="menu-item" @click="ask('dungeons')"><span class="sock"><Castle :size="18" /></span>Dungeons</button>
-            <button type="button" class="menu-item" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
+            <button v-if="!bossStore.boss.dummy" type="button" class="menu-item lit k-torch" @click="ask('dungeons')"><span class="sock"><Castle :size="18" /></span>Dungeons</button>
+            <button type="button" class="menu-item lit k-gem" @click="ask('gem-shop')"><span class="sock"><Gem :size="18" /></span>Gem shop</button>
           </div>
           <div class="items">
             <button v-if="isPhone" type="button" class="menu-item" @click="ask('log')"><span class="sock"><ScrollText :size="18" /></span>Game log</button>
@@ -402,6 +402,36 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
 
 .menu-item:disabled .sock {
   color: #686877;
+}
+
+/* The three places to go sit in lit sockets, each in its own colour: reward
+   gold, torch orange, gem cyan (docs/mockups/menu-icon-colours.html, E). The
+   rest stay silver, so colour means somewhere to go. */
+.k-gold {
+  --k: #d8b46a;
+  --kd: #6d5a33;
+}
+
+.k-torch {
+  --k: #f08a3c;
+  --kd: #7a3c14;
+}
+
+.k-gem {
+  --k: #6fd6ea;
+  --kd: #1f5a6a;
+}
+
+.lit:not(:disabled) .sock {
+  color: var(--k);
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--k) 28%, #0a0c12), #0a0c12 75%);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--k) 70%, #0a0c12),
+    inset -2px -2px 0 var(--kd);
+}
+
+.lit:not(:disabled) .sock svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--k) 55%, transparent));
 }
 
 /* What waits to be claimed, on the coin. */

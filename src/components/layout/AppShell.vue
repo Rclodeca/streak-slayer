@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Castle, Gift } from 'lucide-vue-next';
+import { Castle, Trophy } from 'lucide-vue-next';
 import { dungeonDef } from '../../game-engine';
 import type { DungeonId } from '../../game-engine';
 import AppMenu from './AppMenu.vue';
@@ -127,8 +127,8 @@ const cornerRoom = computed(
     isPhone.value &&
     (tabStore.tab === 'hero' || tabStore.tab === 'talents' || tabStore.tab === 'shop' || !stageFocused.value),
 );
-// The menu always lists the Challenges and Dungeons too; the hamburger wears the
-// Challenges badge only where the stage's button isn't there to.
+// The menu always lists the Achievements and Dungeons too; the hamburger wears the
+// Achievements badge only where the stage's button isn't there to.
 const trialsBadgeOnMenu = computed(() => !isPhone.value || !cornerRoom.value);
 // The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
 const { refreshMark } = useCombatActions();
@@ -189,9 +189,9 @@ watch(
           @gem-shop="showTrials = true"
           @dungeons="openCastle"
         />
-        <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Challenges" @click="showTrials = true">
-          <Gift class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
-          <Gift :size="22" />
+        <button v-if="cornerRoom" type="button" class="stage-trials" aria-label="Achievements" @click="showTrials = true">
+          <Trophy class="icon-rim" :size="22" :stroke-width="4.5" aria-hidden="true" />
+          <Trophy :size="22" />
           <span v-if="claimCount" class="trials-count" aria-label="Ready to claim"><span>{{ claimCount }}</span></span>
           <span v-else-if="newTrial" class="trials-pip" role="img" aria-label="New" />
         </button>

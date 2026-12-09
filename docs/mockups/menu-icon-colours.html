@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreakSlayer — Menu icon colours</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" />
+<style>
+/* Menu icon colours (12-09): the menu as built (8620eef) with its icons left silver, then three
+   ways to colour them. Pixel-cut on Midnight, the real Lucide icons and row order.
+   Colours come from what each thing already is in the game: reward gold (the stage Challenges
+   button), gem cyan (the purse), torch orange for the dungeons, parchment for the log, the
+   undo-toast blue, a book green, and silver for Settings. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6c4; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1640px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 8px; }
+.lede { text-align: center; margin: 0 auto 30px; max-width: 680px; font-size: 15px; }
+svg { flex: none; display: block; }
+.row { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; width: 340px; max-width: 100%; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .26em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: #8f8ca8; min-height: 3.9em; }
+.pick { color: #d2bb85; font-weight: 800; }
+
+.drawer {
+  --text-h: #f4f4fa; --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --moon: #dfe0f0; --brass: #d2bb85; --dim: #8384a0; --spent: #686877; --exp: #d8b46a; --coin: #f0c64e;
+  --c: #b57be8; --d: #4a2a70;
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  width: 340px; max-width: 100%; padding: 20px 12px 20px 15px; background: #232337; box-shadow: inset 3px 0 0 #373857; border-radius: 14px;
+  display: flex; flex-direction: column;
+}
+.drawer-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.title { font: 700 13px 'Cinzel', serif; letter-spacing: .26em; color: var(--brass); text-transform: uppercase; }
+.close { width: 44px; height: 44px; display: grid; place-items: center; color: var(--moon); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); }
+.close svg { width: 20px; height: 20px; }
+
+.acct-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 9px; min-height: 82px; clip-path: var(--px3); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, #1c1c30), #1c1c30 80%); box-shadow: inset 3px 3px 0 color-mix(in srgb, var(--c) 45%, #1c1c30), inset -3px -4px 0 #12121e; }
+.hero-box { position: relative; width: 70px; height: 78px; flex: none; overflow: hidden; background: #0a0c12; clip-path: var(--px3); }
+.hero-box .room { position: absolute; width: 216px; left: -73px; top: -34px; image-rendering: pixelated; }
+.hero-box .h { position: absolute; z-index: 1; width: 64px; left: 3px; top: 3px; image-rendering: pixelated; }
+.hero-box::after { content: ''; position: absolute; inset: 0; z-index: 2; box-shadow: inset 3px 3px 0 var(--c), inset -3px -3px 0 var(--d); }
+.name { font: 700 19px/1.1 'Alegreya', serif; color: var(--text-h); }
+.line1 { display: flex; align-items: center; gap: 8px; }
+.ptag { display: inline-flex; align-items: center; gap: 6px; font: 700 12px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.pnum { display: inline-grid; place-items: center; min-width: 24px; height: 20px; padding: 0 4px; color: #fff; background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--c), inset -2px -2px 0 var(--d); font: 900 11px 'Cinzel', serif; text-shadow: 0 0 6px var(--c); }
+.lvl-inline { display: block; margin-top: 4px; font: 800 13px 'Alegreya Sans'; color: var(--exp); }
+.acct-row .end { margin-left: auto; color: var(--dim); }
+.acct-row .end svg { width: 20px; height: 20px; }
+
+.grp { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px 0 8px; color: var(--text-h); background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -3px 0 var(--card-lo); font: 700 16px 'Alegreya Sans'; }
+.sock { width: 36px; height: 36px; display: grid; place-items: center; color: var(--moon); background: #0a0c12; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #2a2a44; }
+.sock svg { width: 18px; height: 18px; }
+.item .end { margin-left: auto; color: var(--dim); }
+.item .end svg { width: 18px; height: 18px; }
+.item.off { color: var(--spent); background: #24233d; box-shadow: inset 2px 2px 0 #34345a, inset -2px -3px 0 var(--card-lo); }
+.count { min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; color: #1a1408; background: var(--coin); clip-path: var(--px2); font: 800 13px 'Alegreya Sans'; margin-left: auto; }
+
+/* Each row's colour (--k) and a darker shade for rims (--kd) */
+.k-gift { --k: #d8b46a; --kd: #6d5a33; }
+.k-castle { --k: #f08a3c; --kd: #7a3c14; }
+.k-gem { --k: #6fd6ea; --kd: #1f5a6a; }
+.k-log { --k: #d9c49a; --kd: #6a5a3a; }
+.k-undo { --k: #7fa8ee; --kd: #24407a; }
+.k-book { --k: #84d08e; --kd: #2a5a32; }
+.k-cog { --k: #dfe0f0; --kd: #4a4b62; }
+
+/* A · tinted icons: only the glyph takes the colour */
+.v-a .item:not(.off) .sock { color: var(--k); }
+
+/* B · lit sockets: glyph, rim and a soft glow behind it */
+.v-b .item:not(.off) .sock,
+.v-c .item.lit:not(.off) .sock {
+  color: var(--k);
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--k) 28%, #0a0c12), #0a0c12 75%);
+  box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--k) 70%, #0a0c12), inset -2px -2px 0 var(--kd);
+}
+.v-b .item:not(.off) .sock svg,
+.v-c .item.lit:not(.off) .sock svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--k) 55%, transparent)); }
+
+/* C · lit sockets on the three places to go only; the rest stay silver */
+
+/* D · tinted icons on the three places to go only */
+.v-d .item.lit:not(.off) .sock { color: var(--k); }
+
+/* Off rows keep the grey in every version */
+.item.off .sock { color: var(--spent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Menu icon colours</h1>
+  <p class="lede">The menu as built, then three ways to colour its icons. Each colour comes from something the game already uses for that thing: reward gold, gem cyan, torch orange, parchment, the undo blue, book green. Settings stays silver in every version.</p>
+  <div class="row" id="row"></div>
+</div>
+
+<script>
+const P = {"trophy":"<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","scroll-text":"<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\"/><path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\"/><path d=\"M2 9h20\"/>","castle":"<path d=\"M10 5V3\"/><path d=\"M14 5V3\"/><path d=\"M15 21v-3a3 3 0 0 0-6 0v3\"/><path d=\"M18 3v8\"/><path d=\"M18 5H6\"/><path d=\"M22 11H2\"/><path d=\"M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9\"/><path d=\"M6 3v8\"/>"};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const item = (k, ic, label, extra = '', cls = '') => `<div class="item k-${k} ${cls}"><span class="sock">${icon(ic)}</span>${label}${extra}</div>`;
+
+const drawer = (v, ach) => `
+  <div class="drawer ${v}">
+    <div class="drawer-top"><span class="title">Menu</span><span class="close">${icon('x')}</span></div>
+    <div class="acct-row"><span class="hero-box"><img class="room" src="../../public/sprites/home/armory.png" alt="" /><img class="h" src="../../public/sprites/player/warrior.png" alt="" /></span>
+      <div><div class="line1"><span class="name">Ashka</span><span class="ptag"><span class="pnum">III</span>Ascendant</span></div><span class="lvl-inline">Account Lv. 216</span></div><span class="end">${icon('chevron-right')}</span></div>
+    <div class="grp">
+      ${ach ? item('gift', 'trophy', 'Achievements', '<span class="count">2</span>', 'lit') : item('gift', 'gift', 'Challenges', '<span class="count">2</span>', 'lit')}
+      ${item('castle', 'castle', 'Dungeons', '', 'lit')}
+      ${item('gem', 'gem', 'Gem shop', '', 'lit')}
+    </div>
+    <div class="grp">
+      ${item('log', 'scroll-text', 'Game log')}
+      ${item('undo', 'undo-2', 'Undo check')}
+    </div>
+    <div class="grp">
+      ${item('book', 'book-open', 'How to play')}
+      ${item('cog', 'settings', 'Settings', `<span class="end">${icon('chevron-right')}</span>`)}
+    </div>
+  </div>`;
+
+const V = [
+  ['', 'Now', 'Silver icons in dark sockets, as built.'],
+  ['v-a', 'A · Tinted icons', 'Only the icon takes its colour. The quietest change: the menu still reads as one block.'],
+  ['v-b', 'B · Lit sockets', 'Icon, socket rim and a soft glow all take the colour, like a gem set in the row. The most colourful.'],
+  ['v-c', 'C · Places lit', '<span class="pick">My pick.</span> Lit sockets on the three places to go (Challenges, Dungeons, Gem shop). Today and setup stay silver, so colour means "somewhere to go".'],
+  ['v-d', 'D · Places tinted', 'Tinted icons (A) on the three places to go only. The rest stay silver, with no glow anywhere.'],
+  ['v-c', 'E · C, as Achievements', '<span class="pick">C with the rename.</span> Challenges becomes Achievements, the gift a trophy in the same reward gold. The stage button would take the trophy too.', true],
+];
+document.getElementById('row').innerHTML = V.map(([v, h, n, ach]) => `<figure><h2>${h}</h2><p class="note">${n}</p>${drawer(v, ach)}</figure>`).join('');
+</script>
+</body>
+</html>

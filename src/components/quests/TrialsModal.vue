@@ -16,7 +16,7 @@ const isPhone = usePhoneLayout();
 <template>
   <Modal
     :model-value="modelValue"
-    title="Challenges"
+    title="Achievements"
     :sheet="isPhone"
     tall
     max-width="460px"

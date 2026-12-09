@@ -51,13 +51,13 @@ describe('AppMenu', () => {
     useBossStore().setBoss(generateBoss(23, createRng(5)));
     const names = () => items().map((el) => el.textContent!.replace(/\d+/g, '').trim());
     const wide = await openMenu();
-    expect(names()).toEqual(['Challenges', 'Dungeons', 'Gem shop', 'Undo check', 'How to play', 'Settings']);
+    expect(names()).toEqual(['Achievements', 'Dungeons', 'Gem shop', 'Undo check', 'How to play', 'Settings']);
     expect(document.body.querySelectorAll('.menu-drawer .items')).toHaveLength(3);
     wide.unmount();
 
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
     await openMenu();
-    expect(names()).toEqual(['Challenges', 'Dungeons', 'Gem shop', 'Game log', 'Undo check', 'How to play', 'Settings']);
+    expect(names()).toEqual(['Achievements', 'Dungeons', 'Gem shop', 'Game log', 'Undo check', 'How to play', 'Settings']);
     vi.unstubAllGlobals();
   });
 
@@ -81,16 +81,16 @@ describe('AppMenu', () => {
     expect(document.body.querySelector('.menu-page .settings-page')).not.toBeNull();
   });
 
-  it('always offers Challenges, and wears their badge on the button only when the stage has no Challenges button', async () => {
+  it('always offers Achievements, and wears their badge on the button only when the stage has no Achievements button', async () => {
     useDebugTrialsBadgeStore().set(3, null);
     const without = await openMenu();
     expect(without.find('.trials-count').exists()).toBe(false);
-    expect(item('Challenges').querySelector('.count')?.textContent).toBe('3');
+    expect(item('Achievements').querySelector('.count')?.textContent).toBe('3');
     without.unmount();
 
     const wrapper = await openMenu({ trialsBadge: true });
     expect(wrapper.find('.menu-button .trials-count').text()).toBe('3');
-    item('Challenges').click();
+    item('Achievements').click();
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('trials')).toHaveLength(1);
     expect(drawer()).toBeNull();
@@ -131,6 +131,17 @@ describe('AppMenu', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted('gem-shop')).toHaveLength(1);
     expect(drawer()).toBeNull();
+  });
+
+  it('lights the three places to go, each in its own colour, and leaves the rest silver', async () => {
+    useBossStore().setBoss(generateBoss(23, createRng(5)));
+    await openMenu();
+    const lit = items().filter((el) => el.classList.contains('lit')).map((el) => el.textContent!.replace(/\d+/g, '').trim());
+    expect(lit).toEqual(['Achievements', 'Dungeons', 'Gem shop']);
+    expect(item('Achievements').classList.contains('k-gold')).toBe(true);
+    expect(item('Dungeons').classList.contains('k-torch')).toBe(true);
+    expect(item('Gem shop').classList.contains('k-gem')).toBe(true);
+    expect(item('Achievements').querySelector('.lucide-trophy')).not.toBeNull();
   });
 
   it('greys out Undo with nothing to undo', async () => {

@@ -139,6 +139,7 @@ describe('AppShell', () => {
       await wrapper.vm.$nextTick();
       const button = wrapper.find('.home-base-slot .stage-trials');
       expect(button.exists()).toBe(true);
+      expect(button.attributes('aria-label')).toBe('Achievements');
       expect(wrapper.findComponent(AppMenu).props('trialsBadge')).toBe(false);
 
       expect(wrapper.findComponent(TrialsModal).props('modelValue')).toBe(false);

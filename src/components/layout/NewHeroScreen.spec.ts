@@ -40,7 +40,7 @@ describe('NewHeroScreen', () => {
       expect(wrapper.find('.game-title').exists()).toBe(false);
       expect(wrapper.find('.rule-list').exists()).toBe(false);
       expect(wrapper.find('.name-input').exists()).toBe(false);
-      expect(wrapper.findAll('.kept li').map((li) => li.text())).toEqual(['Habits + ranks', 'Talents', 'Challenges']);
+      expect(wrapper.findAll('.kept li').map((li) => li.text())).toEqual(['Habits + ranks', 'Talents', 'Achievements']);
       expect(wrapper.find('.begin').text()).toBe('Begin');
       await wrapper.find('.turn-next').trigger('click');
       await wrapper.find('form').trigger('submit');
