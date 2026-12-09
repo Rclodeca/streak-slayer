@@ -26,6 +26,11 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
   - The Crypt's arena art and its arena skin
   - Built 2026-12-07 (37c4fbf..). Still open: a way in on wider screens and the Focus strip (the castle only shows in the phone's corner strip), and the Focus strip shows no "Crypt n/6" marker
   - The won arena skin uses the same placeholder art as Mossy Hall (stage/arena3) until the Crypt arena is made
+- Dungeons, the Venom Hollow (spec docs/superpowers/specs/2026-12-08-venom-hollow-design.md, plan docs/superpowers/plans/2026-12-09-venom-hollow.md), built 2026-12-09 on the signature system (src/game-engine/signatures/):
+  - Final names: Venom, Widow's Fang, the six bosses (Thornback ... The Red Widow), the line
+  - The Hollow's arena art and its arena skin (Pixellab, 216 x 116, shown and approved before any paid run); today a green-tinted stage/arena3
+  - The Fang's icon (placeholder: the vampiric fang) and final stats (placeholder: +25% true damage, +20% health)
+  - The spider sprites `public/sprites/bosses/spider/1-6` must be committed before this ships
 - Hero unlock decision (deferred 2026-11-19): is Ranger free, unlocked by play, or paid; which couple of heroes are sold; what unique gameplay each has
 - Unlockable heroes: build, after the decision
 - Original art pass: mostly done, needs a review
