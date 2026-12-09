@@ -85,6 +85,9 @@ import {
   recordQuestCompletion,
   resolveBossDefeatIfDead,
   resolveDoom,
+  settleSignatures,
+  isPerfectDay,
+  dateOfDayKey,
   reviveForGems,
   skillCompletionExp,
   trialGold,
@@ -893,6 +896,52 @@ export function useCombatActions() {
     activityLogStore.addEntry({ kind: 'doom-landed', amount: result.amount });
   }
 
+  // The quests as the day turned, before the rollover cleared the finished ones:
+  // the trials look back at the ended day with them (see settleDay).
+  let turnQuests: { todayKey: string; quests: Quest[] } | undefined;
+
+  /** Remembers the quest list as `todayKey` begins, for settleDay's trial report. Called by the rollover before it clears the done ones. */
+  function noteDayTurn(todayKey: string, quests: Quest[]): void {
+    turnQuests = { todayKey, quests: [...quests] };
+  }
+
+  /**
+   * What runs once a day's misses have landed (the rollover when nothing is
+   * queued, else the last popup's OK): Doom, the trials' report on the ended
+   * day (a miss flipped to "I did this" counts), then every signature's settle
+   * (Venom's and the Fang's ticks, a skill a tick crosses). The signatures settle
+   * once per ended day, and not for a fallen hero. `todayKey` is the day that
+   * just began; the ended day is the one before.
+   */
+  function settleDay(todayKey: string = dailyPeriodKey(debugClockStore.now())): void {
+    landDoom(todayKey);
+    const endedDayKey = addDaysToDayKey(todayKey, -1);
+    const endedDate = dateOfDayKey(endedDayKey);
+    const quests = turnQuests?.todayKey === todayKey ? turnQuests.quests : questStore.quests;
+    reportTrial({ type: 'day-end', endedDate, habits: habitStore.habits, quests }, todayKey);
+
+    const hero = characterStore.character;
+    const settled = hero.settledDayKey;
+    // Not for a fallen hero, one still being chosen, or the Practice Dummy's tutorial.
+    if (hero.currentHealth > 0 && !hero.heroPending && !bossStore.boss.dummy && (settled === undefined || settled < endedDayKey)) {
+      const boss = bossStore.boss;
+      const perfect = isPerfectDay(habitStore.habits, hero, endedDate);
+      const out = settleSignatures({ character: hero, boss, habits: habitStore.habits, endedDayKey, perfect, rng });
+      characterStore.setCharacter({ ...out.character, settledDayKey: endedDayKey });
+      if (out.boss !== boss) bossStore.setBoss(out.boss);
+      let landsInMs = 0;
+      for (const event of out.events) {
+        if (event.who === 'hero') landsInMs = playHit({ kind: 'hurt', amount: event.amount, hp: -event.amount });
+        activityLogStore.addEntry({ kind: 'poison-tick', who: event.who, amount: event.amount });
+      }
+      if (out.fired) {
+        logBossSkill(out.fired);
+        showBossSkill(out.fired, landsInMs);
+      }
+    }
+    refreshMark();
+  }
+
   /**
    * Goes into a dungeon (see enterDungeon in dungeons.ts): buys it first when
    * it isn't bought, parks the road boss and brings boss I. False, with
@@ -942,6 +991,8 @@ export function useCombatActions() {
     checkAvoidedHabit,
     activateOverdrive,
     landDoom,
+    settleDay,
+    noteDayTurn,
     addHabit,
     editHabit,
     addQuest,

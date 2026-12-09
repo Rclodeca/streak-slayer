@@ -211,6 +211,8 @@ export interface Character {
   // The last day a bad habit was checked off — Perfect day and Clean slate
   // read it when the day ends.
   lastBadCheckDayKey?: string;
+  // The last ended day the signatures settled (see settleDay), so a day ticks once.
+  settledDayKey?: string;
   // The dungeon run under way (see dungeons.ts): which dungeon, which boss
   // (0-5), the road boss's power index at entry, and the road boss itself,
   // waiting with its HP % and used skills. `beatenBefore` is the account's

@@ -51,7 +51,7 @@ const overridden = ref<Set<string>>(new Set());
 export function useMissedSkillsGate() {
   const habitStore = useHabitStore();
   const characterStore = useCharacterStore();
-  const { checkMissedHabit, checkAvoidedHabit, landDoom, refreshMark } = useCombatActions();
+  const { checkMissedHabit, checkAvoidedHabit, settleDay, refreshMark } = useCombatActions();
   const { enqueueDrops } = useItemDropQueue();
   const { hasPending: questMissesPending } = useQuestMissGate();
 
@@ -161,9 +161,9 @@ export function useMissedSkillsGate() {
     overridden.value = new Set();
     // Last, so the day's misses and avoided habits land first (and a boss
     // they kill takes its Doom with it). A missed quest still queued lands
-    // first too: its popup (next by priority) lands the Doom instead.
-    if (!questMissesPending.value) landDoom();
-    refreshMark();
+    // first too: its popup (next by priority) settles the day instead.
+    if (!questMissesPending.value) settleDay();
+    else refreshMark();
   }
 
   return { misses, rewards, hasPending, queueMiss, queueReward, isOverridden, toggleOverride, acknowledge };

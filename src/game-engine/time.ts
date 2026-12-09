@@ -139,9 +139,14 @@ export function windowStartKey(dayKey: string, days: number): string {
 
 /** The `YYYY-Www` week key (as `weeklyPeriodKey` gives) of day key `dayKey`'s business day. */
 export function weekKeyOfDayKey(dayKey: string): string {
+  return weeklyPeriodKey(dateOfDayKey(dayKey));
+}
+
+/** A moment inside `dayKey`'s business day (midday Pacific), for the code that wants a Date for a day it only has the key of. */
+export function dateOfDayKey(dayKey: string): Date {
   const [year, month, day] = dayKey.split('-').map(Number);
   // 20:00 UTC is midday Pacific, well inside that business day.
-  return weeklyPeriodKey(new Date(Date.UTC(year, month - 1, day, 20)));
+  return new Date(Date.UTC(year, month - 1, day, 20));
 }
 
 /** The Monday that starts `dayKey`'s week (`YYYY-MM-DD`), read off the key itself. */

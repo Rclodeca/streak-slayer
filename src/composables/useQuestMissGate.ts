@@ -24,7 +24,7 @@ const pending = ref<PendingQuestMiss[]>([]);
 const overridden = ref<Set<string>>(new Set());
 
 export function useQuestMissGate() {
-  const { completeQuest, failQuest, landDoom } = useCombatActions();
+  const { completeQuest, failQuest, settleDay } = useCombatActions();
 
   const misses = computed(() => pending.value);
   const hasPending = computed(() => pending.value.length > 0);
@@ -70,7 +70,7 @@ export function useQuestMissGate() {
     }
     pending.value = [];
     overridden.value = new Set();
-    landDoom();
+    settleDay();
   }
 
   return { misses, hasPending, queueMiss, isOverridden, toggleOverride, acknowledge };

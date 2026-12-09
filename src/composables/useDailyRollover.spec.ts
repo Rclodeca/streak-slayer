@@ -522,7 +522,9 @@ describe('useDailyRollover — run again before the popup is acknowledged', () =
       const habitStore = useHabitStore();
       const { addHabit } = useCombatActions();
       take({ id: 'first-steps', takenDayKey: today(), count: 0 });
-      addHabit('Stretch', 'daily', 'easy', false);
+      const stretch = addHabit('Stretch', 'daily', 'easy', false);
+      // Done that day, so no missed-skills popup holds the day's settling (and its trial report) back.
+      habitStore.updateHabit({ ...stretch, lastCompletedPeriodKey: today() });
       const dropped = addHabit('Doomscroll', 'daily', 'easy', true);
       habitStore.removeHabit(dropped.id);
 

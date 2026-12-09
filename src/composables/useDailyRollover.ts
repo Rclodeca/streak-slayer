@@ -116,13 +116,11 @@ export function useDailyRollover(now: Date = new Date()): void {
     if (regen.healed > 0) useActivityLogStore().addEntry({ kind: 'item-heal', itemName: 'Ember Heart', amount: regen.healed });
   }
 
-  // Trials look back at the day that just ended, before a quest finished
-  // that day leaves the list. Safe to repeat: a day is only counted once.
+  // The trials look back at the day that just ended (in settleDay, once its
+  // misses have landed), with the quests as the day turned, before a quest
+  // finished that day leaves the list.
   const combat = useCombatActions();
-  combat.reportTrial(
-    { type: 'day-end', endedDate: new Date(now.getTime() - MS_PER_DAY), habits: habitStore.habits, quests: questStore.quests },
-    todayKey,
-  );
+  combat.noteDayTurn(todayKey, questStore.quests);
 
   // A quest checked off on an earlier day leaves with the turn of the day; one already overdue took its hit, and one with no deadline never misses.
   questStore.clearDone(todayKey);
@@ -132,10 +130,10 @@ export function useDailyRollover(now: Date = new Date()): void {
     }
   }
 
-  // A due Doom lands after the day's misses resolve: now if nothing is
-  // queued, otherwise when the last popup's OK runs them (see
-  // useMissedSkillsGate/useQuestMissGate acknowledge).
-  if (!hasPending.value && !questMissesPending.value) combat.landDoom(todayKey);
-  // Today's Toll mark, while a fired Toll or the Drowned Bell marks.
+  // The day settles after its misses resolve (a due Doom, the trials, the
+  // signatures): now if nothing is queued, otherwise when the last popup's OK
+  // runs them (see useMissedSkillsGate/useQuestMissGate acknowledge).
+  if (!hasPending.value && !questMissesPending.value) combat.settleDay(todayKey);
+  // Today's signature state (Toll's mark), while a fired Toll or the Drowned Bell marks.
   combat.refreshMark(now);
 }

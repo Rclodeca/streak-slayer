@@ -320,7 +320,7 @@ export {
 export type { Rng } from './rng';
 export { createRng, pickRandom, pickWeighted, shuffle } from './rng';
 
-export { addDaysToDayKey, dailyPeriodKey, windowStartKey, dayOfWeekIndex, daysBetweenDayKeys, msUntilRollover, periodKeyFor, weekDayKeys, weekKeyOfDayKey, weekStartOf, weeklyPeriodKey } from './time';
+export { addDaysToDayKey, dailyPeriodKey, dateOfDayKey, windowStartKey, dayOfWeekIndex, daysBetweenDayKeys, msUntilRollover, periodKeyFor, weekDayKeys, weekKeyOfDayKey, weekStartOf, weeklyPeriodKey } from './time';
 
 export {
   activeBlind,
