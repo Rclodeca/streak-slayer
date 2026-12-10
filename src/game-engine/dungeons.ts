@@ -44,16 +44,16 @@ export interface DungeonDef {
   skinId: string;
 }
 
-// Placeholders until the art and names land (dungeons spec §10, Venom Hollow spec §6): the relics and
-// the arenas (a tinted stage/arena3). The bosses use their family's 1-6 sprites, no repeats, in boss order.
+// Placeholders until the names land (dungeons spec §10, Venom Hollow spec §6). The arenas are their own
+// art (no tint). The bosses use their family's 1-6 sprites, no repeats, in boss order.
 export const DUNGEONS: readonly DungeonDef[] = [
   {
     id: 'crypt',
     name: 'The Drowned Crypt',
     short: 'Crypt',
     line: 'The bells still ring below.',
-    arena: 'stage/arena3',
-    tint: 'hue-rotate(175deg) saturate(.5) brightness(.6)',
+    arena: 'stage/skin-drowned-crypt',
+    tint: 'none',
     bosses: [
       { name: 'Hollow Reaper', sprite: 'bosses/crypt/1' },
       { name: 'Bell Wraith', sprite: 'bosses/crypt/2' },
@@ -74,8 +74,8 @@ export const DUNGEONS: readonly DungeonDef[] = [
     name: 'The Venom Hollow',
     short: 'Hollow',
     line: 'Something waits in the silk.',
-    arena: 'stage/arena3',
-    tint: 'hue-rotate(70deg) saturate(.6) brightness(.55)',
+    arena: 'stage/skin-venom-hollow',
+    tint: 'none',
     bosses: [
       { name: 'Thornback', sprite: 'bosses/spider/1' },
       { name: 'Hollow Lurker', sprite: 'bosses/spider/2' },

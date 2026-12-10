@@ -59,10 +59,9 @@ export const SKIN_CATALOG: readonly SkinDef[] = [
   mythic('mythic-mage', 'Mythic Archmage', 'cleric', 'player/skins/mage-dusk'), // placeholder until the Pixellab run
   mythic('mythic-ranger', 'Mythic Pathfinder', 'ranger', 'player/skins/ranger-ash'), // placeholder until the Pixellab run
   scene('arena-mossy-hall', 'arena', 'Mossy Hall', 'stage/arena3'),
-  // The Drowned Crypt's first-clear arena. Placeholder art until its Pixellab run (dungeons spec §10).
-  { id: 'arena-drowned-crypt', kind: 'arena', name: 'Drowned Crypt', gems: 0, art: 'stage/arena3', dungeon: 'crypt' },
-  // The Venom Hollow's first-clear arena. Placeholder art until its Pixellab run (Venom Hollow spec §6).
-  { id: 'arena-venom-hollow', kind: 'arena', name: 'Venom Hollow', gems: 0, art: 'stage/arena3', dungeon: 'hollow' },
+  // A dungeon's first-clear arena, never sold (docs/pixellab-runs.md, 2026-12-09).
+  { id: 'arena-drowned-crypt', kind: 'arena', name: 'Drowned Crypt', gems: 0, art: 'stage/skin-drowned-crypt', dungeon: 'crypt' },
+  { id: 'arena-venom-hollow', kind: 'arena', name: 'Venom Hollow', gems: 0, art: 'stage/skin-venom-hollow', dungeon: 'hollow' },
   ...['autumn-meadow', 'dwarven-forge', 'haunted-swamp', 'moonlit-graveyard', 'mushroom-cavern', 'shipwreck-beach', 'snowy-pass', 'stone-quarry'].map((name) => arena(name)),
   ...['caldera', 'drowned-reef', 'eclipse-battlefield', 'frozen-lake', 'observatory', 'sky-ruin', 'void-throne'].map((name) => arena(name, true)),
   ...['airship-deck', 'bonfire-shrine', 'dwarven-hall', 'forge', 'library', 'mountain-lodge', 'pine-campsite', 'tavern', 'training-yard'].map((name) => home(name)),
