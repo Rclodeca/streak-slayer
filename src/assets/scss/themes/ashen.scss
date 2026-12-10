@@ -3879,9 +3879,10 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // The "New" tag on the item being offered: a small brass plate by its name.
   .item-tag {
     @include pixel-corners(2px);
+    display: inline-block; // a real box, so the clip-path cut also shows on iOS WebKit
     margin-left: 6px;
     padding: 0 6px;
-    font: 700 10px/16px var(--heading);
+    font: 700 10px/13px var(--heading);
     font-size-adjust: none;
     letter-spacing: 0.16em;
     text-transform: uppercase;

@@ -159,7 +159,7 @@ watch(
           </span>
           <ItemLines :item="current" :factor="doubleFactor(current.id)" tag="New" />
         </div>
-        <p id="room-label" class="room-label">Scrap one to make room</p>
+        <p id="room-label" class="room-label">Slots full, scrap one</p>
         <div class="room-well" :class="{ scrolled, 'at-end': atEnd }">
           <ul ref="listEl" class="room-list" role="radiogroup" aria-labelledby="room-label" @scroll="drawFade">
             <li

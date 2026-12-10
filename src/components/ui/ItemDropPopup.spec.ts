@@ -82,14 +82,14 @@ describe('ItemDropPopup', () => {
     expect(list.scrollTop).toBe(0);
   });
 
-  it('shows a boss drop as the list\'s first row, in full, with a New tag, then Scrap one to make room', () => {
+  it('shows a boss drop as the list\'s first row, in full, with a New tag, then Slots full, scrap one', () => {
     mountWithDrops(1);
     expect(document.querySelector('.room-card')).toBeNull();
     expect(newRow()!.textContent).toContain(dropped().name);
     expect(newRow()!.querySelector('.item-tag')!.textContent).toBe('New');
     expect(newRow()!.querySelector('.gear-text.short')).toBeNull();
     expect(newRow()!.querySelector('.gear-bonus-label')).not.toBeNull();
-    expect(document.querySelector('.room-label')!.textContent).toBe('Scrap one to make room');
+    expect(document.querySelector('.room-label')!.textContent).toBe('Slots full, scrap one');
     expect(document.querySelector('.dropped-by')).toBeNull();
   });
 
