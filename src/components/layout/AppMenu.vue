@@ -207,7 +207,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
 .menu-page {
   z-index: 902;
   width: min(100%, 420px);
-  padding: calc(44px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  padding: calc(44px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
   background: #11121b;
   box-shadow: -6px 0 0 rgba(0, 0, 0, 0.35);
 }

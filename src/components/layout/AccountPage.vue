@@ -141,7 +141,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 .account-page {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   color: #d3d4e4;
   font-family: var(--sans);
 }
@@ -201,7 +201,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 .pennant {
   position: relative;
   width: 200px;
-  padding: 18px 0 44px;
+  padding: 18px 0 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -211,6 +211,11 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
   box-shadow:
     inset 4px 0 0 color-mix(in srgb, var(--c) 45%, #1c1c30),
     inset -4px 0 0 color-mix(in srgb, var(--c) 10%, #0c0c16);
+}
+
+/* Shrunk so the whole page fits a phone without scrolling. */
+.pennant :deep(.hero-in-room) {
+  zoom: 0.72;
 }
 
 .pennant .nm {
@@ -324,7 +329,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 /* Top habits and Dungeons: a dark wall, a lit square count on the left. */
 .wall {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: 72px 1fr;
   gap: 10px;
   align-items: center;
   padding: 10px 10px 8px;
@@ -336,8 +341,8 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
 }
 
 .box {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
   display: grid;
   place-items: center;
   align-content: center;
