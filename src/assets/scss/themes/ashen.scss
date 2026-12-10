@@ -5342,6 +5342,11 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: var(--icon-gem);
   }
 
+  // Nothing to buy it for (a Health Potion at full health, an Antidote with nothing to cure): the price stays, greyed.
+  .shop-buy:disabled:not(.short, .spent) .price {
+    color: var(--spent-text);
+  }
+
   .shop-buy .verb {
     letter-spacing: 0.01em;
   }

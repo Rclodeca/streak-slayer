@@ -30,11 +30,7 @@ const potions = computed(() =>
         ? `${state.daysLeft}d left`
         : state.status === 'out'
           ? 'Out of stock'
-          : state.status === 'full'
-            ? 'Full health'
-            : state.status === 'clean'
-              ? 'Nothing to cure'
-              : undefined;
+          : undefined;
     return { ...def, effect: tonicEffect(characterStore.character, def.id), price: state.price, currency: state.currency, buyable: state.status === 'buy', short: state.status === 'short', label };
   }),
 );
