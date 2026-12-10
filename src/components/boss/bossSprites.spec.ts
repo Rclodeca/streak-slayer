@@ -10,7 +10,7 @@ const sprites = fileURLToPath(new URL('../../../public/sprites', import.meta.url
 describe('bossSprite', () => {
   it('names the image the boss was rolled, from 1', () => {
     expect(bossSprite({ personality: 'dragon3x', index: 9, art: 0 })).toBe('bosses/dragon/1');
-    expect(bossSprite({ personality: 'balanced', index: 9, art: 5 })).toBe('bosses/drifter/6');
+    expect(bossSprite({ personality: 'balanced', index: 9, art: 4 })).toBe('bosses/drifter/5');
   });
 
   it('a dungeon boss wears its catalog sprite', () => {

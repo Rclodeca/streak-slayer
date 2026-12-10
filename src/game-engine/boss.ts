@@ -192,7 +192,7 @@ const ATTACK_MULTIPLIER: Partial<Record<SinglePersonality, number>> = {
  * thematically across its four tiers instead of spelling out "3x/4x/5x".
  */
 export const PERSONALITY_NAME: Record<Personality, string> = {
-  balanced: 'Drifter',
+  balanced: 'Wildling',
   tank: 'Colossus',
   armored: 'Iron Guardian',
   armored3x: 'Steel Bulwark',
@@ -259,7 +259,7 @@ export type BossFamily = 'drifter' | 'colossus' | 'armored' | 'warded' | 'brute'
 
 /** How many images each family has (public/sprites/bosses/<family>/1..n, built by `npm run boss-art`). */
 export const BOSS_ART_COUNT: Record<BossFamily, number> = {
-  drifter: 6,
+  drifter: 5,
   colossus: 4,
   armored: 4,
   warded: 4,

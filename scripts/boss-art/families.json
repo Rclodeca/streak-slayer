@@ -25,12 +25,11 @@
     "2026-11-11-bosses-run-c/whole/figure-15.png"
   ],
   "drifter": [
-    "2026-11-11-bosses-run-c/whole/figure-01.png",
-    {"src": "2026-11-11-bosses-run-c/whole/figure-04.png", "mirror": false},
-    "2026-11-11-bosses-run-c/whole/figure-07.png",
-    "2026-11-11-bosses-run-c/whole/figure-10.png",
-    "2026-11-11-bosses-run-c/whole/figure-13.png",
-    {"src": "2026-11-11-bosses-run-c/whole/figure-16.png", "mirror": false}
+    {"src": "2026-12-08-overgrown-bosses/tile-03.png", "mirror": false},
+    {"src": "2026-12-08-overgrown-bosses-2/tile-03.png", "mirror": false},
+    {"src": "2026-12-08-overgrown-bosses-2/tile-11.png", "mirror": false},
+    "2026-12-08-overgrown-bosses-3/tile-14.png",
+    "2026-12-08-overgrown-bosses-5/tile-14.png"
   ],
   "colossus": [
     {"src": "2026-11-11-bosses-run-b/whole/figure-09.png", "mirror": false},
@@ -65,6 +64,14 @@
     "2026-11-11-bosses/eyes/figure-06.png",
     "2026-11-11-bosses/eyes/figure-07.png",
     "2026-11-11-bosses/eyes/figure-08.png"
+  ],
+  "spider": [
+    "2026-11-11-bosses-run-c/whole/figure-01.png",
+    {"src": "2026-11-11-bosses-run-c/whole/figure-04.png", "mirror": false},
+    "2026-11-11-bosses-run-c/whole/figure-07.png",
+    "2026-11-11-bosses-run-c/whole/figure-10.png",
+    "2026-11-11-bosses-run-c/whole/figure-13.png",
+    {"src": "2026-11-11-bosses-run-c/whole/figure-16.png", "mirror": false}
   ],
   "crypt": [
     "2026-11-11-bosses-run-a/tiles-boxed/figure-13.png",
