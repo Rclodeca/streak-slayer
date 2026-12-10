@@ -14,7 +14,8 @@
   "F": "assets/pixellab/2026-11-12-items-armor-hats-pool",
   "Q": "assets/pixellab/2026-11-14-items-potions-pool",
   "U": "assets/pixellab/2026-12-02-supplies-freeze-pouch",
-  "V": "assets/pixellab/2026-12-04-large-exp-potion"
+  "V": "assets/pixellab/2026-12-04-large-exp-potion",
+  "R": "assets/pixellab/2026-12-09-dungeon-relics"
  },
  "fixes": {
   "F6": {
@@ -946,6 +947,24 @@
    "renamed": false,
    "rarity": "epic",
    "icon": "items/prism-epic",
+   "approvedByClick": true
+  },
+  "drowned-bell": {
+   "tile": "R15",
+   "name": "Drowned Bell",
+   "oldName": "Drowned Bell",
+   "renamed": false,
+   "rarity": "relic",
+   "icon": "items/drowned-bell",
+   "approvedByClick": true
+  },
+  "widows-fang": {
+   "tile": "R48",
+   "name": "Widow's Fang",
+   "oldName": "Widow's Fang",
+   "renamed": false,
+   "rarity": "relic",
+   "icon": "items/widows-fang",
    "approvedByClick": true
   }
  }

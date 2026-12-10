@@ -68,15 +68,15 @@ const physicalBoss = (overrides: Partial<Boss> = {}) => makeBoss({ physicalShare
 
 describe('stat talents', () => {
   it('add to the totals equipped items feed: percent into itemBonusPercent, flat into itemFlatBonus', () => {
-    // Soul Lantern is +12% EXP.
-    expect(itemBonusPercent(hero({ insight: 2 }, ['soul-lantern']), 'expGain')).toBe(12 + 4);
+    // Soul Lantern is +20% EXP.
+    expect(itemBonusPercent(hero({ insight: 2 }, ['soul-lantern']), 'expGain')).toBe(20 + 4);
     expect(itemFlatBonus(hero({ plating: 2, bastion: 1 }), 'armor')).toBe(75);
     expect(itemFlatBonus(hero({ warding: 1, bastion: 1 }), 'magicResist')).toBe(50);
   });
 
   it('are never doubled by enchanting', () => {
     const enchanted = hero({ insight: 2 }, ['soul-lantern'], { doubledItemIds: ['soul-lantern'] });
-    expect(itemBonusPercent(enchanted, 'expGain')).toBe(24 + 4);
+    expect(itemBonusPercent(enchanted, 'expGain')).toBe(40 + 4);
   });
 
   it('raise max health, the damage multipliers, healing and crit chance', () => {

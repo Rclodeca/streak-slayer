@@ -1634,7 +1634,8 @@ describe('completeHabit — item effects', () => {
     });
 
     it('stacks with Censer of Wrath at full health', () => {
-      const character = makeCharacter({ equippedItemIds: ['wellspring-crown', 'censer-of-wrath'] });
+      const base = makeCharacter({ equippedItemIds: ['wellspring-crown', 'censer-of-wrath'] });
+      const character = { ...base, currentHealth: effectiveStat(base, 'health') };
       const result = completeHabit(character, habit, [habit], makeBoss({ health: 100000 }), DAY_KEY, noCritRng);
       expect(result.damageDealt).toBeCloseTo(healOf(character) * (1 + E.CENSER_DAMAGE_FRACTION), 10);
     });
@@ -1688,7 +1689,8 @@ describe('resolveBossDefeatIfDead — item effects', () => {
     const character = makeCharacter({ currentHealth: 10, equippedItemIds: ['soul-lantern'] });
     const result = resolveBossDefeatIfDead(character, makeBoss({ health: 0 }), createRng(1));
     const lantern = (effectiveStat(result.character, 'health') * E.SOUL_LANTERN_HEAL_PCT) / 100;
-    const without = resolveBossDefeatIfDead(makeCharacter({ currentHealth: 10 }), makeBoss({ health: 0 }), createRng(1));
+    // Dragonscale Shield matches the Lantern's +20% health, so any other heal on a kill comes out the same.
+    const without = resolveBossDefeatIfDead(makeCharacter({ currentHealth: 10, equippedItemIds: ['dragons-heart'] }), makeBoss({ health: 0 }), createRng(1));
     expect(result.itemHealed).toBeCloseTo(lantern, 10);
     expect(result.character.currentHealth).toBeCloseTo(without.character.currentHealth + lantern, 5);
     expect(without.itemHealed).toBeUndefined();
