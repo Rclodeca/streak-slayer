@@ -29,9 +29,11 @@ describe('ShopSection', () => {
 
   const stubPhone = () => vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }));
 
+  // Every Shop gate open, as for a hero who has reached them all.
+  const OPEN_GATES = { shopUnlocked: true, servicesUnlocked: true, skillworkUnlocked: true, looksUnlocked: true, enchantUnlocked: true };
   function hero(gold: number, extra = {}) {
     const characterStore = useCharacterStore();
-    characterStore.setCharacter({ ...characterStore.character, level: 12, gold, ...extra });
+    characterStore.setCharacter({ ...characterStore.character, level: 12, gold, ...OPEN_GATES, ...extra });
     return characterStore;
   }
 
@@ -111,12 +113,12 @@ describe('ShopSection', () => {
         expect(potion(wrapper, 'Crit Potion').find('.shop-buy').attributes('disabled')).toBeDefined();
       });
 
-      it('a bought potion reads Out of stock', async () => {
+      it('a bought potion reads Sold', async () => {
         const characterStore = hero(100000, { currentHealth: 1 });
         const wrapper = await open();
         await potion(wrapper, 'Health Potion').find('.shop-buy').trigger('click');
         expect(characterStore.character.gold).toBe(100000 - 60);
-        expect(potion(wrapper, 'Health Potion').find('.shop-buy').text()).toBe('Out of stock');
+        expect(potion(wrapper, 'Health Potion').find('.shop-buy').text()).toBe('Sold');
       });
 
       it("each Gold Pouch adds its gold and takes its gems, once a day", async () => {
@@ -129,7 +131,7 @@ describe('ShopSection', () => {
         const index = useBossStore().boss.index;
         expect(characterStore.character.gold).toBe(100 + pouchGold('small', index) + pouchGold('large', index));
         expect(useAccountStore().account.gems).toBe(2);
-        expect(row('Small Gold Pouch').find('.shop-buy').text()).toContain('Tomorrow');
+        expect(row('Small Gold Pouch').find('.shop-buy').text()).toBe('Sold');
       });
     });
 
@@ -151,7 +153,7 @@ describe('ShopSection', () => {
       await flushPromises();
     };
 
-    it('Buy on a weekly card buys the ware and marks it Out of stock', async () => {
+    it('Buy on a weekly card buys the ware and marks it Sold', async () => {
       const characterStore = hero(100000);
       const wrapper = mount(ShopSection, { attachTo: document.body });
       const ware = useAccountStore().account.weeklyStock!.wares[0];
@@ -220,13 +222,16 @@ describe('ShopSection', () => {
         expect(wrapper.find('.shop-switch').attributes('aria-label')).not.toContain('Services');
       });
 
-      it('reads what stands in the way', async () => {
+      it('with nothing to work on, the price shows greyed and dead', async () => {
         useHabitStore().setHabits([]);
         hero(100000);
         const wrapper = await open();
-        expect(card(wrapper, 'Enchant').find('.shop-buy').text()).toBe('Nothing worn');
-        expect(card(wrapper, 'Enchant').find('.shop-buy').attributes('disabled')).toBeDefined();
-        expect(card(wrapper, 'Reroll').find('.shop-buy').text()).toBe('No habits');
+        for (const name of ['Enchant', 'Reroll']) {
+          const buy = card(wrapper, name).find('.shop-buy');
+          expect(buy.find('.price').exists()).toBe(true);
+          expect(buy.classes()).not.toContain('short');
+          expect(buy.attributes('disabled')).toBeDefined();
+        }
       });
 
       it('short on gold is disabled and slots at 8 read Full', async () => {
@@ -282,7 +287,7 @@ describe('ShopSection', () => {
         expect(order.every((at) => at >= 0)).toBe(true);
         expect([...order].sort((a, b) => a - b)).toEqual(order);
         expect(wrapper.find('.skin-more').text()).toContain('Mage · Ranger');
-        expect(card('Starter').textContent).toContain('Current');
+        expect(card('Starter').textContent).toContain('Worn');
         expect(card(warrior[0].name).querySelector('.price')!.getAttribute('aria-label')).toBe(`${warrior[0].gems} gems`);
         expect(wrapper.text()).not.toContain(mage.name);
       });
@@ -299,18 +304,18 @@ describe('ShopSection', () => {
         expect(useAccountStore().account.gems).toBe(0);
         expect(heroArt(useAccountStore().account, 'warrior')).toBe(warrior[0].art);
         expect(document.querySelector('.skin-popup')).toBeNull();
-        expect(card(warrior[0].name).textContent).toContain('Current');
+        expect(card(warrior[0].name).textContent).toContain('Worn');
         expect(card('Starter').textContent).toContain('Owned');
       });
 
-      it('too few gems grey out Buy and name the shortfall', async () => {
+      it('too few gems grey out Buy, with no shortfall line', async () => {
         hero(0);
         useAccountStore().account.gems = warrior[0].gems - 3;
         await open();
         await tap(card(warrior[0].name));
         const popup = document.querySelector<HTMLElement>('.skin-popup')!;
         expect(popup.querySelector<HTMLButtonElement>('.shop-buy')!.disabled).toBe(true);
-        expect(popup.textContent).toContain('3 more gems needed.');
+        expect(popup.textContent).not.toContain('more gems needed');
       });
 
       it('an owned look is worn from its popup', async () => {

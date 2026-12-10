@@ -53,7 +53,7 @@ function learn() {
 </script>
 
 <template>
-  <Modal :model-value="def !== null" purse title="Talent" max-width="360px" @update:model-value="emit('close')">
+  <Modal :model-value="def !== null" purse sheet fit hide-close title="Talent" max-width="360px" @update:model-value="emit('close')">
     <div v-if="def && look" class="talent-popup">
       <div class="nhead n" :class="state">
         <span class="sock-wrap">
@@ -85,6 +85,7 @@ function learn() {
           <span class="price runes" :class="{ short: shortRune }" aria-label="1 rune"><StatIcon name="runes" :size="13" />1</span>
         </template>
       </button>
+      <button type="button" class="cancel-button picker-cancel" @click="emit('close')">{{ learned || full ? 'Close' : 'Cancel' }}</button>
     </div>
   </Modal>
 </template>
@@ -215,5 +216,13 @@ function learn() {
   height: 18px;
   background: currentColor;
   opacity: 0.35;
+}
+
+/* Cancel under the buy key, in stone, as the shop item's sheet. */
+.picker-cancel {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
 }
 </style>

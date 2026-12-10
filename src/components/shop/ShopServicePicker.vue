@@ -74,7 +74,7 @@ function confirm() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" purse :title="NAMES[service]" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" purse sheet fit hide-close :title="NAMES[service]" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
     <ServiceIntro :seal="service">
       <template v-if="service === 'reroll'"><b>New damage type</b> for one habit. Rank, streak and power stay.</template>
       <template v-else-if="service === 'overdrive'"><b>Upgrade a habit.</b> It can be used multiple times per period.</template>
@@ -121,11 +121,11 @@ function confirm() {
 
     <button type="button" class="ok primary-button purchase" :disabled="!picked || state.status === 'short'" @click="confirm">
       <template v-if="!picked">{{ service === 'enchant' ? 'Pick an item' : 'Pick a habit' }}</template>
-      <template v-else-if="state.status === 'short'">Not enough gold</template>
       <template v-else>
-        {{ NAMES[service] }} <span class="picker-price"><StatIcon name="gold" :size="13" />{{ state.price.toLocaleString('en-US') }}</span>
+        {{ NAMES[service] }} <span class="picker-price" :class="{ short: state.status === 'short' }"><StatIcon name="gold" :size="13" />{{ state.price.toLocaleString('en-US') }}</span>
       </template>
     </button>
+    <button type="button" class="cancel-button picker-cancel" @click="emit('update:modelValue', false)">Cancel</button>
   </Modal>
 </template>
 
@@ -206,5 +206,13 @@ function confirm() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+/* Cancel under the buy key, in stone, as the shop item's sheet. */
+.picker-cancel {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
 }
 </style>

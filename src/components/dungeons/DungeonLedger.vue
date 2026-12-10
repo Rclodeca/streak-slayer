@@ -56,7 +56,7 @@ const rows = computed(() =>
       </template>
       <span class="gp">
         <span v-if="row.state === 'slain'" class="won"><Check :size="11" :stroke-width="3" /></span>
-        <Coins :size="13" class="coin" />{{ row.gold }}
+        <Coins :size="13" class="coin" />{{ row.gold.toLocaleString('en-US') }}
       </span>
     </div>
   </div>

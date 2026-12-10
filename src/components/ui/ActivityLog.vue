@@ -269,7 +269,7 @@ const noteIcon = (skill: BossSkillId): StatIconName => (isSignatureSkill(skill) 
         </template>
       </li>
     </ul>
-    <p v-else>No activity yet.</p>
+    <p v-else class="section-empty">No activity yet.</p>
   </section>
 </template>
 

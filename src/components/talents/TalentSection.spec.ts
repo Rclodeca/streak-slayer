@@ -183,7 +183,7 @@ describe('TalentSection', () => {
       q('.talent-popup .learn')!.click();
       await wrapper.vm.$nextTick();
       expect(node(wrapper, 'Precision').classes()).toContain('locked');
-      q('.modal-close')!.click();
+      q('.talent-popup .picker-cancel')!.click();
       await wrapper.vm.$nextTick();
       expect(wrapper.find('.seg.flow').exists()).toBe(true);
       await vi.advanceTimersByTimeAsync(700);
@@ -252,7 +252,7 @@ describe('TalentSection', () => {
       for (const name of ['Might', 'Precision', 'Brawn', 'Arcana']) {
         await node(wrapper, name).find('button').trigger('click');
         expect(q('.talent-popup .warn')).toBeNull();
-        q('.modal-close')!.click();
+        q('.talent-popup .picker-cancel')!.click();
         await wrapper.vm.$nextTick();
       }
     });

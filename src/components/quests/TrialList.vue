@@ -46,8 +46,8 @@ const goldOf = (rung: TrialRung) => trialGold(rung.goldKills ?? 0, bossStore.bos
         <div class="trial-head">
           <span class="trial-name">{{ card.def.name }}</span>
           <span v-if="card.rung" class="trial-pay">
-            <span class="trial-gems" :aria-label="`${card.rung.gems} gems`"><StatIcon name="gems" :size="16" />{{ card.rung.gems }}</span>
-            <span v-if="goldOf(card.rung)" class="trial-gold" :aria-label="`${goldOf(card.rung)} gold`"><StatIcon name="gold" :size="16" />{{ goldOf(card.rung) }}</span>
+            <span class="trial-gems" :aria-label="`${card.rung.gems} gems`"><StatIcon name="gems" :size="16" />{{ card.rung.gems.toLocaleString('en-US') }}</span>
+            <span v-if="goldOf(card.rung)" class="trial-gold" :aria-label="`${goldOf(card.rung)} gold`"><StatIcon name="gold" :size="16" />{{ goldOf(card.rung).toLocaleString('en-US') }}</span>
           </span>
         </div>
         <span v-if="card.done" class="trial-status">All {{ card.rungs.length }} done</span>
@@ -82,8 +82,8 @@ const goldOf = (rung: TrialRung) => trialGold(rung.goldKills ?? 0, bossStore.bos
             <span class="trial-mark"><Check v-if="r.state === 'paid'" :size="13" :stroke-width="3" /></span>
             <span class="trial-ladder-deed">{{ r.rung.deed }}</span>
             <span class="trial-pay">
-              <span class="trial-gems"><StatIcon name="gems" :size="14" />{{ r.rung.gems }}</span>
-              <span v-if="goldOf(r.rung)" class="trial-gold"><StatIcon name="gold" :size="14" />{{ goldOf(r.rung) }}</span>
+              <span class="trial-gems"><StatIcon name="gems" :size="14" />{{ r.rung.gems.toLocaleString('en-US') }}</span>
+              <span v-if="goldOf(r.rung)" class="trial-gold"><StatIcon name="gold" :size="14" />{{ goldOf(r.rung).toLocaleString('en-US') }}</span>
             </span>
           </li>
         </ul>
@@ -216,7 +216,7 @@ const goldOf = (rung: TrialRung) => trialGold(rung.goldKills ?? 0, bossStore.bos
   display: grid;
   place-items: center;
   width: 44px;
-  height: 36px;
+  height: 44px;
   margin: -6px -10px -6px 0;
   padding: 0;
   background: none;

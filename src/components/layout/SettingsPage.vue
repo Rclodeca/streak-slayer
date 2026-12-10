@@ -8,7 +8,7 @@ import { useFocusModeStore } from '../../store/focusModeStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { applySaveFile, readSaveFile } from '../../store/saveFile';
 import type { SaveFile, SaveFileSummary } from '../../store/saveFile';
-import Modal from '../ui/Modal.vue';
+import ConfirmPopup from '../ui/ConfirmPopup.vue';
 
 // The menu's Settings page (docs/mockups/menu-order.html): the display switches,
 // then the save's export and import. Focus mode slims the stage; Show game log
@@ -101,14 +101,10 @@ function replaceRun() {
     </div>
     <input ref="fileInput" type="file" class="file-input" tabindex="-1" aria-hidden="true" @change="onFilePicked" />
 
-    <Modal :model-value="pending !== null" title="Replace run?" max-width="380px" @update:model-value="pending = null">
+    <ConfirmPopup :model-value="pending !== null" title="Replace run?" action="Replace" @update:model-value="pending = null" @confirm="replaceRun">
       <p class="import-who">{{ pendingWho }}</p>
       <p class="import-note">Exported {{ pendingDate }}. Your current run and high scores are replaced.</p>
-      <div class="import-actions">
-        <button type="button" class="cancel-button" @click="pending = null">Cancel</button>
-        <button type="button" class="ok-button" @click="replaceRun">Replace</button>
-      </div>
-    </Modal>
+    </ConfirmPopup>
   </div>
 </template>
 
@@ -267,23 +263,5 @@ function replaceRun() {
   color: var(--text);
   font-size: 0.85rem;
   text-align: center;
-}
-
-.import-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  margin-top: 1.1rem;
-}
-
-.import-actions button {
-  min-height: 44px;
-}
-
-.import-actions .ok-button {
-  background: color-mix(in srgb, var(--damage-color) 18%, transparent);
-  border-color: color-mix(in srgb, var(--damage-color) 50%, transparent);
-  color: var(--text-h);
-  font-weight: 600;
 }
 </style>

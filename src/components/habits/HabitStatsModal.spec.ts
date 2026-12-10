@@ -138,7 +138,7 @@ describe('HabitStatsModal', () => {
     expect(button.textContent).toContain('Tomorrow');
     button.click();
     await nextTick();
-    expect(q('.confirm-text')).toBeNull();
+    expect(q('.confirm-body')).toBeNull();
 
     clock.skipToNextDay();
     await nextTick();

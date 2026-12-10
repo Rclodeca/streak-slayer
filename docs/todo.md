@@ -69,6 +69,8 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 - Anytime habits (maybe): check off for a reward whenever, never required daily or weekly, so no boss hit on a miss; reward small and capped, like tasks
 - Rank progress rework: built 2026-12-01 (daily ranks at 3/10/20/30/50/100/200/300, ranks are checkpoints, a hidden rank progress loses 25% on a miss). Still open: run `npm run sim` and retune boss HP, since every rank now comes sooner
 
+- UI consistency pass (2026-12-10): most fixed; what's left (price fonts, dungeon purse, locked-section looks, tiny text in fixed spots...) in docs/superpowers/specs/2026-12-10-ui-consistency-remaining.md
+
 ## Ideas (later)
 - Friends and social
 - Live events or seasons

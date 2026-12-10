@@ -229,19 +229,9 @@ onBeforeUnmount(unlock);
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   padding: 0 1rem;
-  /* Both spend gems: the midnight key every purchase in a popup has (ashen.scss, midnight-key). */
-  color: #f2f6ff;
-  font: 700 16px var(--sans);
-  letter-spacing: 0.04em;
-  background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
-  border: 0;
-  border-bottom: 3px solid #0c1530;
-  box-shadow:
-    inset 0 2px 0 rgba(200, 220, 255, 0.2),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
-  clip-path: var(--px2);
+  /* The look (midnight key, sunk when short) is in themes/ashen.scss. */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -258,15 +248,11 @@ onBeforeUnmount(unlock);
   color: #6fd6ea;
 }
 
-/* Short of gems the key stays but is out of reach: dimmed (still readable), its price
+/* Short of gems the key sinks (ashen.scss), its price
    red like any price you can't pay, with Get gems as a small link above it. */
-.revive-button:disabled {
-  opacity: 0.7;
-}
-
 .revive-button:disabled .revive-price,
 .revive-button:disabled .revive-price :deep(.stat-icon) {
-  color: #ef8a7c;
+  color: #b65a50;
 }
 
 .sr-only {
@@ -295,13 +281,6 @@ onBeforeUnmount(unlock);
   display: block;
   width: 100%;
   min-height: 48px;
-  /* The second choice: dark stone on its lip, as every Cancel. */
-  color: #dfe0f0;
-  font: 700 16px var(--sans);
-  background: #38385c;
-  border: 0;
-  border-bottom: 3px solid #161622;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
-  clip-path: var(--px2);
+  /* The second choice: stone, as every Cancel (themes/ashen.scss). */
 }
 </style>

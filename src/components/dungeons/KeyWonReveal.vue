@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { KeyRound } from 'lucide-vue-next';
 import { useDungeonKeys } from '../../composables/useDungeonKeys';
+import { useBodyScrollLock } from '../../composables/useBodyScrollLock';
 import { useModalPriority } from '../../composables/useModalPriority';
 
 // A dungeon key just given, on its own screen as a won relic is
@@ -9,6 +10,7 @@ import { useModalPriority } from '../../composables/useModalPriority';
 // anywhere. Mounted once in AppShell.
 const { won, dismissKey } = useDungeonKeys();
 const { keyRevealVisible } = useModalPriority();
+useBodyScrollLock(() => keyRevealVisible.value && !!won.value);
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const { keyRevealVisible } = useModalPriority();
   --key: #e9c46a;
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,7 +62,7 @@ const { keyRevealVisible } = useModalPriority();
 
 .kicker {
   position: relative;
-  font: 700 0.6875rem 'Cinzel', serif;
+  font: 700 0.6875rem var(--heading);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--key);
@@ -90,14 +92,14 @@ const { keyRevealVisible } = useModalPriority();
 .name {
   position: relative;
   margin-top: 8px;
-  font: 700 1.375rem 'Alegreya', serif;
+  font: 700 1.375rem var(--serif);
   color: var(--text-h);
   animation: rise 0.4s 0.25s both;
 }
 
 .line {
   position: relative;
-  font: 500 0.9375rem 'Alegreya', serif;
+  font: 500 0.9375rem var(--serif);
   color: var(--text);
   animation: rise 0.4s 0.3s both;
 }
@@ -105,7 +107,7 @@ const { keyRevealVisible } = useModalPriority();
 .from {
   position: relative;
   margin-top: 4px;
-  font: 700 0.8125rem 'Alegreya Sans', sans-serif;
+  font: 700 0.8125rem var(--sans);
   color: var(--text);
   opacity: 0.75;
   animation: rise 0.4s 0.45s both;

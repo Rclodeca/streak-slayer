@@ -329,7 +329,7 @@ function onSubmit() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 2px;
   background: none;
   border: 0;

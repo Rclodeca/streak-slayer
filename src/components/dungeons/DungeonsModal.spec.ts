@@ -85,10 +85,11 @@ describe('DungeonsModal', () => {
     expect(wrapper.emitted('entered')?.[0]).toEqual(['crypt']);
   });
 
-  it('with no key the door still shows the keys, at 0, and Enter costs gems', async () => {
+  it('with no key the door still shows the keys, at 0, beside the gems held, and Enter costs gems', async () => {
     await open();
     await pickCrypt();
-    expect(text('.dungeon-enter .dungeon-keys')).toBe('0');
+    expect(text('.dungeon-enter .dungeon-keys:not(.gems)')).toBe('0');
+    expect(document.body.querySelector('.dungeon-enter .dungeon-keys.gems')).not.toBeNull();
     expect(text('.dungeon-enter .acts button')).toBe('Enter 200');
   });
 

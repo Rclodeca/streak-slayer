@@ -325,7 +325,7 @@ function onCheckOff(quest: Quest) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 11px;
 }
 

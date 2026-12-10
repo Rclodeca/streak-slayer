@@ -7,6 +7,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useTitleCard } from '../../composables/useTitleCard';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
+import ConfirmPopup from '../ui/ConfirmPopup.vue';
 import Modal from '../ui/Modal.vue';
 import ClearRewards from './ClearRewards.vue';
 import DungeonLedger from './DungeonLedger.vue';
@@ -62,17 +63,7 @@ function leave() {
       <button type="button" class="dungeon-stone dungeon-leave" @click="confirming = true"><LogOut :size="16" />Leave the dungeon</button>
     </template>
   </Modal>
-  <Teleport to="body">
-    <template v-if="confirming && def">
-      <div class="dungeon-veil" @click="confirming = false" />
-      <div class="dungeon-dialog" role="alertdialog" :aria-label="`Leave ${def.name.replace(/^The /, 'the ')}?`">
-        <h3>Leave {{ def.name.replace(/^The /, 'the ') }}?</h3>
-        <p>You can come back any time, but you'll start over.</p>
-        <div class="two">
-          <button type="button" class="dungeon-stone" @click="confirming = false">Stay</button>
-          <button type="button" class="dungeon-crimson" @click="leave">Leave</button>
-        </div>
-      </div>
-    </template>
-  </Teleport>
+  <ConfirmPopup v-if="def" v-model="confirming" :title="`Leave ${def.name.replace(/^The /, 'the ')}?`" action="Leave" @confirm="leave">
+    <p>You can come back any time, but you'll start over.</p>
+  </ConfirmPopup>
 </template>

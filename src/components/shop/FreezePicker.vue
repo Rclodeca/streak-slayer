@@ -100,7 +100,7 @@ function confirm() {
 </script>
 
 <template>
-  <Modal :model-value="modelValue" purse title="Streak Freeze" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" purse sheet fit hide-close title="Streak freeze" max-width="520px" @update:model-value="emit('update:modelValue', $event)">
     <ServiceIntro seal="freeze"><b>Rest one habit</b> on the days you set. No miss, no streak gained.</ServiceIntro>
 
     <div v-for="group in groups" :key="group.label" class="habit-group">
@@ -136,11 +136,11 @@ function confirm() {
     <button type="button" class="ok primary-button purchase" :disabled="!picked || cost === 0 || short" @click="confirm">
       <template v-if="!picked">Pick a habit</template>
       <template v-else-if="cost === 0">Already frozen</template>
-      <template v-else-if="short">Not enough gems</template>
       <template v-else>
-        Freeze <span class="picker-price" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="13" />{{ cost }}</span>
+        Freeze <span class="picker-price gems" :class="{ short }" :aria-label="`${cost} gems`"><StatIcon name="gems" :size="13" />{{ cost.toLocaleString('en-US') }}</span>
       </template>
     </button>
+    <button type="button" class="cancel-button picker-cancel" @click="emit('update:modelValue', false)">Cancel</button>
   </Modal>
 </template>
 
@@ -221,5 +221,13 @@ function confirm() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+/* Cancel under the buy key, in stone, as the shop item's sheet. */
+.picker-cancel {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
 }
 </style>

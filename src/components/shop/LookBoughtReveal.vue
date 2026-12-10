@@ -2,6 +2,7 @@
 import { UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { HeroClass } from '../../game-engine';
+import { useBodyScrollLock } from '../../composables/useBodyScrollLock';
 import { useModalPriority } from '../../composables/useModalPriority';
 import { useSkins } from '../../composables/useSkins';
 
@@ -14,6 +15,7 @@ import { useSkins } from '../../composables/useSkins';
 const { bought, offerWear, wearShown, dismissBought } = useSkins();
 const { lookRevealVisible } = useModalPriority();
 const baseUrl = import.meta.env.BASE_URL;
+useBodyScrollLock(() => lookRevealVisible.value && !!bought.value);
 
 const CLASS_NAME: Record<HeroClass, string> = { warrior: 'Warrior', cleric: 'Mage', ranger: 'Ranger' };
 const scene = computed(() => bought.value?.kind === 'home' || bought.value?.kind === 'arena');
@@ -48,7 +50,7 @@ const kind = computed(() => {
   --rarity: var(--icon-gem);
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -78,7 +80,7 @@ const kind = computed(() => {
 
 .kicker {
   position: relative;
-  font: 700 0.6875rem 'Cinzel', serif;
+  font: 700 0.6875rem var(--heading);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--brass-solid);
@@ -127,14 +129,14 @@ const kind = computed(() => {
 .name {
   position: relative;
   margin-top: 8px;
-  font: 700 1.375rem 'Alegreya', serif;
+  font: 700 1.375rem var(--serif);
   color: var(--text-h);
   animation: rise 0.4s 0.25s both;
 }
 
 .rarity {
   position: relative;
-  font: 700 0.625rem 'Cinzel', serif;
+  font: 700 0.7rem var(--heading);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rarity);
@@ -147,7 +149,7 @@ const kind = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 700 0.8125rem 'Alegreya Sans', sans-serif;
+  font: 700 0.8125rem var(--sans);
   color: var(--text);
   animation: rise 0.4s 0.45s both;
 }

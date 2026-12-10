@@ -7,6 +7,7 @@ import { useSkins } from '../../composables/useSkins';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
+import ConfirmPopup from '../ui/ConfirmPopup.vue';
 import Modal from '../ui/Modal.vue';
 import PrestigeNumeral from '../ui/PrestigeNumeral.vue';
 import StatIcon from '../ui/StatIcon.vue';
@@ -117,20 +118,13 @@ function confirm() {
       </div>
     </div>
   </Modal>
-  <Teleport to="body">
-    <template v-if="modelValue && asking && mark && dungeonName">
-      <div class="dungeon-veil" @click="asking = false" />
-      <div class="dungeon-dialog prestige-leave" :class="mark.rarity" role="alertdialog" :aria-label="`Leave ${dungeonName}?`">
-        <span class="leave-medal"><Castle :size="22" aria-hidden="true" /></span>
-        <h3>Leave {{ dungeonName }}?</h3>
-        <p>Prestiging now ends your run. You'll start over at boss&nbsp;I.</p>
-        <div class="two">
-          <button type="button" class="dungeon-stone" @click="asking = false">Stay</button>
-          <button type="button" class="prestige-confirm" :disabled="taken" @click="confirm"><Crown :size="16" aria-hidden="true" />Prestige</button>
-        </div>
-      </div>
+  <ConfirmPopup v-if="mark && dungeonName" :model-value="modelValue && asking" :title="`Leave ${dungeonName}?`" :tone="`prestige-leave ${mark.rarity}`" @update:model-value="asking = $event">
+    <span class="leave-medal"><Castle :size="22" aria-hidden="true" /></span>
+    <p>Prestiging now ends your run. You'll start over at boss&nbsp;I.</p>
+    <template #action>
+      <button type="button" class="prestige-confirm" :disabled="taken" @click="confirm"><Crown :size="16" aria-hidden="true" />Prestige</button>
     </template>
-  </Teleport>
+  </ConfirmPopup>
 </template>
 
 <style scoped>

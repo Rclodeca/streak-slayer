@@ -34,6 +34,10 @@ describe('useServices', () => {
     characterStore.setCharacter({
       ...characterStore.character,
       level: 10,
+      // Every upgrade open (they unlock one at a time by level, game-engine/shopUnlocks.ts).
+      servicesUnlocked: true,
+      skillworkUnlocked: true,
+      enchantUnlocked: true,
       gold,
       ownedItemIds: [item.id],
       equippedItemIds: [item.id],
@@ -118,22 +122,23 @@ describe('useServices', () => {
     expect('turn' in services).toBe(false);
   });
 
-  it('a slot or Overdrive buy says what it did in a toast, a reroll in its popup', () => {
+  it('a slot, Overdrive or reroll buy says what it did in its window, with no toast', () => {
     const { habitStore, services } = setup();
     const toast = useToast();
     expect(services.buySlot()).toBe(true);
-    expect(toast.current.value).toMatchObject({ art: 'services/slot', title: 'Item slots', text: '4 → 5 slots' });
-    expect(services.done.value).toBeNull();
+    expect(services.done.value).toEqual({ id: 'slot', from: 4, to: 5, wearing: undefined });
+    expect(toast.current.value).toBeNull();
+    services.dismissDone();
     const [daily] = habitStore.habits;
-    toast.dismiss(); // a second note would wait behind the first
     services.buyOverdrive(daily.id);
-    expect(toast.current.value).toMatchObject({ title: 'Overdrive', text: 'Read · 2 extra uses' });
-    expect(services.done.value).toBeNull();
+    expect(services.done.value).toEqual({ id: 'overdrive', habitName: 'Read', period: 'daily' });
+    services.dismissDone();
     const before = habitStore.habits[0].damageType;
     services.buyReroll(daily.id);
     expect(services.done.value).toEqual({ id: 'reroll', habitName: 'Read', from: before, to: habitStore.habits[0].damageType });
     services.dismissDone();
     expect(services.done.value).toBeNull();
+    expect(toast.current.value).toBeNull();
   });
 
   it('a buy that fails leaves no toast or popup', () => {

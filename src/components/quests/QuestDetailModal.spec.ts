@@ -62,7 +62,7 @@ describe('QuestDetailModal', () => {
     await wrapper.vm.$nextTick();
     expect(store.quests).toHaveLength(1); // the first tap only asks
 
-    q('.confirm-remove-button')!.click();
+    q('.confirm-action')!.click();
     expect(store.quests).toEqual([]);
   });
 

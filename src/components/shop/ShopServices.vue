@@ -17,8 +17,9 @@ import ShopServicePicker from './ShopServicePicker.vue';
 const characterStore = useCharacterStore();
 const services = useServices();
 
-// A slot buys in one tap, the others ask for a target first.
-const SERVICE_LABELS = { none: { reroll: 'No habits', overdrive: 'No habits', enchant: 'Nothing worn', slot: '' }, maxed: 'Full' } as const;
+// A slot buys in one tap, the others ask for a target first. With nothing to
+// work on (no habits, nothing worn) the price shows greyed, like a potion with
+// nothing to cure.
 const pickerService = ref<'reroll' | 'overdrive' | 'enchant' | null>(null);
 const pickerOpen = computed({
   get: () => pickerService.value !== null,
@@ -35,7 +36,7 @@ function sealedLabel(status: string, id: ServiceId): string | undefined {
 const cards = computed(() =>
   SERVICE_DEFS.map((def) => {
     const state = services.state(def.id);
-    const label = sealedLabel(state.status, def.id) ?? (state.status === 'none' ? SERVICE_LABELS.none[def.id] : state.status === 'maxed' ? SERVICE_LABELS.maxed : undefined);
+    const label = sealedLabel(state.status, def.id) ?? (state.status === 'maxed' ? 'Full' : undefined);
     const slots = maxEquipSlots(characterStore.character);
     const change = def.id === 'slot' && slots < MAX_EQUIP_SLOTS ? `${slots} → ${slots + 1} slots` : undefined;
     return { ...def, price: state.price, buyable: state.status === 'buy', short: state.status === 'short', sealed: state.status === 'sealed', label, change };

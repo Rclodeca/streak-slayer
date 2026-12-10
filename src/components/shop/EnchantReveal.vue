@@ -12,10 +12,10 @@ const { enchantRevealVisible } = useModalPriority();
 </script>
 
 <template>
-  <Modal :model-value="enchantRevealVisible" :dismissible="false" title="Enchanted!" max-width="640px">
+  <Modal :model-value="enchantRevealVisible" :dismissible="false" title="Enchanted" max-width="640px">
     <template v-if="revealed">
       <ItemHero :item="revealed" :factor="TUNING.DOUBLED_ITEM_MULTIPLIER" />
-      <button type="button" class="ok primary-button" @click="dismissReveal">Nice!</button>
+      <button type="button" class="ok primary-button" @click="dismissReveal">Onward</button>
     </template>
   </Modal>
 </template>

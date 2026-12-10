@@ -29,7 +29,7 @@ const potions = computed(() =>
       state.status === 'active'
         ? `${state.daysLeft}d left`
         : state.status === 'out'
-          ? 'Out of stock'
+          ? 'Sold'
           : undefined;
     return { ...def, effect: tonicEffect(characterStore.character, def.id), price: state.price, currency: state.currency, buyable: state.status === 'buy', short: state.status === 'short', label };
   }),
@@ -63,7 +63,7 @@ const freezeShort = computed(() => accountStore.account.gems < FREEZE.gemsPerDay
 const pouches = computed(() =>
   (['small', 'large'] as const).map((size) => {
     const state = vault.pouches.value[size];
-    return { ...state, size, name: POUCH_NAMES[size], text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Tomorrow' : undefined };
+    return { ...state, size, name: POUCH_NAMES[size], text: `${state.gold.toLocaleString('en-US')} gold, now. Once a day.`, label: state.status === 'cooldown' ? 'Sold' : undefined };
   }),
 );
 </script>

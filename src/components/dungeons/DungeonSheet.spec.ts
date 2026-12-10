@@ -73,10 +73,11 @@ describe('DungeonSheet', () => {
     const wrapper = mount(DungeonSheet, { props: { modelValue: true } });
     await nextTick();
     await click('.dungeon-leave');
-    expect(text('.dungeon-dialog h3')).toBe('Leave the Drowned Crypt?');
-    expect(text('.dungeon-dialog p')).toBe("You can come back any time, but you'll start over.");
-    expect([...document.body.querySelectorAll('.dungeon-dialog button')].map((b) => b.textContent?.trim())).toEqual(['Stay', 'Leave']);
-    await click('.dungeon-dialog .dungeon-crimson');
+    const confirm = document.body.querySelector('.confirm-body')!.closest('.modal-backdrop')!;
+    expect(confirm.querySelector('h3')?.textContent?.trim()).toBe('Leave the Drowned Crypt?');
+    expect(text('.confirm-body p')).toBe("You can come back any time, but you'll start over.");
+    expect([...document.body.querySelectorAll('.confirm-body button')].map((b) => b.textContent?.trim())).toEqual(['Cancel', 'Leave']);
+    await click('.confirm-body .confirm-action');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
     expect(useTitleCard().card.value?.title).toBe('The road');
     // Out at once, under the fade: a tap while it plays can't land inside the run.
@@ -84,12 +85,12 @@ describe('DungeonSheet', () => {
     expect(useBossStore().boss.dungeon).toBeUndefined();
   });
 
-  it('Stay keeps the run', async () => {
+  it('Cancel keeps the run', async () => {
     mount(DungeonSheet, { props: { modelValue: true } });
     await nextTick();
     await click('.dungeon-leave');
-    await click('.dungeon-dialog .dungeon-stone');
-    expect(document.body.querySelector('.dungeon-dialog')).toBeNull();
+    await click('.confirm-body .cancel-button');
+    expect(document.body.querySelector('.confirm-body')).toBeNull();
     expect(useCharacterStore().character.dungeonRun?.slot).toBe(2);
   });
 });

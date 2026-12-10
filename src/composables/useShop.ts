@@ -22,6 +22,7 @@ import {
   catalogState,
   createRng,
   dailyPeriodKey,
+  formatCompact,
   ITEM_CATALOG,
   maxEquipSlots,
   pinWare,
@@ -50,7 +51,7 @@ const pct = (bonus: number) => Math.round(bonus * 100);
 const andList = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 /** What each potion just did, for its toast: the HP healed, what the Antidote cured, or the boost and its days. */
 const TONIC_DONE: Record<TonicId, (done: { healed?: number; cured?: string[] }) => string> = {
-  draught: ({ healed = 0 }) => `+${Math.round(healed).toLocaleString('en-US')} HP`,
+  draught: ({ healed = 0 }) => `+${formatCompact(healed)} HP`,
   crit: () => `+${pct(TUNING.CRIT_BOOST_BONUS)}% crit · ${TUNING.CRIT_BOOST_DAYS} days`,
   heal: () => `+${pct(TUNING.HEAL_BOOST_BONUS)}% healing · ${TUNING.HEAL_BOOST_DAYS} days`,
   antidote: ({ cured = [] }) => `Cured ${andList(cured)}`,

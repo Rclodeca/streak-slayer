@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreakSlayer — UI consistency picks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" />
+<style>
+/* The four audit fixes that need a pick (2026-12-10). Each section: Now, then A / B.
+   Pixel-cut, Midnight. Shapes and colours copied from ashen.scss / dungeons.scss. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1360px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 640px; font-size: 14.5px; }
+section { margin: 0 0 56px; }
+section > h2 { text-align: center; font: 700 18px 'Cinzel', serif; letter-spacing: .14em; color: #ece8de; margin: 0 0 4px; text-transform: uppercase; }
+section > .rec { text-align: center; margin: 0 auto 18px; max-width: 700px; font-size: 14.5px; color: #c7a560; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; width: 360px; max-width: 100%; }
+figure h3 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .22em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 12px; font-size: 14px; color: #8f8ca8; min-height: 3em; }
+
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --brass-solid: #c7a560;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --gem: #6fd6ea; --coin: #f0c64e; --key: #e9c46a;
+  --well: #1b1d29; --sunk-hi: #0e0f17;
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  position: relative; width: 360px; max-width: 100%; height: 560px; overflow: hidden; background: var(--bg); color: var(--text);
+  outline: 1px solid #000; border-radius: 4px;
+}
+.phone.short { height: 300px; }
+.phone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.phone img { image-rendering: pixelated; }
+.g { color: var(--coin); } .m { color: var(--gem); } .k { color: var(--key); }
+
+/* The game behind a popup: a dim stage and a few skill rows. */
+.behind { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.behind .stage { height: 150px; background: linear-gradient(#1d2036, #12131c); clip-path: var(--px2); }
+.behind .skill { height: 52px; background: var(--card); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); border-bottom: 3px solid var(--card-lip); }
+.purse { position: absolute; right: 10px; top: 10px; z-index: 12; display: flex; gap: 10px; padding: 6px 10px; background: #0f1019; clip-path: var(--px2); font: 700 14px 'Alegreya', serif; color: var(--text-h); }
+.purse span { display: inline-flex; gap: 4px; align-items: center; }
+.purse svg { width: 14px; height: 14px; }
+.veil { position: absolute; inset: 0; z-index: 10; background: rgba(4,4,10,.72); }
+
+/* Centred window (Modal) */
+.win { position: absolute; z-index: 11; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); background: #1a1a2e; clip-path: var(--px2);
+  box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; }
+.win-head { display: flex; align-items: center; padding: 8px 4px 8px 14px; border-bottom: 2px solid #0e0e19; }
+.win-head .ttl { flex: 1; font: 600 14px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: #f0f3f7; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--moon); font-size: 20px; }
+.x.small { width: 28px; height: 28px; font-size: 18px; }
+.win-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+/* Fit sheet (ShopItemCard): from the bottom, no ×, as tall as it holds */
+.sheet { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; background: #1a1a2e; clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% 100%, 0 100%);
+  box-shadow: inset 2px 2px 0 #3a3a62; padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.grab { align-self: center; width: 40px; height: 4px; background: #3f405a; margin-bottom: 4px; }
+
+.seal { width: 72px; height: 72px; align-self: center; }
+.nm { margin: 0; text-align: center; font: 700 17px 'Alegreya', serif; color: var(--text-h); }
+.chg { margin: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font: 700 14px 'Alegreya Sans'; }
+.chg .old { color: #8a8aa6; text-decoration: line-through; }
+.chg .new { color: var(--text-h); padding: 3px 8px; box-shadow: inset 0 0 0 2px #c7a560; clip-path: var(--px2); }
+.charges { display: flex; justify-content: center; gap: 6px; }
+.charges i { width: 14px; height: 14px; background: #f0a04e; clip-path: var(--px2); box-shadow: inset 0 2px 0 rgba(255,255,255,.3); }
+.line { margin: 0; text-align: center; font-size: 14px; color: #a6a6c4; }
+
+/* Buttons by job (ashen.scss) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; width: 100%;
+  font: 700 15px 'Alegreya Sans'; letter-spacing: .05em; clip-path: var(--px2); background-clip: padding-box; }
+.btn svg { width: 16px; height: 16px; }
+.btn.silver { color: #20202e; background: #cdcedf; box-shadow: inset 0 2px 0 rgba(255,255,255,.4); border-bottom: 3px solid #828398; }
+.btn.midnight { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
+  box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -2px 0 rgba(0,0,0,.22); border-bottom: 3px solid #0c1530; }
+.btn.stone { color: var(--moon); background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); border-bottom: 3px solid #161622; }
+.btn.crimson { color: #eaeaf1; background: #8a2a20; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.18); border-bottom: 3px solid #3e1410; }
+.btn .fee { display: inline-flex; align-items: center; gap: 3px; font: 700 15px 'Alegreya', serif; }
+.btn .fee svg { width: 14px; height: 14px; }
+.btn.midnight .fee { color: var(--gem); }
+.btn.midnight .fee.gold { color: #fff4dc; } .btn.midnight .fee.gold svg { color: var(--coin); }
+.link-del { align-self: center; background: none; border: 0; color: #c4626a; font: 700 14px 'Alegreya Sans'; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+.inline-confirm { display: flex; justify-content: center; gap: 12px; align-items: center; }
+.inline-confirm .yes { background: none; border: 0; color: #e08070; font: 700 14px 'Alegreya Sans'; padding: 4px; }
+.inline-confirm .no { background: none; border: 0; color: #a6a6c4; font: 700 14px 'Alegreya Sans'; padding: 4px; }
+
+/* Toast (useToast foot card) */
+.toast { position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 13; display: flex; gap: 10px; align-items: center; padding: 8px 12px;
+  background: #07080c; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52, inset 3px 0 0 var(--tone, #c7a560); }
+.toast img { width: 32px; height: 32px; }
+.toast b { display: block; font: 700 14px 'Alegreya', serif; color: var(--text-h); }
+.toast span { font-size: 13px; color: #a6a6c4; }
+
+/* Pickers */
+.pick-row { display: flex; align-items: center; gap: 10px; padding: 8px; background: var(--card); clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); border-bottom: 3px solid var(--card-lip); }
+.pick-row.sel { box-shadow: inset 0 0 0 2px #c7a560; }
+.pick-row .sk { width: 34px; height: 34px; background: #12131c; clip-path: var(--px2); }
+.pick-row b { font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.steps { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 8px; background: var(--well); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi); font-size: 14px; }
+.steps i { font-style: normal; width: 34px; height: 34px; display: grid; place-items: center; background: #38385c; clip-path: var(--px2); color: var(--moon); font-weight: 700; }
+
+/* Dungeon cards */
+.dlist { position: absolute; inset: 0; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; background: #1a1a2e; }
+.dlist .hd { font: 600 14px 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; color: #f0f3f7; padding: 2px 2px 6px; border-bottom: 2px solid #0e0e19; display: flex; justify-content: space-between; align-items: center; }
+.dlist .keys { display: inline-flex; gap: 4px; align-items: center; font: 800 13px 'Alegreya Sans'; color: var(--key); }
+.dcard { display: flex; gap: 12px; align-items: center; padding: 10px; background: var(--card); color: var(--text); }
+.dcard.now { clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); }
+.dcard.lifted { clip-path: var(--px3); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); border-bottom: 3px solid var(--card-lip); background-clip: padding-box; }
+.door { width: 56px; height: 56px; flex: none; display: grid; place-items: end center; overflow: hidden; background: #0a0a12; clip-path: var(--px2); }
+.door img { width: 52px; height: 52px; filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); }
+.dcard .nm2 { font: 700 16px 'Alegreya', serif; color: var(--text-h); }
+.dcard .tag { margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #2a2416; color: #fff4dc; clip-path: var(--px2); font: 700 13px 'Alegreya', serif; }
+.dcard .tag svg { width: 13px; height: 13px; }
+.dcard .tag i { font-style: normal; color: #a6a6c4; font: 500 12px 'Alegreya Sans'; }
+
+/* Dungeon Enter with gems: a gem flies from the purse into Enter */
+.gate { position: absolute; inset: 0; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 10px; background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%); }
+.gate .big { margin: 30px 0 0; text-align: center; font: 700 26px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: var(--text-h); }
+.gate .acts { margin-top: auto; }
+.fly { position: absolute; z-index: 14; right: 30px; top: 18px; color: var(--gem); opacity: 0; pointer-events: none; }
+.fly svg { width: 22px; height: 22px; }
+.play .fly { animation: fly 1.1s cubic-bezier(.45,0,.35,1) forwards; }
+@keyframes fly {
+  0% { opacity: 1; transform: translate(0,0) scale(1); }
+  45% { opacity: 1; transform: translate(-60px, 170px) scale(1.8) rotate(-30deg); }
+  90% { opacity: 1; transform: translate(-90px, 450px) scale(.9) rotate(0); }
+  100% { opacity: 0; transform: translate(-90px, 450px) scale(1.3); }
+}
+.play .gate .btn.midnight { animation: flash .35s 1s; }
+@keyframes flash { 50% { filter: brightness(1.9); } }
+.replay { display: block; margin: 10px auto 0; background: #22233a; color: #dfe0f0; border: 0; padding: 8px 14px; font: 700 13px 'Alegreya Sans'; cursor: pointer; clip-path: var(--px2); }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>UI consistency · four picks</h1>
+<p class="lede">The audit's fixes that change a look or a flow. Each shows today, then the options. The plain fixes (wording, icons, one red, tap sizes) are going in without a mock.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<!-- ============ 1 ============ -->
+<section>
+<h2>1 · Upgrade results</h2>
+<p class="rec">Recommend A: every upgrade gets its result window, and a gem flies into Enter like a key does.</p>
+<div class="row">
+  <figure>
+    <h3>Now</h3>
+    <p class="note">Reroll and Enchant open a window. Overdrive and Item slots, from the same list, only toast.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="toast" style="--tone:#c7a560;bottom:84px"><img src="../../public/sprites/services/overdrive.png" alt=""><div><b>Overdrive</b><span>Read · 3 extra uses</span></div></div>
+      <div class="toast" style="--tone:#c7a560"><img src="../../public/sprites/services/slot.png" alt=""><div><b>Item slots</b><span>5 → 6 slots</span></div></div>
+    </div>
+  </figure>
+  <figure>
+    <h3>A · Window for all four</h3>
+    <p class="note">Overdrive shows the skill and its 3 charges. Item slots shows 5 → 6. Same window as Reroll, closed with Onward.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="veil"></div>
+      <div class="win" style="top:30%">
+        <div class="win-head"><span class="ttl">Overdrive</span></div>
+        <div class="win-body">
+          <img class="seal" src="../../public/sprites/services/overdrive.png" alt="">
+          <p class="nm">Read</p>
+          <div class="charges"><i></i><i></i><i></i></div>
+          <button class="btn silver">Onward</button>
+        </div>
+      </div>
+      <div class="win" style="top:76%">
+        <div class="win-head"><span class="ttl">Item slots</span></div>
+        <div class="win-body">
+          <p class="chg"><span class="old">5</span><svg style="width:16px;height:16px"><use href="#arrow"/></svg><span class="new">6 slots</span></p>
+          <button class="btn silver">Onward</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>B · Toast for all four</h3>
+    <p class="note">Reroll and Enchant lose their window and toast like the other two. Less of a moment for a spend.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="toast" style="--tone:#c7a560;bottom:84px"><img src="../../public/sprites/services/reroll.png" alt=""><div><b>Reroll</b><span>Read · Physical → Magic</span></div></div>
+      <div class="toast" style="--tone:#b57be8"><img src="../../public/sprites/services/enchant.png" alt=""><div><b>Enchant</b><span>Hexed Ring · bonuses doubled</span></div></div>
+    </div>
+  </figure>
+</div>
+
+<div class="row" style="margin-top:28px">
+  <figure>
+    <h3>Now · Enter with gems</h3>
+    <p class="note">A key flies into Enter and turns. Paying 200 gems just closes the screen.</p>
+    <div class="phone">
+      <div class="gate">
+        <p class="big">The Venom<br>Hollow</p>
+        <div class="acts"><button class="btn midnight">Enter <span class="fee"><svg><use href="#gem"/></svg>200</span></button></div>
+      </div>
+      <div class="purse"><span class="g"><svg><use href="#coin"/></svg>4,120</span><span class="m"><svg><use href="#gem"/></svg>260</span></div>
+    </div>
+  </figure>
+  <figure id="flyA">
+    <h3>A · A gem flies in</h3>
+    <p class="note">One gem lifts out of the purse, arcs down into Enter's price and flashes, as the key does. Then in.</p>
+    <div class="phone">
+      <div class="gate">
+        <p class="big">The Venom<br>Hollow</p>
+        <div class="acts"><button class="btn midnight">Enter <span class="fee"><svg><use href="#gem"/></svg>200</span></button></div>
+      </div>
+      <div class="purse"><span class="g"><svg><use href="#coin"/></svg>4,120</span><span class="m"><svg><use href="#gem"/></svg>260</span></div>
+      <div class="fly"><svg><use href="#gem"/></svg></div>
+    </div>
+    <button class="replay" onclick="const f=document.getElementById('flyA');f.classList.remove('play');void f.offsetWidth;f.classList.add('play')">Play</button>
+  </figure>
+  <figure>
+    <h3>B · Nothing</h3>
+    <p class="note">Keep today's behaviour: the screen closes and the run starts.</p>
+    <div class="phone short" style="display:grid;place-items:center;color:#6c6c88;font-size:14px">(no change)</div>
+  </figure>
+</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+<h2>2 · Buy pickers</h2>
+<p class="rec">Recommend A: one thing to act on is a fit sheet (the popup rule), the same as buying an item or a look.</p>
+<div class="row">
+  <figure>
+    <h3>Now</h3>
+    <p class="note">Freeze, Reroll/Enchant and talents: a centred window, × only, the buy key at the foot.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="purse"><span class="g"><svg><use href="#coin"/></svg>4,120</span><span class="m"><svg><use href="#gem"/></svg>260</span></div>
+      <div class="veil"></div>
+      <div class="win">
+        <div class="win-head"><span class="ttl">Streak freeze</span><button class="x small">×</button></div>
+        <div class="win-body">
+          <div class="pick-row sel"><span class="sk"></span><b>Read</b></div>
+          <div class="pick-row"><span class="sk"></span><b>Run</b></div>
+          <div class="steps">Starts <i>−</i> Tomorrow <i>+</i></div>
+          <button class="btn midnight">Freeze <span class="fee"><svg><use href="#gem"/></svg>4</span></button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>A · Fit sheet</h3>
+    <p class="note">From the bottom, no ×. Buy key over a stone Cancel, full width, as ShopItemCard. Drag down or tap outside also closes.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="purse"><span class="g"><svg><use href="#coin"/></svg>4,120</span><span class="m"><svg><use href="#gem"/></svg>260</span></div>
+      <div class="veil"></div>
+      <div class="sheet">
+        <span class="grab"></span>
+        <p class="nm" style="font-family:Cinzel,serif;font-size:14px;letter-spacing:.16em;text-transform:uppercase">Streak freeze</p>
+        <div class="pick-row sel"><span class="sk"></span><b>Read</b></div>
+        <div class="pick-row"><span class="sk"></span><b>Run</b></div>
+        <div class="steps">Starts <i>−</i> Tomorrow <i>+</i></div>
+        <button class="btn midnight">Freeze <span class="fee"><svg><use href="#gem"/></svg>4</span></button>
+        <button class="btn stone">Cancel</button>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>B · Window plus Cancel</h3>
+    <p class="note">Keep the centred window, add the stone Cancel under the buy key, as the look popup has.</p>
+    <div class="phone">
+      <div class="behind"><div class="stage"></div><div class="skill"></div><div class="skill"></div></div>
+      <div class="purse"><span class="g"><svg><use href="#coin"/></svg>4,120</span><span class="m"><svg><use href="#gem"/></svg>260</span></div>
+      <div class="veil"></div>
+      <div class="win">
+        <div class="win-head"><span class="ttl">Streak freeze</span><button class="x">×</button></div>
+        <div class="win-body">
+          <div class="pick-row sel"><span class="sk"></span><b>Read</b></div>
+          <div class="pick-row"><span class="sk"></span><b>Run</b></div>
+          <div class="steps">Starts <i>−</i> Tomorrow <i>+</i></div>
+          <button class="btn midnight">Freeze <span class="fee"><svg><use href="#gem"/></svg>4</span></button>
+          <button class="btn stone">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+<h2>3 · Delete and leave confirms</h2>
+<p class="rec">Recommend A: one small centred confirm everywhere. Delete (not Remove), Cancel (not Stay).</p>
+<div class="row">
+  <figure>
+    <h3>Now · tasks and habits</h3>
+    <p class="note">The delete link swaps in place for a small inline "Yes, delete it / Cancel", destructive on the left.</p>
+    <div class="phone short">
+      <div class="behind"><div class="stage" style="height:60px"></div></div>
+      <div class="veil"></div>
+      <div class="win">
+        <div class="win-head"><span class="ttl">Read</span><button class="x small">×</button></div>
+        <div class="win-body">
+          <p class="line">Streak 14 · best 30</p>
+          <div class="inline-confirm"><button class="yes">Yes, remove it</button><button class="no">Cancel</button></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>Now · dungeon and prestige leave</h3>
+    <p class="note">A hand-made dialog, Stay and Leave side by side.</p>
+    <div class="phone short">
+      <div class="behind"><div class="stage" style="height:60px"></div></div>
+      <div class="veil"></div>
+      <div class="win" style="padding:18px 16px 16px">
+        <p class="nm">Leave the dungeon?</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn stone">Stay</button><button class="btn crimson">Leave</button></div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>A · One confirm window</h3>
+    <p class="note">Title asks, crimson action over a stone Cancel, full width. The same for delete task, delete habit, leave dungeon, leave prestige, replace run.</p>
+    <div class="phone short">
+      <div class="behind"><div class="stage" style="height:60px"></div></div>
+      <div class="veil"></div>
+      <div class="win">
+        <div class="win-head"><span class="ttl">Delete habit?</span></div>
+        <div class="win-body">
+          <button class="btn crimson">Delete</button>
+          <button class="btn stone">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>B · Inline everywhere</h3>
+    <p class="note">The leave buttons swap in place too. Lighter, but easy to mis-tap on a phone.</p>
+    <div class="phone short">
+      <div class="behind"><div class="stage" style="height:60px"></div></div>
+      <div class="veil"></div>
+      <div class="win">
+        <div class="win-head"><span class="ttl">The Venom Hollow</span><button class="x">×</button></div>
+        <div class="win-body">
+          <p class="line">Boss 3 of 6</p>
+          <div class="inline-confirm"><button class="yes">Yes, leave</button><button class="no">Cancel</button></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+<h2>4 · Dungeon list cards</h2>
+<p class="rec">Recommend A: the same lifted card as every other list, kept in the dungeon colours.</p>
+<div class="row">
+  <figure>
+    <h3>Now</h3>
+    <p class="note">2px corners, no lip, flat on the sheet.</p>
+    <div class="phone short">
+      <div class="dlist">
+        <div class="hd">Dungeons <span class="keys"><svg style="width:14px;height:14px"><use href="#key"/></svg>1</span></div>
+        <div class="dcard now"><span class="door"><img src="../../public/sprites/bosses/spider/1.png" alt=""></span><div><div class="nm2">The Venom Hollow</div><span class="tag"><svg class="k"><use href="#key"/></svg>1<i> or </i><svg class="m"><use href="#gem"/></svg>200</span></div></div>
+        <div class="dcard now"><span class="door"><img src="../../public/sprites/bosses/drifter/1.png" alt=""></span><div><div class="nm2">The Drowned Crypt</div><span class="tag"><svg class="k"><use href="#key"/></svg>1<i> or </i><svg class="m"><use href="#gem"/></svg>200</span></div></div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>A · Lifted card</h3>
+    <p class="note">3px pixel corners and the 3px dark lip, as skills, quests and shop rows.</p>
+    <div class="phone short">
+      <div class="dlist">
+        <div class="hd">Dungeons <span class="keys"><svg style="width:14px;height:14px"><use href="#key"/></svg>1</span></div>
+        <div class="dcard lifted"><span class="door"><img src="../../public/sprites/bosses/spider/1.png" alt=""></span><div><div class="nm2">The Venom Hollow</div><span class="tag"><svg class="k"><use href="#key"/></svg>1<i> or </i><svg class="m"><use href="#gem"/></svg>200</span></div></div>
+        <div class="dcard lifted"><span class="door"><img src="../../public/sprites/bosses/drifter/1.png" alt=""></span><div><div class="nm2">The Drowned Crypt</div><span class="tag"><svg class="k"><use href="#key"/></svg>1<i> or </i><svg class="m"><use href="#gem"/></svg>200</span></div></div>
+      </div>
+    </div>
+  </figure>
+  <figure>
+    <h3>B · Keep</h3>
+    <p class="note">Leave the dungeon cards as they are, a look of their own.</p>
+    <div class="phone short" style="display:grid;place-items:center;color:#6c6c88;font-size:14px">(no change)</div>
+  </figure>
+</div>
+</section>
+</div>
+</body>
+</html>

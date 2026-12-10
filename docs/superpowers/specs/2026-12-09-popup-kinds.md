@@ -9,10 +9,12 @@ Agreed 2026-12-09, while ordering the menu (`docs/mockups/menu-order.html`, `doc
    - Examples: Challenges, Dungeons, the Game log, the Gem shop (when built), More heroes.
    - `<Modal :sheet="isPhone" tall>`.
 3. **Fit sheet:** one thing to act on, only as tall as it needs, with its buttons at the foot.
-   - Examples: a shop item, a skin, the dungeon run's sheet.
-   - `<Modal sheet fit>`.
+   - Examples: a shop item, a skin, the dungeon run's sheet, and the buy pickers (Streak freeze, Reroll / Overdrive / Enchant, a talent's Learn), since 2026-12-10.
+   - `<Modal sheet fit hide-close>`: no ×; the buy key over a stone Cancel, full width.
+   - Rule of thumb: you opened it to do one thing → fit sheet. The game opened it to tell or ask you something → centred window (4).
 4. **Centred window:** the game speaking to you, or a quick read.
-   - News, rewards and confirms: Level up, the daily purse, unlocks, Replace run?, Boss skill. Big news is closed with its own button (`:dismissible="false"`), never dragged away.
+   - News, rewards and confirms: Level up, the daily purse, unlocks, Boss skill, every upgrade's result (Rerolled, Overdrive, Item slots, Enchanted). Big news is closed with its own button (`:dismissible="false"`), never dragged away, and that button reads Onward.
+   - Every "are you sure?" is `ConfirmPopup.vue` (since 2026-12-10): the question as its title, a line under it, Cancel and the crimson action side by side, no ×. Delete task, Delete habit, Leave the dungeon, Prestige from a dungeon, Replace run.
    - Quick reads: How to play, the boss, hero, talent and task details.
 5. **Toast:** the result of something you did that needs no decision.
    - Example: Undo check ("Check undone").

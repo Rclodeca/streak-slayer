@@ -80,7 +80,7 @@ const card = computed(() => (current.value ? cardFor(current.value) : null));
       <p class="skill-name">{{ card.name }}</p>
       <p v-if="card.line" class="skill-line" :class="card.tone">{{ card.line }}</p>
     </div>
-    <button type="button" class="ok primary-button" @click="dismiss">OK</button>
+    <button type="button" class="ok primary-button" @click="dismiss">Onward</button>
   </Modal>
 </template>
 

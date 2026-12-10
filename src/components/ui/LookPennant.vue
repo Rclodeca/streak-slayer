@@ -30,14 +30,14 @@ defineProps<{ name: string }>();
 }
 
 .look-pennant small {
-  font: 700 0.5625rem 'Cinzel', serif;
-  letter-spacing: 0.22em;
+  font: 700 0.7rem var(--heading);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--icon-gem);
 }
 
 .look-pennant b {
-  font: 700 0.9375rem 'Alegreya', serif;
+  font: 700 0.9375rem var(--serif);
   color: #f0f3f7;
   white-space: nowrap;
 }

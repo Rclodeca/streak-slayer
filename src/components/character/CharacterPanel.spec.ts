@@ -140,7 +140,7 @@ describe('CharacterPanel', () => {
       const wrapper = mount(CharacterPanel);
       await wrapper.find('button.tap-hero').trigger('click');
       const effects = Array.from(document.body.querySelectorAll('.effect')).map((e) => e.textContent?.replace(/\s+/g, ' ').trim());
-      expect(effects).toEqual(expect.arrayContaining(['Blinded · no crits · 2d', 'Sundered · armor & resist halved · 2d', 'Severed · no lifesteal · 2d', 'Doom · half your HP · 1d']));
+      expect(effects).toEqual(expect.arrayContaining(['Blinded · no crits · 2d', 'Sundered · armor and magic resist halved · 2d', 'Severed · no lifesteal · 2d', 'Doom · half your HP · 1d']));
       wrapper.unmount();
     });
   });

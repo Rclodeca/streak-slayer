@@ -22,7 +22,7 @@ const props = defineProps<{ item: ItemDef | null; price: number; state: 'buy' | 
 const emit = defineEmits<{ buy: []; close: []; pin: [pinned: boolean] }>();
 const baseUrl = import.meta.env.BASE_URL;
 
-const LABELS = { owned: 'Owned', sold: 'Out of stock' } as const;
+const LABELS = { owned: 'Owned', sold: 'Sold' } as const;
 const note = computed(() => {
   if (props.state === 'owned') return 'You wear this.';
   return undefined;

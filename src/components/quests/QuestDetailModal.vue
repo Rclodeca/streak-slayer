@@ -5,6 +5,7 @@ import { dailyPeriodKey, daysBetweenDayKeys } from '../../game-engine';
 import type { Quest } from '../../game-engine';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useQuestStore } from '../../store/questStore';
+import ConfirmPopup from '../ui/ConfirmPopup.vue';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
 
@@ -39,7 +40,7 @@ const tone = computed(() =>
 // Overdue and no-deadline quests both pay half.
 const halfPay = computed(() => !!props.quest && (!!props.quest.overdue || !props.quest.dueDateKey));
 
-// Two-tap confirm, as on a habit: the first tap only asks.
+// Delete asks first, in the confirm window (ConfirmPopup), as on a habit.
 const confirmingRemove = ref(false);
 watch(
   () => props.quest?.id,
@@ -82,15 +83,11 @@ function removeQuest() {
         </div>
       </div>
       <div v-if="!quest.doneDayKey" class="remove-section">
-        <button v-if="!confirmingRemove" type="button" class="remove-button" @click="confirmingRemove = true">Delete task</button>
-        <template v-else>
-          <span class="confirm-text">Delete "{{ quest.description }}" for good?</span>
-          <div class="confirm-actions">
-            <button type="button" class="confirm-remove-button" @click="removeQuest">Yes, delete it</button>
-            <button type="button" class="cancel-button" @click="confirmingRemove = false">Cancel</button>
-          </div>
-        </template>
+        <button type="button" class="remove-button" @click="confirmingRemove = true">Delete task</button>
       </div>
+      <ConfirmPopup v-model="confirmingRemove" title="Delete task?" action="Delete" @confirm="removeQuest">
+        <p>{{ quest.description }}</p>
+      </ConfirmPopup>
     </div>
   </Modal>
 </template>
@@ -181,27 +178,11 @@ function removeQuest() {
 }
 
 .remove-button {
+  min-height: 44px;
   padding: 0.4rem 0.6rem;
   color: #dc2626;
   background: transparent;
   border: none;
   font-size: 0.8rem;
-}
-
-.confirm-text {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.confirm-remove-button {
-  background: #dc2626;
-  color: white;
-  border: none;
 }
 </style>

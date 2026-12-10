@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
-import { useToast } from '../../composables/useToast';
+import { useServices } from '../../composables/useServices';
 import { ITEM_CATALOG, MAX_EQUIP_SLOTS, characterGold, sellPrice, slotPrice } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemDropPopup from './ItemDropPopup.vue';
@@ -278,7 +278,7 @@ describe('ItemDropPopup', () => {
     useItemDropQueue().offerItem(item, offer);
     mount(ItemDropPopup, { attachTo: document.body, global: { plugins: [pinia] } });
     await flushPromises();
-    expect(document.body.textContent).toContain('Purchase Item');
+    expect(document.body.textContent).toContain('Purchase item');
     expect(document.querySelector('.dropped-by')).toBeNull();
     expect(characterStore.character.equippedItemIds).not.toContain(item.id);
     expect(paid()).toBe(0);
@@ -417,7 +417,7 @@ describe('ItemDropPopup', () => {
       expect(gold()).toBe(1000 - slotPrice(0)!);
       expect(useCharacterStore().character.equippedItemIds).toEqual([...equipped, dropped().id]);
       expect(useItemDropQueue().current.value).toBeNull();
-      expect(useToast().current.value).toMatchObject({ title: 'Slot unlocked', text: `Wearing ${dropped().name}` });
+      expect(useServices().done.value).toMatchObject({ id: 'slot', wearing: dropped().name });
     });
 
     it('on a purchase needs the slot and the item together', async () => {

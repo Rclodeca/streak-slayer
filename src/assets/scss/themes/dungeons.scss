@@ -3,7 +3,7 @@
 // boss ledger, Clear rewards, the stage marker and the title-card fade.
 // Dungeons are dark places, so their screens keep the mock's dark colours in
 // every theme. Buttons by job: silver Enter/Return (.primary-button), midnight
-// the one purchase, stone second choices, crimson the confirm Leave.
+// the one purchase, stone second choices (the Leave confirm is ConfirmPopup.vue).
 
 @use 'ashen' as *;
 
@@ -11,7 +11,7 @@
   .dungeon-list,
   .dungeon-scr,
   .dungeon-sheet,
-  .dungeon-dialog {
+  .prestige-leave {
     --dg-text: #d3d4e4;
     --dg-text-h: #f4f4fa;
     --dg-dim: #a6a6c4;
@@ -40,10 +40,15 @@
       opacity: 0.9;
     }
 
+    // The app's lifted card (lifted-card in ashen.scss: 3px corners on a 3px
+    // lip), in the dungeon's own colours (docs/mockups/ui-consistency.html, 4A).
     .card {
       position: relative;
       background: var(--dg-card);
-      clip-path: var(--px2);
+      border: 0;
+      border-bottom: 3px solid #0e0e16;
+      background-clip: padding-box;
+      clip-path: var(--px3);
       box-shadow:
         inset 2px 2px 0 var(--dg-card-hi),
         inset -2px -2px 0 var(--dg-card-lo);
@@ -139,6 +144,11 @@
     }
   }
 
+  // With no key, an unbought door shows the gems held instead, in the gems' cyan.
+  .dungeon-keys.gems svg {
+    color: var(--dg-gem);
+  }
+
   // In the list's head it sits clear of the ×, which the header pins to its right edge.
   .modal-header .dungeon-keys {
     margin-left: auto;
@@ -156,6 +166,11 @@
 
     svg {
       display: block;
+    }
+
+    &.gem {
+      color: var(--dg-gem);
+      filter: drop-shadow(0 0 6px rgba(111, 214, 234, 0.8));
     }
   }
 
@@ -306,13 +321,14 @@
       margin-inline: auto;
     }
 
-    > .dungeon-keys {
+    // What an unbought door can be paid with: the keys held, and with no key the gems too.
+    > .dungeon-held {
       position: absolute;
       right: 14px;
       top: calc(env(safe-area-inset-top) + 17px);
       z-index: 2;
-      width: auto;
-      margin: 0;
+      display: flex;
+      gap: 6px;
     }
 
     .back {
@@ -392,6 +408,11 @@
         visibility: hidden;
       }
     }
+
+    // The gem's slot waits empty while one flies in.
+    .fee.waiting svg {
+      visibility: hidden;
+    }
   }
 
   // Enter again: the redo arrow centred on the label's line, a gap from it (the silver button is plain block text).
@@ -415,20 +436,6 @@
     justify-content: center;
     gap: 8px;
     width: 100%;
-  }
-
-  .dungeon-crimson {
-    @include plain-label($label-lg, 700);
-    min-height: 48px;
-    color: var(--on-crimson);
-    background: #8a2a20;
-    border: 0;
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.16),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-    @include pixel-corners(2px);
-    @include lip-press(#3e1410);
-    @include inset-focus;
   }
 
   // The title card: the name in Cinzel between two brass rules.
@@ -786,28 +793,23 @@
     padding: 13px;
   }
 
+  // Short of gems, on the title card and on the fall: sunk in and dead (as the Shop's buy key), the price red.
   .dungeon-buy:disabled {
-    opacity: 0.5;
     cursor: default;
-  }
+    // The well in the dungeon's own night colours, so it stays dark in the Light theme.
+    color: var(--dg-struck-ink);
+    background: rgba(0, 0, 0, 0.22);
+    border-bottom-color: transparent;
+    box-shadow: inset 2px 2px 0 #0f1018;
 
-  // Short of gems on the title card: the price red, as every buy key (the button stays live for its toast).
-  .dungeon-buy.short .fee,
-  .dungeon-buy.short .fee svg {
-    color: #ef8a7c;
-  }
-
-  // Short of gems on the fall (as DeathScreen.vue): the price red, Get gems a small link above.
-  .dungeon-fall {
-    .dungeon-buy:disabled {
-      opacity: 0.7;
-
-      .fee,
-      .fee svg {
-        color: #ef8a7c;
-      }
+    .fee,
+    .fee svg {
+      color: #b65a50;
     }
+  }
 
+  // The fall (as DeathScreen.vue): Get gems is a small link above the sunk key.
+  .dungeon-fall {
     .sr-only {
       position: absolute;
       width: 1px;
@@ -851,54 +853,7 @@
     width: 100%;
   }
 
-  .dungeon-veil {
-    position: fixed;
-    inset: 0;
-    z-index: 1200;
-    background: rgba(4, 4, 10, 0.72);
-  }
-
-  .dungeon-dialog {
-    position: fixed;
-    z-index: 1201;
-    left: 50%;
-    top: 50%;
-    width: min(342px, calc(100vw - 48px));
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 18px 16px 16px;
-    background: #1a1a2e;
-    clip-path: var(--px2);
-    box-shadow:
-      inset 2px 2px 0 #3a3a62,
-      inset -2px -2px 0 #0c0c16;
-    animation: dungeon-fade 0.15s;
-
-    h3 {
-      margin: 0;
-      color: var(--dg-text-h);
-      font: 700 18px var(--serif);
-      text-align: center;
-    }
-
-    p {
-      margin: 0;
-      color: var(--dg-dim);
-      font-size: 14px;
-      text-align: center;
-    }
-
-    .two {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-  }
-
-  // Prestige inside a dungeon (PrestigePopup.vue): the dungeon's castle over the question.
+  // Prestige inside a dungeon (PrestigePopup.vue's confirm): the dungeon's castle over the question.
   .prestige-leave .leave-medal {
     align-self: center;
     width: 44px;

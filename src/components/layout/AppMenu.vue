@@ -434,7 +434,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--k) 55%, transparent));
 }
 
-/* What waits to be claimed, on the coin. */
+/* What waits to be claimed: crimson, as on the menu button and the tabs. */
 .count {
   min-width: 22px;
   height: 22px;
@@ -442,8 +442,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
   padding: 0 6px;
   display: grid;
   place-items: center;
-  color: #1a1408;
-  background: #f0c64e;
+  color: #eaeaf1;
+  background: #c8402f;
   clip-path: var(--px2, none);
   font: 700 13px var(--sans);
 }

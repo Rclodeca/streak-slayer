@@ -22,6 +22,7 @@ import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugClockStore } from '../../store/debugClockStore';
 import { useHabitStore } from '../../store/habitStore';
+import ConfirmPopup from '../ui/ConfirmPopup.vue';
 import Modal from '../ui/Modal.vue';
 import StatIcon from '../ui/StatIcon.vue';
 import type { StatIconName } from '../ui/statIcons';
@@ -229,24 +230,19 @@ function removeHabit() {
 
     <div class="remove-section">
       <button
-        v-if="!confirmingRemove"
         type="button"
         class="remove-button"
         :class="{ locked: removeLocked }"
         :disabled="removeLocked"
         @click="confirmingRemove = true"
       >
-        Remove habit
+        Delete habit
         <small v-if="removeLocked">Tomorrow</small>
       </button>
-      <template v-else>
-        <span class="confirm-text">Remove "{{ habit.name }}" for good?</span>
-        <div class="confirm-actions">
-          <button type="button" class="confirm-remove-button" @click="removeHabit">Yes, remove it</button>
-          <button type="button" class="cancel-button" @click="confirmingRemove = false">Cancel</button>
-        </div>
-      </template>
     </div>
+    <ConfirmPopup v-model="confirmingRemove" title="Delete habit?" action="Delete" @confirm="removeHabit">
+      <p>{{ habit.name }}</p>
+    </ConfirmPopup>
     </template>
   </Modal>
 </template>
@@ -458,19 +454,13 @@ function removeHabit() {
   }
 }
 
-.overdrive-button:disabled {
-  background: var(--border);
-  color: var(--text);
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .remove-section {
   margin-top: 0.75rem;
   text-align: center;
 }
 
 .remove-button {
+  min-height: 44px;
   padding: 0.4rem 0.6rem;
   color: #dc2626;
   background: transparent;
@@ -480,29 +470,12 @@ function removeHabit() {
 
 .remove-button.locked {
   color: var(--text);
-  cursor: not-allowed;
+  cursor: default;
 }
 
 .remove-button small {
   display: block;
   margin-top: 0.2rem;
   font-size: 0.85em;
-}
-
-.confirm-text {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.confirm-remove-button {
-  background: #dc2626;
-  color: white;
-  border: none;
 }
 </style>

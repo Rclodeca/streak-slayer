@@ -4,21 +4,19 @@ import type { HeroClass } from '../../game-engine';
 import { useSkins } from '../../composables/useSkins';
 import { useSkinTiles } from '../../composables/useSkinTiles';
 import type { SkinTile } from '../../composables/useSkinTiles';
-import { useAccountStore } from '../../store/accountStore';
 import Modal from '../ui/Modal.vue';
 import ShopBuyButton from './ShopBuyButton.vue';
 
 // A look, large, before it's bought or worn (docs/mockups/vault-tab-2.html),
 // in the bottom sheet a shop item opens in (ShopItemCard): skins are the dear
 // buys, so each one asks first. Not owned: Buy over Cancel
-// (greyed, with the shortfall, when too dear). Owned: Wear, unless it's
+// (greyed, its price red, when too dear). Owned: Wear, unless it's
 // another class's, which is worn the next time that class is played.
 // Current: just Close. A hero is drawn at 3 CSS px per art pixel (its 64px
 // base build at 192px), a backdrop scaled to the popup's width, whole.
 const props = defineProps<{ modelValue: boolean; tile: SkinTile }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
-const accountStore = useAccountStore();
 const skins = useSkins();
 const { stateOf } = useSkinTiles();
 
@@ -33,7 +31,6 @@ const line = computed(() => {
   return theirs.value ? `${name} skin. Worn on your next ${name} run.` : `${name} skin.`;
 });
 const price = computed(() => props.tile.skin?.gems ?? 0);
-const shortfall = computed(() => (state.value === 'short' ? price.value - accountStore.account.gems : 0));
 
 function close() {
   emit('update:modelValue', false);
@@ -50,14 +47,13 @@ function wear() {
   <Modal :model-value="modelValue" purse sheet fit max-width="460px" @update:model-value="emit('update:modelValue', $event)">
     <div class="skin-popup" :class="{ scene }">
       <div class="skin-stage">
-        <span v-if="state === 'worn'" class="skin-word current">Current</span>
+        <span v-if="state === 'worn'" class="skin-word current">Worn</span>
         <span v-else-if="state === 'owned'" class="skin-word owned">Owned</span>
         <img :src="tile.src" alt="" />
       </div>
       <div class="skin-body">
         <strong class="shop-name">{{ tile.name }}</strong>
         <p class="skin-line">{{ line }}</p>
-        <p v-if="shortfall > 0" class="shop-warn">{{ shortfall.toLocaleString('en-US') }} more gems needed.</p>
         <div class="skin-acts">
           <ShopBuyButton v-if="state === 'buy' || state === 'short'" verb="Buy" :price="price" :buyable="state === 'buy'" :short="state === 'short'" currency="gems" @buy="buy" />
           <button v-else-if="state === 'owned' && !theirs" type="button" class="shop-buy skin-wear" @click="wear">Wear</button>

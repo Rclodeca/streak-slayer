@@ -152,7 +152,7 @@ function buyPicked() {
         @click="restock"
       >
         <RefreshCw :size="14" aria-hidden="true" />Restock
-        <span v-if="!restockUsed" class="price" :aria-label="`${shop.restockRow.value.price} ${shop.restockRow.value.currency}`"><StatIcon :name="shop.restockRow.value.currency" :size="13" />{{ shop.restockRow.value.price }}</span>
+        <span v-if="!restockUsed" class="price" :aria-label="`${shop.restockRow.value.price} ${shop.restockRow.value.currency}`"><StatIcon :name="shop.restockRow.value.currency" :size="13" />{{ shop.restockRow.value.price.toLocaleString('en-US') }}</span>
       </button>
       <p v-if="shop.restockRow.value.status === 'pinned'" class="shop-restock-note">Every item is pinned</p>
     </div>
@@ -270,8 +270,8 @@ function buyPicked() {
 .shop-view-key {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
 }
 

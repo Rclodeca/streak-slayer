@@ -36,7 +36,7 @@ describe('useModalPriority', () => {
   describe('enchantRevealVisible', () => {
     function showReveal() {
       const characterStore = useCharacterStore();
-      characterStore.setCharacter({ ...characterStore.character, level: 10, questsUnlocked: true, talentsUnlocked: true, gold: 100000, ownedItemIds: ['rusty-blade'], equippedItemIds: ['rusty-blade'] });
+      characterStore.setCharacter({ ...characterStore.character, level: 10, questsUnlocked: true, talentsUnlocked: true, servicesUnlocked: true, skillworkUnlocked: true, enchantUnlocked: true, gold: 100000, ownedItemIds: ['rusty-blade'], equippedItemIds: ['rusty-blade'] });
       useServices().buyEnchant('rusty-blade');
     }
 

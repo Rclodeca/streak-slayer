@@ -371,6 +371,19 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 }
 
+// A key that can't be used (too dear, nothing to use it on): sunk into the
+// well, flat and grey, and dead to the touch. Every disabled spend key wears it.
+@mixin sunk-key {
+  cursor: default;
+  color: var(--spent-text);
+  background: $well;
+  border-bottom-color: transparent;
+  box-shadow: inset 2px 2px 0 var(--sunk-hi);
+  filter: none;
+  opacity: 1;
+  text-shadow: none;
+}
+
 // A pixel-cut panel: the frame's stone with a 2px bevel (the log, popups,
 // the menu).
 @mixin pixel-panel($fill: $frame) {
@@ -1488,7 +1501,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     place-items: center;
     flex-shrink: 0;
     width: 44px;
-    height: 39px;
+    height: 44px;
     padding: 0;
     background: none;
     border: 0;
@@ -2512,8 +2525,15 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     }
   }
 
-  // The one crimson, as Take the blow.
-  .confirm-remove-button {
+  // A confirm's line under its question.
+  .confirm-body > p {
+    @include true-sans(0.875rem);
+    color: var(--text);
+  }
+
+  // The one crimson, as Take the blow (and every confirm's action, ConfirmPopup.vue).
+  .confirm-remove-button,
+  .confirm-action {
     @include plain-label($label-lg);
     padding: 0.7rem;
     color: var(--on-crimson);
@@ -2552,8 +2572,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .overdrive-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+    @include sunk-key;
   }
 
   .overdrive-label {
@@ -2636,19 +2655,25 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     padding-right: 2.25rem;
   }
 
+  // The ×: a 44px tap target, the glyph where it always sat.
   .modal-close {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
     color: var(--text);
   }
 
   .modal-header:has(h3) .modal-close {
     position: absolute;
     top: 50%;
-    right: 0;
+    right: -8px;
     transform: translateY(-50%);
   }
 
   // A header with buttons of its own (a skill's edit pencil) lays them out in
-  // a row with the ×, each a boxed 40px key (docs/mockups/habit-edit.html, .sq).
+  // a row with the ×, each a boxed 44px key (docs/mockups/habit-edit.html, .sq).
   .modal-header:has(.edit-button) {
     gap: 0.5rem;
 
@@ -2663,8 +2688,8 @@ $label-lg: 0.95rem; // primary buttons, choice titles
       display: grid;
       place-items: center;
       flex: none;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       min-width: 0;
       min-height: 0;
       margin: 0;
@@ -2919,10 +2944,20 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     font-size-adjust: none;
     line-height: 1;
     letter-spacing: 0;
+
+    &.gems:not(.short) {
+      color: var(--icon-gem);
+    }
+
+    &.short {
+      color: #b65a50;
+    }
   }
 
-  // Rerolled!: the old type and the new one, which is ringed.
-  .service-done-type {
+  // Rerolled: the old type and the new one, which is ringed. Item slots: the
+  // old count and the new, ringed in brass.
+  .service-done-type,
+  .service-done-count {
     @include pixel-corners(2px);
     @include true-sans(15px, 700);
     background: var(--field);
@@ -2941,19 +2976,25 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     }
   }
 
+  .service-done-count.new {
+    color: var(--text-h);
+    box-shadow: inset 0 0 0 2px $brass;
+  }
+
+  .service-done-line,
+  .service-done-worn {
+    @include true-sans(14px, 500);
+    color: var(--text);
+  }
+
   // The Freeze and Reroll / Enchant pickers' confirm spends: midnight.
   .ok.primary-button.purchase:not(:disabled) {
     @include midnight-key;
   }
 
-  // Nothing picked yet: the key sits flat and dark.
+  // Nothing picked yet, or too dear: the key sinks into the well.
   .ok.primary-button:disabled {
-    color: var(--spent-text);
-    background: var(--struck-face);
-    border-bottom-color: transparent;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
-    cursor: default;
-    transform: translateY(3px);
+    @include sunk-key;
   }
 
   .dropped-by-name {
@@ -3882,7 +3923,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     display: inline-block; // a real box, so the clip-path cut also shows on iOS WebKit
     margin-left: 6px;
     padding: 0 6px;
-    font: 700 10px/13px var(--heading);
+    font: 700 #{$caps-xs}/13px var(--heading);
     font-size-adjust: none;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -5009,7 +5050,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
     color: #f1dca6;
     background: #3a3120;
     @include pixel-corners(2px);
-    @include engraved(0.53rem, 0.12em);
+    @include engraved($caps-xs, 0.06em);
     line-height: 1;
   }
 
@@ -5111,10 +5152,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .shop-buy:disabled {
-    cursor: default;
-    background: $well;
-    border-bottom-color: transparent;
-    box-shadow: inset 2px 2px 0 var(--sunk-hi);
+    @include sunk-key;
   }
 
   .shop-buy.spent {
@@ -5330,11 +5368,7 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .shop-restock-key:disabled {
-    cursor: default;
-    color: var(--spent-text);
-    background: $well;
-    border-bottom-color: transparent;
-    box-shadow: inset 2px 2px 0 var(--sunk-hi);
+    @include sunk-key;
   }
 
   // Gem prices, in the gems' own cyan, so a gem buy never passes for a gold one.
@@ -5354,6 +5388,10 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   // The streak freeze picker: two steppers, stone keys either side of the value.
   .freeze-step button {
     @include stone-button;
+
+    &:disabled {
+      @include sunk-key;
+    }
   }
 
   .freeze-step .freeze-label {
@@ -6110,8 +6148,24 @@ $label-lg: 0.95rem; // primary buttons, choice titles
   }
 
   .prestige-confirm:disabled {
-    cursor: default;
-    opacity: 0.7;
+    @include sunk-key;
+  }
+
+  // The death screen (DeathScreen.vue): Revive spends gems, so it is the
+  // midnight key, sunk when short; Continue is the stone way out.
+  .revive-button:not(:disabled) {
+    @include midnight-key;
+  }
+
+  .revive-button:disabled {
+    @include plain-label($label-lg, 700);
+    border: 0;
+    @include pixel-corners(2px);
+    @include sunk-key;
+  }
+
+  .rise-button {
+    @include stone-button($label-lg);
   }
 
   @media (prefers-reduced-motion: no-preference) {

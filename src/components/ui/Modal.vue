@@ -13,7 +13,7 @@ import { liftPurse } from '../../composables/usePurseLift';
 // sheet that rises to just under the top of the screen, leaving a strip of
 // the app above it (the Trials, docs/mockups/trial-sets-2.html). `over`: above
 // the full-screen scenes too (the death screen's Get gems opens the Challenges).
-// `fit`: a sheet only as tall as what it holds, up to the usual height (a shop item); with `tall` too, up to the tall height (the dungeon sheet).
+// `fit`: a sheet only as tall as what it holds, up to the tall height before it scrolls (a shop item, a buy picker, the dungeon sheet).
 // `hideClose`: no ×, and no header row if there's no title, for a sheet with a Cancel of its own (it still closes on a tap outside or a drag down).
 // `purse`: the popup sells something, so the phone's purse stays lit above the dimming while it's open.
 // The `header-actions` slot puts buttons in the header, just left of the × (a skill's edit pencil).
@@ -229,13 +229,6 @@ watch(
 
 .modal-content.sheet.fit {
   height: auto;
-  max-height: 64vh;
-  max-height: 64dvh;
-}
-
-/* `fit` + `tall`: only as tall as what it holds, but allowed up to the tall
-   height before it scrolls (the dungeon sheet). */
-.modal-content.sheet.fit.tall {
   max-height: calc(100vh - 52px);
   max-height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
 }

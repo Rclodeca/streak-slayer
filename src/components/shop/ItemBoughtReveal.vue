@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { useBodyScrollLock } from '../../composables/useBodyScrollLock';
 import { useModalPriority } from '../../composables/useModalPriority';
 import { useShop } from '../../composables/useShop';
 import { useCharacterStore } from '../../store/characterStore';
@@ -16,6 +17,7 @@ const { boughtRevealVisible } = useModalPriority();
 const characterStore = useCharacterStore();
 const worn = computed(() => !!bought.value && characterStore.character.equippedItemIds.includes(bought.value.id));
 const baseUrl = import.meta.env.BASE_URL;
+useBodyScrollLock(() => boughtRevealVisible.value && !!bought.value);
 </script>
 
 <template>
@@ -51,7 +53,7 @@ const baseUrl = import.meta.env.BASE_URL;
 .bought-reveal {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -81,7 +83,7 @@ const baseUrl = import.meta.env.BASE_URL;
 
 .kicker {
   position: relative;
-  font: 700 0.6875rem 'Cinzel', serif;
+  font: 700 0.6875rem var(--heading);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--brass-solid);
@@ -116,14 +118,14 @@ const baseUrl = import.meta.env.BASE_URL;
 .name {
   position: relative;
   margin-top: 8px;
-  font: 700 1.375rem 'Alegreya', serif;
+  font: 700 1.375rem var(--serif);
   color: var(--text-h);
   animation: rise 0.4s 0.25s both;
 }
 
 .rarity {
   position: relative;
-  font: 700 0.625rem 'Cinzel', serif;
+  font: 700 0.7rem var(--heading);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rarity);
@@ -136,7 +138,7 @@ const baseUrl = import.meta.env.BASE_URL;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 700 0.8125rem 'Alegreya Sans', sans-serif;
+  font: 700 0.8125rem var(--sans);
   color: var(--text);
   animation: rise 0.4s 0.45s both;
 }

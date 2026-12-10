@@ -15,6 +15,9 @@ function makeCharacter(overrides: Partial<Character> = {}): Character {
   return {
     level: 10,
     exp: 0,
+    servicesUnlocked: true,
+    skillworkUnlocked: true,
+    enchantUnlocked: true,
     starterStats,
     currentHealth: starterStats.health,
     ownedItemIds: [],

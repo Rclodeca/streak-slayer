@@ -179,7 +179,7 @@ function begin() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4vh 0 2rem;
+  padding: calc(4vh + env(safe-area-inset-top, 0px)) 0 calc(2rem + env(safe-area-inset-bottom, 0px));
   text-align: center;
 }
 

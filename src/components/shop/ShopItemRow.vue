@@ -94,8 +94,9 @@ const baseUrl = import.meta.env.BASE_URL;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  width: 66px;
+  min-width: 66px;
   height: 16px;
+  padding: 0 4px;
 }
 
 .pin-strip :deep(svg) {

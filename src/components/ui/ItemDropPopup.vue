@@ -62,7 +62,7 @@ const isCurrentEquipped = computed(
 const confirming = computed(() => offer.value !== null && !isFull.value);
 // The screen that asks what to scrap: every slot full and nothing to confirm.
 const replacing = computed(() => current.value !== null && !isCurrentEquipped.value && !confirming.value);
-const title = computed(() => (confirming.value ? 'Purchase Item' : offer.value ? 'Purchase' : 'Item found!'));
+const title = computed(() => (confirming.value ? 'Purchase item' : offer.value ? 'Purchase' : 'Item found'));
 
 const gain = (item: ItemDef) => sellPrice(item.rarity).toLocaleString('en-US');
 const amount = (price: number) => price.toLocaleString('en-US');
@@ -231,7 +231,7 @@ watch(
 
         <template v-else>
           <p class="equipped-note">✓ Equipped</p>
-          <button type="button" class="dismiss-button primary-button" @click="dismiss">Nice!</button>
+          <button type="button" class="dismiss-button primary-button" @click="dismiss">Onward</button>
         </template>
       </template>
     </template>

@@ -2,10 +2,10 @@
 // game-engine/services.ts): item slots, a skill's reroll, Overdrive and
 // enchanting a worn item, all four always open. Each buy pays
 // at once, logs what it cost and returns false (nothing spent) when it can't
-// go through. A buy then shows what it did: a reroll or an enchant, whose
-// result is the news, in a popup (`done`, and the reveal, which also counts
-// for the Enchanted trial); a slot or Overdrive, done just as asked, in a
-// toast at the foot of the screen.
+// go through. A buy then shows what it did in a centred window, the same for
+// all four (docs/mockups/ui-consistency.html, 1A): a reroll, Overdrive or a
+// slot in `done`, an enchant in the reveal, which also counts for the
+// Enchanted trial.
 
 import { computed, ref } from 'vue';
 import {
@@ -17,14 +17,12 @@ import {
   dailyPeriodKey,
   serviceState,
 } from '../game-engine';
-import type { DamageType, ItemDef, ServiceId } from '../game-engine';
-import { TUNING } from '../game-engine/constants/tuning';
+import type { DamageType, ItemDef, Period, ServiceId } from '../game-engine';
 import { useActivityLogStore } from '../store/activityLogStore';
 import { useCharacterStore } from '../store/characterStore';
 import { useDebugClockStore } from '../store/debugClockStore';
 import { useHabitStore } from '../store/habitStore';
 import { useCombatActions } from './useCombatActions';
-import { useToast } from './useToast';
 
 const rng = createRng();
 // The item just enchanted, shown on its own screen until the player continues.
@@ -32,7 +30,10 @@ const rng = createRng();
 const revealed = ref<ItemDef | null>(null);
 
 /** What a reroll just did, for its popup: the skill's old and new damage type. */
-export type ServiceDone = { id: 'reroll'; habitName: string; from: DamageType; to: DamageType };
+export type ServiceDone =
+  | { id: 'reroll'; habitName: string; from: DamageType; to: DamageType }
+  | { id: 'overdrive'; habitName: string; period: Period }
+  | { id: 'slot'; from: number; to: number; wearing?: string };
 const done = ref<ServiceDone | null>(null);
 
 // A second slot buy within this long of the last is a double tap, not a choice:
@@ -46,7 +47,6 @@ export function useServices() {
   const activityLogStore = useActivityLogStore();
   const debugClockStore = useDebugClockStore();
   const { reportTrial } = useCombatActions();
-  const toast = useToast();
 
   /** Today's key, read fresh. `dayTick` makes a computed reading it follow a real day turnover. */
   function today(): string {
@@ -82,7 +82,7 @@ export function useServices() {
     characterStore.setCharacter(result.character);
     habitStore.setHabits(result.habits);
     activityLogStore.addEntry({ kind: 'overdrive-granted', habitName: result.habit.name, gold: price });
-    toast.show({ art: 'services/overdrive', title: 'Overdrive', text: `${result.habit.name} · ${TUNING.OVERDRIVE_MAX_EXTRA_USES} extra uses`, tone: 'var(--brass-solid)' });
+    done.value = { id: 'overdrive', habitName: result.habit.name, period: result.habit.period };
     return true;
   }
 
@@ -98,7 +98,7 @@ export function useServices() {
   }
 
   // `wearing`: the item the new slot is bought for (the drop popup's Unlock a slot),
-  // which the toast names instead of the slot count.
+  // which the window names under the slot count.
   function buySlot(wearing?: ItemDef): boolean {
     const since = Date.now() - lastSlotAt;
     if (since >= 0 && since < SLOT_GUARD_MS) return false;
@@ -108,8 +108,7 @@ export function useServices() {
     lastSlotAt = Date.now();
     characterStore.setCharacter(result.character);
     activityLogStore.addEntry({ kind: 'item-slots-gained', slots: result.slots, gold: price });
-    if (wearing) toast.show({ art: 'services/slot', title: 'Slot unlocked', text: `Wearing ${wearing.name}`, tone: 'var(--brass-solid)' });
-    else toast.show({ art: 'services/slot', title: 'Item slots', text: `${result.slots - 1} → ${result.slots} slots`, tone: 'var(--brass-solid)' });
+    done.value = { id: 'slot', from: result.slots - 1, to: result.slots, wearing: wearing?.name };
     return true;
   }
 

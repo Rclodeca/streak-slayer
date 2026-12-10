@@ -15,7 +15,7 @@ defineEmits<{ pick: [] }>();
   <button type="button" class="skin-card" :class="{ scene, current: state === 'worn' }" @click="$emit('pick')">
     <span class="skin-art"><img :src="tile.src" alt="" /></span>
     <strong class="shop-name">{{ tile.name }}</strong>
-    <span v-if="state === 'worn'" class="skin-word current">Current</span>
+    <span v-if="state === 'worn'" class="skin-word current">Worn</span>
     <span v-else-if="state === 'owned'" class="skin-word owned">Owned</span>
     <span v-else class="price" :class="{ short: state === 'short' }" :aria-label="`${tile.skin?.gems ?? 0} gems`">
       <StatIcon name="gems" :size="13" />{{ (tile.skin?.gems ?? 0).toLocaleString('en-US') }}
