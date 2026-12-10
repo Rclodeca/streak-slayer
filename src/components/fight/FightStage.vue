@@ -10,6 +10,7 @@ import { useSkins } from '../../composables/useSkins';
 import { useStageFocused } from '../../composables/useStageFocused';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
+import { useSkinUnveilStore } from '../../store/skinUnveilStore';
 import { useDebugBackdropStore } from '../../store/debugBackdropStore';
 import BossBar from '../boss/BossBar.vue';
 import BossPanel from '../boss/BossPanel.vue';
@@ -39,13 +40,6 @@ const focused = useStageFocused();
 const isPhone = usePhoneLayout();
 const backdrop = useDebugBackdropStore();
 const skins = useSkins();
-// An arena or hero look put on plays in here while the stage shows it, not
-// the Focus strip (StageScene wipes the arena, CharacterPanel puffs the hero).
-const unveil = useSkinUnveil();
-const unveilSlots = () => (focused.value ? [] : ['arena' as const, skins.heroClass.value]);
-unveil.watchPlace(unveilSlots);
-const pennant = unveil.pennantFor(unveilSlots);
-
 // The slain boss stays up while a kill plays out, as on the stage.
 const { phase, displayedBoss, heldLevel } = useCelebration();
 const boss = computed(() => displayedBoss.value ?? bossStore.boss);
@@ -53,6 +47,16 @@ const boss = computed(() => displayedBoss.value ?? bossStore.boss);
 // The Focus strip shows none of it.
 const dungeonRun = computed(() => (focused.value ? undefined : characterStore.character.dungeonRun));
 const dungeon = computed(() => (dungeonRun.value ? dungeonDef(dungeonRun.value.id) : null));
+
+// An arena or hero look put on plays in here while the stage shows it, not
+// the Focus strip (StageScene wipes the arena, CharacterPanel puffs the hero).
+// A dungeon always shows its own arena, so an arena swapped just before going in
+// is dropped, not played on the road later.
+const unveil = useSkinUnveil();
+const unveilSlots = () => (focused.value ? [] : [...(dungeonRun.value ? [] : ['arena' as const]), skins.heroClass.value]);
+unveil.watchPlace(unveilSlots);
+watch(dungeonRun, (run) => run && useSkinUnveilStore().take('arena'), { immediate: true });
+const pennant = unveil.pennantFor(unveilSlots);
 const scene = computed(() => STAGE_SCENES[boss.value.personality]);
 const dayStage = computed(() => scene.value.day && backdrop.stage === 'painted');
 const plinth = computed(() => {

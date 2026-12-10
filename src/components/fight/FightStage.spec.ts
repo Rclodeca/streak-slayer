@@ -4,9 +4,10 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PERSONALITY_NAME, SKIN_CATALOG } from '../../game-engine';
+import { PERSONALITY_NAME, SKIN_CATALOG, dungeonDef } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
 import { holdHp, playHit } from '../../composables/useHitFeed';
+import { useSkins } from '../../composables/useSkins';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useDebugBackdropStore } from '../../store/debugBackdropStore';
@@ -154,6 +155,46 @@ describe('FightStage', () => {
     const skin = SKIN_CATALOG.find((s) => s.kind === 'arena')!;
     useAccountStore().account.gems = skin.gems;
     useAccountStore().buySkin(skin.id);
+    await nextTick();
+    expect(wrapper.find('.arena-img').attributes('src')).toContain(`sprites/${skin.art}.png`);
+  });
+
+  it('plays no arena wipe for a swap made in a dungeon, and none on the road after', async () => {
+    const characterStore = useCharacterStore();
+    const skin = SKIN_CATALOG.find((s) => s.kind === 'arena')!;
+    useAccountStore().account.gems = skin.gems;
+    useAccountStore().buySkin(skin.id);
+    useSkins().dismissBought();
+    useSkins().wear('arena', null);
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 1, start: 23, waiting: useBossStore().boss } });
+    const wrapper = mountStage();
+    await nextTick();
+    useSkins().wear('arena', skin.id);
+    await nextTick();
+    expect(wrapper.find('.arena-img').attributes('src')).toContain(`sprites/${dungeonDef('crypt').arena}.png`);
+    expect(wrapper.find('.unveil-wipe').exists()).toBe(false);
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: undefined });
+    await nextTick();
+    expect(wrapper.find('.arena-img').attributes('src')).toContain(`sprites/${skin.art}.png`);
+    expect(wrapper.find('.unveil-wipe').exists()).toBe(false);
+  });
+
+  it('drops an arena swapped just before a dungeon, and still wipes one swapped on the road', async () => {
+    const characterStore = useCharacterStore();
+    const skin = SKIN_CATALOG.find((s) => s.kind === 'arena')!;
+    useAccountStore().account.gems = skin.gems;
+    useAccountStore().buySkin(skin.id);
+    useSkins().dismissBought();
+    const wrapper = mountStage();
+    await nextTick();
+    useSkins().wear('arena', null);
+    await nextTick();
+    useSkins().wear('arena', skin.id);
+    await nextTick();
+    expect(wrapper.find('.unveil-wipe').exists()).toBe(true);
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: { id: 'crypt', slot: 1, start: 23, waiting: useBossStore().boss } });
+    await nextTick();
+    characterStore.setCharacter({ ...characterStore.character, dungeonRun: undefined });
     await nextTick();
     expect(wrapper.find('.arena-img').attributes('src')).toContain(`sprites/${skin.art}.png`);
   });

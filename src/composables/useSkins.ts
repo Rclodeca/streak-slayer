@@ -53,6 +53,11 @@ export function useSkins() {
   /** Queues `slot`'s new look to play in where it lives. Another class's hero look isn't seen this run, so it isn't queued. */
   function queueUnveil(slot: SkinSlot, skinId: string | null, from: string, isBought: boolean) {
     if (slot !== 'home' && slot !== 'arena' && slot !== heroClass.value) return;
+    // A dungeon always draws its own arena, so a worn one has nothing to play in: it just shows back on the road.
+    if (slot === 'arena' && characterStore.character.dungeonRun) {
+      unveilStore.take('arena');
+      return;
+    }
     if (artIn(slot) !== from) unveilStore.queue(slot, { skinId, from, bought: isBought });
   }
 
