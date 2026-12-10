@@ -541,6 +541,55 @@ figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: 
 .torch-sock.none small { color: #6c6c88; }
 .shield.empty { background: #1c1a26; box-shadow: inset 2px 2px 0 #3a3548, inset -2px -2px 0 #2a2636; }
 .wait-line { grid-column: 1 / -1; justify-self: start; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+
+/* Top habits, compact options */
+.th-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 5px; align-items: end; }
+.pod { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 5px 7px; min-width: 0; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.pod.p1 { padding-top: 14px; background: radial-gradient(circle at 50% 20%, rgba(216,180,106,.28), var(--code-bg) 70%); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #3a2e16; }
+.pod.p1 .rk { width: 48px; height: 40px; box-shadow: inset 2px 2px 0 #e8cf8a, inset -2px -2px 0 #2a200e, 0 0 0 0; filter: drop-shadow(0 0 6px rgba(216,180,106,.5)); }
+.pod.p1 .rk b { font-size: 16px; }
+.pod .nm { width: 100%; font: 700 13px/1.15 'Alegreya', serif; color: var(--text-h); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 30px; }
+.pod .fl { display: flex; align-items: center; gap: 3px; font: 800 14px 'Alegreya Sans'; color: var(--text-h); }
+.pod .fl svg { width: 14px; height: 14px; color: var(--fire); }
+.pod.p1 .fl { font-size: 16px; }
+.pod.ghost { visibility: hidden; }
+
+.th-flags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 4px; position: relative; }
+.th-flags::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(#6d5a33, #3a2e16); box-shadow: 0 2px 0 #12100a; }
+.flag { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 4px 20px; min-width: 0; margin: 0 4px; background: linear-gradient(#3a2448, #24182e); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%); box-shadow: inset 3px 0 0 #5a3a6a, inset -3px 0 0 #1a1020; }
+.flag.p1 { background: linear-gradient(#5a2a1c, #34160e); box-shadow: inset 3px 0 0 #8a4a2a, inset -3px 0 0 #1e0c06; padding-top: 14px; padding-bottom: 26px; }
+.flag.iron { background: linear-gradient(#2e3044, #1e1f2e); box-shadow: inset 3px 0 0 #4a4c66, inset -3px 0 0 #12131c; }
+.flag .num { font: 900 24px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 0 10px rgba(216,180,106,.55), 0 2px 0 #000; }
+.flag.p1 .num { font-size: 30px; text-shadow: 0 0 14px rgba(240,138,60,.75), 0 2px 0 #000; }
+.flag small { font: 800 8px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #e8d3a0; }
+.flag .nm { width: 100%; font: 700 12.5px/1.15 'Alegreya', serif; color: var(--text-h); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 29px; margin-top: 2px; }
+.flag .fl { display: flex; align-items: center; gap: 3px; font: 800 13px 'Alegreya Sans'; color: var(--text-h); }
+.flag .fl svg { width: 13px; height: 13px; color: var(--fire); }
+
+.wall.w6 { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; }
+.crest { width: 84px; height: 84px; display: grid; place-items: center; align-content: center; gap: 2px; clip-path: var(--px3); background: radial-gradient(circle at 50% 55%, rgba(216,180,106,.35), #0a0c12 72%); box-shadow: inset 3px 3px 0 #c8a45a, inset -3px -3px 0 #4a3a16; }
+.crest small { font: 800 8.5px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #e8d3a0; }
+.crest b { font: 900 34px/1 'Cinzel', serif; color: #fff4dc; text-shadow: 0 0 12px rgba(216,180,106,.7), 0 2px 0 #2a1a08; }
+.crest .fl { display: flex; align-items: center; gap: 2px; font: 800 12px 'Alegreya Sans'; color: #f0b27a; }
+.crest .fl svg { width: 12px; height: 12px; color: var(--fire); }
+.lines { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ln2 { display: grid; grid-template-columns: 30px 1fr auto; gap: 7px; align-items: center; min-height: 24px; min-width: 0; }
+.ln2 .r { display: grid; place-items: center; height: 22px; font: 900 11px 'Cinzel', serif; color: #fff4dc; background: linear-gradient(#5c4a26, #3a2e16); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #2a200e; }
+.ln2 .r.iron { color: var(--moon); background: linear-gradient(#4a4b62, #2d2e40); box-shadow: inset 2px 2px 0 #8a8ba6, inset -2px -2px 0 #1a1b28; }
+.ln2 .nm { font: 700 14px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln2.top .nm { color: #f6e2b0; }
+.ln2 .fl { display: flex; align-items: center; gap: 3px; font: 800 13px 'Alegreya Sans'; color: var(--text-h); }
+.ln2 .fl svg { width: 13px; height: 13px; color: var(--fire); }
+
+.slim { display: flex; flex-direction: column; gap: 3px; }
+.srow { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; height: 34px; padding: 0 9px 0 5px; background: var(--code-bg); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--sunk-hi), inset -2px -2px 0 var(--sunk-lo); }
+.srow.p1 { background: linear-gradient(100deg, rgba(216,180,106,.22), var(--code-bg) 65%); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #3a2e16; }
+.srow .r { display: grid; place-items: center; height: 24px; font: 900 12px 'Cinzel', serif; color: #fff4dc; background: linear-gradient(#5c4a26, #3a2e16); clip-path: var(--px2); box-shadow: inset 2px 2px 0 #b89a5a, inset -2px -2px 0 #2a200e; }
+.srow .r.iron { color: var(--moon); background: linear-gradient(#4a4b62, #2d2e40); box-shadow: inset 2px 2px 0 #8a8ba6, inset -2px -2px 0 #1a1b28; }
+.srow.p1 .r { filter: drop-shadow(0 0 5px rgba(216,180,106,.6)); }
+.srow .nm { font: 700 14px 'Alegreya', serif; color: var(--text-h); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow .fl { display: flex; align-items: center; gap: 3px; font: 800 14px 'Alegreya Sans'; color: var(--text-h); }
+.srow .fl svg { width: 14px; height: 14px; color: var(--fire); }
 </style>
 </head>
 <body>
@@ -552,6 +601,7 @@ figure .note { text-align: center; margin: 0 auto 14px; font-size: 14px; color: 
     <div class="controls">
       <h3>Try</h3>
       <div id="toggles" style="display:flex;flex-direction:column;gap:4px"></div>
+      <p style="margin:0">Top habits, shorter: <b style="color:#d2bb85">T1</b> a podium, the best habit raised in the middle. <b style="color:#d2bb85">T2</b> three banners hung from a rail, the best one longer and torch-red. <b style="color:#d2bb85">T3</b> (picked) how many habits you track in a lit square box (like the dungeons' count), the top three as slim lines beside it. <b style="color:#d2bb85">T4</b> today's rows cut to one line each, the best lit gold. Rank and streak stay on every habit.</p>
       <p style="margin:0"><b style="color:#d2bb85">A</b> gives each its own sunk plate with a lit socket, like the menu's places to go. <b style="color:#d2bb85">B</b> is two slim chips under the level, closer to the purse. Keys dim at 0, as in the Dungeons list. Back and the menu still work.</p>
       <p style="margin:0">Its own section under Top habits, never a list of every dungeon and never "out of". <b style="color:#d2bb85">G</b>: the count in a torch-lit socket over a shelf of the relics won (latest six, then +N). <b style="color:#d2bb85">H</b>: the count beside the last three dungeon kings mounted on shields. <b style="color:#d2bb85">I</b>: a medal whose metal steps up (Bronze 1, Silver 5, Gold 10, Opal 25) with the way to the next. <b style="color:#d2bb85">J</b>: like Top habits, the three latest clears as rows, the count by the heading.</p>
       <p style="margin:0">H, more kings: <b style="color:#d2bb85">H2</b> smaller shields, two rows of four beside the count (seven and +N past eight). <b style="color:#d2bb85">H3</b> the full-size shields with names in a strip you swipe, every king there. <b style="color:#d2bb85">H5</b> H2 a size down: two rows of five shields, as tall as the count's square box (nine and +N past ten). <b style="color:#d2bb85">H4</b> a wall of small shields six across, every king, the count by the heading; tap one to read its king, dungeon and relic below, like the past heroes.</p>
@@ -585,7 +635,7 @@ const HABITS = [
 ];
 // #menu or #account in the address opens straight to that screen.
 const hash = location.hash.slice(1);
-const state = { kSel: 0, dun: 'h5', cleared: 7, lay: 'b', keys: true, gems: 1240, prestige: 3, sel: 2, drawer: true, page: 'account', focus: false, log: true, wide: false, undo: false, dummy: false };
+const state = { th: 't3', nh: 3, kSel: 0, dun: 'h5', cleared: 7, lay: 'b', keys: true, gems: 1240, prestige: 3, sel: 2, drawer: true, page: 'account', focus: false, log: true, wide: false, undo: false, dummy: false };
 const past = () => PAST.slice(0, state.prestige);
 const acctLevel = () => past().reduce((sum, p) => sum + p.lv, 0) + CURRENT.lv;
 const plate = (r) => `<span class="pplate r${r}">${NUM[r]}</span>`;
@@ -719,6 +769,29 @@ function dungeonSection() {
 }
 const dunLine = () => `<span class="dun-line ${state.cleared ? '' : 'none'}">${icon('castle')}<b>${state.cleared}</b>${state.cleared === 1 ? 'dungeon' : 'dungeons'} cleared</span>`;
 
+function habitSection() {
+  const hs = HABITS.slice(0, state.nh);
+  if (!hs.length) return '';
+  const head = '<div class="group" style="margin:4px 0 0">Top habits</div>';
+  const fl = (n) => `<span class="fl">${icon('flame')}${n}</span>`;
+  if (state.th === 'now') return head + `<div class="skills">${hs.map(habitRow).join('')}</div>`;
+  if (state.th === 't1') {
+    // 2nd, 1st, 3rd: the best stands in the middle, raised
+    const order = [hs[1], hs[0], hs[2]];
+    return head + `<div class="th-podium">${order.map((h, i) => h ? `<div class="pod ${i === 1 ? 'p1' : ''}"><span class="rk ${h.metal}"><small>Rank</small><b>${h.r}</b></span><span class="nm">${h.n}</span>${fl(h.st)}</div>` : '<div class="pod ghost"></div>').join('')}</div>`;
+  }
+  if (state.th === 't2') {
+    const order = [hs[1], hs[0], hs[2]];
+    return head + `<div class="th-flags">${order.map((h, i) => h ? `<div class="flag ${i === 1 ? 'p1' : h.metal}"><small>Rank</small><span class="num">${h.r}</span><span class="nm">${h.n}</span>${fl(h.st)}</div>` : '<div></div>').join('')}</div>`;
+  }
+  if (state.th === 't3') {
+    // every habit you track, not just the three shown (10 in the mock; fewer when fewer are shown)
+    const total = state.nh === 3 ? 10 : state.nh;
+    return head + `<div class="wall w6"><div class="crest"><b>${total}</b><small>${total === 1 ? 'Habit' : 'Habits'}</small></div><div class="lines">${hs.map((h, i) => `<div class="ln2 ${i ? '' : 'top'}"><span class="r ${h.metal}">${h.r}</span><span class="nm">${h.n}</span>${fl(h.st)}</div>`).join('')}</div></div>`;
+  }
+  return head + `<div class="slim">${hs.map((h, i) => `<div class="srow ${i ? '' : 'p1'}"><span class="r ${h.metal}">${h.r}</span><span class="nm">${h.n}</span>${fl(h.st)}</div>`).join('')}</div>`;
+}
+
 function vault() {
   const k = state.keys ? 2 : 0;
   if (state.lay === 'b') return `<div class="strip"><span class="chip2 k-gem">${icon('gem')}${state.gems.toLocaleString('en-US')}</span><span class="chip2 k-key ${k ? '' : 'none'}">${icon('key-round')}${k}</span></div>`;
@@ -742,7 +815,7 @@ function renderAccount() {
     <div class="scroll">
       <div class="pennant-wrap"><span class="pole"></span><div class="pennant">${heroBox(CURRENT.cls)}<span class="nm">Ashka</span>${prest()}<span class="acct-lvl"><b>${acctLevel()}</b><span>Account level</span></span></div></div>
       ${vault()}
-      <div class="group" style="margin:4px 0 0">Top habits</div><div class="skills">${HABITS.map(habitRow).join('')}</div>
+      ${habitSection()}
       ${dungeonSection()}
 
       ${pastBlock}
@@ -751,7 +824,7 @@ function renderAccount() {
 
 function renderSeg() {
   const t = (act, on, label) => `<button class="${on ? 'on' : ''}" data-act="${act}">${label}</button>`;
-  document.getElementById('toggles').innerHTML = `<div class="seg">${t('lay-a', state.lay === 'a', 'A · Two plates')}${t('lay-b', state.lay === 'b', 'B · Slim chips')}</div><div class="seg">${t('t-keys', state.keys, '2 keys')}${t('t-keys', !state.keys, '0 keys')}</div><h3 style="margin-top:8px">Dungeons</h3><div class="seg">${['g', 'h'].map((k) => t('dun-' + k, state.dun === k, { g: 'G · Relic shelf', h: 'H · Slain kings' }[k])).join('')}</div><div class="seg">${['h2', 'h3', 'h4'].map((k) => t('dun-' + k, state.dun === k, { h2: 'H2 · Two rows', h3: 'H3 · Swipe', h4: 'H4 · Tap to read' }[k])).join('')}</div><div class="seg">${t('dun-h5', state.dun === 'h5', 'H5 · Two rows, square count')}</div><div class="seg">${['i', 'j'].map((k) => t('dun-' + k, state.dun === k, { i: 'I · Delver medal', j: 'J · Latest clears' }[k])).join('')}</div><div class="seg">${[0, 1, 3, 7, 12].map((n) => t('clr-' + n, state.cleared === n, String(n))).join('')}</div>`;
+  document.getElementById('toggles').innerHTML = `<h3>Top habits</h3><div class="seg">${t('th-now', state.th === 'now', 'Now')}${t('th-t1', state.th === 't1', 'T1 · Podium')}${t('th-t2', state.th === 't2', 'T2 · Banners')}</div><div class="seg">${t('th-t3', state.th === 't3', 'T3 · Crest + lines')}${t('th-t4', state.th === 't4', 'T4 · Slim rows')}</div><div class="seg">${[1, 2, 3].map((n) => t('nh-' + n, state.nh === n, n + (n === 1 ? ' habit' : ' habits'))).join('')}</div><h3 style="margin-top:8px">Currencies</h3><div class="seg">${t('lay-a', state.lay === 'a', 'A · Two plates')}${t('lay-b', state.lay === 'b', 'B · Slim chips')}</div><div class="seg">${t('t-keys', state.keys, '2 keys')}${t('t-keys', !state.keys, '0 keys')}</div><h3 style="margin-top:8px">Dungeons</h3><div class="seg">${['g', 'h'].map((k) => t('dun-' + k, state.dun === k, { g: 'G · Relic shelf', h: 'H · Slain kings' }[k])).join('')}</div><div class="seg">${['h2', 'h3', 'h4'].map((k) => t('dun-' + k, state.dun === k, { h2: 'H2 · Two rows', h3: 'H3 · Swipe', h4: 'H4 · Tap to read' }[k])).join('')}</div><div class="seg">${t('dun-h5', state.dun === 'h5', 'H5 · Two rows, square count')}</div><div class="seg">${['i', 'j'].map((k) => t('dun-' + k, state.dun === k, { i: 'I · Delver medal', j: 'J · Latest clears' }[k])).join('')}</div><div class="seg">${[0, 1, 3, 7, 12].map((n) => t('clr-' + n, state.cleared === n, String(n))).join('')}</div>`;
   document.getElementById('seg').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => `<button class="${n === state.prestige ? 'on' : ''}" data-p="${n}">${NUM[n]}</button>`).join('');
 }
 
@@ -795,6 +868,8 @@ document.addEventListener('click', (e) => {
     if (act === 'log') state.log = !state.log;
     if (act === 'lay-a' || act === 'lay-b') state.lay = act.slice(4);
     if (act && act.startsWith('dun-')) state.dun = act.slice(4);
+    if (act && act.startsWith('th-')) state.th = act.slice(3);
+    if (act && act.startsWith('nh-')) state.nh = +act.slice(3);
     if (act && act.startsWith('ks-')) state.kSel = +act.slice(3);
     if (act && act.startsWith('clr-')) state.cleared = +act.slice(4);
     if (act in TOGGLES) state[TOGGLES[act]] = !state[TOGGLES[act]];
