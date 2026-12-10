@@ -166,7 +166,7 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
         <button v-if="withKey" ref="enterEl" type="button" class="dungeon-buy" @click="enterWithKey">
           Enter <span ref="slotEl" class="fee key-fee" :class="{ waiting: flying }"><KeyRound :size="14" />1</span>
         </button>
-        <button v-else-if="stateOf(picked) === 'buy'" type="button" class="dungeon-buy" @click="enter">Enter <span class="fee"><Gem :size="14" />{{ DUNGEON_GEMS }}</span></button>
+        <button v-else-if="stateOf(picked) === 'buy'" type="button" class="dungeon-buy" :class="{ short: accountStore.account.gems < DUNGEON_GEMS }" @click="enter">Enter <span class="fee"><Gem :size="14" />{{ DUNGEON_GEMS }}</span></button>
         <button v-else-if="stateOf(picked) === 'cleared'" type="button" class="primary-button dungeon-again" @click="enter"><RotateCcw :size="16" aria-hidden="true" />Enter again</button>
         <button v-else type="button" class="primary-button" @click="enter">Enter</button>
       </div>

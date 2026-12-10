@@ -684,6 +684,8 @@
   .clear-rewards {
     display: flex;
     flex-direction: column;
+    // Border box: the full-screen column gives it width: 100%, so the side padding must sit inside it.
+    box-sizing: border-box;
     padding: 0 12px;
 
     .show {
@@ -787,6 +789,12 @@
   .dungeon-buy:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+
+  // Short of gems on the title card: the price red, as every buy key (the button stays live for its toast).
+  .dungeon-buy.short .fee,
+  .dungeon-buy.short .fee svg {
+    color: #ef8a7c;
   }
 
   // Short of gems on the fall (as DeathScreen.vue): the price red, Get gems a small link above.
