@@ -158,6 +158,11 @@ export function dungeonBought(account: Account, id: DungeonId): boolean {
   return progressOf(account, id).bought === true;
 }
 
+/** The dungeons the account has cleared, newest first; a clear with no day kept goes last. */
+export function clearedDungeons(account: Account): DungeonDef[] {
+  return DUNGEONS.filter((def) => progressOf(account, def.id).cleared).sort((a, b) => (progressOf(account, b.id).clearedDayKey ?? '').localeCompare(progressOf(account, a.id).clearedDayKey ?? ''));
+}
+
 /** The dungeon keys the account holds. */
 export function dungeonKeys(account: Account): number {
   return account.keys ?? 0;
@@ -257,7 +262,7 @@ export function resolveDungeonKill(
   hero = { ...hero, ownedItemIds: [...hero.ownedItemIds, ...bonusItems.map((item) => item.id)] };
   if (bonusItems.includes(relic!)) hero = recordRelicEarned(hero, def.relicId);
 
-  let paid = withProgress(account, run.id, { ...progress, beaten: beaten.includes(slot) ? beaten : [...beaten, slot], ...(cleared && { cleared: true as const }) });
+  let paid = withProgress(account, run.id, { ...progress, beaten: beaten.includes(slot) ? beaten : [...beaten, slot], ...(cleared && { cleared: true as const, clearedDayKey: progress.clearedDayKey ?? dayKey }) });
   const skinId = cleared && !progress.cleared && !(paid.ownedSkinIds ?? []).includes(def.skinId) ? def.skinId : undefined;
   if (skinId) paid = { ...paid, ownedSkinIds: [...(paid.ownedSkinIds ?? []), skinId] };
 

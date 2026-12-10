@@ -6,7 +6,7 @@ import { rollBossSkills } from './bossSkills';
 import { createCharacter } from './character';
 import { bossGold } from './constants/economy';
 import { ITEM_CATALOG } from './constants/itemCatalog';
-import { DUNGEON_RELIC_IDS, addDungeonKeys, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+import { DUNGEON_RELIC_IDS, addDungeonKeys, clearedDungeons, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 import { availableRelics } from './items';
 import { createRng } from './rng';
 import type { Boss, Character, DungeonId } from './types';
@@ -259,6 +259,13 @@ describe('the run lifecycle', () => {
     expect(killThrough(lost, 5).last.bonusItems.map((i) => i.id)).toContain('drowned-bell');
   });
 
+  it('the first clear records its day, and clearing again keeps it', () => {
+    const { state } = killThrough(start(), 5);
+    expect(state.account.dungeons?.crypt?.clearedDayKey).toBe(DAY);
+    const earlier = { ...state, account: { ...state.account, dungeons: { crypt: { ...state.account.dungeons!.crypt!, clearedDayKey: '2026-11-01' } } } };
+    expect(killThrough(earlier, 5).state.account.dungeons?.crypt?.clearedDayKey).toBe('2026-11-01');
+  });
+
   it('the last kill drops no road items: the relic is all it gives', () => {
     for (let seed = 0; seed < 40; seed++) {
       let state = enter(start());
@@ -318,5 +325,20 @@ describe('the run lifecycle', () => {
     expect(bossNumber(r.boss)).toBe(27);
     expect(r.boss.health / r.boss.maxHealth).toBeCloseTo(0.6);
     expect(r.character.currentHealth).toBeGreaterThan(0);
+  });
+});
+
+describe('clearedDungeons', () => {
+  it('is the dungeons cleared, newest first', () => {
+    const account: Account = { ...createAccount(), dungeons: { crypt: { cleared: true, clearedDayKey: '2026-12-01' }, hollow: { cleared: true, clearedDayKey: '2026-12-08' } } };
+    expect(clearedDungeons(account).map((d) => d.id)).toEqual(['hollow', 'crypt']);
+  });
+
+  it('leaves out the dungeons only bought or partway, and puts a clear with no day last', () => {
+    const account: Account = { ...createAccount(), dungeons: { crypt: { cleared: true }, hollow: { bought: true, beaten: [0, 1] } } };
+    expect(clearedDungeons(account).map((d) => d.id)).toEqual(['crypt']);
+    const both: Account = { ...createAccount(), dungeons: { crypt: { cleared: true }, hollow: { cleared: true, clearedDayKey: '2026-12-01' } } };
+    expect(clearedDungeons(both).map((d) => d.id)).toEqual(['hollow', 'crypt']);
+    expect(clearedDungeons(createAccount())).toEqual([]);
   });
 });

@@ -218,7 +218,7 @@ export {
 export type { SkinDef, SkinKind, SkinSlot } from './skins';
 export { DEFAULT_SCENE_ART, MYTHIC_SKIN_IDS, SKIN_CATALOG, buySkin, heroArt, sceneArt, skinOffered, skinSlot, skinState, skinsFor, wearSkin, wornSkin } from './skins';
 export { prestigeAccount, prestigeRun } from './prestigeRun';
-export { addDungeonKeys, DUNGEON_RELIC_IDS, DUNGEONS, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
+export { addDungeonKeys, clearedDungeons, DUNGEON_RELIC_IDS, DUNGEONS, dungeonBossName, dungeonBought, dungeonDef, dungeonGold, dungeonKeys, dungeonSkills, enterDungeon, leaveDungeon, makeDungeonBoss, resolveDungeonDeath, resolveDungeonKill } from './dungeons';
 export type { DungeonDef } from './dungeons';
 export { clearMarksIfUnsourced, ensureMark, markFactors, markFor, markPool, markSource, tollActive } from './signatures/toll';
 export { SIGNATURES, afterHeroHit, isSignatureSkill, clearSignatures, dealtFactor, dealtNotes, heroHitNotes, refreshSignatures, settleSignatures, signatureBossTiles, signatureById, signatureFired, signatureHeroTiles, takenFactor, takenNotes } from './signatures';

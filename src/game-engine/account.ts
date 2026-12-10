@@ -45,9 +45,10 @@ export interface Account {
   // until the Wares side is first shown.
   weeklyStock?: WeeklyStock;
   // Each dungeon's account-wide progress (see dungeons.ts): bought, the bosses
-  // (0-5) beaten at least once (their first kill pays 2x gold), and cleared.
+  // (0-5) beaten at least once (their first kill pays 2x gold), cleared, and the
+  // day of the first clear (missing on a clear from before it was kept).
   // Kept through every prestige. Missing = none.
-  dungeons?: Partial<Record<DungeonId, { bought?: true; beaten?: number[]; cleared?: true }>>;
+  dungeons?: Partial<Record<DungeonId, { bought?: true; beaten?: number[]; cleared?: true; clearedDayKey?: string }>>;
   // Dungeon keys held: each opens one dungeon for good, used ahead of gems
   // (see enterDungeon). Gifts only, never sold. Missing = 0.
   keys?: number;

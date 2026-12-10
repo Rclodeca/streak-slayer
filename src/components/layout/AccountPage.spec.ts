@@ -3,8 +3,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createRng, generateBoss, makePracticeDummy } from '../../game-engine';
 import type { Habit } from '../../game-engine';
 import { useAccountStore } from '../../store/accountStore';
+import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useHighScoreStore } from '../../store/highScoreStore';
@@ -47,13 +49,46 @@ describe('AccountPage', () => {
       expect(wrapper.find('.pennant .prest').text()).toContain('Ascendant');
     });
 
-    it('lists the top habits by rank, each with its Rank plate and streak', () => {
-      const rows = mount(AccountPage).findAll('.top-habits .sk');
-      expect(rows.map((row) => row.find('.nm').text())).toEqual(['Morning run', 'Read', 'Stretch']);
-      expect(rows[0].find('.rk').text()).toBe('RankVI');
-      expect(rows[0].find('.st').text()).toBe('41streak');
-      expect(rows[2].find('.rk').classes()).toContain('iron');
-      expect(rows[0].find('.rk').classes()).not.toContain('iron');
+    it('counts every habit, weekly and bad ones too, in a lit box beside the top three', () => {
+      const habits = useHabitStore().habits;
+      useHabitStore().setHabits([...habits, { ...habit('Gym', 0, 1), period: 'weekly' }, { ...habit('Doomscroll', 0, 0), isBad: true }]);
+      const wrapper = mount(AccountPage);
+      expect(wrapper.find('.habit-count b').text()).toBe('5');
+      expect(wrapper.find('.habit-count small').text()).toBe('Habits');
+      const lines = wrapper.findAll('.top-habits .hline');
+      expect(lines.map((line) => line.find('.nm').text())).toEqual(['Morning run', 'Read', 'Stretch']);
+      expect(lines[0].classes()).toContain('top');
+      expect(lines[0].find('.r').text()).toBe('VI');
+      expect(lines[0].find('.fl').text()).toBe('41');
+      expect(lines[2].find('.r').classes()).toContain('iron');
+      expect(lines[0].find('.r').classes()).not.toContain('iron');
+    });
+
+    it('says Habit for one', () => {
+      useHabitStore().setHabits([habit('Morning run', 6, 41)]);
+      expect(mount(AccountPage).find('.habit-count').text()).toBe('1Habit');
+    });
+
+    it('shows the gems and keys under the banner, the keys dim at 0', async () => {
+      useAccountStore().account.gems = 1240;
+      useAccountStore().account.keys = 2;
+      const wrapper = mount(AccountPage);
+      expect(wrapper.find('.purse .gems').text()).toBe('1,240');
+      expect(wrapper.find('.purse .keys').text()).toBe('2');
+      expect(wrapper.find('.purse .keys').classes()).not.toContain('none');
+      useAccountStore().account.keys = 0;
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('.purse .keys').text()).toBe('0');
+      expect(wrapper.find('.purse .keys').classes()).toContain('none');
+    });
+
+    it('hangs each slain dungeon king on a shield beside the count, newest first, filling the row with empties', () => {
+      useAccountStore().account.dungeons = { crypt: { cleared: true, clearedDayKey: '2026-12-01' }, hollow: { cleared: true, clearedDayKey: '2026-12-08' } };
+      const wrapper = mount(AccountPage);
+      expect(wrapper.find('.cleared-box').text()).toBe('2cleared');
+      expect(wrapper.find('.cleared-box').classes()).not.toContain('none');
+      expect(wrapper.findAll('.kings .shield img').map((img) => img.attributes('alt'))).toEqual(['The Red Widow', 'The Drowned King']);
+      expect(wrapper.findAll('.kings .shield.empty')).toHaveLength(3);
     });
 
     it('stands the past heroes on pedestals 0 to IV and shows the one tapped', async () => {
@@ -90,5 +125,20 @@ describe('AccountPage', () => {
     expect(wrapper.find('.top-habits').exists()).toBe(false);
     expect(wrapper.findAll('.ledge .spot.empty')).toHaveLength(5);
     expect(wrapper.find('.detail').exists()).toBe(false);
+  });
+
+  it('with no dungeon cleared: a grey 0 and a row of empty shields', () => {
+    const wrapper = mount(AccountPage);
+    expect(wrapper.find('.cleared-box').text()).toBe('0cleared');
+    expect(wrapper.find('.cleared-box').classes()).toContain('none');
+    expect(wrapper.findAll('.kings .shield')).toHaveLength(5);
+    expect(wrapper.findAll('.kings .shield.empty')).toHaveLength(5);
+  });
+
+  it('has no Dungeons while the Practice Dummy stands, as in the menu', () => {
+    useBossStore().setBoss(makePracticeDummy());
+    expect(mount(AccountPage).find('.cleared-box').exists()).toBe(false);
+    useBossStore().setBoss(generateBoss(23, createRng(5)));
+    expect(mount(AccountPage).find('.cleared-box').exists()).toBe(true);
   });
 });

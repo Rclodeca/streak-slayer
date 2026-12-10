@@ -46,7 +46,21 @@ export function topHabits(habits: readonly Habit[], count = 3): Habit[] {
     .slice(0, count);
 }
 
-export type PrestigeTier = 'none' | 'rare' | 'epic' | 'relic';
+const WALL_ROW = 5;
+const WALL_SHIELDS = 10;
+
+/**
+ * The Dungeons wall: the slain kings on shields, five to a row, at most ten
+ * (past ten, nine and a +N in the last place). Empty shields fill out the row
+ * the kings end on, a whole row with none, so it never reads as "out of".
+ */
+export function kingWall<T>(kings: readonly T[]): { shown: T[]; empties: number; more: number } {
+  const n = kings.length;
+  if (n > WALL_SHIELDS) return { shown: kings.slice(0, WALL_SHIELDS - 1), empties: 0, more: n - (WALL_SHIELDS - 1) };
+  return { shown: [...kings], empties: n === 0 ? WALL_ROW : (WALL_ROW - (n % WALL_ROW)) % WALL_ROW, more: 0 };
+}
+
+export type PrestigeTier ='none' | 'rare' | 'epic' | 'relic';
 
 /** The colour a prestige rank wears: its rarity, or plain grey before the first. */
 export function prestigeTier(rank: number): PrestigeTier {

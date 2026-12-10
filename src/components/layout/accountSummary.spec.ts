@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Habit } from '../../game-engine';
 import type { HighScoreRun } from '../../store/highScoreStore';
-import { accountLevel, pastHeroes, prestigeTier, topHabits } from './accountSummary';
+import { accountLevel, kingWall, pastHeroes, prestigeTier, topHabits } from './accountSummary';
 
 function run(over: Partial<HighScoreRun>): HighScoreRun {
   return {
@@ -74,5 +74,22 @@ describe('topHabits', () => {
 describe('prestigeTier', () => {
   it('gives the rarity of the prestige, none before the first', () => {
     expect([0, 1, 2, 3, 4, 5].map(prestigeTier)).toEqual(['none', 'rare', 'rare', 'epic', 'epic', 'relic']);
+  });
+});
+
+describe('kingWall', () => {
+  const kings = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+  it('fills out the row the kings end on with empty shields, five with none', () => {
+    expect(kingWall(kings(0))).toEqual({ shown: [], empties: 5, more: 0 });
+    expect(kingWall(kings(2))).toEqual({ shown: [0, 1], empties: 3, more: 0 });
+    expect(kingWall(kings(5))).toEqual({ shown: kings(5), empties: 0, more: 0 });
+    expect(kingWall(kings(7))).toEqual({ shown: kings(7), empties: 3, more: 0 });
+  });
+
+  it('shows ten, then nine and +N in the last place', () => {
+    expect(kingWall(kings(10))).toEqual({ shown: kings(10), empties: 0, more: 0 });
+    expect(kingWall(kings(11))).toEqual({ shown: kings(9), empties: 0, more: 2 });
+    expect(kingWall(kings(30))).toEqual({ shown: kings(9), empties: 0, more: 21 });
   });
 });

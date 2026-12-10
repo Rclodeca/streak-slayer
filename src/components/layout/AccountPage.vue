@@ -1,29 +1,32 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ChevronLeft, Flame } from 'lucide-vue-next';
-import { prestigeMark, prestigeRank } from '../../game-engine';
-import type { HeroClass } from '../../game-engine';
+import { ChevronLeft, Flame, Gem, KeyRound } from 'lucide-vue-next';
+import { clearedDungeons, dungeonKeys, prestigeMark, prestigeRank } from '../../game-engine';
+import type { DungeonDef, HeroClass } from '../../game-engine';
 import { useHeroStats } from '../../composables/useHeroStats';
 import { useSkins } from '../../composables/useSkins';
 import { useAccountStore } from '../../store/accountStore';
+import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
 import { useHighScoreStore } from '../../store/highScoreStore';
 import { rankNumeral } from '../habits/habitDisplay';
-import RankPips from '../habits/RankPips.vue';
 import { baseSpriteUrl } from '../ui/spriteUrl';
-import { accountLevel, pastHeroes, prestigeTier, tierStyle, topHabits } from './accountSummary';
+import { accountLevel, kingWall, pastHeroes, prestigeTier, tierStyle, topHabits } from './accountSummary';
 import HeroInRoom from './HeroInRoom.vue';
 
 // The menu's Account page (docs/mockups/account-prototype.html): a banner dyed by
 // the account's prestige holding the hero in their home base, their name, the
-// prestige and the Account level; the three highest-ranked habits; and the past
-// heroes on a ledge of five pedestals, 0 to IV, each the prestige that hero
-// played at (so the hero now is never on it). Tapping one shows who they were.
+// prestige and the Account level; the gems and keys held; how many habits there
+// are beside the three highest-ranked (docs/mockups/account-currencies.html, T3);
+// the dungeon kings slain (H5); and the past heroes on a ledge of five pedestals,
+// 0 to IV, each the prestige that hero played at (so the hero now is never on it).
+// Tapping one shows who they were.
 const emit = defineEmits<{ back: [] }>();
 
 const accountStore = useAccountStore();
 const characterStore = useCharacterStore();
+const bossStore = useBossStore();
 const habitStore = useHabitStore();
 const highScoreStore = useHighScoreStore();
 const { heroName } = useHeroStats();
@@ -32,7 +35,15 @@ const skins = useSkins();
 const rank = computed(() => prestigeRank(accountStore.account));
 const mark = computed(() => prestigeMark(rank.value));
 const level = computed(() => accountLevel(highScoreStore.topRuns, characterStore.character.level));
+const gems = computed(() => accountStore.account.gems.toLocaleString('en-US'));
+const keys = computed(() => dungeonKeys(accountStore.account));
 const habits = computed(() => topHabits(habitStore.habits));
+// Every habit: daily, weekly and bad.
+const habitCount = computed(() => habitStore.habits.length);
+const cleared = computed(() => clearedDungeons(accountStore.account));
+const wall = computed(() => kingWall(cleared.value));
+// A dungeon's king is its last boss.
+const king = (def: DungeonDef) => def.bosses[def.bosses.length - 1];
 const heroes = computed(() => pastHeroes(highScoreStore.topRuns));
 
 // The class names the game shows (the cleric is shown as a Mage).
@@ -61,16 +72,34 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
       </div>
     </div>
 
+    <div class="purse">
+      <span class="chip gems" role="img" :aria-label="`${gems} gems`"><Gem :size="16" />{{ gems }}</span>
+      <span class="chip keys" :class="{ none: !keys }" role="img" :aria-label="`${keys} ${keys === 1 ? 'key' : 'keys'}`"><KeyRound :size="16" />{{ keys }}</span>
+    </div>
+
     <template v-if="habits.length">
       <h3 class="group">Top habits</h3>
-      <div class="top-habits">
-        <div v-for="habit in habits" :key="habit.id" class="sk">
-          <span class="rk" :class="{ iron: (habit.rank ?? 0) <= 3 }"><small>Rank</small><b>{{ rankNumeral(habit.rank ?? 0) }}</b></span>
-          <div class="who">
-            <div class="nm">{{ habit.name }}</div>
-            <RankPips :rank="habit.rank ?? 0" />
+      <div class="wall">
+        <div class="box habit-count"><b>{{ habitCount }}</b><small>{{ habitCount === 1 ? 'Habit' : 'Habits' }}</small></div>
+        <div class="top-habits">
+          <div v-for="(habit, index) in habits" :key="habit.id" class="hline" :class="{ top: index === 0 }">
+            <span class="r" :class="{ iron: (habit.rank ?? 0) <= 3 }">{{ rankNumeral(habit.rank ?? 0) }}</span>
+            <span class="nm">{{ habit.name }}</span>
+            <span class="fl"><Flame :size="13" />{{ habit.streakCount }}</span>
           </div>
-          <span class="st"><span><Flame :size="14" />{{ habit.streakCount }}</span><small>streak</small></span>
+        </div>
+      </div>
+    </template>
+
+    <!-- Hidden while the Practice Dummy stands, as the menu's Dungeons are. -->
+    <template v-if="!bossStore.boss.dummy">
+      <h3 class="group">Dungeons</h3>
+      <div class="wall">
+        <div class="box cleared-box" :class="{ none: !cleared.length }"><b>{{ cleared.length }}</b><small>cleared</small></div>
+        <div class="kings">
+          <span v-for="def in wall.shown" :key="def.id" class="shield"><img :src="baseSpriteUrl(king(def).sprite)" :alt="king(def).name" /></span>
+          <span v-for="n in wall.empties" :key="`empty-${n}`" class="shield empty" />
+          <span v-if="wall.more" class="more">+{{ wall.more }}</span>
         </div>
       </div>
     </template>
@@ -250,33 +279,157 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
   color: #d2bb85;
 }
 
-/* Top habits: sunken rows, the rank on a plate that says Rank. */
+/* The gems and keys held: slim chips, a lit rim in their colour; keys dim at 0. */
+.purse {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -2px;
+}
+
+.chip {
+  --k: #6fd6ea;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  color: #fff4dc;
+  background: #1b1b28;
+  clip-path: var(--px2, none);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--k) 45%, #1b1b28),
+    inset -2px -2px 0 #0e0e16;
+  font: 700 16px/1 var(--sans);
+}
+
+.chip svg {
+  color: var(--k);
+}
+
+.chip.keys {
+  --k: #e9c46a;
+}
+
+.chip.none {
+  color: #8f8ca8;
+  box-shadow:
+    inset 2px 2px 0 #2c2c40,
+    inset -2px -2px 0 #0e0e16;
+}
+
+.chip.none svg {
+  color: #6c6c88;
+}
+
+/* Top habits and Dungeons: a dark wall, a lit square count on the left. */
+.wall {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 10px 8px;
+  background: linear-gradient(#1a1622, #120f18);
+  clip-path: var(--px3, none);
+  box-shadow:
+    inset 3px 3px 0 #2e2838,
+    inset -3px -3px 0 #08070c;
+}
+
+.box {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  clip-path: var(--px3, none);
+}
+
+.box b {
+  font: 700 34px/1 var(--heading);
+  color: #fff4dc;
+}
+
+.box small {
+  font: 700 8.5px var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* The habits' count is gold, like the rank plates. */
+.habit-count {
+  background: radial-gradient(circle at 50% 55%, rgba(216, 180, 106, 0.35), #0a0c12 72%);
+  box-shadow:
+    inset 3px 3px 0 #c8a45a,
+    inset -3px -3px 0 #4a3a16;
+}
+
+.habit-count b {
+  text-shadow:
+    0 0 12px rgba(216, 180, 106, 0.7),
+    0 2px 0 #2a1a08;
+}
+
+.habit-count small {
+  color: #e8d3a0;
+}
+
+/* The dungeons' count is torch-lit, like the menu's Dungeons. */
+.cleared-box {
+  background: radial-gradient(circle at 50% 60%, rgba(240, 138, 60, 0.35), #0a0c12 72%);
+  box-shadow:
+    inset 3px 3px 0 #c8762e,
+    inset -3px -3px 0 #5a2a0c;
+}
+
+.cleared-box b {
+  text-shadow:
+    0 0 12px rgba(240, 138, 60, 0.7),
+    0 2px 0 #3a1a08;
+}
+
+.cleared-box small {
+  color: #f0b27a;
+}
+
+.cleared-box.none {
+  background: #0e0e16;
+  box-shadow:
+    inset 3px 3px 0 #2c2c40,
+    inset -3px -3px 0 #0a0a12;
+}
+
+.cleared-box.none b {
+  color: #6c6c88;
+  text-shadow: none;
+}
+
+.cleared-box.none small {
+  color: #6c6c88;
+}
+
+/* The top three habits, a line each: the rank, the name, the streak. */
 .top-habits {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
-.sk {
+.hline {
   display: grid;
-  grid-template-columns: 42px 1fr auto;
-  gap: 9px;
+  grid-template-columns: 30px 1fr auto;
+  gap: 7px;
   align-items: center;
-  padding: 6px 9px 6px 6px;
-  background: #202030;
-  clip-path: var(--px2, none);
-  box-shadow:
-    inset 2px 2px 0 #0f1018,
-    inset -2px -2px 0 #2c2c47;
+  min-height: 24px;
+  min-width: 0;
 }
 
-.rk {
-  width: 42px;
-  height: 34px;
+.hline .r {
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 1px;
+  height: 22px;
+  font: 700 11px var(--heading);
   color: #fff4dc;
   background: linear-gradient(#5c4a26, #3a2e16);
   clip-path: var(--px2, none);
@@ -286,19 +439,7 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
   text-shadow: 0 1px 0 #000;
 }
 
-.rk small {
-  font: 700 7.5px/1 var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #e8d3a0;
-  text-shadow: none;
-}
-
-.rk b {
-  font: 700 13px/1 var(--heading);
-}
-
-.rk.iron {
+.hline .r.iron {
   color: #dfe0f0;
   background: linear-gradient(#4a4b62, #2d2e40);
   box-shadow:
@@ -306,43 +447,72 @@ const picked = computed(() => heroes.value[pickedIndex.value] ?? null);
     inset -2px -2px 0 #1a1b28;
 }
 
-.rk.iron small {
-  color: #b9bbd2;
-}
-
-.who {
-  min-width: 0;
-}
-
-.sk .nm {
-  font: 700 14.5px var(--serif);
+.hline .nm {
+  font: 700 14px var(--serif);
   color: #f4f4fa;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.st {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font: 700 14px var(--sans);
-  color: #f4f4fa;
+.hline.top .nm {
+  color: #f6e2b0;
 }
 
-.st > span {
+.fl {
   display: flex;
   align-items: center;
   gap: 3px;
+  font: 700 13px var(--sans);
+  color: #f4f4fa;
 }
 
-.st svg {
+.fl svg {
   color: #f08a3c;
 }
 
-.st small {
-  font: 500 11px var(--sans);
-  color: #8384a0;
+/* The slain kings, five to a row on gold-rimmed shields; empty ones fill the row. */
+.kings {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  justify-items: center;
+}
+
+.shield {
+  width: 100%;
+  max-width: 38px;
+  aspect-ratio: 38 / 40;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+  background: radial-gradient(circle at 50% 60%, rgba(216, 180, 106, 0.35), #2a2416 75%);
+  box-shadow:
+    inset 2px 2px 0 #b89a5a,
+    inset -2px -2px 0 #3a2e16;
+}
+
+.shield img {
+  width: 110%;
+  margin-bottom: 4px;
+  image-rendering: pixelated;
+}
+
+.shield.empty {
+  background: #1c1a26;
+  box-shadow:
+    inset 2px 2px 0 #3a3548,
+    inset -2px -2px 0 #2a2636;
+}
+
+.more {
+  align-self: center;
+  padding: 2px 5px;
+  font: 700 12px var(--sans);
+  color: #e8d3a0;
+  background: #0a0c12;
+  clip-path: var(--px2, none);
 }
 
 /* Past heroes: a dark ledge of five pedestals. */
