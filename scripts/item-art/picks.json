@@ -951,18 +951,18 @@
   },
   "drowned-bell": {
    "tile": "R15",
-   "name": "Drowned Bell",
+   "name": "Wraith's Knell",
    "oldName": "Drowned Bell",
-   "renamed": false,
+   "renamed": true,
    "rarity": "relic",
    "icon": "items/drowned-bell",
    "approvedByClick": true
   },
   "widows-fang": {
    "tile": "R48",
-   "name": "Widow's Fang",
+   "name": "Red Widow's Heart",
    "oldName": "Widow's Fang",
-   "renamed": false,
+   "renamed": true,
    "rarity": "relic",
    "icon": "items/widows-fang",
    "approvedByClick": true

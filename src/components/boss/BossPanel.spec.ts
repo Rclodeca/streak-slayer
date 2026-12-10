@@ -187,7 +187,7 @@ describe('BossPanel', () => {
       expect(await labels(boss)).toEqual([{ label: 'Venom', value: 'Active', note: bossSkillEffectText('venom') }]);
     });
 
-    it("a boss under the Widow's Fang's poison shows a Poisoned tile", async () => {
+    it("a boss under the Red Widow's Heart's poison shows a Poisoned tile", async () => {
       const boss = { ...generateBoss(23, createRng(4)), fangPoison: { sinceDayKey: '2026-12-01' } };
       expect(await labels(boss)).toEqual([{ label: 'Poisoned', value: '20%/day', note: 'Until it dies' }]);
     });
@@ -219,7 +219,7 @@ describe('BossPanel', () => {
 
     it('the bell alone shows the mark too', async () => {
       marked({ bell: true });
-      expect(await tile()).toEqual({ label: 'Drowned Bell', note: 'One skill a day is marked: it hits twice as hard.' });
+      expect(await tile()).toEqual({ label: "Wraith's Knell", note: 'One skill a day is marked: it hits twice as hard.' });
     });
 
     it('shows no mark tile while no skill is marked today', async () => {

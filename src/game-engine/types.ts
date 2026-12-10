@@ -221,7 +221,7 @@ export interface Character {
   // beaten bosses at entry, so the run's screens show what each boss paid. A
   // fresh character has none, so a prestige ends a run.
   dungeonRun?: { id: DungeonId; slot: number; start: number; waiting: Boss; beatenBefore?: number[] };
-  // The daily marked habits of Toll and the Drowned Bell (see toll.ts), newest
+  // The daily marked habits of Toll and the Wraith's Knell (see toll.ts), newest
   // last. Undefined while nothing marks.
   marks?: { dayKey: string; habitId: string }[];
 }
@@ -413,7 +413,7 @@ export interface Boss {
   // habit, a missed quest, a landed Rend/Ravage/Doom) — not by Reflect. A new
   // boss starts without it. The Untouched challenge reads it.
   hurtPlayer?: true;
-  // The Widow's Fang's poison (see signatures/venom.ts): the day a perfect day set it. It ticks until the boss dies or is replaced, even with the Fang off.
+  // The Red Widow's Heart's poison (see signatures/venom.ts): the day a perfect day set it. It ticks until the boss dies or is replaced, even with the Heart off.
   fangPoison?: { sinceDayKey: string };
   // Damage past 0 health on the killing blow (Echoing Scythe carries it over).
   overkill?: number;

@@ -134,6 +134,6 @@ export function useDailyRollover(now: Date = new Date()): void {
   // signatures): now if nothing is queued, otherwise when the last popup's OK
   // runs them (see useMissedSkillsGate/useQuestMissGate acknowledge).
   if (!hasPending.value && !questMissesPending.value) combat.settleDay(todayKey);
-  // Today's signature state (Toll's mark), while a fired Toll or the Drowned Bell marks.
+  // Today's signature state (Toll's mark), while a fired Toll or the Wraith's Knell marks.
   combat.refreshMark(now);
 }

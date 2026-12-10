@@ -31,7 +31,7 @@ describe('ItemBoughtReveal', () => {
     useShop().showWon(bell, 'Drowned King');
     mount(ItemBoughtReveal);
     await nextTick();
-    expect(document.body.querySelector('.bought-reveal')?.getAttribute('aria-label')).toBe('Drowned Bell won');
+    expect(document.body.querySelector('.bought-reveal')?.getAttribute('aria-label')).toBe("Wraith's Knell won");
     expect(document.body.querySelector('.bought-reveal .worn')?.textContent?.trim()).toBe('Worn');
   });
 

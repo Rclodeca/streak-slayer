@@ -145,7 +145,7 @@ watch(
     if (ready) riseTimer = setTimeout(celebration.release, RISE_AFTER_MS);
   },
 );
-// The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
+// The Wraith's Knell marks a habit a day while worn: a gear change starts or ends its mark.
 const { refreshMark } = useCombatActions();
 watch(
   () => characterStore.character.equippedItemIds,

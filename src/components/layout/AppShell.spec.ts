@@ -300,7 +300,7 @@ describe('AppShell', () => {
     });
   });
 
-  it('putting on the Drowned Bell marks a habit for today', async () => {
+  it("putting on the Wraith's Knell marks a habit for today", async () => {
     const habit = useHabitStore().addHabit('Read', 'daily', 'medium', false, createRng());
     shallowMount(AppShell);
     const characterStore = useCharacterStore();

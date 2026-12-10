@@ -21,15 +21,15 @@ Open call: move backend ahead of dungeons if outside testers need cross-device s
 - Dungeons catalog
 - Dungeons, the Drowned Crypt (design docs/superpowers/specs/2026-12-07-dungeons-design.md):
   - Boss art done 2026-12-08: all six are `crypt/1-6` (old wraith art I-III and VI, `2026-12-08-more-wraiths` 02 and 14 for IV-V, drawn flipped); the liches took over the road's wraith family, the dark wizards are the arcane family; bosses renamed to fit: Hollow Reaper, Bell Wraith, Sunken Warden, Tide Reaper, Ghostfire Regent, The Drowned King
-  - Finalize the Crypt relic: name, art and stats (the bell theme may not stay; the Toll-mark effect does)
+  - ~~Finalize the Crypt relic~~ done 2026-12-09: Wraith's Knell (id `drowned-bell`), 25% all damage, 20% health, 150 magic resist, lilac ghost-fire bell icon
   - Name the Toll skill (placeholder)
   - The Crypt's arena art and its arena skin
   - Built 2026-12-07 (37c4fbf..). Still open: a way in on wider screens and the Focus strip (the castle only shows in the phone's corner strip), and the Focus strip shows no "Crypt n/6" marker
   - The won arena skin uses the same placeholder art as Mossy Hall (stage/arena3) until the Crypt arena is made
 - Dungeons, the Venom Hollow (spec docs/superpowers/specs/2026-12-08-venom-hollow-design.md, plan docs/superpowers/plans/2026-12-09-venom-hollow.md), built 2026-12-09 on the signature system (src/game-engine/signatures/):
-  - Final names: Venom, Widow's Fang, the six bosses (Thornback ... The Red Widow), the line
+  - Final names: Venom, the six bosses (Thornback ... The Red Widow), the line
   - The Hollow's arena art and its arena skin (Pixellab, 216 x 116, shown and approved before any paid run); today a green-tinted stage/arena3
-  - The Fang's icon (placeholder: the vampiric fang) and final stats (placeholder: +25% true damage, +20% health)
+  - ~~The relic's name, icon and stats~~ done 2026-12-09: Red Widow's Heart (id `widows-fang`), 25% health, 200 armor, 15% true damage, red-gem spider pendant icon
   - The spider sprites `public/sprites/bosses/spider/1-6` must be committed before this ships
 - Hero unlock decision (deferred 2026-11-19): is Ranger free, unlocked by play, or paid; which couple of heroes are sold; what unique gameplay each has
 - Unlockable heroes: build, after the decision

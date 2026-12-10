@@ -86,7 +86,7 @@ describe('the Toll mark', () => {
     expect(clearMarksIfUnsourced(hero({ marks }), tollBoss()).marks).toEqual(marks);
   });
 
-  it('the Drowned Bell never stocks in the weekly shop', () => {
+  it("the Wraith's Knell never stocks in the weekly shop", () => {
     expect(DUNGEON_RELIC_IDS).toContain('drowned-bell');
     expect(availableRelics(hero()).map((i) => i.id)).not.toContain('drowned-bell');
   });

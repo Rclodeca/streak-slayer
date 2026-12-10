@@ -1,8 +1,8 @@
 // Venom, the Venom Hollow's signature: once it has fired, a hit that lands
 // poisons the hero, who then loses 10% of max HP at each day's end, never
 // below 1 HP, until a perfect day cures it (or the boss, or the dungeon, is
-// gone). The Widow's Fang turns it round: worn, hits don't poison, and a
-// perfect day poisons the boss instead (see the Fang's half, below).
+// gone). The Red Widow's Heart turns it round: worn, hits don't poison, and a
+// perfect day poisons the boss instead (see the Heart's half, below).
 
 import { bossSkillEffectText, resolveBreakpoints } from '../bossSkills';
 import { TUNING } from '../constants/tuning';
@@ -38,7 +38,7 @@ function settleHero({ character, boss, endedDayKey, perfect }: SettleInput): Set
 }
 
 /**
- * The Widow's Fang's half: a perfect day with it worn poisons the boss, once;
+ * The Red Widow's Heart's half: a perfect day with it worn poisons the boss, once;
  * a poisoned boss then loses 20% of its max HP each night (never below 1 HP,
  * and the kill is always a check). The tick can cross a skill's line, which
  * fires then, on the new day, as a blow's would (resolveBreakpoints).

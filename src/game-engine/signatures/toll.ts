@@ -1,5 +1,5 @@
 // The Toll mark: while a boss's Toll has fired (the Drowned Crypt's signature
-// skill), or while the Drowned Bell is worn, one habit a day is marked. A
+// skill), or while the Wraith's Knell is worn, one habit a day is marked. A
 // marked habit deals 2x; under Toll its miss (or a given-in bad habit) also
 // hits the hero 2x, unless the bell is worn. Marks are kept by day, so a miss
 // resolved after the day turned reads the mark of the day it belongs to.

@@ -455,7 +455,7 @@ export const TUNING = {
     WELLSPRING_DAMAGE_FRACTION: 1, // of the overhealing, as true damage
     SCALES_OF_FATE_FAIL_CHANCE: 0.5,
     OMEN_HOURGLASS_FACTOR: 0.5,
-    FANG_PCT: 20, // the share of its max HP a poisoned boss loses at each day's end (Widow's Fang)
+    FANG_PCT: 20, // the share of its max HP a poisoned boss loses at each day's end (Red Widow's Heart)
     TEMPERANCE_MULTIPLIER: 1.5,
     PRISM_FIRST_HIT_MULTIPLIER: 1.5,
     MOONWELL_MULTIPLIER: 2,

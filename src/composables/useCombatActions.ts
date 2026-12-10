@@ -456,7 +456,7 @@ export function useCombatActions() {
 
   /**
    * Keeps every signature's state in step (see signatures/): Toll's mark is
-   * picked once a fired Toll or the worn Drowned Bell marks, and a signature's
+   * picked once a fired Toll or the worn Wraith's Knell marks, and a signature's
    * state goes once nothing sources it. Run after every blow, boss swap, gear
    * change and day turn.
    */
@@ -930,7 +930,7 @@ export function useCombatActions() {
    * What runs once a day's misses have landed (the rollover when nothing is
    * queued, else the last popup's OK): Doom, the trials' report on the ended
    * day (a miss flipped to "I did this" counts), then every signature's settle
-   * (Venom's and the Fang's ticks, a skill a tick crosses). The signatures settle
+   * (Venom's and the Heart's ticks, a skill a tick crosses). The signatures settle
    * once per ended day, and not for a fallen hero. `todayKey` is the day that
    * just began; the ended day is the one before.
    */

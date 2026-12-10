@@ -129,7 +129,7 @@ describe('DungeonsModal', () => {
     await open({ bought: true });
     await pickCrypt();
     expect(text('.dungeon-enter .label.grp')).toBe('Clear rewards');
-    expect(text('.clear-rewards .show .rn')).toBe('Drowned Bell');
+    expect(text('.clear-rewards .show .rn')).toBe("Wraith's Knell");
     const rows = all('.clear-rewards .ar .t');
     const total = [0, 1, 2, 3, 4, 5].reduce((sum, i) => sum + 2 * bossGold(23 + i), 0);
     expect(rows).toEqual(['Guaranteed Epic', 'Exclusive Arena Skin', `${total.toLocaleString('en-US')} Gold`]);

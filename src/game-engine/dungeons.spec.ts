@@ -35,7 +35,7 @@ describe('the Drowned Crypt catalog', () => {
 describe('the Venom Hollow catalog', () => {
   const hollow = dungeonDef('hollow');
 
-  it('is the spider sprites in order, Venom, the Fang and its skin', () => {
+  it('is the spider sprites in order, Venom, the Heart and its skin', () => {
     expect(hollow.bosses.map((b) => b.sprite)).toEqual([1, 2, 3, 4, 5, 6].map((n) => `bosses/spider/${n}`));
     expect(hollow.bosses.map((b) => b.name)).toEqual(['Thornback', 'Hollow Lurker', 'Ash Stalker', 'Banded Hunter', 'Fangmother', 'The Red Widow']);
     expect(hollow).toMatchObject({ name: 'The Venom Hollow', short: 'Hollow', signature: 'venom', relicId: 'widows-fang', skinId: 'arena-venom-hollow', set: ['blind', 'sunder', 'wounds'] });
@@ -59,7 +59,7 @@ describe('the Venom Hollow catalog', () => {
     }
   });
 
-  it('the Fang is a dungeon relic, never in the weekly stock', () => {
+  it('the Heart is a dungeon relic, never in the weekly stock', () => {
     expect(DUNGEON_RELIC_IDS).toContain('widows-fang');
     expect(availableRelics(createCharacter(createRng(2))).map((i) => i.id)).not.toContain('widows-fang');
   });
@@ -279,7 +279,7 @@ describe('the run lifecycle', () => {
     }
   });
 
-  it('clearing the Hollow drops the Fang and its skin', () => {
+  it('clearing the Hollow drops the Heart and its skin', () => {
     const { state, last } = killThrough(start(), 5, 'hollow');
     expect(last.cleared).toBe(true);
     expect(last.skinId).toBe('arena-venom-hollow');

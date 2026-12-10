@@ -32,7 +32,7 @@ describe('Venom: poisoning', () => {
     expect(afterHeroHit(poisoned, venomBoss(), 'D2', 50)).toBe(poisoned);
   });
 
-  it('the Fang worn cancels the poisoning', () => {
+  it('the Heart worn cancels the poisoning', () => {
     const fanged = hero({ ownedItemIds: ['widows-fang'], equippedItemIds: ['widows-fang'] });
     expect(afterHeroHit(fanged, venomBoss(), 'D1', 50).poison).toBeUndefined();
   });
@@ -110,12 +110,12 @@ describe('Venom: clearing', () => {
   });
 });
 
-describe("Widow's Fang: poisoning the boss", () => {
+describe("Red Widow's Heart: poisoning the boss", () => {
   const fanged = (over: Partial<Character> = {}) => hero({ ownedItemIds: ['widows-fang'], equippedItemIds: ['widows-fang'], ...over });
   const full = (over: Partial<Boss> = {}): Boss => ({ ...road(), health: road().maxHealth, ...over });
   const fang = (boss: Boss) => 0.2 * boss.maxHealth;
 
-  it('a perfect day with the Fang worn poisons the boss and ticks that same night', () => {
+  it('a perfect day with the Heart worn poisons the boss and ticks that same night', () => {
     const boss = full();
     const out = settle(fanged(), boss, '2026-12-02', true);
     expect(out.boss.fangPoison).toEqual({ sinceDayKey: '2026-12-02' });
@@ -129,7 +129,7 @@ describe("Widow's Fang: poisoning the boss", () => {
     expect(settle(fanged(), boss, '2026-12-02', false).boss).toBe(boss);
   });
 
-  it('once poisoned it keeps ticking with the Fang off and on imperfect days', () => {
+  it('once poisoned it keeps ticking with the Heart off and on imperfect days', () => {
     const boss = full({ fangPoison: { sinceDayKey: '2026-12-01' } });
     const out = settle(hero(), boss, '2026-12-02', false);
     expect(out.boss.health).toBeCloseTo(boss.maxHealth - fang(boss));
@@ -173,7 +173,7 @@ describe("Widow's Fang: poisoning the boss", () => {
     expect(generateBoss(31, createRng(2)).fangPoison).toBeUndefined();
   });
 
-  it("the boss shows a Poisoned tile while the Fang's poison runs", () => {
+  it("the boss shows a Poisoned tile while the Heart's poison runs", () => {
     const boss = full({ fangPoison: { sinceDayKey: '2026-12-01' } });
     expect(signatureBossTiles(hero(), boss, [], '2026-12-02')).toMatchObject([{ icon: 'venom', label: 'Poisoned', value: '20%/day', note: 'Until it dies' }]);
     expect(signatureBossTiles(hero(), full(), [], '2026-12-02')).toEqual([]);
