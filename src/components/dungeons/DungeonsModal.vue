@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
-import { Check, ChevronLeft, Gem, KeyRound, Lock } from 'lucide-vue-next';
+import { Check, ChevronLeft, Gem, KeyRound, Lock, RotateCcw } from 'lucide-vue-next';
 import { DUNGEON_GEMS, DUNGEONS, dungeonBought, dungeonKeys, ITEM_CATALOG } from '../../game-engine';
 import type { DungeonDef, DungeonId } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
@@ -23,6 +23,8 @@ import { goldThrough } from './dungeonGold';
 // the run has begun (the shell plays the title-card fade). A bought dungeon not
 // yet cleared shows its best so far (docs/mockups/dungeon-list-states.html, A):
 // runs always start at boss I, so the bosses ever beaten are the furthest it got.
+// A cleared dungeon's title card carries a brass Cleared plate and "Enter again"
+// (docs/mockups/dungeon-cleared-enter.html, A).
 defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; entered: [id: DungeonId] }>();
 
@@ -149,6 +151,7 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
         <h2 class="big"><template v-for="(line, i) in titleLines(picked.name)" :key="i"><br v-if="i > 0" />{{ line }}</template></h2>
         <div class="rule"><i /></div>
         <p class="dn-line">{{ picked.line }}</p>
+        <span v-if="stateOf(picked) === 'cleared'" class="seal"><Check :size="14" :stroke-width="3" aria-hidden="true" />Cleared</span>
       </div>
       <DungeonLedger :def="picked" ctx="preview" :current="0" :start="start" :first-beaten="firstBeaten" :skin-owned="skinOwned" />
       <ClearRewards
@@ -164,6 +167,7 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
           Enter <span ref="slotEl" class="fee key-fee" :class="{ waiting: flying }"><KeyRound :size="14" />1</span>
         </button>
         <button v-else-if="stateOf(picked) === 'buy'" type="button" class="dungeon-buy" @click="enter">Enter <span class="fee"><Gem :size="14" />{{ DUNGEON_GEMS }}</span></button>
+        <button v-else-if="stateOf(picked) === 'cleared'" type="button" class="primary-button dungeon-again" @click="enter"><RotateCcw :size="16" aria-hidden="true" />Enter again</button>
         <button v-else type="button" class="primary-button" @click="enter">Enter</button>
       </div>
       <span v-if="flying" ref="flyEl" class="key-fly" :style="{ left: `${flying.left}px`, top: `${flying.top}px`, width: `${flying.size}px`, height: `${flying.size}px` }" aria-hidden="true"><KeyRound :size="flying.size" /></span>

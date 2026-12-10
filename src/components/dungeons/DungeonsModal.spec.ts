@@ -116,6 +116,23 @@ describe('DungeonsModal', () => {
     expect(text('.dcard .foot .st')).toBe('Cleared');
   });
 
+  it('a cleared dungeon’s title card carries a Cleared plate and the button reads Enter again', async () => {
+    const wrapper = await open({ bought: true, beaten: [0, 1, 2, 3, 4, 5], cleared: true });
+    await pickCrypt();
+    expect(text('.dungeon-enter .seal')).toBe('Cleared');
+    expect(text('.dungeon-enter .acts button')).toBe('Enter again');
+    (document.body.querySelector('.dungeon-enter .acts button') as HTMLElement).click();
+    await nextTick();
+    expect(wrapper.emitted('entered')?.[0]).toEqual(['crypt']);
+  });
+
+  it('an uncleared title card has no Cleared plate', async () => {
+    await open({ bought: true, beaten: [0, 1] });
+    await pickCrypt();
+    expect(document.body.querySelector('.dungeon-enter .seal')).toBeNull();
+    expect(text('.dungeon-enter .acts button')).toBe('Enter');
+  });
+
   it('the ledger shows each boss’s gold, 1x for a boss already beaten', async () => {
     await open({ bought: true, beaten: [0] });
     await pickCrypt();

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>StreakSlayer — Cleared dungeon, Enter screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" />
+<style>
+/* A cleared dungeon's title card. Today it reads like a fresh one: only the missing price and
+   the struck ledger say it's done, and the button just says "Enter". Pixel-cut, Midnight. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b12; color: #b8b6b0; font: 500 16px/1.35 'Alegreya Sans', system-ui, sans-serif; }
+.page { padding: 28px 16px 60px; max-width: 1360px; margin: 0 auto; }
+h1 { text-align: center; font: 600 14px 'Cinzel', serif; letter-spacing: .32em; color: #ece8de; margin: 0 0 6px; }
+.lede { text-align: center; margin: 0 auto 26px; max-width: 640px; font-size: 14.5px; }
+.lede b { color: #ece8de; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+figure { margin: 0; width: 390px; max-width: 100%; }
+figure h2 { text-align: center; margin: 0 0 4px; font: 600 13px 'Cinzel', serif; letter-spacing: .22em; color: #ece8de; text-transform: uppercase; }
+figure .note { text-align: center; margin: 0 auto 12px; font-size: 14px; color: #8f8ca8; min-height: 4.2em; }
+figure .pick { color: var(--brass-solid, #c7a560); }
+.phone {
+  --bg: #11121b; --text: #d3d4e4; --text-h: #f4f4fa; --moon: #dfe0f0; --brass: #d2bb85; --brass-solid: #c7a560;
+  --card: #2d2c50; --card-hi: #4d4c7e; --card-lo: #191a28; --card-lip: #0e0e19; --gem: #6fd6ea; --coin: #f0c64e; --blood: #c4626a;
+  --epic: #b57be8; --relic: #f58a35;
+  --struck-card: #1d1d30; --struck-hi: #2a2a42; --struck-lo: #121220; --struck-ink: #7c7c94;
+  --px3: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+  --px2: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  --arch: polygon(0 100%, 0 34%, 6% 34%, 6% 22%, 12% 22%, 12% 14%, 20% 14%, 20% 8%, 30% 8%, 30% 4%, 40% 4%, 40% 0, 60% 0, 60% 4%, 70% 4%, 70% 8%, 80% 8%, 80% 14%, 88% 14%, 88% 22%, 94% 22%, 94% 34%, 100% 34%, 100% 100%);
+  position: relative; width: 390px; max-width: 100%; height: 780px; overflow: hidden; background: var(--bg); color: var(--text);
+  outline: 1px solid #000; border-radius: 4px; display: flex; flex-direction: column;
+}
+.phone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.phone img { image-rendering: pixelated; }
+.sil { filter: brightness(0) drop-shadow(0 0 1px rgba(223,224,240,.5)); opacity: .9; }
+
+/* ---------- Shared pieces ---------- */
+.veil { position: absolute; inset: 0; z-index: 10; background: rgba(4,4,10,.72); }
+.modal { position: absolute; z-index: 11; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 52px); bottom: calc(env(safe-area-inset-bottom) + 8px);
+  display: flex; flex-direction: column; background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; animation: rise .2s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.m-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 12px; border-bottom: 2px solid #0e0e19; }
+.medal { width: 38px; height: 38px; display: grid; place-items: center; background: var(--card); color: var(--brass); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); flex: none; }
+.m-head .ttl { flex: 1; font: 600 15px 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; color: #f0f3f7; }
+.m-head .ttl small { display: block; font: 700 11px 'Alegreya Sans'; letter-spacing: .14em; color: #9a9ab8; margin-top: 2px; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--moon); cursor: pointer; flex: none; }
+.m-body { flex: 1; overflow-y: auto; padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: #3f405a transparent; }
+.m-body > * { flex-shrink: 0; }
+.label { font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; color: #9a9ab8; margin: 6px 0 0; }
+.card { position: relative; background: var(--card); clip-path: var(--px2); box-shadow: inset 2px 2px 0 var(--card-hi), inset -2px -2px 0 var(--card-lo); color: var(--text); }
+.nm2 { font: 700 17px/1.2 'Alegreya', serif; color: var(--text-h); }
+.line { font-size: 13.5px; color: #a6a6c4; }
+.st { font: 700 11px 'Alegreya Sans'; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); display: inline-flex; align-items: center; gap: 4px; }
+.st svg { width: 13px; height: 13px; stroke-width: 3; }
+.st.dim { color: #8a8aa6; }
+.m svg, svg.m { color: var(--gem); } .g svg, svg.g { color: var(--coin); }
+
+/* Buttons by job (src/assets/scss/themes/ashen.scss, docs/mockups/button-by-place.html) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; cursor: pointer; width: 100%;
+  font: 700 15px 'Alegreya Sans'; letter-spacing: .05em; clip-path: var(--px2); background-clip: padding-box; transition: transform .07s; }
+.btn:active { transform: translateY(3px); border-bottom-color: transparent; }
+.btn svg { width: 16px; height: 16px; }
+/* silver: a free main action (Enter, Return) */
+.btn.silver { color: #20202e; background: #cdcedf; box-shadow: inset 0 2px 0 rgba(255,255,255,.4); border-bottom: 3px solid #828398; }
+/* midnight: the one purchase on the screen (Unlock, Revive) */
+.btn.midnight { color: #f2f6ff; background: radial-gradient(ellipse 95% 165% at 50% 120%, #4572c4, #27407a 58%, #1d2a52 92%);
+  box-shadow: inset 0 2px 0 rgba(200,220,255,.2), inset 0 -2px 0 rgba(0,0,0,.22); border-bottom: 3px solid #0c1530; }
+/* stone: second choices (Stay, Rise again, Leave the dungeon) */
+.btn.stone { color: var(--moon); background: #38385c; box-shadow: inset 0 2px 0 rgba(255,255,255,.1); border-bottom: 3px solid #161622; }
+/* crimson: the confirm that costs you (Leave) */
+.btn.crimson { color: #eaeaf1; background: #8a2a20; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.18); border-bottom: 3px solid #3e1410; }
+.btn .fee { display: inline-flex; align-items: center; gap: 3px; font-family: 'Alegreya', serif; }
+.btn .fee svg { width: 14px; height: 14px; color: var(--gem); }
+/* the coin plate: a price tag on a tile */
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #2a2416; color: #fff4dc; clip-path: var(--px2); font: 700 13.5px 'Alegreya', serif; }
+.tag svg { width: 13px; height: 13px; }
+
+/* Full screens (gate, clear, fall) */
+.scr { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 16px); overflow-y: auto; scrollbar-width: none;
+  background: radial-gradient(120% 70% at 50% 18%, #1b1b30 0%, #0c0c15 60%, #07070c 100%); animation: fade .25s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+.scr > * { flex-shrink: 0; }
+.scr .acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.scr .back { position: absolute; left: 6px; top: calc(env(safe-area-inset-top) + 6px); z-index: 2; }
+.dn-line { margin: 0; text-align: center; font: 500 14.5px 'Alegreya', serif; color: #a6a6c4; }
+/* What rising again costs, as the real death screen's card (DeathScreen.vue .path) */
+.cost { display: flex; flex-direction: column; gap: 10px; padding: 13px; }
+.cost-label { margin: 0 0 -2px; color: #9a9ab8; font: 700 11px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; }
+.drop { display: flex; align-items: center; gap: 12px; }
+.drop-frame { display: grid; flex: none; width: 72px; height: 72px; place-items: center; background: color-mix(in srgb, var(--rarity) 14%, #12131c); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rarity) 75%, #000); clip-path: var(--px2); }
+.drop-frame img { width: 64px; height: 64px; }
+.drop-text { display: flex; flex-direction: column; min-width: 0; }
+.drop-rarity { color: var(--rarity); font: 600 12.5px 'Alegreya Sans'; }
+.drop-name { color: var(--text-h); font: 700 17px/1.15 'Alegreya', serif; }
+.drop-tag { margin-top: 3px; color: #ef8a7c; font: 700 12px 'Alegreya Sans'; }
+.losses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.losses li { display: flex; align-items: center; gap: 5px; padding: 8px 10px; color: #ef8a7c; font: 700 16px 'Alegreya Sans'; font-variant-numeric: tabular-nums;
+  background: #12131c; box-shadow: inset 0 3px 0 rgba(0,0,0,.35), inset 0 0 0 1px #2c2c47; clip-path: var(--px2); }
+.losses li svg { width: 16px; height: 16px; }
+.losses li .g svg { width: 15px; height: 15px; }
+.dialog { position: absolute; z-index: 30; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: #1a1a2e; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #3a3a62, inset -2px -2px 0 #0c0c16; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 10px; animation: fade .15s; }
+.dialog h3 { margin: 0; font: 700 18px 'Alegreya', serif; color: var(--text-h); text-align: center; }
+.dialog p { margin: 0; font-size: 14px; text-align: center; color: #a6a6c4; }
+.dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.veil.top { z-index: 29; }
+.toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: #07080c; color: var(--moon); padding: 8px 14px; clip-path: var(--px2); box-shadow: inset 2px 2px 0 #333c52; font: 700 13px 'Alegreya Sans'; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 40; display: flex; gap: 6px; align-items: center; }
+.toast svg { width: 14px; height: 14px; }
+.toast.show { opacity: 1; }
+.trans { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
+.trans:empty { display: none; }
+
+/* ---------- Everything else: C's title cards ---------- */
+.card-t { text-align: center; padding: 8px 0 4px; }
+.rule { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--brass); }
+.rule::before, .rule::after { content: ''; height: 2px; width: 70px; background: linear-gradient(90deg, transparent, var(--brass-solid)); }
+.rule::after { transform: scaleX(-1); }
+.rule i { width: 6px; height: 6px; background: var(--brass); transform: rotate(45deg); }
+h2.big, .big { margin: 8px 0; font: 700 28px/1.1 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: var(--text-h); text-shadow: 0 2px 0 #000; }
+.big.brass { color: var(--brass); }
+.big.ash { color: #c9a0a4; }
+.ledger { display: flex; flex-direction: column; }
+.lr { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 2px 4px; border-bottom: 2px solid #1c1c30; }
+.lr .rn { width: 26px; font: 700 13px 'Cinzel', serif; color: #8a8aa6; text-align: center; }
+.lr .lm { width: 36px; height: 36px; display: grid; place-items: end center; overflow: hidden; background: #0a0a12; clip-path: var(--px2); flex: none; }
+.lr .lm img { width: 34px; height: 34px; transform: scaleX(-1); }
+.lr .ln { flex: 1; font: 700 14.5px 'Alegreya', serif; color: var(--text-h); }
+.lr .ln.q { color: #6c6c88; letter-spacing: .2em; }
+.lr .gp { font: 700 13.5px 'Alegreya', serif; display: inline-flex; gap: 3px; align-items: center; color: var(--text-h); min-width: 52px; justify-content: flex-end; }
+.lr .gp svg { width: 13px; height: 13px; color: var(--coin); }
+/* what boss 5 and boss 6 carry, beside the gold */
+.rw { width: 36px; height: 36px; flex: none; --d: 3px; }
+/* the arena skin beside the relic on the last boss: the looks' plain socket */
+.rw.skin-rw { display: grid; place-items: center; clip-path: var(--px3); color: #8d9bd1; background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000), inset 3px 3px 0 #080811, inset -3px -3px 0 color-mix(in srgb, #8d9bd1 30%, #171823); }
+.rw.skin-rw svg { width: 18px; height: 18px; }
+.rw.skin-rw.owned { opacity: .45; }
+.rw img { width: 32px; height: 32px; }
+.label.grp { font: 600 12px 'Cinzel', serif; letter-spacing: .18em; color: #c8c8dc; margin: 6px 0 -2px; }
+/* An epic you don't see yet: an item's shape, black, rimmed in epic purple. */
+/* An item socket as the shop draws it (ashen.scss tier-socket): the well fills
+   with the rarity's light, edged in a brighter line. */
+.sock { position: relative; display: grid; place-items: center; clip-path: var(--px3); --d: 4px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rarity) var(--tier), #0a0a14) 0, #07070e 82%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rarity) calc(var(--tier) + 30%), #000), inset var(--d) var(--d) 0 rgba(0,0,0,.5), inset calc(-1 * var(--d)) calc(-1 * var(--d)) 0 color-mix(in srgb, var(--rarity) var(--tier), #000); }
+.sock.epic { --rarity: var(--epic); --tier: 52%; }
+.sock.relic { --rarity: var(--relic); --tier: 68%; }
+/* the art as the shop's catalog-art: a dark rarity rim round the silhouette and a soft rarity glow */
+.sock img { --rim: color-mix(in srgb, var(--rarity) 55%, #000); image-rendering: pixelated;
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim)) drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim)) drop-shadow(0 0 6px color-mix(in srgb, var(--rarity) 45%, transparent)); }
+/* ItemSparks: twinkling pluses in the corners, three for epic, five for relic */
+.spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; color: #fff; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; animation: item-spark 2.4s ease-in-out infinite; }
+.spark.own { color: var(--rarity); }
+@keyframes item-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+/* the epic stays hidden, and the ledger's two reward sockets stay small: the
+   generic sword icon in the rarity's light, in its lit, sparking socket */
+.sock > svg { width: 55%; height: 55%; transform: scaleX(-1); /* tip up and to the right */ stroke-width: 2.6; color: color-mix(in srgb, var(--rarity) 70%, #fff);
+  filter: drop-shadow(1px 0 0 #1a0f08) drop-shadow(-1px 0 0 #1a0f08) drop-shadow(0 1px 0 #1a0f08) drop-shadow(0 -1px 0 #1a0f08) drop-shadow(0 0 4px color-mix(in srgb, var(--rarity) 80%, transparent)); }
+.rar { font: 700 10.5px 'Alegreya Sans'; letter-spacing: .14em; text-transform: uppercase; color: var(--relic); }
+/* Rewards, relic first: the relic lit and large, then what else the dungeon pays */
+.show { display: flex; gap: 12px; align-items: center; margin: 0 -12px; padding: 12px;
+  background: radial-gradient(90% 120% at 0% 50%, rgba(245,138,53,.2), transparent 60%); }
+.show .big-ic { width: 76px; height: 76px; flex: none; }
+.show .big-ic img { width: 48px; height: 48px; }
+.show .rn { font: 700 17px/1.2 'Alegreya', serif; color: #f1b483; }
+.show .rs { font-size: 12.5px; color: #a6a6c4; }
+.show .rf { font-size: 13px; color: var(--text-h); }
+.also { display: flex; flex-direction: column; padding: 0 12px; }
+.also .ar { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.also :is(.ar, .show) + .ar { border-top: 2px solid var(--card-lo); }
+.also .ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+/* the arena skin: the Wardrobe's Arena icon (crossed swords) in the looks' colour, in a plain socket */
+.also .ic.skin { clip-path: var(--px3); color: #8d9bd1; background: radial-gradient(circle, color-mix(in srgb, #8d9bd1 20%, #12131c), #0e0e19 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #8d9bd1 60%, #000), inset 4px 4px 0 #080811, inset -4px -4px 0 color-mix(in srgb, #8d9bd1 30%, #171823); }
+.also .ic.skin svg { width: 20px; height: 20px; }
+.also .ic.gold { background: none; color: var(--coin); }
+.also .ic.gold svg { width: 22px; height: 22px; }
+.also .t { flex: 1; font: 700 15px 'Alegreya', serif; color: var(--text-h); }
+.also .ar.owned .t { color: var(--struck-ink); }
+.also .ar.owned .ic { opacity: .45; }
+.lr.now { background: color-mix(in srgb, var(--moon) 8%, transparent); }
+.lr.now .rn { color: var(--moon); }
+/* Lit = where you are, plain = done, dark = not reached. A beaten boss keeps its
+   colour and name; brass marks it earned: a check for its numeral, and one by its gold. */
+.lr.slain .rn { color: var(--brass); display: grid; place-items: center; }
+.lr.slain .lm img { opacity: .6; }
+.lr.slain .ln { text-decoration: line-through 2px; text-decoration-color: rgba(223,224,240,.85); }
+.lr.slain .rn svg { width: 15px; height: 15px; stroke-width: 3; }
+/* inside a run, gold and rewards not won yet are dimmed */
+.ledger.live .lr:not(.slain) :is(.gp, .rw) { opacity: .4; }
+.also .t .of { color: #8a8aa6; }
+.lr .gp .won { display: inline-flex; color: var(--brass); margin-right: 2px; }
+.lr .gp .won svg { width: 11px; height: 11px; color: var(--brass); stroke-width: 3; }
+.lr.fell { background: rgba(196,98,106,.12); }
+.lr.fell .rn { color: var(--blood); }
+
+.phone { height: 780px; }
+.phone .scr { animation: none; }
+/* the mocks' additions */
+.seal { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 12px 4px 10px; color: var(--brass); background: #2a2416; clip-path: var(--px2);
+  box-shadow: inset 2px 2px 0 #5a4a26, inset -2px -2px 0 #15110a; font: 700 12px 'Alegreya Sans'; letter-spacing: .16em; text-transform: uppercase; }
+.seal svg { width: 14px; height: 14px; stroke-width: 3; }
+.big.brassy { color: #f0e7cf; }
+.btn .re { width: 16px; height: 16px; }
+.btn.silver .ck { color: #6b5a2a; }
+.also .ar.owned .st { margin-left: auto; }
+.also .ar .st.claimed { color: var(--brass); }
+.also .show.owned { opacity: .55; }
+.also .show .st { margin-left: auto; align-self: flex-start; }
+.label.grp .tick { color: var(--brass); margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Cleared dungeon · Enter screen</h1>
+  <p class="lede">The Drowned Crypt after a first clear. Today it looks like a fresh dungeon with no price: the struck ledger is the only hint, and the button says <b>Enter</b>. Three ways to say "done, but you can go back".</p>
+  <div class="row" id="row"></div>
+</div>
+<script>
+const S = '../../public/sprites/';
+const I = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+const ICON = {
+  check: I('<path d="M20 6 9 17l-5-5"/>'),
+  left: I('<path d="m15 18-6-6 6-6"/>'),
+  coin: I('<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>'),
+  sword: I('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>'),
+  shirt: I('<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'),
+  redo: I('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'),
+};
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const bossGold = (i) => 40 + 10 * i;
+const D = { name: 'The Drowned Crypt', line: 'The bells still ring below.',
+  bosses: [['Hollow Reaper', 'crypt/1'], ['Bell Wraith', 'crypt/2'], ['Sunken Warden', 'crypt/3'], ['Tide Reaper', 'crypt/4'], ['Ghostfire Regent', 'crypt/5'], ['The Drowned King', 'crypt/6']],
+  relic: { id: 'drowned-bell', name: "Wraith's Knell", stats: '+25% damage · +20% health · +150 MR', fx: 'The marked habit hits twice, with no downside.' } };
+const rule = '<div class="rule"><i></i></div>';
+const SPOTS = [[12, 14], [87, 12], [88, 79], [13, 82], [50, 8]];
+const sparks = () => SPOTS.map(([x, y], i) => `<i class="spark ${i % 2 ? 'own' : ''}" style="left:${x}%;top:${y}%;animation-duration:${2.4 + (i % 3) * .55}s;animation-delay:${-(i * .97)}s"></i>`).join('');
+const title = (seal) => `<div class="card-t">${rule}<div class="big">The<br/>Drowned<br/>Crypt</div>${rule}<p class="dn-line" style="margin-top:8px">${D.line}</p>${seal ? `<span class="seal">${ICON.check}Cleared</span>` : ''}</div>`;
+const ledger = () => `<div class="ledger">${D.bosses.map(([n, p], i) => `<div class="lr slain"><span class="rn">${ICON.check}</span><span class="lm"><img src="${S}bosses/${p}.png" alt="" /></span><span class="ln">${n}</span>${i === 4 ? `<span class="rw sock epic">${ICON.sword}</span>` : ''}${i === 5 ? `<span class="rw skin-rw owned">${ICON.shirt}</span><span class="rw sock relic">${ICON.sword}</span>` : ''}<span class="gp"><span class="won">${ICON.check}</span>${ICON.coin}${bossGold(22 + i)}</span></div>`).join('')}</div>`;
+const total = D.bosses.reduce((a, _, i) => a + bossGold(22 + i), 0).toLocaleString('en-US');
+// plain: today's card (skin already shows Owned)
+const rewards = (claimed) => `<div class="label grp">${claimed ? 'Rewards won' : 'Clear rewards'}${claimed ? `<span class="tick">${ICON.check.replace('<svg', '<svg width="13" height="13"')}</span>` : ''}</div>
+  <div class="card also">
+    <div class="show ${claimed ? 'owned' : ''}"><span class="big-ic sock relic">${sparks()}<img src="${S}items/${D.relic.id}.png" alt="" /></span><div><span class="rar">Relic</span><div class="rn">${D.relic.name}</div><div class="rs">${D.relic.stats}</div><div class="rf">${D.relic.fx}</div></div>${claimed ? '<span class="st dim">Owned</span>' : ''}</div>
+    <div class="ar ${claimed ? 'owned' : ''}"><span class="ic sock epic">${ICON.sword}</span><span class="t">Guaranteed Epic</span>${claimed ? '<span class="st dim">Claimed</span>' : ''}</div>
+    <div class="ar owned"><span class="ic skin">${ICON.shirt}</span><span class="t">Exclusive Arena Skin</span><span class="st dim">Owned</span></div>
+    <div class="ar"><span class="ic gold">${ICON.coin}</span><span class="t">${total} Gold</span></div>
+  </div>`;
+const phone = (seal, claimed, btn) => `<div class="phone"><div class="scr"><button type="button" class="x back" aria-label="Back">${ICON.left}</button>${title(seal)}${ledger()}${rewards(claimed)}<div class="acts">${btn}</div></div></div>`;
+const plain = '<button type="button" class="btn silver">Enter</button>';
+const again = `<button type="button" class="btn silver">${ICON.redo.replace('<svg', '<svg class="re"')}Enter again</button>`;
+const figs = [
+  ['Today', 'Nothing says cleared. The ledger is struck through, but it reads the same as a run in progress would.', phone(false, false, plain)],
+  ['A · Seal + Enter again', 'A brass ✓ Cleared plate under the line (the same brass the doorway uses), and the button becomes Enter again. Nothing else moves.', phone(true, false, again), true],
+  ['B · A, and the loot marked won', 'A, and the Clear rewards card turns into Rewards won: relic and epic dim with Owned / Claimed, skin already Owned. Gold stays lit, since it still pays. Tells you why replay is lighter.', phone(true, true, again)],
+  ['C · Button only', 'No plate. Just Enter again, with the redo arrow. The smallest change; a returning player reads it, a glancing one may not.', phone(false, false, again)],
+];
+document.getElementById('row').innerHTML = figs.map(([h, n, p, pick]) => `<figure><h2>${h}${pick ? ' <span class="pick">· my pick</span>' : ''}</h2><p class="note">${n}</p>${p}</figure>`).join('');
+</script>
+</body>
+</html>
