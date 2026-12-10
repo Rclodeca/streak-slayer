@@ -142,6 +142,7 @@ watch(
   <Modal
     :model-value="current !== null && !celebrating"
     :dismissible="isCurrentEquipped || offer !== null"
+    :purse="offer !== null"
     :scroll-key="current"
     :title="title"
     max-width="460px"
