@@ -15,7 +15,7 @@ import { useModalPriority } from './useModalPriority';
 import { useQuestMissGate } from './useQuestMissGate';
 
 export function useHintBlockers(): ComputedRef<boolean> {
-  const { celebrating } = useCelebration();
+  const { celebrating, bossGone } = useCelebration();
   const { current: levelUpCurrent } = useLevelUp();
   const { isDead } = useDeathScreen();
   const { current: itemDropCurrent } = useItemDropQueue();
@@ -25,6 +25,7 @@ export function useHintBlockers(): ComputedRef<boolean> {
   return computed(
     () =>
       celebrating.value ||
+      bossGone.value ||
       levelUpCurrent.value !== null ||
       isDead.value ||
       itemDropCurrent.value !== null ||

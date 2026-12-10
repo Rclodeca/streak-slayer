@@ -20,9 +20,9 @@ describe('useCelebration', () => {
     vi.useRealTimers();
   });
 
-  it('shows the slain boss while it dies, then the next one as it arrives, then hands back to the store', () => {
+  it('shows the slain boss while it dies, waits for the popups, then the next one as it arrives, then hands back to the store', () => {
     const { slain, next } = bosses();
-    const { phase, displayedBoss, celebrating, celebrateBossKill } = useCelebration();
+    const { phase, displayedBoss, celebrating, bossGone, celebrateBossKill, release } = useCelebration();
 
     celebrateBossKill(slain, next);
     expect(phase.value).toBe('struck');
@@ -33,9 +33,18 @@ describe('useCelebration', () => {
     expect(phase.value).toBe('dying');
     expect(displayedBoss.value).toEqual(slain);
 
+    // Fallen: the popups may show (not celebrating), and no boss is drawn until release.
     vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('waiting');
+    expect(celebrating.value).toBe(false);
+    expect(bossGone.value).toBe(true);
+    vi.runAllTimers();
+    expect(phase.value).toBe('waiting');
+
+    release();
     expect(phase.value).toBe('arriving');
     expect(displayedBoss.value).toEqual(next);
+    expect(bossGone.value).toBe(false);
 
     vi.runOnlyPendingTimers();
     expect(phase.value).toBe('idle');
@@ -105,9 +114,9 @@ describe('useCelebration', () => {
     expect(celebrating.value).toBe(false);
   });
 
-  it('plays a kill before a level-up queued ahead of it in the same action', async () => {
+  it('plays a kill, then its level-up (even one queued ahead of it), then waits for the popups', async () => {
     const { slain, next } = bosses();
-    const { phase, heldLevel, celebrateBossKill, celebrateLevelUp } = useCelebration();
+    const { phase, heldLevel, celebrating, bossGone, celebrateBossKill, celebrateLevelUp, release } = useCelebration();
 
     celebrateLevelUp(4); // e.g. a streak milestone's EXP, resolved before the kill
     celebrateBossKill(slain, next);
@@ -116,10 +125,28 @@ describe('useCelebration', () => {
     expect(heldLevel.value).toBe(4);
 
     vi.runOnlyPendingTimers(); // dying
-    vi.runOnlyPendingTimers(); // arriving
     vi.runOnlyPendingTimers();
     expect(phase.value).toBe('leveling');
     expect(heldLevel.value).toBeNull();
+    expect(bossGone.value).toBe(true);
+    expect(celebrating.value).toBe(true);
+
+    vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('waiting');
+    expect(celebrating.value).toBe(false);
+    release();
+    expect(phase.value).toBe('arriving');
+    vi.runOnlyPendingTimers();
+    expect(phase.value).toBe('idle');
+  });
+
+  it('release does nothing unless the stage is waiting', () => {
+    const { slain, next } = bosses();
+    const { phase, celebrateBossKill, release } = useCelebration();
+
+    celebrateBossKill(slain, next);
+    release();
+    expect(phase.value).toBe('struck');
   });
 
   it('merges level-ups queued before the beat plays into one, held at the lowest level', () => {

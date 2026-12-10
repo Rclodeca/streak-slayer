@@ -58,6 +58,8 @@ import { useStageFocused } from '../../composables/useStageFocused';
 import { useBossStore } from '../../store/bossStore';
 import { useCharacterStore } from '../../store/characterStore';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { useCelebration } from '../../composables/useCelebration';
+import { useModalPriority } from '../../composables/useModalPriority';
 import { useDevToolsStore } from '../../store/devToolsStore';
 import { useLogVisibleStore } from '../../store/logVisibleStore';
 import { useTabStore } from '../../store/tabStore';
@@ -130,6 +132,19 @@ const cornerRoom = computed(
 // The menu always lists the Achievements and Dungeons too; the hamburger wears the
 // Achievements badge only where the stage's button isn't there to.
 const trialsBadgeOnMenu = computed(() => !isPhone.value || !cornerRoom.value);
+// After a kill the stage waits, empty, while the kill's popups (level up, item
+// drop and the rest) show; once they're all closed, a beat later, the next boss rises.
+const RISE_AFTER_MS = 250;
+const celebration = useCelebration();
+const { killPopupsClosed } = useModalPriority();
+let riseTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => celebration.phase.value === 'waiting' && killPopupsClosed.value,
+  (ready) => {
+    clearTimeout(riseTimer);
+    if (ready) riseTimer = setTimeout(celebration.release, RISE_AFTER_MS);
+  },
+);
 // The Drowned Bell marks a habit a day while worn: a gear change starts or ends its mark.
 const { refreshMark } = useCombatActions();
 watch(

@@ -149,6 +149,9 @@ export function useModalPriority() {
   /** True while a dungeon key just given is on show, after any item or look reveal. */
   const keyRevealVisible = computed(() => wonKey.value !== null && shopPopupClear.value && bought.value === null && boughtLook.value === null);
 
+  /** Every popup a kill can bring is closed (or never came): the next boss may rise (useCelebration's release). */
+  const killPopupsClosed = computed(() => shopPopupClear.value && wonKey.value === null);
 
-  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible, boughtRevealVisible, lookRevealVisible, keyRevealVisible, shopPopupClear };
+
+  return { purseVisible, habitMissVisible, bossSkillVisible, questMissVisible, levelUpVisible, questUnlockVisible, talentUnlockVisible, enchantRevealVisible, serviceDoneVisible, boughtRevealVisible, lookRevealVisible, keyRevealVisible, shopPopupClear, killPopupsClosed };
 }

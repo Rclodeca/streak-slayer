@@ -14,12 +14,18 @@
 // Every queued kill plays before the level-up, whatever order they arrived
 // in: a kill's level-up should follow the kill even when a streak
 // milestone's EXP leveled the hero first in the same tap.
+//
+// The next boss only rises once the kill's popups are closed: after the fall
+// (and the level beat, if the kill leveled the hero) the stage waits, empty,
+// until AppShell sees nothing left to show and calls `release`. A dungeon's
+// finale is the exception: its road boss rises under the clear screen's black.
 
 import { computed, ref } from 'vue';
 import type { Boss } from '../game-engine';
 
 // 'finale' is a dungeon's last boss going in 'dying''s place (BossPanel plays it).
-export type CelebrationPhase = 'idle' | 'struck' | 'dying' | 'finale' | 'arriving' | 'leveling';
+// 'waiting' is the empty stage between a fall and the next boss rising, while the kill's popups show.
+export type CelebrationPhase = 'idle' | 'struck' | 'dying' | 'finale' | 'waiting' | 'arriving' | 'leveling';
 
 interface BossBeat {
   slain: Boss;
@@ -50,12 +56,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const finalePlayed = ref(false);
 let coverTimer: ReturnType<typeof setTimeout> | undefined;
 
-function phaseMs(name: Exclude<CelebrationPhase, 'idle'>): number {
+function phaseMs(name: Exclude<CelebrationPhase, 'idle' | 'waiting'>): number {
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   return (reduced ? REDUCED_PHASE_MS : PHASE_MS)[name];
 }
 
-function enter(name: Exclude<CelebrationPhase, 'idle'>, then: () => void, extraMs = 0) {
+function enter(name: Exclude<CelebrationPhase, 'idle' | 'waiting'>, then: () => void, extraMs = 0) {
   phase.value = name;
   timer = setTimeout(then, phaseMs(name) + extraMs);
 }
@@ -67,7 +73,7 @@ function playNext() {
     const untilLanded = Math.max(0, beat.landsAt - Date.now());
     finalePlayed.value = false;
     const fall = () => {
-      if (!beat.finale) return enter('dying', () => enter('arriving', playNext));
+      if (!beat.finale) return enter('dying', levelThenWait);
       coverTimer = setTimeout(() => (finalePlayed.value = true), phaseMs('finale'));
       enter('finale', () => enter('arriving', playNext), FINALE_COVER_MS);
     };
@@ -83,6 +89,17 @@ function playNext() {
   phase.value = 'idle';
 }
 
+// After a fall: the hero's level ticks over first if the kill raised it (and no
+// other kill is still to play), then the stage waits for the popups (release).
+function levelThenWait() {
+  if (heldLevel.value !== null && bossBeats.value.length === 0) {
+    heldLevel.value = null;
+    enter('leveling', () => (phase.value = 'waiting'));
+    return;
+  }
+  phase.value = 'waiting';
+}
+
 export function useCelebration() {
   /** The boss the panels should draw instead of the store's, or null to draw the store's. */
   const displayedBoss = computed<Boss | null>(() => {
@@ -90,7 +107,13 @@ export function useCelebration() {
     return phase.value === 'arriving' ? playing.value.next : playing.value.slain;
   });
 
-  const celebrating = computed(() => phase.value !== 'idle' || bossBeats.value.length > 0 || heldLevel.value !== null);
+  // Not while waiting: that's when the kill's popups show. Anything queued meanwhile plays after the rise.
+  const celebrating = computed(() =>
+    phase.value === 'idle' ? bossBeats.value.length > 0 || heldLevel.value !== null : phase.value !== 'waiting',
+  );
+
+  /** The slain boss has fallen and the next one hasn't risen: the panels draw no boss. */
+  const bossGone = computed(() => !!playing.value && (phase.value === 'waiting' || phase.value === 'leveling'));
 
   /** True while a dungeon's finale is queued or still to finish playing (DungeonClear waits for it). */
   const finaleAhead = computed(
@@ -119,6 +142,11 @@ export function useCelebration() {
     });
   }
 
+  /** The kill's popups are closed: the next boss rises. No-op unless the stage is waiting. */
+  function release() {
+    if (phase.value === 'waiting') enter('arriving', playNext);
+  }
+
   function clear() {
     clearTimeout(timer);
     clearTimeout(coverTimer);
@@ -128,5 +156,5 @@ export function useCelebration() {
     phase.value = 'idle';
   }
 
-  return { phase, displayedBoss, heldLevel, celebrating, finaleAhead, celebrateBossKill, celebrateLevelUp, clear };
+  return { phase, displayedBoss, heldLevel, celebrating, bossGone, finaleAhead, celebrateBossKill, celebrateLevelUp, release, clear };
 }

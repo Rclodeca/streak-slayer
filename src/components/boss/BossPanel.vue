@@ -42,7 +42,7 @@ const characterStore = useCharacterStore();
 
 // While a kill plays out, the slain boss stays on the stage (at 0 HP, so the
 // killing blow's hit still shows) until the next one rises in its place.
-const { phase, displayedBoss } = useCelebration();
+const { phase, displayedBoss, bossGone } = useCelebration();
 const boss = computed(() => displayedBoss.value ?? bossStore.boss);
 
 // A dungeon's last boss (docs/mockups/dungeon-final-kill.html, F): the world
@@ -158,7 +158,7 @@ const skillTiles = computed<StatTile[]>(() => [
        each piece sits straight on the stage. -->
   <div class="boss-panel" :class="{ pressed }">
     <div class="boss-plat" aria-hidden="true" />
-    <div class="boss-figure" :class="{ dying: phase === 'dying', finale: phase === 'finale', arriving: phase === 'arriving' }" :style="{ '--boss-drop': `${bossArenaDrop(sprite)}px` }">
+    <div class="boss-figure" :class="{ dying: phase === 'dying', finale: phase === 'finale', gone: bossGone, arriving: phase === 'arriving' }" :style="{ '--boss-drop': `${bossArenaDrop(sprite)}px` }">
       <img class="sprite" :srcset="spriteSrcset(sprite)" alt="Boss" />
       <template v-if="phase === 'dying'">
         <span class="death-flash" aria-hidden="true" />
@@ -660,6 +660,11 @@ const skillTiles = computed<StatTile[]>(() => [
 
 .boss-figure.arriving :deep(.sprite) {
   animation: boss-arrive 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* Fallen, and the next not risen yet (the kill's popups are up). */
+.boss-figure.gone :deep(.sprite) {
+  opacity: 0;
 }
 
 /* ---------- A dungeon's last boss: two tolls, a burn, the relic drops (3.4s) ---------- */

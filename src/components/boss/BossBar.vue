@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatCompact } from '../../game-engine';
+import { useCelebration } from '../../composables/useCelebration';
 import type { CelebrationPhase } from '../../composables/useCelebration';
 import { useDamagePopup } from '../../composables/useDamagePopup';
 import { HERO_STRIP } from '../character/heroArt';
@@ -44,6 +45,8 @@ const LOW_HEALTH_SHARE = 0.25;
 
 // A dungeon's finale falls here as any kill does (the strip has no room for it).
 const dying = computed(() => props.phase === 'dying' || props.phase === 'finale');
+// Fallen and the next not risen yet (useCelebration's waiting, or the level beat after a fall).
+const { bossGone } = useCelebration();
 
 const mirroredMarks = computed(() => (props.marks ?? []).map((mark) => ({ ...mark, at: 1 - mark.at })));
 
@@ -82,7 +85,7 @@ const { popups: heroPopups, isHit: heroHit } = useDamagePopup(() => props.heroCu
         <HealthBar :current="current" :max="max" variant="boss" :marks="mirroredMarks" />
         <span v-for="popup in popups" :key="popup.id" class="damage-popup" aria-hidden="true">-{{ formatCompact(popup.amount) }}</span>
       </span>
-      <span class="portrait" :class="{ hit: isHit, dying: dying, arriving: phase === 'arriving' }">
+      <span class="portrait" :class="{ hit: isHit, dying: dying, gone: bossGone, arriving: phase === 'arriving' }">
         <Sprite :image-name="sprite" alt="" />
       </span>
     </div>
@@ -161,6 +164,10 @@ const { popups: heroPopups, isHit: heroHit } = useDamagePopup(() => props.heroCu
 
 .portrait.hit :deep(.sprite) {
   animation: bar-shake 0.32s ease;
+}
+
+.portrait.gone :deep(.sprite) {
+  opacity: 0;
 }
 
 .portrait.dying :deep(.sprite) {
