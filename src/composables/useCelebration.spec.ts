@@ -59,7 +59,7 @@ describe('useCelebration', () => {
 
   it("plays a dungeon's finale in the fall's place and says so until it has played", () => {
     const { slain, next } = bosses();
-    const { phase, finaleAhead, celebrateBossKill } = useCelebration();
+    const { phase, displayedBoss, finaleAhead, celebrateBossKill } = useCelebration();
 
     celebrateBossKill(slain, next, 0, true);
     expect(phase.value).toBe('struck');
@@ -69,9 +69,14 @@ describe('useCelebration', () => {
     expect(phase.value).toBe('finale');
     expect(finaleAhead.value).toBe(true);
 
-    vi.runOnlyPendingTimers();
-    expect(phase.value).toBe('arriving');
+    // Played: the clear screen may come up, but the slain boss holds under its black.
+    vi.advanceTimersByTime(3400);
     expect(finaleAhead.value).toBe(false);
+    expect(phase.value).toBe('finale');
+    expect(displayedBoss.value).toEqual(slain);
+
+    vi.advanceTimersByTime(750);
+    expect(phase.value).toBe('arriving');
   });
 
   it('plays no finale for an ordinary kill', () => {

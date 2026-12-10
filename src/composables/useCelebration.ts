@@ -33,6 +33,9 @@ interface BossBeat {
 
 // 'struck' lets the killing blow's hit land before the fall starts.
 const PHASE_MS = { struck: 450, dying: 2150, finale: 3400, arriving: 800, leveling: 1400 };
+// The finale's last frame holds this long after it has played, while the clear
+// screen's black comes up over it (DungeonClear), so the next boss rises unseen.
+const FINALE_COVER_MS = 750;
 // Nothing moves under reduced motion, but "Slain" still holds long enough to read.
 const REDUCED_PHASE_MS = { struck: 0, dying: 1200, finale: 1200, arriving: 0, leveling: 600 };
 
@@ -43,6 +46,9 @@ const phase = ref<CelebrationPhase>('idle');
 // lowest one since the last beat, so back-to-back level-ups play as one.
 const heldLevel = ref<number | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
+// Set once the finale has played: the clear screen comes up while it holds.
+const finalePlayed = ref(false);
+let coverTimer: ReturnType<typeof setTimeout> | undefined;
 
 function phaseMs(name: Exclude<CelebrationPhase, 'idle'>): number {
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -59,7 +65,13 @@ function playNext() {
   if (beat) {
     playing.value = beat;
     const untilLanded = Math.max(0, beat.landsAt - Date.now());
-    enter('struck', () => enter(beat.finale ? 'finale' : 'dying', () => enter('arriving', playNext)), untilLanded);
+    finalePlayed.value = false;
+    const fall = () => {
+      if (!beat.finale) return enter('dying', () => enter('arriving', playNext));
+      coverTimer = setTimeout(() => (finalePlayed.value = true), phaseMs('finale'));
+      enter('finale', () => enter('arriving', playNext), FINALE_COVER_MS);
+    };
+    enter('struck', fall, untilLanded);
     return;
   }
   playing.value = null;
@@ -82,7 +94,7 @@ export function useCelebration() {
 
   /** True while a dungeon's finale is queued or still to finish playing (DungeonClear waits for it). */
   const finaleAhead = computed(
-    () => bossBeats.value.some((beat) => beat.finale) || (!!playing.value?.finale && (phase.value === 'struck' || phase.value === 'finale')),
+    () => bossBeats.value.some((beat) => beat.finale) || (!!playing.value?.finale && (phase.value === 'struck' || (phase.value === 'finale' && !finalePlayed.value))),
   );
 
   /**
@@ -109,6 +121,7 @@ export function useCelebration() {
 
   function clear() {
     clearTimeout(timer);
+    clearTimeout(coverTimer);
     bossBeats.value = [];
     playing.value = null;
     heldLevel.value = null;
