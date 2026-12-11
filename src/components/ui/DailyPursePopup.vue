@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Check, Coins } from 'lucide-vue-next';
 import { useCenteredArt } from '../../composables/useCenteredArt';
 import { useDailyPurse } from '../../composables/useDailyPurse';
+import { gain } from '../../composables/useMoneyFlight';
 import { useModalPriority } from '../../composables/useModalPriority';
 import { LOGIN_BONUS } from '../../game-engine';
 import Modal from './Modal.vue';
@@ -13,8 +14,21 @@ import StatIcon from './StatIcon.vue';
 // gold in a sunk well (the 7th's gems beside it), the set of seven as boxes
 // four over three, and Claim. Claimed days are checked off in red, today is
 // lifted, day 7 shows only its gems (it pays its gold too). Shows before the
-// Daily update (useModalPriority).
+// Daily update (useModalPriority). Claim flies the gold (and gems) out of the well into
+// the purse (useMoneyFlight); the popup stays up until they land.
 const { gold, week, dayIndex, loginGems, claim } = useDailyPurse();
+const goldEl = ref<HTMLElement | null>(null);
+const gemsEl = ref<HTMLElement | null>(null);
+const holding = ref(false);
+async function take() {
+  if (holding.value) return;
+  const paid = gold.value;
+  const gems = loginGems.value;
+  claim();
+  holding.value = true;
+  await Promise.all([gain('gold', paid, { from: goldEl.value }), gain('gems', gems, { from: gemsEl.value })]);
+  holding.value = false;
+}
 const days = computed(() =>
   week.value.map((amount, i) => ({
     day: i + 1,
@@ -34,7 +48,7 @@ const offset = useCenteredArt(strip, ART_W);
 </script>
 
 <template>
-  <Modal :model-value="purseVisible" :dismissible="false" max-width="420px">
+  <Modal :model-value="purseVisible || holding" :dismissible="false" max-width="420px">
     <div class="purse">
       <div ref="strip" class="purse-strip" :style="{ '--art-w': `${ART_W}px`, '--art-h': `${ART_H}px`, '--art-x': `${offset}px` }">
         <img class="purse-room" :src="`${baseUrl}sprites/home/shop.png`" alt="" />
@@ -42,10 +56,10 @@ const offset = useCenteredArt(strip, ART_W);
       </div>
 
       <p class="purse-gold" :aria-label="loginGems ? `${gold} gold and ${loginGems} gems` : `${gold} gold`">
-        <span class="pair"><Coins :size="30" aria-hidden="true" /><b>+{{ gold.toLocaleString('en-US') }}</b></span>
+        <span ref="goldEl" class="pair"><Coins :size="30" aria-hidden="true" /><b>+{{ gold.toLocaleString('en-US') }}</b></span>
         <template v-if="loginGems">
           <span class="sep" aria-hidden="true" />
-          <span class="pair gems"><StatIcon name="gems" :size="26" /><b>+{{ loginGems }}</b></span>
+          <span ref="gemsEl" class="pair gems"><StatIcon name="gems" :size="26" /><b>+{{ loginGems }}</b></span>
         </template>
       </p>
 
@@ -60,7 +74,7 @@ const offset = useCenteredArt(strip, ART_W);
 
       <p class="purse-line">{{ loginGems ? 'A gem glints among the coins.' : 'The merchant leaves a purse at your door.' }}</p>
 
-      <button type="button" class="claim primary-button" @click="claim"><Coins :size="18" aria-hidden="true" />Claim</button>
+      <button type="button" class="claim primary-button" @click="take"><Coins :size="18" aria-hidden="true" />Claim</button>
     </div>
   </Modal>
 </template>

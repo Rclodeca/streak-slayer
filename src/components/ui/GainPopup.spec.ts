@@ -44,6 +44,34 @@ describe('GainPopup', () => {
     expect(wrapper.find('.gain-popup.show').text()).toContain('+3');
   });
 
+  it('adds a gain that lands while the plate is up to it (a kill\'s gold flies in after its EXP)', async () => {
+    const wrapper = mount(GainPopup);
+    patch({ exp: 100 });
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(400);
+    await wrapper.vm.$nextTick();
+    patch({ gold: 1640 });
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(400);
+    await wrapper.vm.$nextTick();
+    const text = wrapper.find('.gain-popup.show').text();
+    expect(text).toContain('+20');
+    expect(text).toContain('+100');
+  });
+
+  it('starts afresh once the plate has gone', async () => {
+    const wrapper = mount(GainPopup);
+    patch({ gold: 1590 });
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(400 + 3000);
+    await wrapper.vm.$nextTick();
+    patch({ gold: 1600 });
+    await wrapper.vm.$nextTick();
+    vi.advanceTimersByTime(400);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.gain-popup.show').text()).toBe('+10');
+  });
+
   it('counts EXP across a level-up', async () => {
     const wrapper = mount(GainPopup);
     patch({ level: 4, exp: 20 });

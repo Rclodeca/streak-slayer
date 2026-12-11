@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { characterGold, talentMaxRank, talentRank } from '../../game-engine';
 import type { TalentDef } from '../../game-engine';
+import { pay } from '../../composables/useMoneyFlight';
 import { useTalentPurchase } from '../../composables/useTalentPurchase';
 import { useCharacterStore } from '../../store/characterStore';
 import Modal from '../ui/Modal.vue';
@@ -45,10 +46,15 @@ watch(
   () => props.def?.id,
   () => (learned.value = 0),
 );
+// The gold flies into Learn before it is paid (useMoneyFlight), then the rank flares.
 function learn() {
-  if (!props.def || !purchase.buy(props.def.id)) return;
-  if (full.value) emit('close');
-  else learned.value++;
+  const def = props.def;
+  if (!def) return;
+  void pay('gold', price.value, () => purchase.buy(def.id)).then((bought) => {
+    if (!bought) return;
+    if (full.value) emit('close');
+    else learned.value++;
+  });
 }
 </script>
 

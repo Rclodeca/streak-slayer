@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Minus, Plus } from 'lucide-vue-next';
 import { FREEZE, addDaysToDayKey, formatDayKey, freezeCost, weekStartOf } from '../../game-engine';
 import type { Habit } from '../../game-engine';
+import { pay } from '../../composables/useMoneyFlight';
 import { useVault } from '../../composables/useVault';
 import { useAccountStore } from '../../store/accountStore';
 import { useHabitStore } from '../../store/habitStore';
@@ -93,9 +94,15 @@ function toggle(id: string) {
   pickedId.value = pickedId.value === id ? null : id;
 }
 
+// The gems fly into the key before they are paid; the picker closes once they land.
 function confirm() {
-  if (!picked.value) return;
-  if (vault.buyFreeze(picked.value.id, fromDayKey.value, count.value)) emit('update:modelValue', false);
+  const habit = picked.value;
+  if (!habit) return;
+  const from = fromDayKey.value;
+  const days = count.value;
+  void pay('gems', cost.value, () => vault.buyFreeze(habit.id, from, days)).then((bought) => {
+    if (bought) emit('update:modelValue', false);
+  });
 }
 </script>
 

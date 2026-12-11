@@ -11,6 +11,9 @@ import StagePurse from './StagePurse.vue';
 
 enableAutoUnmount(afterEach);
 
+// The purse lives on the body (a Teleport); stubbed, it renders in place.
+const mountPurse = (props: { inert?: boolean } = {}) => mount(StagePurse, { props, global: { stubs: { teleport: true } } });
+
 describe('StagePurse', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -20,7 +23,7 @@ describe('StagePurse', () => {
   });
 
   it('shows the gold and gems on one plate, in full', () => {
-    const wrapper = mount(StagePurse);
+    const wrapper = mountPurse();
     // The gems' count ends with the + key, which isn't part of the number.
     const counts = wrapper.findAll('.purse-plate .purse-count').map((c) => c.text().replace(/\s*\+$/, ''));
     expect(counts).toEqual(['1,540', '94']);
@@ -28,7 +31,7 @@ describe('StagePurse', () => {
   });
 
   it('the + asks for gems', async () => {
-    const wrapper = mount(StagePurse);
+    const wrapper = mountPurse();
     const plus = wrapper.find('button.purse-plus');
     expect(plus.attributes('aria-label')).toBe('Get gems');
     await plus.trigger('click');
@@ -36,21 +39,21 @@ describe('StagePurse', () => {
   });
 
   it('sits lit above a popup that sells something, its + taking no taps', async () => {
-    const wrapper = mount(StagePurse);
-    expect(wrapper.classes()).not.toContain('lifted');
+    const wrapper = mountPurse();
+    expect(wrapper.find('.stage-purse').classes()).not.toContain('lifted');
     const release = liftPurse();
     await wrapper.vm.$nextTick();
-    expect(wrapper.classes()).toContain('lifted');
+    expect(wrapper.find('.stage-purse').classes()).toContain('lifted');
     expect(wrapper.find('button.purse-plus').attributes('disabled')).toBeDefined();
     release();
     await wrapper.vm.$nextTick();
-    expect(wrapper.classes()).not.toContain('lifted');
+    expect(wrapper.find('.stage-purse').classes()).not.toContain('lifted');
   });
 
   describe('inert (the death screen\'s copy)', () => {
     it('sits lit with its + taking no taps', () => {
-      const wrapper = mount(StagePurse, { props: { inert: true } });
-      expect(wrapper.classes()).toContain('lifted');
+      const wrapper = mountPurse({ inert: true });
+      expect(wrapper.find('.stage-purse').classes()).toContain('lifted');
       expect(wrapper.find('button.purse-plus').attributes('disabled')).toBeDefined();
     });
 
@@ -58,7 +61,7 @@ describe('StagePurse', () => {
       const characterStore = useCharacterStore();
       characterStore.setCharacter({ ...characterStore.character, level: 9, talentPoints: 3 });
       useTabStore().select('talents');
-      const wrapper = mount(StagePurse, { props: { inert: true } });
+      const wrapper = mountPurse({ inert: true });
       expect(wrapper.find('.purse-runes').exists()).toBe(false);
       expect(wrapper.find('button.purse-plus').exists()).toBe(true);
     });
@@ -73,7 +76,7 @@ describe('StagePurse', () => {
     it('shows the runes in the +\'s place on the Talents tab, once it is open', () => {
       withRunes(9, 3);
       useTabStore().select('talents');
-      const wrapper = mount(StagePurse);
+      const wrapper = mountPurse();
       const runes = wrapper.find('.purse-runes');
       expect(runes.text()).toBe('3');
       expect(runes.attributes('aria-label')).toBe('3 runes');
@@ -85,15 +88,15 @@ describe('StagePurse', () => {
     it('greys out at none, and says rune for one', () => {
       withRunes(9, 0);
       useTabStore().select('talents');
-      expect(mount(StagePurse).find('.purse-runes').classes()).toContain('none');
+      expect(mountPurse().find('.purse-runes').classes()).toContain('none');
       withRunes(9, 1);
-      expect(mount(StagePurse).find('.purse-runes').attributes('aria-label')).toBe('1 rune');
+      expect(mountPurse().find('.purse-runes').attributes('aria-label')).toBe('1 rune');
     });
 
     it('keeps the + and no runes on every other tab', () => {
       withRunes(9, 3);
       useTabStore().select('skills');
-      const wrapper = mount(StagePurse);
+      const wrapper = mountPurse();
       expect(wrapper.find('.purse-runes').exists()).toBe(false);
       expect(wrapper.find('button.purse-plus').exists()).toBe(true);
     });
@@ -101,7 +104,7 @@ describe('StagePurse', () => {
     it('keeps the + while Talents is still sealed', () => {
       withRunes(1, 0);
       useTabStore().select('talents');
-      const wrapper = mount(StagePurse);
+      const wrapper = mountPurse();
       expect(wrapper.find('.purse-runes').exists()).toBe(false);
       expect(wrapper.find('button.purse-plus').exists()).toBe(true);
     });

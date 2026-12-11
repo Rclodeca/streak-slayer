@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { purseFlying, registerPurse, useMoneyShown } from '../../composables/useMoneyFlight';
 import { purseLifted } from '../../composables/usePurseLift';
-import { characterGold, talentPointsOf, talentsOpen } from '../../game-engine';
-import { useAccountStore } from '../../store/accountStore';
+import { talentPointsOf, talentsOpen } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import { useTabStore } from '../../store/tabStore';
 import CountNum from '../ui/CountNum.vue';
@@ -17,13 +17,22 @@ import StatIcon from '../ui/StatIcon.vue';
 // one (docs/mockups/talent-runes-right.html, J). While a popup that sells something
 // is open (Modal's `purse`), the plate sits lit above the dimming and the + takes no taps.
 // `inert` (the death screen's copy): the + takes no taps and the runes stay out.
+// It lives on the body (the phone shell's fixed layer would trap it under a popup's
+// dimming), all but the death screen's copy, which sits in that screen's layer. It is
+// where the flying gold and gems (useMoneyFlight) leave and land, shows their
+// numbers (the store's less what is still in the air), and sits over everything while they fly.
 const props = defineProps<{ inert?: boolean }>();
 defineEmits<{ 'get-gems': [] }>();
 
 const characterStore = useCharacterStore();
-const accountStore = useAccountStore();
-const gold = computed(() => characterGold(characterStore.character));
-const gems = computed(() => accountStore.account.gems);
+const { gold, gems } = useMoneyShown();
+const goldEl = ref<HTMLElement | null>(null);
+const gemsEl = ref<HTMLElement | null>(null);
+let unregister: (() => void) | undefined;
+onMounted(() => {
+  unregister = registerPurse({ icon: (kind) => (kind === 'gold' ? goldEl : gemsEl).value?.querySelector('.count-icon') ?? null });
+});
+onBeforeUnmount(() => unregister?.());
 const tabStore = useTabStore();
 const runes = computed(() =>
   !props.inert && tabStore.tab === 'talents' && talentsOpen(characterStore.character) ? talentPointsOf(characterStore.character) : null,
@@ -32,18 +41,20 @@ const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' :
 </script>
 
 <template>
-  <div class="stage-purse" :class="{ lifted: purseLifted || inert }">
-    <span class="purse-plate" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
-      <span class="purse-count"><CountNum icon="gold" :size="13" :value="gold" /></span>
-      <span class="purse-count">
-        <CountNum icon="gems" :size="13" :value="gems" />
-        <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted || inert" @click="$emit('get-gems')">+</button>
+  <Teleport to="body" :disabled="inert">
+    <div class="stage-purse" :class="{ lifted: purseLifted || inert, flying: purseFlying && !inert }">
+      <span class="purse-plate" :aria-label="`${gold.toLocaleString('en-US')} gold, ${gems.toLocaleString('en-US')} gems`">
+        <span ref="goldEl" class="purse-count"><CountNum icon="gold" :size="13" :value="gold" /></span>
+        <span ref="gemsEl" class="purse-count">
+          <CountNum icon="gems" :size="13" :value="gems" />
+          <button v-if="runes === null" type="button" class="purse-plus" aria-label="Get gems" :disabled="purseLifted || inert" @click="$emit('get-gems')">+</button>
+        </span>
+        <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">
+          <StatIcon name="runes" :size="13" />{{ runes }}
+        </span>
       </span>
-      <span v-if="runes !== null" class="purse-count purse-runes" :class="{ none: !runes }" role="img" :aria-label="runesLabel">
-        <StatIcon name="runes" :size="13" />{{ runes }}
-      </span>
-    </span>
-  </div>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -62,6 +73,10 @@ const runesLabel = computed(() => `${runes.value} ${runes.value === 1 ? 'rune' :
    falls through to the dimming and closes the popup like any tap outside. */
 .stage-purse.lifted {
   z-index: 1001;
+}
+
+.stage-purse.flying {
+  z-index: 1240;
 }
 
 .stage-purse.lifted .purse-plus {

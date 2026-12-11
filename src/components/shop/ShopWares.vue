@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { BookOpen, CalendarDays, LayoutGrid, List, RefreshCw } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { catalogEntries, catalogPrice, catalogState, foundOf, weeklyPrice, weeklyState } from '../../game-engine';
+import { catalogEntries, catalogPrice, catalogState, foundOf, maxEquipSlots, weeklyPrice, weeklyState } from '../../game-engine';
 import type { ItemDef, WeeklyWare } from '../../game-engine';
+import { pay, willFly } from '../../composables/useMoneyFlight';
 import { useShop } from '../../composables/useShop';
 import { useAccountStore } from '../../store/accountStore';
 import { useCharacterStore } from '../../store/characterStore';
@@ -66,16 +67,21 @@ const sweeping = ref(false);
 const arrived = ref<string[]>([]);
 const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// When the price flies (useMoneyFlight), the rows sweep off while it is in the air
+// and the new ones come in once it has landed in the key.
 async function restock() {
-  if (sweeping.value || shop.restockRow.value.status !== 'buy') return;
+  const row = shop.restockRow.value;
+  if (sweeping.value || row.status !== 'buy') return;
   const before = tiles.value.map((tile) => tile.item.id);
   if (reducedMotion()) {
     shop.restock();
     return;
   }
+  const flies = willFly(row.currency);
   sweeping.value = true;
-  await new Promise((resolve) => setTimeout(resolve, SWEEP_MS));
-  const restocked = shop.restock();
+  const restocked = flies
+    ? await pay(row.currency, row.price, () => shop.restock())
+    : await new Promise((resolve) => setTimeout(resolve, SWEEP_MS)).then(() => shop.restock());
   sweeping.value = false;
   if (!restocked) return;
   arrived.value = tiles.value.map((tile) => tile.item.id).filter((id) => !before.includes(id));
@@ -116,9 +122,17 @@ function pinPicked(pinned: boolean) {
   if (picked.value) shop.pin(picked.value.id, pinned);
 }
 
+// With a slot open the gold flies into Buy and the card closes once it lands; with
+// every slot full Buy only opens Make room, which takes the gold.
 function buyPicked() {
   const at = picked.value;
-  if (at && (at.from === 'weekly' ? shop.buy(at.id) : shop.buyFromCatalog(at.id))) picked.value = null;
+  const price = card.value?.price ?? 0;
+  if (!at) return;
+  const buy = () => (at.from === 'weekly' ? shop.buy(at.id) : shop.buyFromCatalog(at.id));
+  const full = characterStore.character.equippedItemIds.length >= maxEquipSlots(characterStore.character);
+  void (full ? Promise.resolve(buy()) : pay('gold', price, buy)).then((bought) => {
+    if (bought) picked.value = null;
+  });
 }
 </script>
 

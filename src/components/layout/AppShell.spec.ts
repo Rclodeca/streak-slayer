@@ -211,12 +211,13 @@ describe('AppShell', () => {
 
     describe('the purse and the gem button', () => {
       const slot = { template: '<div class="stage-menu"><slot /></div>' };
-      const mountReal = () => shallowMount(AppShell, { global: { stubs: { StagePurse: false, FightStage: slot, ShopScene: slot, MenuCorner: slot } } });
+      const mountReal = () => shallowMount(AppShell, { global: { stubs: { StagePurse: false, teleport: true, FightStage: slot, ShopScene: slot, MenuCorner: slot } } });
 
       it('hangs the purse outside the corner slot', async () => {
         const wrapper = mountReal();
         await wrapper.vm.$nextTick();
-        expect(wrapper.find('.layout > .stage-purse').exists()).toBe(true);
+        // On the body (a Teleport, stubbed here in place), not in the stage's corner.
+        expect(wrapper.find('.layout > teleport-stub > .stage-purse').exists()).toBe(true);
         expect(wrapper.find('.stage-menu .stage-purse').exists()).toBe(false);
       });
 

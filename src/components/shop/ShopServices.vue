@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { HandCoins } from 'lucide-vue-next';
 import { MAX_EQUIP_SLOTS, SERVICE_DEFS, SERVICE_GATE, UNLOCK_LEVELS, maxEquipSlots } from '../../game-engine';
 import type { ServiceId } from '../../game-engine';
+import { pay } from '../../composables/useMoneyFlight';
 import { useServices } from '../../composables/useServices';
 import { useCharacterStore } from '../../store/characterStore';
 import SectionTitle from '../ui/SectionTitle.vue';
@@ -44,7 +45,7 @@ const cards = computed(() =>
 );
 
 function onService(id: ServiceId) {
-  if (id === 'slot') services.buySlot();
+  if (id === 'slot') void pay('gold', services.state('slot').price, () => services.buySlot());
   else pickerService.value = id;
 }
 

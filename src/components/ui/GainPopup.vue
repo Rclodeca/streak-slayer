@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { GAIN_DELAY_MS } from '../../composables/useCountUp';
-import { characterGold, expToNextLevel } from '../../game-engine';
-import { useAccountStore } from '../../store/accountStore';
+import { useMoneyShown } from '../../composables/useMoneyFlight';
+import { expToNextLevel } from '../../game-engine';
 import { useCharacterStore } from '../../store/characterStore';
 import StatIcon from './StatIcon.vue';
 
@@ -10,15 +10,16 @@ import StatIcon from './StatIcon.vue';
 // (banners-review.html): EXP, then gold, then gems, each its icon and number.
 // Gains that land close together (a kill pays EXP and gold at once) wait 400ms
 // (GAIN_DELAY_MS, which the purse's count waits out too) and show as one.
-// A loss (spending, a death's toll, a prestige reset) adds nothing.
+// A loss (spending, a death's toll, a prestige reset) adds nothing. Gold and gems are
+// the purse's numbers (useMoneyFlight), so a gain that flies in shows as it lands.
 const SHOW_MS = 3000;
 
 const characterStore = useCharacterStore();
-const accountStore = useAccountStore();
+const shownMoney = useMoneyShown();
 
 const snapshot = computed(() => ({
-  gold: characterGold(characterStore.character),
-  gems: accountStore.account.gems,
+  gold: shownMoney.gold.value,
+  gems: shownMoney.gems.value,
   level: characterStore.character.level,
   exp: characterStore.character.exp,
 }));
@@ -39,13 +40,17 @@ function expGained(from: { level: number; exp: number }, to: { level: number; ex
   return total + to.exp;
 }
 
+// While the plate is up, what lands next joins it (a kill's gold flies in after its EXP).
 function flush() {
+  const held = shown.value ? Object.fromEntries(parts.value.map((part) => [part.kind, part.amount])) : {};
+  const total = (kind: 'exp' | 'gold' | 'gems') => (held[kind] ?? 0) + pending[kind];
   const next: typeof parts.value = [];
-  if (pending.exp > 0.5) next.push({ kind: 'exp', amount: pending.exp });
-  if (pending.gold > 0) next.push({ kind: 'gold', amount: pending.gold });
-  if (pending.gems > 0) next.push({ kind: 'gems', amount: pending.gems });
+  if (total('exp') > 0.5) next.push({ kind: 'exp', amount: total('exp') });
+  if (total('gold') > 0) next.push({ kind: 'gold', amount: total('gold') });
+  if (total('gems') > 0) next.push({ kind: 'gems', amount: total('gems') });
+  const added = pending.exp > 0.5 || pending.gold > 0 || pending.gems > 0;
   pending.gold = pending.gems = pending.exp = 0;
-  if (!next.length) return;
+  if (!added) return;
   parts.value = next;
   shown.value = true;
   clearTimeout(hideTimer);

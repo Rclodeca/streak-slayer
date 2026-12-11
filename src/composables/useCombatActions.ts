@@ -112,6 +112,7 @@ import { useQuestStore } from '../store/questStore';
 import { useTabStore } from '../store/tabStore';
 import { useCelebration } from './useCelebration';
 import { useLevelUp } from './useLevelUp';
+import { gain } from './useMoneyFlight';
 import { useDeathScreen } from './useDeathScreen';
 import { useRetiredHero } from './useRetiredHero';
 import { useHoodedFigure } from './useHoodedFigure';
@@ -138,6 +139,8 @@ export interface RewardResult {
 const rng = createRng();
 // After a killing hit lands, the death screen waits this long for the hero's bar to empty.
 const FALL_BEAT_MS = 500;
+// After a killing hit lands, the kill's gold waits this long to fly out of the boss: the struck beat (useCelebration) and a little of the fall.
+const KILL_GOLD_DELAY_MS = 750;
 // The dungeon whose last boss just fell, while its clear screen is up (see
 // returnFromClear): with where the run started and what was beaten before it,
 // so the screen can show what each boss paid once the run itself is gone, and
@@ -241,6 +244,9 @@ export function useCombatActions() {
     accountStore.addGems(rung.gems);
     const gold = trialGold(rung.goldKills ?? 0, bossStore.boss.index);
     if (gold > 0) characterStore.setCharacter({ ...characterStore.character, gold: characterGold(characterStore.character) + gold });
+    // Both fly out of the Claim key just tapped (useMoneyFlight).
+    void gain('gems', rung.gems);
+    void gain('gold', gold);
 
     const name = `${getTrialSet(setId).name}: ${rung.deed}`;
     activityLogStore.addEntry({ kind: 'challenge-completed', name, gems: rung.gems, ...(gold > 0 && { gold }) });
@@ -433,6 +439,11 @@ export function useCombatActions() {
     if (dungeonKill) accountStore.setAccount(dungeonKill.account);
     characterStore.setCharacter(defeatResult.character);
     bossStore.setBoss(defeatResult.boss);
+    // The kill's gold flies out of the boss as it falls (useMoneyFlight); the purse holds the old number till then.
+    void gain('gold', characterGold(defeatResult.character) - characterGold(beforeDefeat), {
+      from: () => document.querySelector('.fight-stage .boss-figure'),
+      delayMs: landsInMs + KILL_GOLD_DELAY_MS,
+    });
     if (dungeonKill) {
       const run = beforeDefeat.dungeonRun!;
       const relic = dungeonKill.cleared ? dungeonKill.bonusItems.find((item) => item.rarity === 'relic') : undefined;

@@ -6,6 +6,7 @@ import type { ItemDef } from '../../game-engine';
 import { useCelebration } from '../../composables/useCelebration';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
+import { gain as gainFlight, moneyMoving, pay } from '../../composables/useMoneyFlight';
 import { useServices } from '../../composables/useServices';
 import { useCharacterStore } from '../../store/characterStore';
 import ItemHero from './ItemHero.vue';
@@ -15,8 +16,11 @@ import Modal from './Modal.vue';
 import StatIcon from './StatIcon.vue';
 
 const { current, droppedBy, offer, isFull, accept, dismiss, replace, settle } = useItemDropQueue();
-// A kill's drops wait until the boss has fallen on screen.
+// A kill's drops wait until the boss has fallen on screen and its gold has flown in
+// (useMoneyFlight). Once open it stays open while its own buys and scraps fly.
 const { celebrating } = useCelebration();
+let wasOpen = false;
+const open = computed(() => (wasOpen = current.value !== null && !celebrating.value && (wasOpen || !moneyMoving.value)));
 // A kill and a death can land in one pass, so the drop waits (hidden) while the hero is down.
 // Rising again can leave a slot free (the setback takes an item): wear it then, not ask what to sell.
 const { isDead } = useDeathScreen();
@@ -76,14 +80,25 @@ const canUnlock = computed(() => {
   const itemGold = offer.value?.currency === 'gold' ? offer.value.price : 0;
   return characterGold(characterStore.character) >= slot.value.price + itemGold;
 });
+// Every buy here flies its gold (or gems) from the purse into the key first, and every
+// scrap flies its sale gold out of the key (useMoneyFlight).
 function unlock() {
-  if (!current.value || !services.buySlot(current.value)) return;
-  if (offer.value) {
-    accept();
-    return;
-  }
-  settle(); // wears the boss drop in the new slot
-  dismiss();
+  const item = current.value;
+  if (!item) return;
+  const itemGold = offer.value?.currency === 'gold' ? offer.value.price : 0;
+  void pay('gold', slot.value.price + itemGold, () => {
+    if (!services.buySlot(item)) return;
+    if (offer.value) {
+      accept();
+      return;
+    }
+    settle(); // wears the boss drop in the new slot
+    dismiss();
+  });
+}
+
+function buy() {
+  if (offer.value) void pay(offer.value.currency, offer.value.price, accept);
 }
 
 // The pick (docs/mockups/make-room-card-in-list.html): a worn item's id, NEW (a boss drop's
@@ -104,9 +119,22 @@ function firstPick(): string {
 }
 
 function choose() {
-  if (pick.value === SLOT) unlock();
-  else if (pick.value === NEW) dismiss();
-  else replace(pick.value);
+  if (pick.value === SLOT) return unlock();
+  if (pick.value === NEW) {
+    // A boss drop not kept sells; an offer turned down costs nothing.
+    const before = characterGold(characterStore.character);
+    dismiss();
+    void gainFlight('gold', characterGold(characterStore.character) - before);
+    return;
+  }
+  const scrapped = picked.value;
+  const id = pick.value;
+  const swap = () => {
+    replace(id);
+    if (scrapped && !characterStore.character.ownedItemIds.includes(scrapped.id)) void gainFlight('gold', sellPrice(scrapped.rarity));
+  };
+  if (offer.value) void pay(offer.value.currency, offer.value.price, swap);
+  else swap();
 }
 
 // Only the list scrolls; its foot (and its head, once scrolled) fades into the well.
@@ -121,7 +149,7 @@ function drawFade() {
 }
 
 watch(
-  () => (replacing.value && !celebrating.value ? current.value : null),
+  () => (replacing.value && open.value ? current.value : null),
   async (item) => {
     if (!item) return;
     pick.value = firstPick();
@@ -140,7 +168,7 @@ watch(
 
 <template>
   <Modal
-    :model-value="current !== null && !celebrating"
+    :model-value="open"
     :dismissible="isCurrentEquipped || offer !== null"
     :purse="offer !== null"
     :scroll-key="current"
@@ -226,7 +254,7 @@ watch(
 
         <div v-if="confirming && offer" class="offer-acts">
           <button type="button" class="drop-button offer-cancel" @click="dismiss">Cancel</button>
-          <ShopBuyButton verb="Buy" :price="offer.price" :buyable="true" :currency="offer.currency" @buy="accept" />
+          <ShopBuyButton verb="Buy" :price="offer.price" :buyable="true" :currency="offer.currency" @buy="buy" />
         </div>
 
         <template v-else>

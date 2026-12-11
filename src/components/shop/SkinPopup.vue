@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { HeroClass } from '../../game-engine';
+import { pay } from '../../composables/useMoneyFlight';
 import { useSkins } from '../../composables/useSkins';
 import { useSkinTiles } from '../../composables/useSkinTiles';
 import type { SkinTile } from '../../composables/useSkinTiles';
@@ -35,8 +36,13 @@ const price = computed(() => props.tile.skin?.gems ?? 0);
 function close() {
   emit('update:modelValue', false);
 }
+// The gems fly from the purse into Buy (useMoneyFlight); the popup closes once they land.
 function buy() {
-  if (props.tile.skin && skins.buy(props.tile.skin.id)) close();
+  const skin = props.tile.skin;
+  if (!skin) return;
+  void pay('gems', price.value, () => skins.buy(skin.id)).then((bought) => {
+    if (bought) close();
+  });
 }
 function wear() {
   if (skins.wear(props.tile.slot, props.tile.skin?.id ?? null)) close();

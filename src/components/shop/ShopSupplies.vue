@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { FlaskConical } from 'lucide-vue-next';
-import { FREEZE, TONIC_DEFS, addDaysToDayKey, daysBetweenDayKeys, formatDayKey, tonicEffect } from '../../game-engine';
+import { FREEZE, TONIC_DEFS, addDaysToDayKey, characterGold, daysBetweenDayKeys, formatDayKey, tonicEffect } from '../../game-engine';
 import type { TonicId } from '../../game-engine';
+import { gain, pay } from '../../composables/useMoneyFlight';
 import { useShop } from '../../composables/useShop';
 import { POUCH_NAMES, useVault } from '../../composables/useVault';
 import { useAccountStore } from '../../store/accountStore';
@@ -35,8 +36,18 @@ const potions = computed(() =>
   }),
 );
 
+// The price flies from the purse into the row's key before it is paid; a Gold
+// Pouch's gold then flies back out of the key (useMoneyFlight).
 function buyPotion(id: TonicId) {
-  shop.buyTonic(id);
+  const potion = potions.value.find((row) => row.id === id);
+  if (potion) void pay(potion.currency, potion.price, () => shop.buyTonic(id));
+}
+
+function buyPouch(size: 'small' | 'large') {
+  void pay('gems', vault.pouches.value[size].gems, () => {
+    const before = characterGold(characterStore.character);
+    if (vault.buyPouch(size)) void gain('gold', characterGold(characterStore.character) - before);
+  });
 }
 
 // The streak freeze: bought for one skill in a picker. The soonest freeze
@@ -110,7 +121,7 @@ const pouches = computed(() =>
         :short="pouch.status === 'short'"
         :label="pouch.label"
         currency="gems"
-        @buy="vault.buyPouch(pouch.size)"
+        @buy="buyPouch(pouch.size)"
       />
     </div>
     <FreezePicker v-if="freezeOpen" v-model="freezeOpen" />

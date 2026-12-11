@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { ITEM_CATALOG, PERSONALITY_NAME, REVIVE_GEMS, bossNumber, deathToll, heroClassFor, itemDoubleFactor, reviveState } from '../../game-engine';
 import { lockBodyScroll } from '../../composables/useBodyScrollLock';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { pay } from '../../composables/useMoneyFlight';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useDeathScreen } from '../../composables/useDeathScreen';
 import { useMissedSkillsGate } from '../../composables/useMissedSkillsGate';
@@ -32,6 +33,10 @@ const { hasPending: habitMissPending } = useMissedSkillsGate();
 const { hasPending: questMissPending } = useQuestMissGate();
 const shown = computed(() => isDead.value && revealed.value && !habitMissPending.value && !questMissPending.value);
 const { restart, revive } = useCombatActions();
+// The gems fly from the screen's purse into the key before the revive is paid (useMoneyFlight).
+function reviveForGems() {
+  void pay('gems', REVIVE_GEMS, revive);
+}
 const accountStore = useAccountStore();
 const bossStore = useBossStore();
 const characterStore = useCharacterStore();
@@ -93,7 +98,7 @@ onBeforeUnmount(unlock);
 
         <div class="acts">
           <button v-if="revival === 'short'" type="button" class="gems-link" @click="showGems = true">Get gems</button>
-          <button v-if="revival === 'buy' || revival === 'short'" type="button" class="revive-button" :disabled="revival === 'short'" @click="isPreview ? dismiss() : revive()">
+          <button v-if="revival === 'buy' || revival === 'short'" type="button" class="revive-button" :disabled="revival === 'short'" @click="isPreview ? dismiss() : reviveForGems()">
             Revive and keep everything<span v-if="revival === 'short'" class="sr-only">, not enough gems</span><span class="revive-price" :aria-label="`${REVIVE_GEMS} gems`"><StatIcon name="gems" :size="15" />{{ REVIVE_GEMS }}</span>
           </button>
           <button type="button" class="rise-button" @click="isPreview ? dismiss() : restart()">Continue</button>

@@ -155,42 +155,6 @@
     margin-right: 2.25rem;
   }
 
-  // A key spent: it flies from the keys held into Enter and turns, then sparks.
-  .key-fly {
-    position: fixed;
-    z-index: 1101;
-    color: #e9c46a;
-    pointer-events: none;
-    transform-origin: 50% 50%;
-    filter: drop-shadow(0 0 6px rgba(233, 196, 106, 0.8));
-
-    svg {
-      display: block;
-    }
-
-    &.gem {
-      color: var(--dg-gem);
-      filter: drop-shadow(0 0 6px rgba(111, 214, 234, 0.8));
-    }
-  }
-
-  .key-spark {
-    position: fixed;
-    z-index: 1101;
-    width: 4px;
-    height: 4px;
-    background: #ffe7a3;
-    pointer-events: none;
-    animation: key-spark 0.42s ease-out forwards;
-  }
-
-  @keyframes key-spark {
-    to {
-      transform: translate(var(--dx), var(--dy));
-      opacity: 0;
-    }
-  }
-
   // ---------- The list: doorways ----------
 
   .dungeon-list {

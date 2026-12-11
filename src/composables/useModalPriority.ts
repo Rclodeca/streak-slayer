@@ -12,7 +12,7 @@
 // once instead of re-derived pairwise per modal:
 // death > item drop > daily purse > habit miss > quest miss > boss skill > quest complete > level up > quest unlock > talent unlock > enchant reveal / service done / look bought > item bought > key won.
 // Boss skill, level up, quest unlock, talent unlock, the enchant reveal and service done also wait out a kill or level-up
-// still playing on the panels (useCelebration), as does the item drop popup itself.
+// still playing on the panels (useCelebration), as does the item drop popup itself, and gold or gems still in the air (useMoneyFlight).
 
 import { computed } from 'vue';
 import { questUnlockPending, talentUnlockPending } from '../game-engine';
@@ -22,6 +22,7 @@ import { useDeathScreen } from './useDeathScreen';
 import { useDungeonKeys } from './useDungeonKeys';
 import { useItemDropQueue } from './useItemDropQueue';
 import { useLevelUp } from './useLevelUp';
+import { moneyMoving } from './useMoneyFlight';
 import { useMissedSkillsGate } from './useMissedSkillsGate';
 import { useQuestMissGate } from './useQuestMissGate';
 import { useCharacterStore } from '../store/characterStore';
@@ -37,7 +38,9 @@ export function useModalPriority() {
   const { hasPending: questMissPending } = useQuestMissGate();
   const characterStore = useCharacterStore();
   const { revealed: enchantRevealed, done: serviceDone } = useServices();
-  const { celebrating } = useCelebration();
+  const { celebrating: playing } = useCelebration();
+  // A kill or level-up still playing, or money still flying: the queued popups wait.
+  const celebrating = computed(() => playing.value || moneyMoving.value);
   const { current: bossSkillCurrent } = useBossSkillCard();
   const { current: levelUpCurrent } = useLevelUp();
   const { due: purseDue } = useDailyPurse();

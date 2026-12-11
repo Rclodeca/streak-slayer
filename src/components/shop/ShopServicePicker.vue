@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-vue-next';
 import { describeItemBonusParts, enchantTargets, overdriveTargets, rerollTargets } from '../../game-engine';
 import type { Habit } from '../../game-engine';
 import { TUNING } from '../../game-engine/constants/tuning';
+import { pay } from '../../composables/useMoneyFlight';
 import { useServices } from '../../composables/useServices';
 import { useCharacterStore } from '../../store/characterStore';
 import { useHabitStore } from '../../store/habitStore';
@@ -64,12 +65,15 @@ function toggle(id: string) {
   pickedId.value = pickedId.value === id ? null : id;
 }
 
+// The gold flies into the key before it is paid; the picker closes once it lands.
 function confirm() {
   const target = picked.value;
   if (!target) return;
-  const bought =
+  const buy = () =>
     props.service === 'reroll' ? services.buyReroll(target.id) : props.service === 'overdrive' ? services.buyOverdrive(target.id) : services.buyEnchant(target.id);
-  if (bought) emit('update:modelValue', false);
+  void pay('gold', state.value.price, buy).then((bought) => {
+    if (bought) emit('update:modelValue', false);
+  });
 }
 </script>
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDropQueue } from '../../composables/useItemDropQueue';
@@ -111,7 +111,7 @@ describe('ShopWares', () => {
     const buy = () => document.body.querySelector<HTMLButtonElement>('.offer-acts .shop-buy');
     expect(buy()?.textContent).toContain('740');
     buy()!.click();
-    await wrapper.vm.$nextTick();
+    await flushPromises();
     expect(useCharacterStore().character.equippedItemIds).toContain(epicC.id);
     expect(useCharacterStore().character.gold).toBe(100000 - 740);
     expect(buy()).toBeNull();

@@ -1,10 +1,11 @@
 // A number that runs from its old value to its new one (docs/mockups/purse-count.html, A)
 // instead of jumping. A gain waits for the gain popup (GAIN_DELAY_MS) so the two land
-// together; a spend runs at once. A change that lands mid-run restarts from what's on
+// together, unless its first coin just flew in (useMoneyFlight); a spend runs at once. A change that lands mid-run restarts from what's on
 // screen. Reduced motion, or no animation frames, jumps straight there.
 
 import { onScopeDispose, ref, watch } from 'vue';
 import type { Ref } from 'vue';
+import { justLanded } from './useMoneyFlight';
 
 /** GainPopup's wait for payouts that land close together. */
 export const GAIN_DELAY_MS = 400;
@@ -46,7 +47,7 @@ export function useCountUp(source: Ref<number>) {
       pulse.value++;
       run(to);
     };
-    if (to > from) wait = setTimeout(go, GAIN_DELAY_MS);
+    if (to > from && !justLanded()) wait = setTimeout(go, GAIN_DELAY_MS);
     else go();
   });
 

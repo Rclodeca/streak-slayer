@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Check, ChevronLeft, Gem, KeyRound, Lock, RotateCcw } from 'lucide-vue-next';
 import { DUNGEON_GEMS, DUNGEONS, dungeonBought, dungeonKeys, ITEM_CATALOG } from '../../game-engine';
 import type { DungeonDef, DungeonId } from '../../game-engine';
 import { useCombatActions } from '../../composables/useCombatActions';
+import { pay, useMoneyShown } from '../../composables/useMoneyFlight';
 import { usePhoneLayout } from '../../composables/usePhoneLayout';
 import { useAccountStore } from '../../store/accountStore';
 import { useBossStore } from '../../store/bossStore';
@@ -18,9 +19,9 @@ import { goldThrough } from './dungeonGold';
 // Enter. An unbought dungeon's Enter carries its price: one tap opens it for
 // good and goes in, with a held key if there is one (docs/mockups/dungeon-keys.html),
 // else gems. The keys held show in the list's head and on an unbought door,
-// where a key spent flies from them into Enter and turns; with no key the door
-// shows the gems held, and one flies into Enter's price the same way
-// (docs/mockups/ui-consistency.html, 1A). `entered` fires once
+// where a key spent flies from them into Enter; with no key the door shows the
+// gems held, and they fly into Enter's price the same way (useMoneyFlight, as
+// every spend). `entered` fires once
 // the run has begun (the shell plays the title-card fade). A bought dungeon not
 // yet cleared shows its best so far (docs/mockups/dungeon-list-states.html, A):
 // runs always start at boss I, so the bosses ever beaten are the furthest it got.
@@ -51,54 +52,29 @@ function close() {
   emit('update:modelValue', false);
 }
 
-// A key (or a gem) on its way from what's held into Enter: the count shows the
-// price taken, Enter's slot waits empty, then a flash and sparks as it lands.
-const flying = ref<{ left: number; top: number; size: number; gem: boolean } | null>(null);
-const sparks = ref<{ left: number; top: number } | null>(null);
+// A key (or the gems) on its way from what's held into Enter, the shared flight
+// (useMoneyFlight): the count shows the price taken, Enter's slot waits empty, and
+// the run begins as it lands.
+const paying = ref(false);
 const keysEl = ref<HTMLElement | null>(null);
 const gemsEl = ref<HTMLElement | null>(null);
 const slotEl = ref<HTMLElement | null>(null);
-const flyEl = ref<HTMLElement | null>(null);
 const enterEl = ref<HTMLElement | null>(null);
-const shownKeys = computed(() => keys.value - (flying.value ? 1 : 0));
-const shownGems = computed(() => accountStore.account.gems - (flying.value?.gem ? DUNGEON_GEMS : 0));
+const { gems: heldGems } = useMoneyShown();
+const shownKeys = computed(() => keys.value - (paying.value && withKey.value ? 1 : 0));
+const shownGems = heldGems;
 // Short of gems (and no key): Enter is sunk and dead, its price red, as every buy key. No toast.
 const gemsShort = computed(() => accountStore.account.gems < DUNGEON_GEMS);
 const withKey = computed(() => !!picked.value && stateOf(picked.value) === 'buy' && keys.value > 0);
-const SPARKS = Array.from({ length: 8 }, (_, i) => ({ x: Math.cos((i / 8) * Math.PI * 2) * 28, y: Math.sin((i / 8) * Math.PI * 2) * 22 }));
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function enterPaid() {
-  if (flying.value) return;
+  if (paying.value) return;
   const gem = !withKey.value;
-  const from = (gem ? gemsEl : keysEl).value?.querySelector('svg')?.getBoundingClientRect();
-  const to = slotEl.value?.querySelector('svg')?.getBoundingClientRect();
-  const still = typeof Element.prototype.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!from || !to || still) return enter();
-  flying.value = { left: from.left, top: from.top, size: from.width, gem };
-  await nextTick();
-  const el = flyEl.value!;
-  const dx = to.left - from.left + (to.width - from.width) / 2;
-  const dy = to.top - from.top + (to.height - from.height) / 2;
-  const end = to.width / from.width;
-  // Lifts out of what's held, arcs down into Enter's slot; a key turns in it, a gem just lands.
-  await el.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-10px) scale(1.7) rotate(-15deg)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished;
-  await el.animate(
-    [
-      { transform: 'translate(0, -10px) scale(1.7) rotate(-15deg)' },
-      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 70}px) scale(2) rotate(-40deg)`, offset: 0.4 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${end}) rotate(0deg)` },
-    ],
-    { duration: 720, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' },
-  ).finished;
-  if (!gem) await el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${end}) rotate(0deg)` }, { transform: `translate(${dx}px, ${dy}px) scale(${end * 1.25}) rotate(90deg)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;
-  enterEl.value?.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 360 });
-  sparks.value = { left: to.left + to.width / 2, top: to.top + to.height / 2 };
-  await wait(380);
-  flying.value = null;
-  sparks.value = null;
-  enter();
+  const from = (gem ? gemsEl : keysEl).value?.querySelector('svg') ?? null;
+  const to = slotEl.value?.querySelector('svg') ?? enterEl.value;
+  paying.value = true;
+  await pay(gem ? 'gems' : 'key', gem ? DUNGEON_GEMS : 1, enter, { from, to });
+  paying.value = false;
 }
 
 function enter() {
@@ -169,18 +145,14 @@ const titleLines = (name: string) => name.replace(/^The /, 'The\n').split('\n');
       />
       <div class="acts">
         <button v-if="withKey" ref="enterEl" type="button" class="dungeon-buy" @click="enterPaid">
-          Enter <span ref="slotEl" class="fee key-fee" :class="{ waiting: flying }"><KeyRound :size="14" />1</span>
+          Enter <span ref="slotEl" class="fee key-fee" :class="{ waiting: paying }"><KeyRound :size="14" />1</span>
         </button>
         <button v-else-if="stateOf(picked) === 'buy'" ref="enterEl" type="button" class="dungeon-buy" :class="{ short: gemsShort }" :disabled="gemsShort" @click="enterPaid">
-          Enter <span ref="slotEl" class="fee" :class="{ waiting: flying }"><Gem :size="14" />{{ DUNGEON_GEMS }}</span>
+          Enter <span ref="slotEl" class="fee" :class="{ waiting: paying }"><Gem :size="14" />{{ DUNGEON_GEMS }}</span>
         </button>
         <button v-else-if="stateOf(picked) === 'cleared'" type="button" class="primary-button dungeon-again" @click="enter"><RotateCcw :size="16" aria-hidden="true" />Enter again</button>
         <button v-else type="button" class="primary-button" @click="enter">Enter</button>
       </div>
-      <span v-if="flying" ref="flyEl" class="key-fly" :class="{ gem: flying.gem }" :style="{ left: `${flying.left}px`, top: `${flying.top}px`, width: `${flying.size}px`, height: `${flying.size}px` }" aria-hidden="true"><Gem v-if="flying.gem" :size="flying.size" /><KeyRound v-else :size="flying.size" /></span>
-      <template v-if="sparks">
-        <span v-for="(spark, i) in SPARKS" :key="i" class="key-spark" :style="{ left: `${sparks.left - 2}px`, top: `${sparks.top - 2}px`, '--dx': `${spark.x}px`, '--dy': `${spark.y}px` }" aria-hidden="true" />
-      </template>
     </div>
   </Teleport>
 </template>
